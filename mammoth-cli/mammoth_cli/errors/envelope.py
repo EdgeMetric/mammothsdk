@@ -121,10 +121,8 @@ ERROR_SUMMARIES: dict[str, str] = {
     "delete_not_applied": "The delete was accepted but the item is still there.",
     "delete_unverified": "The delete was accepted, but it could not be checked as gone.",
     "column_type_mismatch": "A column has the wrong type for this step, so nothing was changed.",
-    "conflict": (
-        "This conflicts with the current state of your data. A request that changes several "
-        "items may be partly applied: check the message and details."
-    ),
+    "conflict": "This conflicts with the current state of your data; check the message.",
+    "schema_unreadable": "The columns of the dataset couldn't be read.",
     "device_login_expired": "The sign-in code expired before it was approved.",
     "dry_run_targets_unresolvable": (
         "It wasn't clear exactly which items this would change, so nothing was changed."

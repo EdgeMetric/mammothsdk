@@ -532,16 +532,18 @@ def _with_deliverable_check(
     }
 
 
+CODE_CHAT_JOIN_REFUSED = "dashboard_chat_join_refused"
+CODE_CHAT_SWAP_DATA_REFUSED = "dashboard_chat_swap_data_refused"
 #: Chat-edit actions that hand the ask to another route: action -> (error code, what to run).
 _HANDED_OFF_ASKS: dict[str, tuple[str, str]] = {
     "join_tables": (
-        "dashboard_chat_join_refused",
+        CODE_CHAT_JOIN_REFUSED,
         'mammoth view transform join BOARD_VIEW_ID --dry-run --input \'{"foreign_view": '
         'OTHER_VIEW_ID, "join_type": "LEFT", "on": [{"left": "KEY", "right": "KEY"}], '
         '"select": ["COLUMN"]}\'',
     ),
     "swap_data": (
-        "dashboard_chat_swap_data_refused",
+        CODE_CHAT_SWAP_DATA_REFUSED,
         'mammoth dashboard swap-data DASHBOARD_ID --input \'{"body": {"params": '
         '{"dataview_id": VIEW_ID}}}\'',
     ),
