@@ -1034,6 +1034,55 @@ commands:
     effect is visible. --dry-run returns the same exports_fired without running. An internal_dataset export
     that appends or replaces into an existing dataset also carries blank_columns: the sorted destination
     column names the write would leave NULL ([] when none).'
+- command_id: view.pipeline.run
+  output_schema:
+    ref: WriteResult
+  command_path: view pipeline run
+  disposition: command
+  alias_of: null
+  operation_ids:
+  - EditPipeline
+  positionals:
+  - name: dataview_id
+    type: int
+    required: true
+    metavar: DATAVIEW_ID
+    falls_back_to_field: null
+    help: ID of the dataview.
+  options: []
+  sdk_symbol: mammoth.api.pipeline.PipelineAPI.edit_pipeline
+  sdk_conversion: Call mammoth.api.pipeline.PipelineAPI.edit_pipeline with the one patch {"op":"command","path":"run","value":null}.
+  request_model: ViewPipelineRunRequest
+  result_model: ViewPipelineRunResult
+  mutation_class: benign_mutation
+  edits_target: true
+  undo:
+    strategy: manual
+    command: view.version.apply
+  confirmation: none
+  wait_policy: always_wait
+  pagination_policy: none
+  acceptance_evidence: contract_only_no_disposable_fixture
+  readback:
+    command: view.data.get
+    ids:
+      view_id: positional.0
+    kind: data
+  live_test: null
+  live_exemption_reason: Runs a whole pipeline; checked once against a dev server.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth view pipeline run DATAVIEW_ID --help
+  agent_example: mammoth view pipeline run 123
+  unit_tests:
+  - UT-VIEW-PIPELINE-RUN
+  contract_tests:
+  - CT-VIEW-PIPELINE-RUN-HUMAN
+  draft_test: null
+  undo_test: null
+  known_restrictions: 'Runs the whole pipeline (the "run" command patch), a full data-change run; "view pipeline rerun" instead starts a parameter-value-change run from a sequence. Like a rerun it fires every end-of-pipeline export of the view again; the result lists them in exports_fired and --dry-run reports them without running.'
+  reviewed_by: primary
 - command_id: view.pipeline.wait
   output_schema:
     ref: OpenObject

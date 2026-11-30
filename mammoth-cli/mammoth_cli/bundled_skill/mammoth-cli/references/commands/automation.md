@@ -92,6 +92,16 @@ Result: `AutomationRoutePreviewResult`; mutation `read`, confirmation `none`, wa
 
 Status on release: untried; no live run recorded.
 
+### `automation.run`
+
+Run: `mammoth automation run`. Exact input fields: `mammoth schema get automation.run`.
+
+Example: `mammoth automation run 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `AutomationRunResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `always_wait`.
+
+Status on release: untried; no live run recorded.
+
 ### `automation.run-file.add-anyway`
 
 Run: `mammoth automation run-file add-anyway`. Exact input fields: `mammoth schema get automation.run-file.add-anyway`.

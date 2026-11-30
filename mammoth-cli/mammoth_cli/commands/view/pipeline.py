@@ -136,11 +136,48 @@ def _discards_pipeline_work(patches: Any) -> bool:
     return False
 
 
+#: ``op: command`` paths that take no data: the server wants ``value`` present and null.
+_VALUELESS_COMMAND_PATHS = frozenset({"run", "submit-changes", "reset", "discard-changes"})
+
+
+def _with_command_values(patches: Any) -> Any:
+    """Give each valueless ``command`` patch the null ``value`` the server requires.
+
+    The server rejects ``{"op": "command", "path": "run"}`` ("value: Field required") and
+    ``"value": true`` ("must be of type NoneType"); only an explicit null passes.
+
+    Args:
+        patches: The ``patches`` input.
+
+    Returns:
+        A copy of ``patches`` where each ``command`` patch on ``run``, ``submit-changes``,
+        ``reset`` or ``discard-changes`` that has no ``value`` key carries ``"value": null``;
+        anything else is returned as it was.
+    """
+    if not isinstance(patches, list):
+        return patches
+    return [
+        (
+            {**patch, "value": None}
+            if isinstance(patch, dict)
+            and patch.get("op") == "command"
+            and patch.get("path") in _VALUELESS_COMMAND_PATHS
+            and "value" not in patch
+            else patch
+        )
+        for patch in patches
+    ]
+
+
 def view_pipeline_edit(invocation: Invocation) -> HandlerResult:
-    """Apply JSON Patch operations to a dataview's pipeline. ``patches`` required."""
+    """Apply JSON Patch operations to a dataview's pipeline. ``patches`` required.
+
+    A ``command`` patch on ``run``, ``submit-changes``, ``reset`` or ``discard-changes``
+    needs no ``value``: the CLI sends the null the server requires.
+    """
     dataview_id = _require_int_positional_at(invocation, 0, "dataview id")
     document = invocation.load_input()
-    patches = _require_field(document, "patches")
+    patches = _with_command_values(_require_field(document, "patches"))
     if _discards_pipeline_work(patches):
         enforce_confirmation(
             invocation,
@@ -307,6 +344,43 @@ def view_pipeline_items_all(invocation: Invocation) -> HandlerResult:
         )
     with open_service(invocation) as (service, auth):
         data = service.call(_symbol(invocation), **kwargs)
+    return data, _meta(invocation, auth.workspace_id, None)
+
+
+def view_pipeline_run(invocation: Invocation) -> HandlerResult:
+    """Run a dataview's whole pipeline again (the ``run`` command patch), then wait for it.
+
+    The run fires every end-of-pipeline export of the view again, like ``rerun``; the
+    result lists them in ``exports_fired``. ``--dry-run`` reports them without running.
+    """
+    dataview_id = _require_int_positional_at(invocation, 0, "dataview id")
+    document = invocation.load_input() or {}
+    kwargs: dict[str, Any] = {
+        "dataview_id": dataview_id,
+        "patches": _with_command_values([{"op": "command", "path": "run"}]),
+    }
+    _forward_optional(document, kwargs, ("dataset_id",))
+    with open_service(invocation) as (service, auth):
+        _require_exact_parent(service, invocation, dataview_id, kwargs)
+        dataset_id = kwargs.get("dataset_id")
+        if dataset_id is None:
+            dataset_id = _resolve_dataset_id_for_settle(
+                service, invocation, dataview_id, document, 1
+            )
+        before = _rows_before(service, dataset_id, dataview_id, invocation.project)
+        fired = _end_of_pipeline_exports(
+            service, dataview_id, dataset_id, with_blank_columns=invocation.dry_run
+        )
+        try:
+            data = service.call(_symbol(invocation), **kwargs)
+        except DryRunStop as stop:
+            stop.record["exports_fired"] = fired
+            raise
+        data = _settle_async_view_write(
+            service, dataset_id, dataview_id, invocation.project, data, before
+        )
+    if fired and isinstance(data, dict):
+        data = {**data, "exports_fired": fired}
     return data, _meta(invocation, auth.workspace_id, None)
 
 

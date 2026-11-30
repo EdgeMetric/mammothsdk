@@ -95,6 +95,9 @@ COMMAND_DISCOVERY_PURPOSES = {
         "run execute rerun re-run refresh recompute apply pipeline tasks "
         "from a point in the task sequence"
     ),
+    "view.pipeline.run": (
+        "run execute start the whole entire full pipeline all tasks now again recompute"
+    ),
     "view.draft.submit": "apply submit run execute a pending draft changes",
     "webhook.update": "webhook http endpoint api update",
     "webhook.get": "webhook http endpoint api get",
@@ -815,6 +818,10 @@ COMMAND_DISCOVERY_PURPOSES = {
     "automation.capabilities": (
         "automation automations support supports supported pdf csv format formats file types "
         "can do what trigger triggers action actions task tasks option options capabilities"
+    ),
+    "automation.run": (
+        "run execute start trigger an existing automation now immediately manually on demand "
+        "retention policy run policy approval"
     ),
     "automation.create": (
         "schedule scheduled recurring repeat refresh rerun run every day daily week weekly "

@@ -768,6 +768,11 @@ _REQUIRED_BY_HANDLER: dict[str, frozenset[str]] = {
 # admission, and handler binding agree instead of treating every arbitrary
 # keyword as valid.
 _S7_ADDITIONAL_INPUT_FIELDS: dict[str, tuple[FieldSpec, ...]] = {
+    # The page the edit is made on, by id or title; the handler sends it as
+    # ``body.params.active_page_id``. Without it an edit sees page 1 only.
+    "dashboard.chat.edit": (
+        FieldSpec("page", required=False, annotation=str | None, default=None),
+    ),
     # The parent as ``folder list`` shows it; the handler turns it into the label id.
     "folder.create": (
         FieldSpec("parent_resource_id", required=False, annotation=int | str | None, default=None),

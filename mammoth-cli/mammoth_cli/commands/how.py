@@ -165,6 +165,35 @@ def _forms(terms: tuple[str, ...], compounds: dict[str, frozenset[str]]) -> list
 _CLAUSE_SPLIT = re.compile(r"\s*(?:;|,|\band then\b|\bthen\b|\band\b|\bthat\b|\bwhich\b)\s*")
 
 
+def _unowned_forms(
+    recipe: dict[str, Any], clauses: list[str], clause: str, whole_forms: list[_Form]
+) -> list[_Form]:
+    """The goal's words, less those of another clause that is itself asking for ``recipe``.
+
+    Args:
+        recipe: The recipe being tried for ``clause``.
+        clauses: Every clause of the goal.
+        clause: The clause being judged.
+        whole_forms: Every word of the goal with its forms.
+
+    Returns:
+        ``whole_forms`` without the words that another clause meets ``recipe`` with, keeping
+        any word ``clause`` also says.
+    """
+    from mammoth_cli.commands.schema.find import _adjacent_compound_forms, _ordered_tokens
+
+    own = set(_ordered_tokens(clause))
+    owned: set[str] = set()
+    for other in clauses:
+        if other == clause:
+            continue
+        words = _ordered_tokens(other)
+        forms = _forms(words, _adjacent_compound_forms(words))
+        if _intent_met(recipe, forms, forms):
+            owned.update(words)
+    return [(word, form) for word, form in whole_forms if word not in owned or word in own]
+
+
 def _clause_fits(clause: str, prefer: str | None = None, goal: str = "") -> list[dict[str, Any]]:
     """The recipe a clause of a longer goal clearly asks for, or the recipes tied for it.
 
@@ -187,15 +216,24 @@ def _clause_fits(clause: str, prefer: str | None = None, goal: str = "") -> list
     whole_compounds = _adjacent_compound_forms(whole)
     # Intent reads every word, the small ones too ("by", "per"), as in _rank.
     clause_words, whole_words = _ordered_tokens(clause), _ordered_tokens(goal)
+    clauses = [part.strip() for part in _CLAUSE_SPLIT.split(goal) if part.strip()]
     clause_forms = _forms(clause_words, _adjacent_compound_forms(clause_words))
     whole_forms = _forms(whole_words, _adjacent_compound_forms(whole_words))
     fits: list[tuple[tuple[int, int, int, int], dict[str, Any]]] = []
     for order, recipe in enumerate(load_recipes()):
         # The recipe that fits the whole goal is judged on all of it: "upload a csv" alone
         # does not say "clean", and a "merge" anywhere in the goal rules out a split.
-        if _rejected(recipe, whole, whole_compounds) or not _intent_met(
-            recipe, clause_forms if recipe["id"] != prefer else whole_forms, whole_forms
-        ):
+        if _rejected(recipe, whole, whole_compounds):
+            continue
+        if recipe["id"] == prefer:
+            met = _intent_met(recipe, whole_forms, whole_forms)
+        else:
+            # The rest of the goal may name the recipe's object ("join orders, and
+            # customers"), but not words another clause already uses for this same recipe:
+            # "upload a csv" must not borrow the "export" of "export to csv" (mammothsdk#498).
+            rest = _unowned_forms(recipe, clauses, clause, whole_forms)
+            met = _intent_met(recipe, clause_forms, rest)
+        if not met:
             continue
         vocabulary = _recipe_vocabulary(recipe["id"])
         hits = [t for t in terms if _term_forms(t, compounds.get(t, frozenset())) & vocabulary]

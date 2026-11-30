@@ -56,6 +56,8 @@ from mammoth_cli.services.dashboard_pages import (
     other_source_step,
     page_substitutions,
     refused_asks,
+    refused_warning,
+    resolve_page_ref,
 )
 from mammoth_cli.services.dashboard_review import (
     CANVAS_GET,
@@ -283,6 +285,8 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
                 done_status="discarded",
             )
         else:
+            if invocation.command_id == "dashboard.chat.edit":
+                kwargs = _with_active_page(service, positionals["dashboard_id"], kwargs)
             data = service.call(_symbol(invocation), **kwargs)
         handle = data.model_dump(mode="json") if hasattr(data, "model_dump") else data
         data = _resolve_job(service, invocation, data)
@@ -307,6 +311,37 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
     if invocation.reveal_secrets and invocation.command_id in REVEAL_COMMANDS:
         data = Revealed(normalize(data, redact_secrets=False))
     return data, _meta(invocation, auth.workspace_id)
+
+
+def _with_active_page(service: Any, dashboard_id: Any, kwargs: dict[str, Any]) -> dict[str, Any]:
+    """Name the page in view for a chat edit, from ``page`` or ``params.active_page_id``.
+
+    An edit sees only the page in view, which is page 1 unless the request says
+    otherwise. A page title or id is resolved against the board's canvas.
+
+    Args:
+        service: The session service.
+        dashboard_id: The board.
+        kwargs: The bound SDK arguments; may carry the CLI-only ``page``.
+
+    Returns:
+        ``kwargs`` without ``page``, with ``body.params.active_page_id`` set when a page
+        was named.
+
+    Raises:
+        CliError: When the page matches none (or more than one) of the board's pages.
+    """
+    out = {key: value for key, value in kwargs.items() if key != "page"}
+    body_in = out.get("body")
+    body: dict[str, Any] = body_in if isinstance(body_in, dict) else {}
+    params_in = body.get("params")
+    params: dict[str, Any] = params_in if isinstance(params_in, dict) else {}
+    reference = kwargs.get("page") or params.get("active_page_id")
+    if reference is None:
+        return out
+    canvas_doc = _dump_model(service.call(CANVAS_GET, dashboard_id=dashboard_id))
+    page_id = resolve_page_ref(canvas_doc, reference, dashboard_id)
+    return {**out, "body": {**body, "params": {**params, "active_page_id": page_id}}}
 
 
 def _created_id(data: Any) -> Any:
@@ -497,24 +532,112 @@ def _with_deliverable_check(
     }
 
 
+#: Chat-edit actions that hand the ask to another route: action -> (error code, what to run).
+_HANDED_OFF_ASKS: dict[str, tuple[str, str]] = {
+    "join_tables": (
+        "dashboard_chat_join_refused",
+        'mammoth view transform join BOARD_VIEW_ID --dry-run --input \'{"foreign_view": '
+        'OTHER_VIEW_ID, "join_type": "LEFT", "on": [{"left": "KEY", "right": "KEY"}], '
+        '"select": ["COLUMN"]}\'',
+    ),
+    "swap_data": (
+        "dashboard_chat_swap_data_refused",
+        'mammoth dashboard swap-data DASHBOARD_ID --input \'{"body": {"params": '
+        '{"dataview_id": VIEW_ID}}}\'',
+    ),
+}
+
+
+def _refuse_handed_off_ask(command_id: str, data: dict[str, Any], dashboard_id: Any) -> None:
+    """Raise a stable error when the chat edit declined the ask and named another route.
+
+    The server answers a table-combine or data-source ask with a fixed reply, no change
+    and an ``action``. That is a refusal, not a failed edit: the reply is true and the
+    ask belongs to a CLI command.
+
+    Args:
+        command_id: The command that produced ``data``.
+        data: The chat edit result.
+        dashboard_id: The board the edit named.
+
+    Raises:
+        CliError: ``dashboard_chat_join_refused`` or ``dashboard_chat_swap_data_refused``,
+            with the server's reply and the CLI route that does what was asked.
+    """
+    action = data.get("action")
+    if command_id != "dashboard.chat.edit" or data.get("changed") is not False:
+        return
+    route = _HANDED_OFF_ASKS.get(action) if isinstance(action, str) else None
+    if route is None:
+        return
+    code, command = route
+    target = dashboard_id if dashboard_id is not None else "DASHBOARD_ID"
+    command = command.replace("DASHBOARD_ID", str(target))
+    reply = data.get("message") if isinstance(data.get("message"), str) else ""
+    steps = [f"Find the board's source view: mammoth dashboard canvas get {target}"]
+    if action == "join_tables":
+        steps.append(
+            "Join in the pipeline of the view the board reads; the board's columns refresh "
+            "from it. One dashboard reads one dataview, so the join must happen in that view"
+        )
+    error = CliError(
+        code=code,
+        message=(
+            "The dashboard chat declined this ask on purpose and changed nothing: "
+            + (reply or f"it hands '{action}' to another route")
+        ),
+        exit_status=EXIT_USAGE,
+        hint=f"Run the CLI route instead: {command}",
+        details={
+            "action": action,
+            "action_args": data.get("action_args"),
+            "reply": reply,
+            "changed": False,
+            "next_steps": steps,
+        },
+        recovery_commands=[command],
+    )
+    raise error
+
+
 def _reflect_not_applied(
     command_id: str, data: dict[str, Any], dashboard_id: Any
 ) -> dict[str, Any]:
-    """A chat edit that reports ``changed: false`` was not applied, whatever its message says.
+    """A chat edit that reports ``changed: false`` says why nothing changed.
 
-    The model's own ``message`` ("I added a Total Events card") describes what it meant
-    to do. It is kept as ``model_message`` and the ``message`` says plainly that nothing
-    was applied, with the fallback that works.
+    A refusal that names another route raises first (:func:`_refuse_handed_off_ask`).
+    A turn that asked a question or answered with ``options`` is a reply, not a
+    failure: its message stays and the result says the assistant answered. Any other
+    ``changed: false`` was not applied, whatever its message says: the model's own
+    ``message`` ("I added a Total Events card") describes what it meant to do, so it
+    is kept as ``model_message`` and the ``message`` says plainly that nothing was
+    applied, with the fallback that works. ``bake_ok`` is only the unset default on
+    a turn that changed nothing, so it is never reported as a failed bake.
     """
     if command_id != "dashboard.chat.edit" or data.get("changed") is not False:
         return data
+    _refuse_handed_off_ask(command_id, data, dashboard_id)
     claim = data.get("message")
+    options = data.get("options")
+    if isinstance(options, list) and options and not data.get("could_not_do"):
+        answered = {k: v for k, v in data.items() if k != "bake_ok"}
+        return {
+            **answered,
+            "reply_kind": "question",
+            # The read-back settles it: nothing was asked to change, so nothing failed.
+            "status": "no_change",
+            "note": (
+                "No change: the assistant answered or asked back. Pick one of `options` "
+                "and send it as the next prompt with dashboard chat edit."
+            ),
+        }
     target = dashboard_id if dashboard_id is not None else "DASHBOARD_ID"
+    notes = [n for n in data.get("could_not_do") or [] if isinstance(n, str) and n]
     out = {
         **data,
         "message": (
             "NOT APPLIED: the dashboard was not changed"
-            + (" (the board did not bake)" if data.get("bake_ok") is False else "")
+            + (f" ({'; '.join(notes)})" if notes else "")
             + ". The assistant's reply below describes what it intended, not what happened."
         ),
         "next_steps": [
@@ -567,6 +690,13 @@ def _authoring_problems(
         partial = generate_substitutions(params.get("intent"), canvas_doc, data.get("message"))
     elif command_id == "dashboard.chat.edit":
         partial = generate_substitutions(None, canvas_doc, data.get("message"))
+        if not partial:
+            # The structured twin of the reply's "Couldn't do" paragraph.
+            partial = [
+                refused_warning(note)
+                for note in dict.fromkeys(data.get("could_not_do") or [])
+                if isinstance(note, str) and note
+            ]
         partial += refused_asks(data.get("asks"))
     extra: dict[str, Any] = {}
     if broken:

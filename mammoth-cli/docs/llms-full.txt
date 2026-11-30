@@ -183,6 +183,8 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth automation route order 123 --input '{"automation_ids": [12, 11]}'
 - `mammoth automation route preview` [read/none] -> mammoth.api.automations.AutomationsAPI.preview_routes
   example: mammoth automation route preview 123 --input '{"names": ["sales_2026-10.csv"]}'
+- `mammoth automation run` [benign_mutation/prompt_or_yes] -> mammoth.api.automations.AutomationsAPI.update
+  example: mammoth automation run 123 --yes
 - `mammoth automation run-file add-anyway` [benign_mutation/prompt_or_yes] -> mammoth.api.automations.AutomationsAPI.add_run_file_anyway
   example: mammoth automation run-file add-anyway 123 --yes
 - `mammoth automation runs` [read/none] -> mammoth.api.automations.AutomationsAPI.runs
@@ -1692,6 +1694,8 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth view pipeline items-all 123 456
 - `mammoth view pipeline rerun` [benign_mutation/none] -> mammoth.api.pipeline.PipelineAPI.rerun
   example: mammoth view pipeline rerun 123
+- `mammoth view pipeline run` [benign_mutation/none] -> mammoth.api.pipeline.PipelineAPI.edit_pipeline
+  example: mammoth view pipeline run 123
 - `mammoth view pipeline wait` [read/none] -> mammoth.api.pipeline.PipelineAPI.wait_for_pipeline
   example: mammoth view pipeline wait 123
 - `mammoth view preview` [read/none] -> mammoth.api.dataviews.DataviewsAPI.preview

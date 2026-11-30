@@ -36,6 +36,18 @@ title and page); `compact.omitted` names what was left out and
 the write again to see more; `--full` on a later run returns the complete
 response.
 
+`chat edit` sees only the page in view, page 1 unless told otherwise. To edit a
+card on another page pass `"page"` (an id such as `p2`, or the page title) next
+to `body`: `--input '{"page": "Store vs Usual", "body": {"params": {"prompt": "..."}}}'`.
+
+`chat edit` is not for combining tables: one dashboard reads one dataview, so a
+join runs on that view (`dashboard canvas get ID` shows its `dataview_id`, then
+`view transform join`). An ask for a join, or for another data source, ends with
+error `dashboard_chat_join_refused` / `dashboard_chat_swap_data_refused` (exit 2,
+nothing changed) and the route in `recovery_commands`. A question the assistant
+answers comes back with `reply_kind: "question"` and `options`, exit 0: send one
+option as the next prompt.
+
 `v3 generate` waits for the bake (about 30 s) and returns the baked canvas;
 `chat edit` returns `changed` and a one-line `message`. Quote one number from
 the board before you report it done.
