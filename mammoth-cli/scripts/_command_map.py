@@ -132,6 +132,10 @@ PENDING_SERVER_RELEASE: dict[str, str] = {
     "POST /agents/access/presets/{}/unpublish": "origin/release",
     "GET /agents/access/presets/{}/tables": "origin/release",
     "GET /agents/access/presets/{}/dashboards": "origin/release",
+    # A view shared as a link (the data editor's Share): on release, in no pinned snapshot yet.
+    "GET /dashboards/v3/view-links/{}": "origin/release",
+    "POST /dashboards/v3/view-links/{}": "origin/release",
+    "PUT /dashboards/v3/view-links/{}/settings": "origin/release",
 }
 
 # --- Operations that alias another command (identical behavior) ------------

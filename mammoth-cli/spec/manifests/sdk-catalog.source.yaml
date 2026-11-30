@@ -2175,6 +2175,27 @@ sdk_methods:
   pagination_policy: none
   openapi_operation_ids: []
   notes: URL is a slug, not an arbitrary request URL.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.view_link_create
+  canonical_command: view.share
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.view_link_get
+  canonical_command: view.share.settings.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.view_link_settings_set
+  canonical_command: view.share.settings.set
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
 - sdk_symbol: mammoth.api.dashboards.DashboardsAPI.get_draft_data
   canonical_command: dashboard.data.draft
   alias_of: null

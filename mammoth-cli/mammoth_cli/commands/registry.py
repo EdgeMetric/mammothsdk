@@ -946,6 +946,9 @@ _TARGETS: dict[str, str] = {
     "view.compare": "mammoth_cli.commands.view.lifecycle:view_compare",
     "view.update": "mammoth_cli.commands.view.lifecycle:view_update",
     "view.explore-panel.get": "mammoth_cli.commands.view.lifecycle:view_explore_panel_get",
+    "view.share": "mammoth_cli.commands.view.share:view_share",
+    "view.share.settings.get": "mammoth_cli.commands.view.share:view_share_settings_get",
+    "view.share.settings.set": "mammoth_cli.commands.view.share:view_share_settings_set",
     "view.explore-panel.set": "mammoth_cli.commands.view.lifecycle:view_explore_panel_set",
     "view.explore-panel.edit": "mammoth_cli.commands.view_explore:view_explore_panel_edit",
     "view.explore-panel.add-to-dashboard": (
