@@ -304,7 +304,7 @@ def __dir__() -> list[str]:
     return sorted({*globals(), *_LAZY})
 
 
-__version__ = "0.8.60"
+__version__ = "0.8.61"
 __all__ = [
     # Client
     "MammothClient",
