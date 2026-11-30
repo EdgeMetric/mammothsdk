@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from mammoth_cli.commands import how as how_cmd
+from mammoth_cli.commands.schema.find import find_schemas
 from mammoth_cli.manifest.loader import load_commands
 from mammoth_cli.runtime.invocation import Invocation
 from mammoth_cli.testing import make_runner
@@ -209,3 +210,30 @@ def test_a_plain_upload_matches_no_export_recipe(goal: str) -> None:
 def test_the_export_clause_of_the_issue_goal_still_composes() -> None:
     ids = [recipe["id"] for recipe in _how(_ISSUE_498_GOAL).get("recipes", [])]  # type: ignore[attr-defined]
     assert "export-csv" in ids
+
+
+@pytest.mark.parametrize(
+    ("goal", "command"),
+    [
+        ("run an automation now", "mammoth automation run"),
+        ("run a retention policy now", "mammoth automation run"),
+        ("run the whole pipeline", "mammoth view pipeline run"),
+    ],
+)
+def test_how_names_the_run_now_commands(goal: str, command: str) -> None:
+    """mammothsdk#486 and #410: the run commands are found by plain words."""
+    steps = _how(goal)["steps"]
+    assert steps[0]["command"] == command  # type: ignore[index]
+
+
+@pytest.mark.parametrize(
+    ("query", "command_id"),
+    [
+        ("run automation now", "automation.run"),
+        ("run an existing automation", "automation.run"),
+        ("run a whole pipeline", "view.pipeline.run"),
+    ],
+)
+def test_schema_find_returns_the_run_commands_first(query: str, command_id: str) -> None:
+    matches = find_schemas(query)["matches"]
+    assert matches[0]["command_id"] == command_id

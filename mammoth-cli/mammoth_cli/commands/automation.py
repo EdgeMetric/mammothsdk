@@ -389,6 +389,32 @@ def automation_update(invocation: Invocation) -> HandlerResult:
     return data, _meta(invocation, auth.workspace_id, resolved_project(invocation))
 
 
+def automation_run(invocation: Invocation) -> HandlerResult:
+    """Run one automation now, outside its schedule. Automation id is positional.
+
+    Sends the ``run`` command patch. A retention-policy automation answers with a job,
+    which the shared service waits for; any other answers with the automation. Prompt
+    or ``--yes`` required, because a run does real work (a retention policy may delete
+    rows once approved).
+
+    Args:
+        invocation: The ``automation run AUTOMATION_ID`` call.
+
+    Returns:
+        The finished job or the automation, with the envelope meta.
+    """
+    automation_id = _require_int_positional(invocation, "automation id")
+    enforce_confirmation(
+        invocation,
+        policy=POLICY_PROMPT_OR_YES,
+        action=f"run automation {automation_id} now",
+    )
+    patch = [{"op": "command", "path": "run", "value": {}}]
+    with open_service(invocation) as (service, auth):
+        data = service.call(_symbol(invocation), automation_id=automation_id, patch=patch)
+    return data, _meta(invocation, auth.workspace_id, resolved_project(invocation))
+
+
 def _automation_update_schedule(
     invocation: Invocation, automation_id: int, document: dict[str, Any]
 ) -> HandlerResult:

@@ -7496,6 +7496,7 @@
       "schema_id": "automation.update",
       "sdk_symbol": "mammoth.api.automations.AutomationsAPI.update",
       "bound_commands": [
+        "automation.run",
         "automation.update"
       ],
       "mapping_state": "cli_and_sdk_mapped",
@@ -7735,7 +7736,8 @@
       "schema_id": "view.pipeline.edit",
       "sdk_symbol": "mammoth.api.pipeline.PipelineAPI.edit_pipeline",
       "bound_commands": [
-        "view.pipeline.edit"
+        "view.pipeline.edit",
+        "view.pipeline.run"
       ],
       "mapping_state": "cli_and_sdk_mapped",
       "mapping_gap_reason": null,

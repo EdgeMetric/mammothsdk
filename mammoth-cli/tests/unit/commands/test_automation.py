@@ -140,6 +140,28 @@ def test_delete_blocked_without_confirmation(fake_service: FakeMammothService) -
     assert fake_service.call_log == []
 
 
+# --- automation run ---------------------------------------------------------
+
+
+def test_run_blocked_without_confirmation(fake_service: FakeMammothService) -> None:
+    with pytest.raises(CliError) as excinfo:
+        automation_cmd.automation_run(_inv("automation.run", extra_args=["7"], output="json"))
+    assert excinfo.value.code == "confirmation_required"
+    assert fake_service.call_log == []
+
+
+def test_run_sends_the_run_command_patch(fake_service: FakeMammothService) -> None:
+    """mammothsdk#486: run-now is the ``command`` / ``run`` patch of an automation update."""
+    fake_service.responses[_UPDATE] = {"job_id": 11}
+    data, _meta = automation_cmd.automation_run(
+        _inv("automation.run", extra_args=["7"], yes=True, output="json")
+    )
+    assert fake_service.call_log == [
+        (_UPDATE, {"automation_id": 7, "patch": [{"op": "command", "path": "run", "value": {}}]})
+    ]
+    assert data == {"job_id": 11}
+
+
 # --- automation create -----------------------------------------------------
 
 

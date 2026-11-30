@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.2.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 917.
+Total commands: 919.
 
 ## activity
 
@@ -762,6 +762,17 @@ Total commands: 917.
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.automations.AutomationsAPI.preview_routes`
 - Agent example: `mammoth automation route preview 123 --input '{"names": ["sales_2026-10.csv"]}'`
+
+### `mammoth automation run`
+
+**Arguments**
+
+- `AUTOMATION_ID` (int, required) — ID of the automation.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.automations.AutomationsAPI.update`
+- Agent example: `mammoth automation run 123 --yes`
 
 ### `mammoth automation run-file add-anyway`
 
@@ -7780,6 +7791,17 @@ Total commands: 917.
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.pipeline.PipelineAPI.rerun`
 - Agent example: `mammoth view pipeline rerun 123`
+
+### `mammoth view pipeline run`
+
+**Arguments**
+
+- `DATAVIEW_ID` (int, required) — ID of the dataview.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.pipeline.PipelineAPI.edit_pipeline`
+- Agent example: `mammoth view pipeline run 123`
 
 ### `mammoth view pipeline wait`
 

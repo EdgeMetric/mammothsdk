@@ -33,14 +33,14 @@ Generated from the reviewed manifests. Do not edit by hand.
 
 ## Command surface
 
-- Canonical + convenience commands: `917`
+- Canonical + convenience commands: `919`
 
 ### Mutation classes
 
 | Mutation class | Count |
 |---|---:|
 | read | 384 |
-| benign_mutation | 251 |
+| benign_mutation | 253 |
 | reversible_pipeline | 41 |
 | destructive | 72 |
 | high_impact | 126 |
@@ -51,7 +51,7 @@ Generated from the reviewed manifests. Do not edit by hand.
 | Evidence class | Count |
 |---|---:|
 | contract_only_high_impact | 224 |
-| contract_only_no_disposable_fixture | 151 |
+| contract_only_no_disposable_fixture | 153 |
 | live_disposable_project | 228 |
 | live_read_only | 314 |
 
