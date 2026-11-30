@@ -49,8 +49,13 @@ ERR_TASK_RETENTION_SUSPEND = (
     "A condition_based retention rule must delete the rows it matches, not suspend them."
 )
 ERR_TASK_APPEND_SOURCE_REQUIRED = (
-    "task_type='append_data' requires either `details.source_folder_resource_id` "
-    "or `details.source_dataset_id`."
+    "task_type='append_data' requires one of `details.source_folder_resource_id`, "
+    "`details.source_dataset_id` or `details.source_top_level: true` (a watch on the "
+    "project's top level)."
+)
+ERR_TASK_APPEND_SOURCE_TOP_LEVEL_ALONE = (
+    "task_type='append_data' with `details.source_top_level: true` takes no "
+    "`details.source_folder_resource_id` or `details.source_dataset_id`."
 )
 ERR_TASK_CLOUD_FILES_FIELDS = (
     "task_type='pull_cloud_files' requires `details.connector_key`, "
@@ -143,7 +148,10 @@ def _validate_task(task: AutomationTaskSpec) -> None:
         # destination it will work out for itself.
         if not d or d.destination_dataset_ids is None:
             raise MammothValidationError(ERR_TASK_DEST_DATASETS_REQUIRED)
-        if not d.source_folder_resource_id and not d.source_dataset_id:
+        if d.source_top_level:
+            if d.source_folder_resource_id or d.source_dataset_id:
+                raise MammothValidationError(ERR_TASK_APPEND_SOURCE_TOP_LEVEL_ALONE)
+        elif not d.source_folder_resource_id and not d.source_dataset_id:
             raise MammothValidationError(ERR_TASK_APPEND_SOURCE_REQUIRED)
     elif tt is AutomationTaskType.PULL_CLOUD_FILES:
         if (

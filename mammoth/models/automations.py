@@ -281,6 +281,9 @@ class TaskDetailsSpec(MammothModel):
     destination_dataset_ids: list[int] | None = None
     source_folder_resource_id: int | None = None
     source_dataset_id: int | None = None
+    # True watches files uploaded at the project's top level, outside any folder; it
+    # replaces source_folder_resource_id and source_dataset_id (the route refuses both).
+    source_top_level: bool | None = None
     include_nested_folders: bool | None = None
 
     # pull_cloud_files

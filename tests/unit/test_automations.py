@@ -76,6 +76,11 @@ class TestCreate:
                 {"destination_dataset_ids": [1], "source_dataset_id": 2},
             ),
             (
+                # mammothsdk#478: a watch on the project's top level, no folder or dataset.
+                AutomationTaskType.APPEND_DATA,
+                {"destination_dataset_ids": [1, 2], "source_top_level": True},
+            ),
+            (
                 AutomationTaskType.SEND_AN_ALERT,
                 {"alert_type": "email", "recipients": ["a@b.com"], "subject": "hi"},
             ),

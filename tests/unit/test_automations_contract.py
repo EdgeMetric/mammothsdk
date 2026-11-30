@@ -96,6 +96,32 @@ async def test_appending_into_no_dataset_yet_reaches_the_route() -> None:
     assert body["tasks"][0]["details"]["destination_dataset_ids"] == []
 
 
+async def test_a_top_level_watch_needs_no_folder_or_dataset() -> None:
+    body = await _create(
+        AutomationTaskSpec(
+            task_type=AutomationTaskType.APPEND_DATA,
+            details=TaskDetailsSpec(destination_dataset_ids=[1, 2], source_top_level=True),
+        )
+    )
+
+    assert body["tasks"][0]["details"]["source_top_level"] is True
+
+
+async def test_a_top_level_watch_refuses_a_second_source() -> None:
+    api, client = _api()
+    task = AutomationTaskSpec(
+        task_type=AutomationTaskType.APPEND_DATA,
+        details=TaskDetailsSpec(
+            destination_dataset_ids=[1], source_top_level=True, source_dataset_id=4
+        ),
+    )
+
+    with pytest.raises(MammothValidationError, match="source_top_level"):
+        await api.create("x", "", [task])
+
+    client._request_json.assert_not_called()
+
+
 async def test_a_cloud_folder_may_be_named_by_more_than_a_path() -> None:
     # A connector that identifies a folder by id and path sends both.
     body = await _create(
