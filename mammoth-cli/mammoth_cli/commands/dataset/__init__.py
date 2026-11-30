@@ -463,7 +463,7 @@ def column_rows(record: Any) -> list[dict[str, Any]] | None:
 
 
 def dataset_columns(invocation: Invocation) -> HandlerResult:
-    """List a dataset's columns as ``{name, internal_name, type}``, the keys ``view data`` uses."""
+    """List a dataset's columns as name, internal_name and type rows, as ``view data`` keys."""
     project_id = require_project(invocation)
     dataset_id = _require_int_positional(invocation, "dataset id")
     with open_service(invocation) as (service, auth):

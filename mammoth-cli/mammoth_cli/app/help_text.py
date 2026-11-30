@@ -248,6 +248,8 @@ _SUBGROUP_DESCRIPTIONS = {
     "view export": "Export a view to a file, database or service.",
     "view exportable-config": "Read and apply a view's exportable config.",
     "view pipeline": "Read, edit, rerun and wait on a view's pipeline.",
+    "view share": "Create or read a view's public link and its settings.",
+    "view share settings": "Read or change what a view's public link shows.",
     "view task": "Add, list, update and delete pipeline tasks.",
     "view transform": "Add transformations to a view.",
     "view variants": "Create view variants.",

@@ -797,8 +797,12 @@ def dry_run_output_schema(record: dict[str, Any]) -> dict[str, Any] | None:
     Returns:
         The report's schema with its ``$defs``, or None for a read or a local command.
     """
-    # A write that names no API operation sends nothing, so its dry run is the real run.
-    if record.get("mutation_class") == "read" or not record.get("operation_ids"):
+    # A write that calls no SDK method sends nothing, so its dry run is the real run. A write
+    # whose route is not in the pinned spec names no operation yet still stops at its SDK call.
+    calls_sdk = bool(record.get("operation_ids")) or str(record.get("sdk_symbol", "")).startswith(
+        "mammoth.api."
+    )
+    if record.get("mutation_class") == "read" or not calls_sdk:
         return None
     return self_contained_schema({"$ref": f"#/$defs/{DRY_RUN_REPORT}"})
 

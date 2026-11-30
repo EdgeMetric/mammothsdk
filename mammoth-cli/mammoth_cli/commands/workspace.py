@@ -329,8 +329,14 @@ def workspace_email_settings_kind_set(invocation: Invocation) -> HandlerResult:
     """
     kind = _require_string_positional(invocation, "email kind")
     document = invocation.load_input()
+    if not document or not {"enabled", "audience", "frequency"} & document.keys():
+        raise CliError(
+            code=CODE_MISSING_FIELD,
+            message="This command needs at least one of 'enabled', 'audience' or 'frequency'.",
+            exit_status=EXIT_USAGE,
+            hint="Pass it via --input, for example: --input '{\"enabled\": false}'.",
+        )
     kwargs: dict[str, Any] = {"kind": kind}
-    assert document is not None
     _forward_optional(document, kwargs, ("enabled", "audience", "frequency", "for_workspace"))
     for_workspace = kwargs.get("for_workspace") is True
     with open_service(invocation) as (service, auth):
