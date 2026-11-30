@@ -289,10 +289,6 @@ commands:
     type: object
     required: [is_admin, kinds, setups]
   confirmation: prompt_or_yes
-  undo:
-    strategy: manual
-    command: workspace.email-settings.kind.set
-    note: Run it again with the earlier value of enabled, audience and frequency (read them first).
   readback:
     command: workspace.email-settings.get
     ids: {}
@@ -309,10 +305,6 @@ commands:
     type: object
     required: [is_admin, kinds, setups]
   confirmation: prompt_or_yes
-  undo:
-    strategy: manual
-    command: workspace.email-settings.setup.set
-    note: Run it again with the opposite value of enabled.
   readback:
     command: workspace.email-settings.get
     ids: {}
