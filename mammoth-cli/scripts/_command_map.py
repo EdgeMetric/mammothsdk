@@ -121,6 +121,10 @@ PENDING_SERVER_RELEASE: dict[str, str] = {
     "POST /workspaces/{}/projects/{}/workflows/{}/start": "origin/release",
     "GET /workspaces/{}/projects/{}/workflows/{}/runs/{}": "origin/release",
     "GET /workspaces/{}/projects/{}/workflows/{}/runs/{}/result": "origin/release",
+    # Settings > Emails (mvc-service apiv2/email_settings): on release, in no pinned snapshot yet.
+    "GET /workspaces/{}/email-settings": "origin/release",
+    "PATCH /workspaces/{}/email-settings/kinds/{}": "origin/release",
+    "PATCH /workspaces/{}/email-settings/setups/{}/{}": "origin/release",
 }
 
 # --- Operations that alias another command (identical behavior) ------------

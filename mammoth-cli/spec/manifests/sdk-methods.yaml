@@ -1,5 +1,5 @@
 manifest_schema_version: 1
-method_count: 957
+method_count: 960
 generator_version: '1'
 methods:
 - sdk_symbol: mammoth._mixins._advanced_ops.AdvancedOpsMixin.add_sql
@@ -11475,6 +11475,45 @@ methods:
   mutation_class: null
   wait_policy: null
   pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_settings_get
+  implementation_origin: mammoth.api.workspaces.WorkspacesAPI.email_settings_get
+  signature: 'email_settings_get(self, show: ''str | None'' = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: workspace.email-settings.get
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set
+  implementation_origin: mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set
+  signature: 'email_settings_kind_set(self, kind: ''str'', enabled: ''bool | None'' = None, audience:
+    ''str | None'' = None, frequency: ''str | None'' = None, for_workspace: ''bool'' = False) -> ''dict[str,
+    Any]'''
+  openapi_operation_ids: []
+  canonical_command: workspace.email-settings.kind.set
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_settings_setup_set
+  implementation_origin: mammoth.api.workspaces.WorkspacesAPI.email_settings_setup_set
+  signature: 'email_settings_setup_set(self, source: ''str'', key: ''str'', enabled: ''bool'') -> ''dict[str,
+    Any]'''
+  openapi_operation_ids: []
+  canonical_command: workspace.email-settings.setup.set
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
   secret_fields: []
   reviewed_by: primary
 - sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.home_summary

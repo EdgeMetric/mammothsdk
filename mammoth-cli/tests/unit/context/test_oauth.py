@@ -14,8 +14,8 @@ from pathlib import Path
 
 import httpx
 import pytest
-
 from mammoth import oauth as oauth_sdk
+
 from mammoth_cli.context import credentials, oauth
 from mammoth_cli.context.credentials import OAuthSession
 from mammoth_cli.errors.envelope import CliError

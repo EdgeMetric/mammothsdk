@@ -276,6 +276,54 @@ commands:
     command: workspace.home
     ids: {}
     kind: object
+- command_id: workspace.email-settings.get
+  output_schema:
+    type: object
+    required: [is_admin, kinds, setups]
+  known_restrictions: 'Shows each kind of Mammoth email (kinds) and each email someone set up (setups,
+    with source and key for setup set). Input {"show": "everyone"} lists every set-up email in the
+    workspace and needs a workspace admin.'
+  agent_example: mammoth workspace email-settings get
+- command_id: workspace.email-settings.kind.set
+  output_schema:
+    type: object
+    required: [is_admin, kinds, setups]
+  confirmation: prompt_or_yes
+  undo:
+    strategy: manual
+    command: workspace.email-settings.kind.set
+    note: Run it again with the earlier value of enabled, audience and frequency (read them first).
+  readback:
+    command: workspace.email-settings.get
+    ids: {}
+    kind: object
+  live_test: null
+  live_exemption_reason: Changes who is emailed for real; contract and unit tests cover it.
+  known_restrictions: 'Input: {enabled?, audience? (creator|editors|everyone), frequency? (every|daily),
+    for_workspace?}. audience and frequency only apply to pipeline_failed and export_failed and need
+    a workspace admin. for_workspace: true changes the default for everyone, needs an admin and always
+    needs --yes. Required kinds (billing, deletion_warning) cannot be switched off. Kind keys are in
+    workspace email-settings get.'
+  agent_example: 'mammoth workspace email-settings kind set pipeline_failed --input ''{"enabled": false}'' --yes'
+- command_id: workspace.email-settings.setup.set
+  output_schema:
+    type: object
+    required: [is_admin, kinds, setups]
+  confirmation: prompt_or_yes
+  undo:
+    strategy: manual
+    command: workspace.email-settings.setup.set
+    note: Run it again with the opposite value of enabled.
+  readback:
+    command: workspace.email-settings.get
+    ids: {}
+    kind: object
+  live_test: null
+  live_exemption_reason: Changes who is emailed for real; contract and unit tests cover it.
+  known_restrictions: 'Input: {enabled: true|false}. SOURCE (digest, alert, email_update, automation,
+    retention) and KEY come from workspace email-settings get. Only the email''s owner or a workspace
+    admin can switch it.'
+  agent_example: 'mammoth workspace email-settings setup set digest 12 --input ''{"enabled": false}'' --yes'
 - command_id: workspace.export-hosts.get
   output_schema: openapi
 - command_id: workspace.export-hosts.set

@@ -261,6 +261,9 @@ _SUBGROUP_DESCRIPTIONS = {
     "workflow template": (
         "Browse the workflow template catalog, match it to your tables, preview and build it."
     ),
+    "workspace email-settings": "Read and switch the automatic emails Mammoth sends.",
+    "workspace email-settings kind": "Switch one of Mammoth's own emails.",
+    "workspace email-settings setup": "Switch an email someone set up, such as a digest.",
     "workspace export-hosts": "Read and set the hosts exports may send data to.",
     "workspace invite": "List, resend, revoke and delete workspace invites.",
     "workspace oauth-client": "Register, list, delete and revoke OAuth client grants.",

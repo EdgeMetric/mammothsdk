@@ -6928,6 +6928,30 @@ sdk_methods:
   openapi_operation_ids:
   - GetWorkflowRunResult
   notes: "The run's status, its report lines and the tables it ends in, each with app_url and data_path."
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_settings_get
+  canonical_command: workspace.email-settings.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Every automatic email you get or set up (kinds and set-up emails); show=everyone lists the whole workspace for admins."
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set
+  canonical_command: workspace.email-settings.kind.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Switches one of Mammoth's own emails for you, or with for_workspace for the workspace default (admins)."
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_settings_setup_set
+  canonical_command: workspace.email-settings.setup.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Switches a set-up email (digest, alert, email update, automation, retention) on or off; its owner or an admin."
 notes_on_dispositions:
 - 'DatasetsAPI.bulk_delete: "the SDK sends collection DELETE without target IDs. The command is forbidden
   until OpenAPI proves exact targets and a typed SDK request carries them" (BLOCKED[B08], and doc 09 states

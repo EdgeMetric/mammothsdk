@@ -36536,6 +36536,139 @@ commands:
   undo_test: null
   known_restrictions: Exact immutable workspace-ID confirmation, not --yes alone.
   reviewed_by: primary
+- command_id: workspace.email-settings.get
+  command_path: workspace email-settings get
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals: []
+  options: []
+  sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_settings_get
+  sdk_conversion: Call mammoth.api.workspaces.WorkspacesAPI.email_settings_get with validated request
+    fields.
+  request_model: WorkspaceEmailSettingsGetRequest
+  result_model: WorkspaceEmailSettingsGetResult
+  mutation_class: read
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-WORKSPACE-EMAIL-SETTINGS-GET
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth workspace email-settings get --help
+  agent_example: mammoth workspace email-settings get
+  unit_tests:
+  - UT-WORKSPACE-EMAIL-SETTINGS-GET
+  contract_tests:
+  - CT-WORKSPACE-EMAIL-SETTINGS-GET-HUMAN
+  - CT-WORKSPACE-EMAIL-SETTINGS-GET-JSON
+  - CT-WORKSPACE-EMAIL-SETTINGS-GET-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Every automatic email you get or set up (kinds and set-up emails); show=everyone
+    lists the whole workspace for admins.
+  reviewed_by: primary
+- command_id: workspace.email-settings.kind.set
+  command_path: workspace email-settings kind set
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: kind
+    type: str
+    required: true
+    metavar: KIND
+    falls_back_to_field: null
+    help: Key of the email kind, as workspace email-settings get lists it.
+  options: []
+  sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set
+  sdk_conversion: Call mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set with validated request
+    fields.
+  request_model: WorkspaceEmailSettingsKindSetRequest
+  result_model: WorkspaceEmailSettingsKindSetResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the workspace email settings kind; the earlier value is not kept, so it cannot
+      be restored.
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: Account or workspace mutation without a disposable fixture.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth workspace email-settings kind set KIND --help
+  agent_example: mammoth workspace email-settings kind set pipeline_failed
+  unit_tests:
+  - UT-WORKSPACE-EMAIL-SETTINGS-KIND-SET
+  contract_tests:
+  - CT-WORKSPACE-EMAIL-SETTINGS-KIND-SET-HUMAN
+  - CT-WORKSPACE-EMAIL-SETTINGS-KIND-SET-JSON
+  - CT-WORKSPACE-EMAIL-SETTINGS-KIND-SET-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Switches one of Mammoth's own emails for you, or with for_workspace for the workspace
+    default (admins).
+  reviewed_by: primary
+- command_id: workspace.email-settings.setup.set
+  command_path: workspace email-settings setup set
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: source
+    type: str
+    required: true
+    metavar: SOURCE
+    falls_back_to_field: null
+    help: 'Where it was set up: digest, alert, email_update, automation or retention.'
+  - name: key
+    type: str
+    required: true
+    metavar: KEY
+    falls_back_to_field: null
+    help: Key of the set-up email, as workspace email-settings get lists it.
+  options: []
+  sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_settings_setup_set
+  sdk_conversion: Call mammoth.api.workspaces.WorkspacesAPI.email_settings_setup_set with validated request
+    fields.
+  request_model: WorkspaceEmailSettingsSetupSetRequest
+  result_model: WorkspaceEmailSettingsSetupSetResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the workspace email settings setup; the earlier value is not kept, so it cannot
+      be restored.
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: Account or workspace mutation without a disposable fixture.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth workspace email-settings setup set SOURCE KEY --help
+  agent_example: 'mammoth workspace email-settings setup set digest 12 --input ''{"enabled": true}'''
+  unit_tests:
+  - UT-WORKSPACE-EMAIL-SETTINGS-SETUP-SET
+  contract_tests:
+  - CT-WORKSPACE-EMAIL-SETTINGS-SETUP-SET-HUMAN
+  - CT-WORKSPACE-EMAIL-SETTINGS-SETUP-SET-JSON
+  - CT-WORKSPACE-EMAIL-SETTINGS-SETUP-SET-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Switches a set-up email (digest, alert, email update, automation, retention) on
+    or off; its owner or an admin.
+  reviewed_by: primary
 - command_id: workspace.export-hosts.get
   command_path: workspace export-hosts get
   disposition: command

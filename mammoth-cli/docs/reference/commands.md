@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.2.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 917.
+Total commands: 920.
 
 ## activity
 
@@ -9236,6 +9236,36 @@ Total commands: 917.
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.workspace.WorkspaceAPI.delete`
 - Agent example: `mammoth workspace delete 123 --yes --confirm 123`
+
+### `mammoth workspace email-settings get`
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_settings_get`
+- Agent example: `mammoth workspace email-settings get`
+
+### `mammoth workspace email-settings kind set`
+
+**Arguments**
+
+- `KIND` (str, required) — Key of the email kind, as workspace email-settings get lists it.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set`
+- Agent example: `mammoth workspace email-settings kind set pipeline_failed --input '{"enabled": false}' --yes`
+
+### `mammoth workspace email-settings setup set`
+
+**Arguments**
+
+- `SOURCE` (str, required) — Where it was set up: digest, alert, email_update, automation or retention.
+- `KEY` (str, required) — Key of the set-up email, as workspace email-settings get lists it.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_settings_setup_set`
+- Agent example: `mammoth workspace email-settings setup set digest 12 --input '{"enabled": false}' --yes`
 
 ### `mammoth workspace export-hosts get`
 

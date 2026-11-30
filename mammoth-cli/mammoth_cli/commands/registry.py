@@ -1025,6 +1025,13 @@ _TARGETS: dict[str, str] = {
     "view.summary": "mammoth_cli.commands.view.export:view_summary",
     "workspace.export-hosts.get": "mammoth_cli.commands.workspace:workspace_export_hosts_get",
     "workspace.export-hosts.set": "mammoth_cli.commands.workspace:workspace_export_hosts_set",
+    "workspace.email-settings.get": "mammoth_cli.commands.workspace:workspace_email_settings_get",
+    "workspace.email-settings.kind.set": (
+        "mammoth_cli.commands.workspace:workspace_email_settings_kind_set"
+    ),
+    "workspace.email-settings.setup.set": (
+        "mammoth_cli.commands.workspace:workspace_email_settings_setup_set"
+    ),
     "workflow.duplicate": "mammoth_cli.commands.workflow:workflow_duplicate",
     "workflow.save-undo": "mammoth_cli.commands.workflow:workflow_save_undo",
     "workflow.save-cancel-step": "mammoth_cli.commands.workflow:workflow_save_cancel_step",

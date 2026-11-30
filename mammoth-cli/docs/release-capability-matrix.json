@@ -46,6 +46,42 @@
     },
     {
       "method": "GET",
+      "path": "/workspaces/{}/email-settings",
+      "state": "pending_server_release",
+      "pending_in": "origin/release",
+      "sdk_symbols": [
+        "mammoth.api.workspaces.WorkspacesAPI.email_settings_get"
+      ],
+      "commands": [
+        "workspace.email-settings.get"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/workspaces/{}/email-settings/kinds/{}",
+      "state": "pending_server_release",
+      "pending_in": "origin/release",
+      "sdk_symbols": [
+        "mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set"
+      ],
+      "commands": [
+        "workspace.email-settings.kind.set"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/workspaces/{}/email-settings/setups/{}/{}",
+      "state": "pending_server_release",
+      "pending_in": "origin/release",
+      "sdk_symbols": [
+        "mammoth.api.workspaces.WorkspacesAPI.email_settings_setup_set"
+      ],
+      "commands": [
+        "workspace.email-settings.setup.set"
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/workspaces/{}/projects/{}/annotations/access",
       "state": "removed_on_server",
       "pending_in": null,

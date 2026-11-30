@@ -566,6 +566,18 @@ COMMAND_DISCOVERY_PURPOSES = {
         "summary of what a dataview has had done to it and where it goes: pipeline steps "
         "actions exports dashboards dependencies downstream, row and column counts"
     ),
+    "workspace.email-settings.get": (
+        "which emails does Mammoth send me, workspace email notifications settings, "
+        "failure emails digests alerts email updates who gets them"
+    ),
+    "workspace.email-settings.kind.set": (
+        "turn a Mammoth email on or off, stop pipeline failed or export failed emails, "
+        "change who gets failure emails and how often, workspace default"
+    ),
+    "workspace.email-settings.setup.set": (
+        "turn a set-up email on or off, pause or resume a digest, alert, email update or "
+        "automation email"
+    ),
     "workspace.export-hosts.get": "hosts exports may send data to allowed export hosts policy",
     "workspace.export-hosts.set": "restrict or allow the hosts exports may send data to",
     "dashboard.email-updates.list": "email updates on dashboards I subscribe to in the workspace",

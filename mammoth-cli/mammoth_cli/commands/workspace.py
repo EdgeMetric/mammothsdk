@@ -20,9 +20,9 @@ from mammoth_cli.commands.dashboard.generated import generated_dashboard
 from mammoth_cli.commands.registry import HandlerResult
 from mammoth_cli.errors.envelope import (
     CODE_INVALID_ARGUMENT,
-    CODE_OUTCOME_UNKNOWN,
     CODE_MISSING_ARGUMENT,
     CODE_MISSING_FIELD,
+    CODE_OUTCOME_UNKNOWN,
     CODE_SDK_SYMBOL_UNRESOLVED,
     EXIT_USAGE,
     CliError,
@@ -302,6 +302,75 @@ def workspace_export_hosts_set(invocation: Invocation) -> HandlerResult:
             action=f"set the export host policy of workspace {auth.workspace_id}",
         )
         data = service.call(_symbol(invocation), **kwargs)
+    return data, _meta(invocation, auth.workspace_id)
+
+
+def workspace_email_settings_get(invocation: Invocation) -> HandlerResult:
+    """Read the automatic emails you get or set up. ``show: everyone`` (admins) lists all.
+
+    The answer lists each kind of Mammoth email (``kinds``: whether you and the workspace
+    get it) and each email someone set up (``setups``: digests, alerts, email updates,
+    automation and retention emails, with their recipients).
+    """
+    document = invocation.load_input() or {}
+    kwargs: dict[str, Any] = {}
+    _forward_optional(document, kwargs, ("show",))
+    with open_service(invocation) as (service, auth):
+        data = service.call(_symbol(invocation), **kwargs)
+    return data, _meta(invocation, auth.workspace_id)
+
+
+def workspace_email_settings_kind_set(invocation: Invocation) -> HandlerResult:
+    """Switch one of Mammoth's emails (kind is the positional) for you or the workspace.
+
+    ``enabled``, ``audience`` and ``frequency`` come from ``--input``. Your own switch asks
+    first (or takes ``--yes``); ``for_workspace: true`` changes the default for everyone,
+    needs a workspace admin and always needs ``--yes``.
+    """
+    kind = _require_string_positional(invocation, "email kind")
+    document = invocation.load_input()
+    kwargs: dict[str, Any] = {"kind": kind}
+    assert document is not None
+    _forward_optional(document, kwargs, ("enabled", "audience", "frequency", "for_workspace"))
+    for_workspace = kwargs.get("for_workspace") is True
+    with open_service(invocation) as (service, auth):
+        enforce_confirmation(
+            invocation,
+            policy=POLICY_YES_ALWAYS if for_workspace else POLICY_PROMPT_OR_YES,
+            action=(
+                f"change the workspace default of the '{kind}' email for everyone"
+                if for_workspace
+                else f"change your '{kind}' email setting"
+            ),
+        )
+        data = service.call(_symbol(invocation), **kwargs)
+    return data, _meta(invocation, auth.workspace_id)
+
+
+def workspace_email_settings_setup_set(invocation: Invocation) -> HandlerResult:
+    """Switch an email someone set up on or off: ``SOURCE KEY`` are the positionals.
+
+    ``enabled`` (true or false) comes from ``--input``. Only the email's owner or a
+    workspace admin can do it. Asks first, or takes ``--yes``.
+    """
+    if len(invocation.extra_args) < 2:
+        raise CliError(
+            code=CODE_MISSING_ARGUMENT,
+            message="This command requires a source and a key argument.",
+            exit_status=EXIT_USAGE,
+            hint="Pass them as in `mammoth workspace email-settings setup set digest 12`; "
+            "`mammoth workspace email-settings get` lists each email's source and key.",
+        )
+    source, key = invocation.extra_args[0], invocation.extra_args[1]
+    document = invocation.load_input()
+    enabled = _require_field(document, "enabled")
+    with open_service(invocation) as (service, auth):
+        enforce_confirmation(
+            invocation,
+            policy=POLICY_PROMPT_OR_YES,
+            action=f"switch the {source} email {key} {'on' if enabled else 'off'}",
+        )
+        data = service.call(_symbol(invocation), source=source, key=key, enabled=enabled)
     return data, _meta(invocation, auth.workspace_id)
 
 
