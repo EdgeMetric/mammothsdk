@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from mammoth.exceptions import MammothValidationError
 from mammoth.models.automations import (
@@ -83,7 +83,16 @@ ERR_PATCH_STATUS_VALUE = (
 )
 ERR_PATCH_DETAILS_EMPTY = (
     "op='replace', path='details' value must include at least one of: "
-    "name, description, tasks, conditions."
+    "name, description, tasks, conditions. Any other key (such as ds_details) is ignored, "
+    "so the value as sent changes nothing; put a data-refresh task's datasets inside "
+    "tasks[].details.ds_details, or use add_datasets / remove_datasets."
+)
+ERR_PATCH_DETAILS_INVALID = (
+    "op='replace', path='details' value is not a valid details object ({0}). Send an "
+    "object with name, description, tasks or conditions, and a data-refresh task as "
+    "{{\"task_type\": \"run_data_retrieval\", \"details\": {{\"ds_details\": "
+    "[{{\"ds_id\": N}}]}}}}. To add or remove datasets on a data-refresh automation, "
+    "use add_datasets / remove_datasets instead."
 )
 # The backend's wire vocabulary for `path=status` is "suspend"/"restore"
 # (apiv2/apiv2/automations/schema.py AutomationStatusValueEnum, enforced by
@@ -278,6 +287,28 @@ _COMMAND_PATHS = {
 }
 
 
+def _details_refusal(value: Any) -> str:
+    """Say why a ``details`` patch value is not a details object, naming the field.
+
+    Args:
+        value: The patch value that did not become a :class:`PatchAutomationDetails`.
+
+    Returns:
+        The refusal text: the first field that failed validation, or the fields the
+        object must carry when none did.
+    """
+    if not isinstance(value, dict):
+        return ERR_PATCH_DETAILS_INVALID.format(f"got {type(value).__name__}, not an object")
+    try:
+        PatchAutomationDetails.model_validate(value)
+    except ValidationError as error:
+        first = error.errors()[0]
+        where = ".".join(str(part) for part in first["loc"])
+        return ERR_PATCH_DETAILS_INVALID.format(f"{where}: {first['msg']}")
+    unknown = ", ".join(sorted(value)) or "no fields"
+    return f"{ERR_PATCH_DETAILS_EMPTY} Got: {unknown}."
+
+
 def _validate_automation_patch_item(item: AutomationPatchItem) -> None:
     if item.op is AutomationPatchOp.COMMAND and item.path not in _COMMAND_PATHS:
         raise MammothValidationError(ERR_PATCH_COMMAND_PATH)
@@ -289,7 +320,7 @@ def _validate_automation_patch_item(item: AutomationPatchItem) -> None:
         raise MammothValidationError(ERR_PATCH_STATUS_VALUE.format(item.value))
     if item.op is AutomationPatchOp.REPLACE and item.path is AutomationPatchPath.DETAILS:
         if not isinstance(item.value, PatchAutomationDetails):
-            raise MammothValidationError(ERR_PATCH_DETAILS_EMPTY)
+            raise MammothValidationError(_details_refusal(item.value))
         v = item.value
         if not any([v.name, v.description, v.tasks, v.conditions]):
             raise MammothValidationError(ERR_PATCH_DETAILS_EMPTY)
