@@ -47,6 +47,48 @@
         "POST /workspaces/{}/projects/{}/connector-drafts/link-preview"
       ]
     },
+    "room.create": {
+      "server_status": "pending",
+      "routes": [
+        "POST /agents/access/presets"
+      ]
+    },
+    "room.delete": {
+      "server_status": "pending",
+      "routes": [
+        "DELETE /agents/access/presets/{}"
+      ]
+    },
+    "room.get": {
+      "server_status": "pending",
+      "routes": [
+        "GET /agents/access/presets/{}"
+      ]
+    },
+    "room.list": {
+      "server_status": "pending",
+      "routes": [
+        "GET /agents/access/presets"
+      ]
+    },
+    "room.suggested-blocks": {
+      "server_status": "pending",
+      "routes": [
+        "POST /agents/access/presets/suggested-blocks"
+      ]
+    },
+    "room.try-block": {
+      "server_status": "pending",
+      "routes": [
+        "POST /agents/access/presets/try-block"
+      ]
+    },
+    "room.update": {
+      "server_status": "pending",
+      "routes": [
+        "PUT /agents/access/presets/{}"
+      ]
+    },
     "webhook.deliveries": {
       "server_status": "pending",
       "routes": [
