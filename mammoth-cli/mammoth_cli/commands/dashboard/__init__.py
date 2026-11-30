@@ -396,7 +396,14 @@ def dashboard_update(invocation: Invocation) -> HandlerResult:
     dashboard_id = _require_int_positional(invocation, "dashboard id")
     document = _bound_document(invocation)
     style = pop_style_choice(document)
-    patch = document.get("patch") if style else _require_field(document, "patch")
+    patch = document.get("patch")
+    if patch is None and not style:
+        raise CliError(
+            code=CODE_MISSING_FIELD,
+            message="Nothing to change was given: pass 'patch', style_id or mode.",
+            exit_status=EXIT_USAGE,
+            hint='Pass one via --input, for example: --input \'{"style_id": "stone"}\'.',
+        )
     with open_service(invocation) as (service, auth):
         data: Any = {"dashboard_id": dashboard_id}
         if patch is not None:

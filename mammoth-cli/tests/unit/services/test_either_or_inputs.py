@@ -26,6 +26,8 @@ from mammoth_cli.services.command_contract import resolve_command_contract
         ("view.export.update", "patches", "save_as_mode"),
         ("dashboard.figure.add", "figure", "intent"),
         ("dashboard.figure.add", "dataview_id", "intent"),
+        ("dashboard.update", "patch", "style_id"),
+        ("dashboard.update", "patch", "mode"),
     ],
 )
 def test_a_replaced_field_is_optional(command_id: str, replaced: str, alternative: str) -> None:
@@ -97,6 +99,7 @@ def _refusal(command_id: str, extra_args: list[str], tmp_path: Path) -> CliError
     [
         ("automation.update", ["1"], ["'patch'", "add_datasets", "remove_datasets", "'schedule'"]),
         ("view.export.update", ["1", "2"], ["'patches'", "save_as_mode"]),
+        ("dashboard.update", ["7"], ["'patch'", "style_id", "mode"]),
         ("view.conditional-format.create", ["7", "9"], ["'rule'", "columns", "operator"]),
         ("view.conditional-format.replace", ["7", "9"], ["'rule'", "columns", "operator"]),
     ],

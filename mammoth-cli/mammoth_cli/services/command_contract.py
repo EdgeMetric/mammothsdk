@@ -745,6 +745,8 @@ _OPTIONAL_IN_HANDLER: dict[str, frozenset[str]] = {
     "automation.create": frozenset({"description"}),
     "automation.update": frozenset({"patch"}),
     "dashboard.figure.add": frozenset({"dataview_id", "figure"}),
+    # ``style_id`` / ``mode`` alone restyle the board; ``patch`` is needed only without them.
+    "dashboard.update": frozenset({"patch"}),
     "view.export.update": frozenset({"patches"}),
 }
 
