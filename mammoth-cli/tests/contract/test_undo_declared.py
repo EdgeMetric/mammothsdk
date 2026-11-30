@@ -117,7 +117,10 @@ def test_a_manual_undo_that_takes_the_same_arguments_says_why_it_is_not_run() ->
 def test_a_pipeline_version_undo_is_for_a_pipeline_edit() -> None:
     declared = {r["command_id"] for r in _writes() if r["undo"]["strategy"] == "pipeline_version"}
     edits = {r["command_id"] for r in _writes() if r["mutation_class"] == "reversible_pipeline"}
-    assert declared == edits
+    assert declared <= edits
+    # A workflow edit is not a view pipeline version: it names its own undo (swap undo) or says
+    # why there is none, so only workflow commands may be a pipeline edit without the version undo.
+    assert all(command_id.startswith("workflow.") for command_id in edits - declared)
 
 
 def test_the_compiled_manifest_carries_undo() -> None:

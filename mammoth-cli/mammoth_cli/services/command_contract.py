@@ -733,10 +733,10 @@ S7_COMMANDS = frozenset(
         "support",
         "user",
     }
-    # The S7 ledger is a frozen 104-route cohort.  REL-480 was added later
-    # and has its own focused contract tests; do not silently change this
-    # cohort denominator when new AI bindings land.
-    and str(record["command_id"]) != "ai.retention.condition"
+    # The S7 ledger is a frozen 104-route cohort.  REL-480 and ``automation run`` (#486) were
+    # added later and have their own focused tests; do not silently change this cohort
+    # denominator when new bindings land.
+    and str(record["command_id"]) not in {"ai.retention.condition", "automation.run"}
 )
 
 #: Fields the SDK method requires but the handler does not: another input stands in for them

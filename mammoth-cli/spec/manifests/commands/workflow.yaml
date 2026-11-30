@@ -16,9 +16,8 @@ commands:
 - command_id: workflow.attach-dataset
   mutation_class: reversible_pipeline
   undo:
-    strategy: manual
-    command: workflow.attach-dataset
-    note: Run workflow attach-dataset again with the earlier DATASOURCE_ID (read it with workflow get before the change).
+    strategy: irreversible
+    reason: The earlier dataset is not kept; read it with workflow get before the change, then run workflow attach-dataset with it to put it back.
   output_schema:
     ref: WriteResult
   acceptance_evidence: contract_only_no_disposable_fixture

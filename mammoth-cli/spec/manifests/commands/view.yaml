@@ -2023,9 +2023,8 @@ commands:
   output_schema: {ref: OpenObject}
   confirmation: prompt_or_yes
   undo:
-    strategy: manual
-    command: view.share.settings.set
-    note: Read the earlier values with view share settings get first, then set them back.
+    strategy: irreversible
+    reason: The earlier link settings are not kept; read them with view share settings get before the change, then set them back with this command.
   acceptance_evidence: contract_only_high_impact
   live_test: null
   live_exemption_reason: Changes what a public link shows; needs a disposable view with a link.
