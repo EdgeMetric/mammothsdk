@@ -79,7 +79,7 @@ commands:
     given it and nobody can be invited until room publish. Prompt or --yes.
   no_readback: returns the room
 - command_id: room.update
-  agent_example: 'mammoth room update 123 --input ''{"name": "Revenue report"}'' --yes'
+  agent_example: 'mammoth room update 123 --yes'
   output_schema: {ref: WriteResult}
   confirmation: prompt_or_yes
   live_test: null

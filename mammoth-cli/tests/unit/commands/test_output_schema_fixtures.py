@@ -113,6 +113,7 @@ _AGENT_SCOPE = '{"scope": {"type": "workspace", "workspace_id": 4}}'
 
 #: Replacement examples for commands whose own example cannot run against a sampled response.
 _EXAMPLES: dict[str, str] = {
+    "room.update": 'mammoth room update 123 --input \'{"name": "Revenue report"}\'',
     "agent.access.grant.update": (
         'mammoth agent access grant update 123 --input \'{"level": "ask"}\''
     ),

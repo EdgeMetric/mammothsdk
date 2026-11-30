@@ -1152,7 +1152,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth room unpublish` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.room_unpublish
   example: mammoth room unpublish 123 --yes
 - `mammoth room update` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.room_update
-  example: mammoth room update 123 --input '{"name": "Revenue report"}' --yes
+  example: mammoth room update 123 --yes
 
 ## run
 
@@ -1709,7 +1709,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth view share settings get` [read/none] -> mammoth.api.dashboards.DashboardsAPI.view_link_get
   example: mammoth view share settings get 123
 - `mammoth view share settings set` [external_effect/prompt_or_yes] -> mammoth.api.dashboards.DashboardsAPI.view_link_settings_set
-  example: mammoth view share settings set 123 --input '{"downloads": false}' --yes
+  example: mammoth view share settings set 123 --yes
 - `mammoth view summary` [read/none] -> mammoth.api.dataviews.DataviewsAPI.summary
   example: mammoth view summary 123 456
 - `mammoth view task add` [reversible_pipeline/none] -> mammoth.api.pipeline.PipelineAPI.add_task

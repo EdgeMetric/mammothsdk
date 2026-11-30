@@ -2020,7 +2020,6 @@ commands:
   acceptance_evidence: contract_only_no_disposable_fixture
   known_restrictions: 'Read-only. Returns the link of the view: exists, live, downloads, columns (null means every column), type_of_auth, views_30d, ask_columns and never_columns (columns the server asks about or never shows), and "share_url" when it has one. A view with no link answers exists false; make one with view share.'
 - command_id: view.share.settings.set
-  agent_example: 'mammoth view share settings set 123 --input ''{"downloads": false}'' --yes'
   output_schema: {ref: OpenObject}
   confirmation: prompt_or_yes
   undo:
