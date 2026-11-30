@@ -490,6 +490,8 @@ schemas:
     properties:
       profile: {type: string}
       workspace_id: {type: [integer, "null"]}
+      project_id: {type: [integer, "null"]}
+      project_name: {type: string}
       endpoint: {type: string}
       has_credentials: {type: boolean}
       credential: {type: [string, "null"]}

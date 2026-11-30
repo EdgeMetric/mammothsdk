@@ -918,6 +918,33 @@ def test_status_check_names_the_workspace_and_the_pinned_project(
     assert data["token_project_name"] == "Sales 2026"
 
 
+def test_status_shows_the_profiles_saved_project_without_check(
+    isolated_cli_config: Path,
+) -> None:
+    profiles.save_profile(profiles.ProfileRecord(name="default", workspace_id=4, project_id=77))
+    credentials.store_credentials("default", storage="file", api_token=_TOKEN)
+    profiles.set_selected("default")
+    result = make_runner().invoke(["auth", "status", "--output", "json"], env={})
+    data = json.loads(result.stdout)["data"]
+    assert data["project_id"] == 77
+    assert "project_name" not in data
+
+
+def test_status_check_names_the_profiles_saved_project(
+    isolated_cli_config: Path, fake_service: FakeMammothService
+) -> None:
+    profiles.save_profile(profiles.ProfileRecord(name="default", workspace_id=4, project_id=77))
+    credentials.store_credentials("default", storage="file", api_token=_TOKEN)
+    profiles.set_selected("default")
+    fake_service.responses["mammoth.api.workspace.WorkspaceAPI.current"] = {"id": 4}
+    fake_service.responses[_WORKSPACE_GET] = {"id": 4, "name": "Filipe Silva"}
+    fake_service.responses[_PROJECT_GET] = {"id": 77, "name": "Sales 2026"}
+    result = make_runner().invoke(["auth", "status", "--check", "--output", "json"], env={})
+    data = json.loads(result.stdout)["data"]
+    assert data["project_id"] == 77
+    assert data["project_name"] == "Sales 2026"
+
+
 def test_status_check_lists_every_project_of_a_token_limited_to_several(
     isolated_cli_config: Path, fake_service: FakeMammothService
 ) -> None:
