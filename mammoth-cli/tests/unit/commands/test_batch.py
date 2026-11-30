@@ -279,6 +279,32 @@ def test_create_sends_the_destination_type_in_upper_case(
     assert sent[0]["expected_destination_c_type"] == "TEXT"
 
 
+def test_a_type_differing_only_in_case_is_no_mismatch(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    # Review of #505: vega reports c_type in lower case on one side only.
+    fake_service.responses[_DATASET_GET] = lambda log: {
+        "dataset": {
+            "data_schema": [
+                {
+                    "c_name": "a",
+                    "c_id": "c1",
+                    "c_type": "text" if log[-1][1]["dataset_id"] == 5 else "TEXT",
+                }
+            ]
+        }
+    }
+    doc = tmp_path / "in.json"
+    item = {"source_c_name": "a", "destination_c_name": "a", "expected_destination_c_type": "text"}
+    doc.write_text(json.dumps({"mapping": [item]}), encoding="utf-8")
+    data, _meta = batch_cmd.batch_create(
+        _inv("batch.create", project=180, extra_args=["9", "5"], input_file=str(doc))
+    )
+    sent = fake_service.call_log[-1][1]["mapping"]
+    assert sent[0]["expected_destination_c_type"] == "TEXT"
+    assert "mapping_check" not in data
+
+
 def test_update_remove_blocked_without_confirmation(
     fake_service: FakeMammothService, tmp_path: Path
 ) -> None:

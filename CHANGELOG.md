@@ -6,9 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Added (next mammoth-io, mammoth-cli)
+## mammoth-io 0.8.62, mammoth-cli 2.5.3 (2026-11-30)
+### Added (mammoth-io 0.8.62, mammoth-cli 2.5.3)
 - `batch create` and `batch create-spec` take `replace`: `true` replaces every older row of the destination with the appended rows (the web app's "Replace the older data"), and asks first or takes `--yes`. Leave it out to use the dataset's saved mode. SDK: `BatchesAPI.create(replace=...)` and `BatchesPostRequest.replace`. Servers before mvc-service PRD-3774 ignore it (#401).
-
 - `mammoth room` commands for Ask rooms (the API calls them presets): `list`, `get`, `create`, `update`, `delete`, `test`, `retest`, `publish`, `unpublish`, `tables`, `boards`, `try-block` and `suggested-blocks`. `room update` reads the room first and changes only the fields you give. `publish` always needs `--yes`, because it emails the room's people. SDK: `AgentsAPI.room_*` (#416, #397, #489).
 - `agent access grant give` takes `room_id` to invite people into a room, and `room_name` to name the room it makes. `agent access today` takes `room_id` to read a room's Today page. SDK: `access_grant_give(room_id=, room_name=)` and `access_today(room_id=)` (#449, #446).
 - `workspace email-settings get`, `workspace email-settings kind set KIND` and `workspace email-settings setup set SOURCE KEY` read and switch the workspace's automatic emails. SDK: `WorkspacesAPI.email_settings_get`, `email_settings_kind_set` and `email_settings_setup_set`. The routes are on the server's release branch, not yet on prod (#461).
@@ -23,7 +23,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `view share VIEW_ID` makes a view's public link, or returns the one it already has, with the full address in `share_url`. It asks first or takes `--yes`. A view on sample data, or a workspace past 100 links, is refused with a plain message. `view share settings get|set VIEW_ID` reads and changes which columns readers see, whether they may download, and whether the link follows the view. SDK: `DashboardsAPI.view_link_get`, `view_link_create` and `view_link_settings_set` (#474).
 - Command records have a `data_out` flag, true on commands that take data out of Mammoth as a file, a link or a write to an outside system (downloads, exports, BI, PDF, video and image export, public view links). It shows in `schema get` and `schema list` and is separate from `mutation_class` (#495).
 
-### Changed (next mammoth-io, mammoth-cli)
+### Changed (mammoth-io 0.8.62, mammoth-cli 2.5.3)
 
 - `dashboard chat edit` now tells a refusal, a question and a failed edit apart. When the assistant refuses because the edit needs a join or another data source, the command exits 2 with `dashboard_chat_join_refused` or `dashboard_chat_swap_data_refused` and the command to run instead. A question exits 0 with its `options`. A failed edit's "NOT APPLIED" message shows the server's "Couldn't do" notes (#480).
 - An exit 3 (partial) now quotes the first part of the request that was declined, swapped or dropped. The skill's recovery table lists exit 3 (#479).
@@ -34,7 +34,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `dataset schema-diff` prints a runnable `batch create` command with the proposed mapping, and names any added columns the mapping still lacks (#398).
 - A lookup on a view whose dataset the CLI doesn't know yet names the view and the fix (#354).
 
-### Fixed (next mammoth-io, mammoth-cli)
+### Fixed (mammoth-io 0.8.62, mammoth-cli 2.5.3)
+- `auth login` warns when 10 or more other profiles here share the new login's app connection: the server keeps 10 logins per user and app and ends the least recently used one past that (#444).
 - `dataset schema-diff`: `next` is only the `batch create` command, so it runs as pasted; the note about unmapped source columns moved to `next_note`. `batch create` sends the destination's column type in upper case, as the route requires, when the server reports it in lower case (#398).
 - `automation update` takes an `append_data` (or any other) task exactly as `automation get` returns it: the one-item `details` list is unwrapped and its read-only fields dropped (#366).
 - `auth login` no longer warns that every other profile of the same user is "now signed out". Each login has its own session on the server, so a new login ends no other one; the warning now shows only for an older server whose tokens carry no session (#444).
