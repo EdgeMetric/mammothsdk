@@ -171,6 +171,48 @@ commands:
   undo_test: null
   known_restrictions: null
   reviewed_by: primary
+- command_id: dataset.columns
+  output_schema:
+    ref: DatasetColumns
+  command_path: dataset columns
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: dataset_id
+    type: int
+    required: true
+    metavar: DATASET_ID
+    falls_back_to_field: null
+    help: ID of the dataset.
+  options: []
+  sdk_symbol: mammoth_cli.commands.dataset.columns
+  sdk_conversion: Call mammoth_cli.commands.dataset.columns with validated request fields.
+  request_model: DatasetColumnsRequest
+  result_model: DatasetColumnsResult
+  mutation_class: read
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: null
+  live_exemption_reason: Local reshaping of the already-covered dataset get read.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth dataset columns DATASET_ID --help
+  agent_example: mammoth dataset columns 10
+  unit_tests:
+  - UT-DATASET-COLUMNS
+  contract_tests:
+  - CT-DATASET-COLUMNS-HUMAN
+  - CT-DATASET-COLUMNS-JSON
+  - CT-DATASET-COLUMNS-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: 'Returns [{name, internal_name, type}] for every column: the same keys view data and
+    view get use (dataset get names them c_name, c_id and c_type).'
+  reviewed_by: primary
 - command_id: dataset.schema-diff
   output_schema:
     ref: DatasetSchemaDiff

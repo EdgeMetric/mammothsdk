@@ -76,6 +76,7 @@ async def test_finish_reports_a_file_the_server_held_back_as_append_failed(
     assert report["failure"] == "schema_mismatch"
     assert report["kept_dataset_ids"] == [900]
     assert "900" in report["reason"]
+    assert "deletes it too" in report["reason"]
     assert "900" in report["next_step"]
     assert report["rows_added"] == 0
     assert report["batch_ids"] == []

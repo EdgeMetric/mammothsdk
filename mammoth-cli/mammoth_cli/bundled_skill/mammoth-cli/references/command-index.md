@@ -10,7 +10,7 @@ Load only the applicable domain file:
 - [ai](commands/ai.md) — 5 published commands
 - [annotation](commands/annotation.md) — 8 published commands
 - [auth](commands/auth.md) — 5 published commands
-- [automation](commands/automation.md) — 14 published commands
+- [automation](commands/automation.md) — 13 published commands
 - [batch](commands/batch.md) — 7 published commands
 - [bench](commands/bench.md) — 1 published commands
 - [billing](commands/billing.md) — 27 published commands
@@ -30,7 +30,7 @@ Load only the applicable domain file:
 - [dashboard-style](commands/dashboard-style.md) — 10 published commands
 - [dashboard-embed](commands/dashboard-embed.md) — 9 published commands
 - [dashboard](commands/dashboard.md) — 112 published commands
-- [dataset](commands/dataset.md) — 37 published commands
+- [dataset](commands/dataset.md) — 38 published commands
 - [doctor](commands/doctor.md) — 1 published commands
 - [external-key](commands/external-key.md) — 4 published commands
 - [file](commands/file.md) — 11 published commands
@@ -59,7 +59,7 @@ Load only the applicable domain file:
 - [user](commands/user.md) — 7 published commands
 - [version](commands/version.md) — 1 published commands
 - [view-transform](commands/view-transform.md) — 36 published commands
-- [view](commands/view.md) — 111 published commands
-- [webhook](commands/webhook.md) — 7 published commands
+- [view](commands/view.md) — 110 published commands
+- [webhook](commands/webhook.md) — 8 published commands
 - [workflow](commands/workflow.md) — 67 published commands
 - [workspace](commands/workspace.md) — 33 published commands

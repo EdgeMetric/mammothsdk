@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from ..models.webhooks import WebhookMode
+from ..models.webhooks import WebhookAddEvery, WebhookMode
 
 if TYPE_CHECKING:
     from ..client import MammothClient
@@ -68,6 +68,7 @@ class WebhooksAPI:
         folder_resource_id: str | None = None,
         origins: str = "*",
         is_secure: bool = False,
+        add_every: str | WebhookAddEvery | None = None,
     ) -> dict[str, Any]:
         """Create a webhook dataset.
 
@@ -77,6 +78,8 @@ class WebhooksAPI:
             folder_resource_id: Optional folder to place the webhook in.
             origins: Allowed CORS origins (default "*").
             is_secure: Whether to generate a secret for authentication.
+            add_every: How often the rows waiting are added: ``every_5_min``, ``hourly``,
+                ``daily`` or ``by_hand``. Left out, the server uses ``every_5_min``.
 
         Returns:
             Dict with created webhook info.
@@ -90,6 +93,10 @@ class WebhooksAPI:
         }
         if folder_resource_id is not None:
             payload["folder_resource_id"] = folder_resource_id
+        if add_every is not None:
+            payload["add_every"] = (
+                add_every.value if isinstance(add_every, WebhookAddEvery) else add_every
+            )
         return await self._client._request_json(
             "POST",
             f"/workspaces/{self._ws()}/projects/{self._proj()}/webhooks",
@@ -116,6 +123,8 @@ class WebhooksAPI:
         mode: str | WebhookMode | None = None,
         origins: str | None = None,
         is_secure: bool | None = None,
+        add_every: str | WebhookAddEvery | None = None,
+        json_columns: bool | None = None,
     ) -> dict[str, Any]:
         """Update a webhook using JSON Patch format.
 
@@ -124,6 +133,11 @@ class WebhooksAPI:
             mode: New data ingestion mode.
             origins: New allowed CORS origins.
             is_secure: Whether the webhook requires a secret.
+            add_every: How often the rows waiting are added to the dataset: ``every_5_min``,
+                ``hourly``, ``daily`` or ``by_hand``. The server gives a new webhook
+                ``every_5_min``; a webhook made before that setting existed reads ``daily``.
+            json_columns: Whether the pushed JSON's keys become columns of the dataset's view.
+                The server turns it on for a new webhook; an older one has it off.
 
         Returns:
             Dict with updated webhook info.
@@ -136,10 +150,35 @@ class WebhooksAPI:
             patch.append({"op": "replace", "path": "origins", "value": origins})
         if is_secure is not None:
             patch.append({"op": "replace", "path": "is_secure", "value": is_secure})
+        if add_every is not None:
+            every = add_every.value if isinstance(add_every, WebhookAddEvery) else add_every
+            patch.append({"op": "replace", "path": "add_every", "value": every})
+        if json_columns is not None:
+            patch.append({"op": "replace", "path": "json_columns", "value": json_columns})
         return await self._client._request_json(
             "PATCH",
             f"/workspaces/{self._ws()}/projects/{self._proj()}/webhooks/{webhook_id}",
             json={"patch": patch},
+        )
+
+    async def deliveries(self, webhook_id: int) -> dict[str, Any]:
+        """Read what reached a webhook: the last pushes taken or turned away.
+
+        Sends ``GET .../webhooks/{webhook_id}/deliveries``. The log is short (the last 50
+        pushes, kept 30 days) and is the way to find out why a sender's pushes do not
+        arrive.
+
+        Args:
+            webhook_id: ID of the webhook.
+
+        Returns:
+            Dict with ``last_received_at``, ``today`` (``accepted`` and ``rejected``
+            counts) and ``recent``: a list of ``{at, accepted, reason, preview, test}``.
+            ``reason`` is ``wrong_secret`` or ``origin_not_allowed`` for a push turned away.
+        """
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{self._ws()}/projects/{self._proj()}/webhooks/{webhook_id}/deliveries",
         )
 
     async def delete(self, webhook_id: int) -> dict[str, Any]:

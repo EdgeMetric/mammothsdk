@@ -474,8 +474,36 @@ def test_refresh_sends_the_dataset_and_waits_for_the_job(
 
     assert fake_service.call_log[-1] == (_REFRESH, {"dataset_id": 7, "project_id": 180})
     assert "wait_if_job" in fake_service.calls
-    assert result == {"dataset_id": 7, "refreshed": True, "source": "weburl"}
+    # No source is listed, so the CLI does not claim a kind; the server decides.
+    assert result == {"dataset_id": 7, "refreshed": True, "source": "unknown"}
     assert meta["project_id"] == 180
+
+
+def test_refresh_names_a_dataset_made_from_a_link_as_weburl(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_GET] = {
+        "id": 7,
+        "sources": [{"type": "append", "details": {"url": "https://x.test/a.csv"}}],
+    }
+    fake_service.responses[_REFRESH] = {"job_id": 88}
+    result, _ = dataset_cmd.dataset_refresh(
+        _inv("dataset.refresh", project=180, extra_args=["7"], yes=True)
+    )
+    assert fake_service.call_log[-1] == (_REFRESH, {"dataset_id": 7, "project_id": 180})
+    assert result["source"] == "weburl"
+
+
+def test_refresh_never_sends_the_url_patch_to_a_connector_dataset(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_GET] = {"id": 7, "source_type": "cloud", "sources": []}
+    fake_service.responses[_REFRESH_SOURCE] = {"job_id": 9}
+    result, _ = dataset_cmd.dataset_refresh(
+        _inv("dataset.refresh", project=180, extra_args=["7"], yes=True)
+    )
+    assert all(call[0] != _REFRESH for call in fake_service.call_log)
+    assert result["source"] == "cloud"
 
 
 def test_refresh_shows_the_servers_reason_for_a_dataset_not_made_from_a_url(
@@ -519,6 +547,57 @@ def test_refresh_pulls_a_webhook_or_connector_dataset_from_its_source(
         {"dataset_id": 7, "source_type": kind, "source_id": source_id, "project_id": 180},
     )
     assert result["source"] == kind
+
+
+# -- columns ----------------------------------------------------------------
+
+
+def test_columns_reshapes_the_schema_into_the_keys_view_data_uses(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_GET] = {
+        "dataset": {
+            "data_schema": [
+                {"c_name": "Region", "c_id": "column_ab12", "c_type": "text"},
+                {"c_name": "Sales", "c_id": "column_cd34", "c_type": "NUMERIC"},
+            ]
+        }
+    }
+    result, meta = dataset_cmd.dataset_columns(
+        _inv("dataset.columns", project=180, extra_args=["7"])
+    )
+    assert result == [
+        {"name": "Region", "internal_name": "column_ab12", "type": "TEXT"},
+        {"name": "Sales", "internal_name": "column_cd34", "type": "NUMERIC"},
+    ]
+    assert fake_service.call_log == [(_GET, {"dataset_id": 7, "project_id": 180})]
+    assert meta["project_id"] == 180
+
+
+def test_columns_without_a_schema_is_an_error_not_an_empty_list(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_GET] = {"dataset": {"id": 7}}
+    with pytest.raises(CliError) as excinfo:
+        dataset_cmd.dataset_columns(_inv("dataset.columns", project=180, extra_args=["7"]))
+    assert excinfo.value.code == "schema_unreadable"
+
+
+def test_schema_diff_next_is_a_runnable_batch_create_with_the_real_mapping(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_GET] = {
+        "dataset": {"data_schema": [{"c_name": "id", "c_id": "c1", "c_type": "NUMERIC"}]}
+    }
+    result, _meta = dataset_cmd.dataset_schema_diff(
+        _inv("dataset.schema-diff", project=180, extra_args=["7", "8"])
+    )
+    assert "<mapping>" not in result["next"]
+    mapping = json.dumps({"mapping": [{"source_c_name": "id", "destination_c_name": "id"}]})
+    assert result["next"] == (
+        "mammoth batch create 7 8 --input "
+        f"'{json.dumps(json.loads(mapping), separators=(',', ':'))}'"
+    )
 
 
 # -- list -----------------------------------------------------------------

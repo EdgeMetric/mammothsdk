@@ -1,5 +1,5 @@
 manifest_schema_version: 1
-method_count: 970
+method_count: 958
 generator_version: '1'
 methods:
 - sdk_symbol: mammoth._mixins._advanced_ops.AdvancedOpsMixin.add_sql
@@ -601,8 +601,7 @@ methods:
 - sdk_symbol: mammoth.api.agents.AgentsAPI.access_grant_give
   implementation_origin: mammoth.api.agents.AgentsAPI.access_grant_give
   signature: 'access_grant_give(self, emails: ''list[str]'', level: ''str'', items: ''list[dict[str, Any]]'',
-    can_download: ''bool | None'' = None, room_id: ''int | None'' = None, room_name: ''str | None'' =
-    None) -> ''dict[str, Any]'''
+    can_download: ''bool | None'' = None) -> ''dict[str, Any]'''
   openapi_operation_ids: []
   canonical_command: agent.access.grant.give
   alias_of: null
@@ -789,7 +788,7 @@ methods:
   reviewed_by: primary
 - sdk_symbol: mammoth.api.agents.AgentsAPI.access_today
   implementation_origin: mammoth.api.agents.AgentsAPI.access_today
-  signature: 'access_today(self, room_id: ''int | None'' = None) -> ''dict[str, Any]'''
+  signature: access_today(self) -> 'dict[str, Any]'
   openapi_operation_ids: []
   canonical_command: agent.access.today
   alias_of: null
@@ -908,171 +907,6 @@ methods:
     wait: ''float | None'' = None) -> ''dict[str, Any]'''
   openapi_operation_ids: []
   canonical_command: agent.plan.skip
-  alias_of: null
-  no_command_reason: null
-  mutation_class: benign_mutation
-  wait_policy: not_async
-  pagination_policy: none
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.agents.AgentsAPI.room_boards
-  implementation_origin: mammoth.api.agents.AgentsAPI.room_boards
-  signature: 'room_boards(self, room_id: ''int'') -> ''list[dict[str, Any]]'''
-  openapi_operation_ids: []
-  canonical_command: room.boards
-  alias_of: null
-  no_command_reason: null
-  mutation_class: read
-  wait_policy: not_async
-  pagination_policy: none
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.agents.AgentsAPI.room_create
-  implementation_origin: mammoth.api.agents.AgentsAPI.room_create
-  signature: 'room_create(self, name: ''str'', items: ''list[dict[str, Any]] | None'' = None, can_download:
-    ''bool | None'' = None, starters: ''list[str] | None'' = None, blocks: ''list[dict[str, Any]] | None''
-    = None, explore: ''list[int] | None'' = None, canvas_ids: ''list[int] | None'' = None, allow_explore:
-    ''bool | None'' = None) -> ''dict[str, Any]'''
-  openapi_operation_ids: []
-  canonical_command: room.create
-  alias_of: null
-  no_command_reason: null
-  mutation_class: benign_mutation
-  wait_policy: not_async
-  pagination_policy: none
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.agents.AgentsAPI.room_delete
-  implementation_origin: mammoth.api.agents.AgentsAPI.room_delete
-  signature: 'room_delete(self, room_id: ''int'') -> ''dict[str, Any]'''
-  openapi_operation_ids: []
-  canonical_command: room.delete
-  alias_of: null
-  no_command_reason: null
-  mutation_class: destructive
-  wait_policy: not_async
-  pagination_policy: none
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.agents.AgentsAPI.room_get
-  implementation_origin: mammoth.api.agents.AgentsAPI.room_get
-  signature: 'room_get(self, room_id: ''int'') -> ''dict[str, Any]'''
-  openapi_operation_ids: []
-  canonical_command: room.get
-  alias_of: null
-  no_command_reason: null
-  mutation_class: read
-  wait_policy: not_async
-  pagination_policy: none
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.agents.AgentsAPI.room_list
-  implementation_origin: mammoth.api.agents.AgentsAPI.room_list
-  signature: room_list(self) -> 'list[dict[str, Any]]'
-  openapi_operation_ids: []
-  canonical_command: room.list
-  alias_of: null
-  no_command_reason: null
-  mutation_class: read
-  wait_policy: not_async
-  pagination_policy: none
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.agents.AgentsAPI.room_publish
-  implementation_origin: mammoth.api.agents.AgentsAPI.room_publish
-  signature: 'room_publish(self, room_id: ''int'') -> ''dict[str, Any]'''
-  openapi_operation_ids: []
-  canonical_command: room.publish
-  alias_of: null
-  no_command_reason: null
-  mutation_class: external_effect
-  wait_policy: not_async
-  pagination_policy: none
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.agents.AgentsAPI.room_retest
-  implementation_origin: mammoth.api.agents.AgentsAPI.room_retest
-  signature: 'room_retest(self, room_id: ''int'') -> ''dict[str, Any]'''
-  openapi_operation_ids: []
-  canonical_command: room.retest
-  alias_of: null
-  no_command_reason: null
-  mutation_class: benign_mutation
-  wait_policy: not_async
-  pagination_policy: none
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.agents.AgentsAPI.room_suggested_blocks
-  implementation_origin: mammoth.api.agents.AgentsAPI.room_suggested_blocks
-  signature: 'room_suggested_blocks(self, items: ''list[dict[str, Any]]'', name: ''str | None'' = None,
-    about: ''str | None'' = None, starters: ''list[str] | None'' = None, boards: ''list[str] | None''
-    = None) -> ''list[dict[str, Any]]'''
-  openapi_operation_ids: []
-  canonical_command: room.suggested-blocks
-  alias_of: null
-  no_command_reason: null
-  mutation_class: read
-  wait_policy: not_async
-  pagination_policy: none
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.agents.AgentsAPI.room_tables
-  implementation_origin: mammoth.api.agents.AgentsAPI.room_tables
-  signature: 'room_tables(self, room_id: ''int'') -> ''dict[str, Any]'''
-  openapi_operation_ids: []
-  canonical_command: room.tables
-  alias_of: null
-  no_command_reason: null
-  mutation_class: read
-  wait_policy: not_async
-  pagination_policy: none
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.agents.AgentsAPI.room_test
-  implementation_origin: mammoth.api.agents.AgentsAPI.room_test
-  signature: 'room_test(self, room_id: ''int'') -> ''dict[str, Any]'''
-  openapi_operation_ids: []
-  canonical_command: room.test
-  alias_of: null
-  no_command_reason: null
-  mutation_class: read
-  wait_policy: not_async
-  pagination_policy: none
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.agents.AgentsAPI.room_try_block
-  implementation_origin: mammoth.api.agents.AgentsAPI.room_try_block
-  signature: 'room_try_block(self, items: ''list[dict[str, Any]]'', block: ''dict[str, Any]'', can_download:
-    ''bool | None'' = None, room_id: ''int | None'' = None) -> ''dict[str, Any]'''
-  openapi_operation_ids: []
-  canonical_command: room.try-block
-  alias_of: null
-  no_command_reason: null
-  mutation_class: read
-  wait_policy: not_async
-  pagination_policy: none
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.agents.AgentsAPI.room_unpublish
-  implementation_origin: mammoth.api.agents.AgentsAPI.room_unpublish
-  signature: 'room_unpublish(self, room_id: ''int'') -> ''dict[str, Any]'''
-  openapi_operation_ids: []
-  canonical_command: room.unpublish
-  alias_of: null
-  no_command_reason: null
-  mutation_class: benign_mutation
-  wait_policy: not_async
-  pagination_policy: none
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.agents.AgentsAPI.room_update
-  implementation_origin: mammoth.api.agents.AgentsAPI.room_update
-  signature: 'room_update(self, room_id: ''int'', name: ''str | None'' = None, items: ''list[dict[str,
-    Any]] | None'' = None, can_download: ''bool | None'' = None, starters: ''list[str] | None'' = None,
-    blocks: ''list[dict[str, Any]] | None'' = None, explore: ''list[int] | None'' = None, canvas_ids:
-    ''list[int] | None'' = None, allow_explore: ''bool | None'' = None) -> ''dict[str, Any]'''
-  openapi_operation_ids: []
-  canonical_command: room.update
   alias_of: null
   no_command_reason: null
   mutation_class: benign_mutation
@@ -10481,8 +10315,8 @@ methods:
 - sdk_symbol: mammoth.api.webhooks.WebhooksAPI.create
   implementation_origin: mammoth.api.webhooks.WebhooksAPI.create
   signature: 'create(self, name: ''str'' = ''Generic Webhook'', mode: ''str | WebhookMode'' = ''replace'',
-    folder_resource_id: ''str | None'' = None, origins: ''str'' = ''*'', is_secure: ''bool'' = False)
-    -> ''dict[str, Any]'''
+    folder_resource_id: ''str | None'' = None, origins: ''str'' = ''*'', is_secure: ''bool'' = False,
+    add_every: ''str | WebhookAddEvery | None'' = None) -> ''dict[str, Any]'''
   openapi_operation_ids: []
   canonical_command: webhook.create
   alias_of: null
@@ -10500,6 +10334,19 @@ methods:
   alias_of: null
   no_command_reason: null
   mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.webhooks.WebhooksAPI.deliveries
+  implementation_origin: mammoth.api.webhooks.WebhooksAPI.deliveries
+  signature: 'deliveries(self, webhook_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids:
+  - GetWebhookDeliveries
+  canonical_command: webhook.deliveries
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
   wait_policy: not_async
   pagination_policy: none
   secret_fields: []
@@ -10556,7 +10403,8 @@ methods:
 - sdk_symbol: mammoth.api.webhooks.WebhooksAPI.update
   implementation_origin: mammoth.api.webhooks.WebhooksAPI.update
   signature: 'update(self, webhook_id: ''int'', mode: ''str | WebhookMode | None'' = None, origins: ''str
-    | None'' = None, is_secure: ''bool | None'' = None) -> ''dict[str, Any]'''
+    | None'' = None, is_secure: ''bool | None'' = None, add_every: ''str | WebhookAddEvery | None'' =
+    None, json_columns: ''bool | None'' = None) -> ''dict[str, Any]'''
   openapi_operation_ids: []
   canonical_command: webhook.update
   alias_of: null

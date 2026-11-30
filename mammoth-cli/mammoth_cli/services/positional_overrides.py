@@ -915,6 +915,15 @@ POSITIONAL_OVERRIDES: dict[str, tuple[PositionalSpec, ...]] = {
             example_value="sales",
         ),
     ),
+    "dataset.columns": (
+        PositionalSpec(
+            name="dataset_id",
+            type=int,
+            required=True,
+            help="ID of the dataset.",
+            example_value="10",
+        ),
+    ),
     "dataset.schema-diff": (
         PositionalSpec(
             name="destination_id",

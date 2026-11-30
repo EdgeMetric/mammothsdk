@@ -842,6 +842,8 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth dataset bulk-update --input '{"patch_data": {"name": "Status"}}' --yes
 - `mammoth dataset column-stats` [read/none] -> mammoth_cli.commands.dataset.column_stats
   example: mammoth dataset column-stats
+- `mammoth dataset columns` [read/none] -> mammoth_cli.commands.dataset.columns
+  example: mammoth dataset columns 10
 - `mammoth dataset create` [benign_mutation/none] -> mammoth.api.datasets.DatasetsAPI.create
   example: mammoth dataset create --input '{"dataset_spec": {"url": "https://sampledata.mammoth.io/Multi-Store_Retail_Sales.csv"}, "ds_creation_type": "weburl"}'
 - `mammoth dataset create-from-pdf` [benign_mutation/none] -> mammoth.api.datasets.DatasetsAPI.create_from_pdf
@@ -1816,6 +1818,8 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth webhook create 'Revenue report'
 - `mammoth webhook delete` [destructive/prompt_or_yes] -> mammoth.api.webhooks.WebhooksAPI.delete
   example: mammoth webhook delete 123 --yes
+- `mammoth webhook deliveries` [read/none] -> mammoth.api.webhooks.WebhooksAPI.deliveries
+  example: mammoth webhook deliveries 123
 - `mammoth webhook get` [read/none] -> mammoth.api.webhooks.WebhooksAPI.get
   example: mammoth webhook get 123
 - `mammoth webhook list` [read/none] -> mammoth.api.webhooks.WebhooksAPI.list
@@ -1837,7 +1841,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth workflow after unset 123 --yes
 - `mammoth workflow archive` [benign_mutation/none] -> mammoth.api.workflows.WorkflowsAPI.set_archived
   example: mammoth workflow archive 123 --input '{"archived": true}'
-- `mammoth workflow attach-dataset` [benign_mutation/none] -> mammoth.api.workflows.WorkflowsAPI.attach_dataset
+- `mammoth workflow attach-dataset` [reversible_pipeline/none] -> mammoth.api.workflows.WorkflowsAPI.attach_dataset
   example: mammoth workflow attach-dataset 123 456
 - `mammoth workflow before-after` [read/none] -> mammoth.api.workflows.WorkflowsAPI.before_after
   example: mammoth workflow before-after 123 --input '{"keys": ["Status"]}'
@@ -1925,7 +1929,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth workflow sentence read 123 --input '{"text": "Quarterly revenue summary"}'
 - `mammoth workflow step-lines` [read/none] -> mammoth.api.workflows.WorkflowsAPI.step_lines
   example: mammoth workflow step-lines 123 --input '{"view_ids": [1]}'
-- `mammoth workflow swap apply` [benign_mutation/none] -> mammoth.api.workflows.WorkflowsAPI.swap
+- `mammoth workflow swap apply` [reversible_pipeline/none] -> mammoth.api.workflows.WorkflowsAPI.swap
   example: mammoth workflow swap apply 123 456 789
 - `mammoth workflow swap cancel` [benign_mutation/none] -> mammoth.api.workflows.WorkflowsAPI.swap_cancel
   example: mammoth workflow swap cancel 123

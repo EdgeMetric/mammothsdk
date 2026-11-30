@@ -3880,6 +3880,17 @@ Total commands: 919.
 - Backing SDK: `mammoth_cli.commands.dataset.column_stats`
 - Agent example: `mammoth dataset column-stats`
 
+### `mammoth dataset columns`
+
+**Arguments**
+
+- `DATASET_ID` (int, required) — ID of the dataset.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth_cli.commands.dataset.columns`
+- Agent example: `mammoth dataset columns 10`
+
 ### `mammoth dataset create`
 
 - Mutation class: `benign_mutation`
@@ -8477,6 +8488,17 @@ Total commands: 919.
 - Backing SDK: `mammoth.api.webhooks.WebhooksAPI.delete`
 - Agent example: `mammoth webhook delete 123 --yes`
 
+### `mammoth webhook deliveries`
+
+**Arguments**
+
+- `WEBHOOK_ID` (int, required) — ID of the webhook.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.webhooks.WebhooksAPI.deliveries`
+- Agent example: `mammoth webhook deliveries 123`
+
 ### `mammoth webhook get`
 
 **Arguments**
@@ -8574,7 +8596,7 @@ Total commands: 919.
 - `WORKFLOW_ID` (int, required) — ID of the workflow.
 - `DATASOURCE_ID` (int, required) — ID of the datasource.
 
-- Mutation class: `benign_mutation`
+- Mutation class: `reversible_pipeline`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.attach_dataset`
 - Agent example: `mammoth workflow attach-dataset 123 456`
@@ -9030,7 +9052,7 @@ Total commands: 919.
 - `VIEW_ID` (int, required) — ID of the view.
 - `DATASET_ID` (int, required) — ID of the dataset.
 
-- Mutation class: `benign_mutation`
+- Mutation class: `reversible_pipeline`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.swap`
 - Agent example: `mammoth workflow swap apply 123 456 789`

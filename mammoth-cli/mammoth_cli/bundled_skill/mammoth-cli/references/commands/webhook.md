@@ -22,6 +22,16 @@ Result: `WebhookDeleteResult`; mutation `destructive`, confirmation `prompt_or_y
 
 Status on release: ran once on CLI 2.0.18 — fixture-lifecycle sweep 2026-09-19: exit 0 on release with CLI 2.0.18. Deleted webhook 1; read-back list is empty, confirming deletion. Single invocation only.
 
+### `webhook.deliveries`
+
+Run: `mammoth webhook deliveries`. Exact input fields: `mammoth schema get webhook.deliveries`.
+
+Example: `mammoth webhook deliveries 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WebhookDeliveriesResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `webhook.get`
 
 Run: `mammoth webhook get`. Exact input fields: `mammoth schema get webhook.get`.

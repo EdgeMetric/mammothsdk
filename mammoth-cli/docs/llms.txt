@@ -44,7 +44,7 @@
 - `connector` (44 commands)
 - `context` (4 commands)
 - `dashboard` (167 commands)
-- `dataset` (37 commands)
+- `dataset` (38 commands)
 - `doctor` (1 commands)
 - `external-key` (4 commands)
 - `file` (11 commands)
@@ -75,6 +75,8 @@
 - `version` (1 commands)
 - `view` (147 commands)
 - `webhook` (7 commands)
+- `view` (146 commands)
+- `webhook` (8 commands)
 - `workflow` (67 commands)
 - `workspace` (36 commands)
 

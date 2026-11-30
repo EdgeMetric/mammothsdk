@@ -44,6 +44,7 @@ S1_ROUTES = (
     "context.project.use",
     "context.show",
     "dataset.column-stats",
+    "dataset.columns",
     "dataset.definition.add",
     "dataset.definition.list",
     "dataset.definition.remove",

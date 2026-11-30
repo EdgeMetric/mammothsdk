@@ -14,6 +14,11 @@ commands:
   known_restrictions: 'Input: {archived: true|false, dataset_ids?: [int]}. The dataset ids are the workflow''s
     datasets now; it reads as active once it has others.'
 - command_id: workflow.attach-dataset
+  mutation_class: reversible_pipeline
+  undo:
+    strategy: manual
+    command: workflow.attach-dataset
+    note: Run workflow attach-dataset again with the earlier DATASOURCE_ID (read it with workflow get before the change).
   output_schema:
     ref: WriteResult
   acceptance_evidence: contract_only_no_disposable_fixture
@@ -502,6 +507,7 @@ commands:
   known_restrictions: 'Input: {dataset_ids: [1 to 200 dataset ids]}. Each table fits, is renamed, has a
     column to_pick or is too_different.'
 - command_id: workflow.swap.apply
+  mutation_class: reversible_pipeline
   no_readback: returns the workflow with the step's new table; read it again with `workflow get`
   output_schema:
     type: object

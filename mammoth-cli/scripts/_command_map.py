@@ -892,6 +892,8 @@ OVERRIDES: dict[str, str] = {
     "ListWorkspaceChartTypes": "dashboard.chart-type.list",
     "CreateWorkspaceChartType": "dashboard.chart-type.create",
     "DeleteWorkspaceChartType": "dashboard.chart-type.delete",
+    # Webhooks: what reached a webhook (PRD-3319).
+    "GetWebhookDeliveries": "webhook.deliveries",
     # Automations: watched folders, file routing rules, run history.
     "GetWatchedFolders": "automation.folders",
     "GetAutomationRuns": "automation.runs",

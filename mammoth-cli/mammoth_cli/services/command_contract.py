@@ -478,6 +478,7 @@ _LOCAL_COMMANDS = frozenset(
         "context.project.use",
         "context.show",
         "dataset.column-stats",
+        "dataset.columns",
         "dataset.definition.add",
         "dataset.definition.list",
         "dataset.definition.remove",
@@ -838,6 +839,7 @@ _S7_ADDITIONAL_INPUT_FIELDS: dict[str, tuple[FieldSpec, ...]] = {
         FieldSpec("limit", required=False, annotation=int, default=50),
         FieldSpec("offset", required=False, annotation=int, default=0),
         FieldSpec("columns", required=False, annotation=list[str] | None, default=None),
+        FieldSpec("with_row_ids", required=False, annotation=bool, default=False),
     ),
     # The dataview GET takes a server-side projection: "__min", "__standard",
     # "__full" or a comma-separated field list.
@@ -860,6 +862,7 @@ _S7_ADDITIONAL_INPUT_FIELDS: dict[str, tuple[FieldSpec, ...]] = {
     ),
     "view.data.query": (
         FieldSpec("text_date_format", required=False, annotation=str | None, default=None),
+        FieldSpec("with_row_ids", required=False, annotation=bool, default=False),
     ),
     # ``names`` returns up to 500 bare ``{id, name}`` rows in one call; ``full`` returns the raw
     # ``{id, name}`` list instead of the summaries; ``name`` keeps

@@ -303,6 +303,9 @@ edits_target_commands:
 - workflow.delete
 - workflow.resolve-held
 - workflow.save
+- workflow.swap.apply
+- workflow.swap.cancel
+- workflow.swap.undo
 - workflow.update
 - workspace.delete
 - workspace.invite.delete

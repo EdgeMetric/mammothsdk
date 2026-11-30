@@ -6,7 +6,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Annotated, Any, Literal
 
-from pydantic import ConfigDict, Field
+from pydantic import ConfigDict, Field, model_validator
 
 # ── Read/response models (existing, kept as-is) ──────────────────────────────
 from ._base import MammothModel
@@ -281,6 +281,9 @@ class TaskDetailsSpec(MammothModel):
     destination_dataset_ids: list[int] | None = None
     source_folder_resource_id: int | None = None
     source_dataset_id: int | None = None
+    # True watches files uploaded at the project's top level, outside any folder; it
+    # replaces source_folder_resource_id and source_dataset_id (the route refuses both).
+    source_top_level: bool | None = None
     include_nested_folders: bool | None = None
 
     # pull_cloud_files
@@ -360,6 +363,41 @@ class AutomationTaskSpec(MammothModel):
     task_type: AutomationTaskType
     details: TaskDetailsSpec | None = None
     conditions: list[dict[str, Any]] | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _read_the_list_get_returns(cls, data: Any) -> Any:
+        """Take a data-refresh task as ``automation get`` shows it.
+
+        ``get`` lists a ``run_data_retrieval`` task's ``details`` as one item per dataset,
+        ``[{"ds_details": {"ds_id": N}, "last_run": ...}]``; a create or patch sends
+        ``{"ds_details": [{"ds_id": N}]}``. The list is folded into the object so a task
+        read from ``get`` can be written back (mammothsdk#366).
+
+        Args:
+            data: The raw task, before validation.
+
+        Returns:
+            The task with a ``get``-shaped ``details`` list folded into ``ds_details``; any
+            other input unchanged.
+        """
+        if not isinstance(data, dict) or not isinstance(data.get("details"), list):
+            return data
+        if data.get("task_type") != AutomationTaskType.RUN_DATA_RETRIEVAL:
+            return data
+        refreshed: list[Any] = []
+        for item in data["details"]:
+            ds_details = item.get("ds_details") if isinstance(item, dict) else None
+            if isinstance(ds_details, dict):
+                ds_details = [ds_details]
+            if not isinstance(ds_details, list):
+                return data
+            refreshed.extend(
+                {"ds_id": entry["ds_id"]}
+                for entry in ds_details
+                if isinstance(entry, dict) and "ds_id" in entry
+            )
+        return {**data, "details": {"ds_details": refreshed}}
 
 
 class UniqueSequenceColumn(MammothModel):
