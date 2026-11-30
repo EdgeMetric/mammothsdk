@@ -140,6 +140,7 @@ if TYPE_CHECKING:
     from .webhooks import (
         WebhookCreate,
         WebhookInfo,
+        WebhookAddEvery,
         WebhookMode,
     )
     from .workspaces import (
@@ -257,6 +258,7 @@ _LAZY: dict[str, tuple[str, str]] = {
     "ProjectUserPatch": ("mammoth.models.projects", "ProjectUserPatch"),
     "WebhookCreate": ("mammoth.models.webhooks", "WebhookCreate"),
     "WebhookInfo": ("mammoth.models.webhooks", "WebhookInfo"),
+    "WebhookAddEvery": ("mammoth.models.webhooks", "WebhookAddEvery"),
     "WebhookMode": ("mammoth.models.webhooks", "WebhookMode"),
     "WorkspaceSchema": ("mammoth.models.workspaces", "WorkspaceSchema"),
     "WorkspacesSchema": ("mammoth.models.workspaces", "WorkspacesSchema"),
@@ -399,6 +401,7 @@ __all__ = [
     # Webhooks models
     "WebhookInfo",
     "WebhookCreate",
+    "WebhookAddEvery",
     "WebhookMode",
     # Automations models
     "AutomationInfo",

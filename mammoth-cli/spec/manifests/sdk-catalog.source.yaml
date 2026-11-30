@@ -5259,6 +5259,15 @@ sdk_methods:
   pagination_policy: none
   openapi_operation_ids: []
   notes: A secure webhook's secret is masked (secret_redacted true); --reveal prints it.
+- sdk_symbol: mammoth.api.webhooks.WebhooksAPI.deliveries
+  canonical_command: webhook.deliveries
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids:
+  - GetWebhookDeliveries
+  notes: "The last 50 pushes (kept 30 days) and today's counts; says why a sender's pushes do not arrive."
 - sdk_symbol: mammoth.api.webhooks.WebhooksAPI.delete
   canonical_command: webhook.delete
   alias_of: null

@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.2.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 917.
+Total commands: 918.
 
 ## activity
 
@@ -8454,6 +8454,17 @@ Total commands: 917.
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.webhooks.WebhooksAPI.delete`
 - Agent example: `mammoth webhook delete 123 --yes`
+
+### `mammoth webhook deliveries`
+
+**Arguments**
+
+- `WEBHOOK_ID` (int, required) — ID of the webhook.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.webhooks.WebhooksAPI.deliveries`
+- Agent example: `mammoth webhook deliveries 12`
 
 ### `mammoth webhook get`
 

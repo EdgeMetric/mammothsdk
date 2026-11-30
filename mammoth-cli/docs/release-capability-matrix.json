@@ -27,11 +27,11 @@
   },
   "mapping_counts": {
     "alias": 2,
-    "cli_and_sdk_mapped": 743,
+    "cli_and_sdk_mapped": 744,
     "internal_only": 38,
     "protocol_only": 12,
     "removed_on_server": 15,
-    "unmapped": 191
+    "unmapped": 190
   },
   "unrouted_sdk_calls": [
     {
@@ -21537,12 +21537,14 @@
       "operation_id": "GetWebhookDeliveries",
       "method": "GET",
       "path": "/workspaces/{workspace_id}/projects/{project_id}/webhooks/{webhook_id}/deliveries",
-      "canonical_command": null,
-      "schema_id": null,
-      "sdk_symbol": null,
-      "bound_commands": [],
-      "mapping_state": "unmapped",
-      "mapping_gap_reason": "No reviewed CLI command or SDK symbol recorded.",
+      "canonical_command": "webhook.deliveries",
+      "schema_id": "webhook.deliveries",
+      "sdk_symbol": "mammoth.api.webhooks.WebhooksAPI.deliveries",
+      "bound_commands": [
+        "webhook.deliveries"
+      ],
+      "mapping_state": "cli_and_sdk_mapped",
+      "mapping_gap_reason": null,
       "evidence": null,
       "evidence_version": null
     },

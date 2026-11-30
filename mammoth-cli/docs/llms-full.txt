@@ -1783,6 +1783,8 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth webhook create 'Revenue report'
 - `mammoth webhook delete` [destructive/prompt_or_yes] -> mammoth.api.webhooks.WebhooksAPI.delete
   example: mammoth webhook delete 123 --yes
+- `mammoth webhook deliveries` [read/none] -> mammoth.api.webhooks.WebhooksAPI.deliveries
+  example: mammoth webhook deliveries 12
 - `mammoth webhook get` [read/none] -> mammoth.api.webhooks.WebhooksAPI.get
   example: mammoth webhook get 123
 - `mammoth webhook list` [read/none] -> mammoth.api.webhooks.WebhooksAPI.list

@@ -99,6 +99,10 @@ COMMAND_DISCOVERY_PURPOSES = {
     "webhook.update": "webhook http endpoint api update",
     "webhook.get": "webhook http endpoint api get",
     "webhook.list": "webhook http endpoint api list",
+    "webhook.deliveries": (
+        "webhook deliveries log pushes received rejected wrong secret origin not arriving "
+        "why no data sender"
+    ),
     "webhook.delete": "webhook http endpoint api delete",
     "webhook.send": "webhook http endpoint api push send",
     "webhook.send-get": "webhook http endpoint api pull send get",

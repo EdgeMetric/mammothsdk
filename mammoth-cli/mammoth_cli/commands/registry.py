@@ -658,6 +658,7 @@ _TARGETS: dict[str, str] = {
     "automation.create": "mammoth_cli.commands.automation:automation_create",
     "automation.update": "mammoth_cli.commands.automation:automation_update",
     "webhook.create": "mammoth_cli.commands.webhook:webhook_create",
+    "webhook.deliveries": "mammoth_cli.commands.webhook:webhook_deliveries",
     "webhook.delete": "mammoth_cli.commands.webhook:webhook_delete",
     "webhook.get": "mammoth_cli.commands.webhook:webhook_get",
     "webhook.list": "mammoth_cli.commands.webhook:webhook_list",

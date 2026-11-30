@@ -47,6 +47,12 @@
         "POST /workspaces/{}/projects/{}/connector-drafts/link-preview"
       ]
     },
+    "webhook.deliveries": {
+      "server_status": "pending",
+      "routes": [
+        "GET /workspaces/{}/projects/{}/webhooks/{}/deliveries"
+      ]
+    },
     "workflow.after.loops": {
       "server_status": "pending",
       "routes": [

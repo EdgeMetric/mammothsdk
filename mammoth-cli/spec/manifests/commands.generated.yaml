@@ -33230,6 +33230,47 @@ commands:
   undo_test: null
   known_restrictions: Resolve webhook before confirmation.
   reviewed_by: primary
+- command_id: webhook.deliveries
+  command_path: webhook deliveries
+  disposition: command
+  alias_of: null
+  operation_ids:
+  - GetWebhookDeliveries
+  positionals:
+  - name: webhook_id
+    type: int
+    required: true
+    metavar: WEBHOOK_ID
+    falls_back_to_field: null
+    help: ID of the webhook.
+  options: []
+  sdk_symbol: mammoth.api.webhooks.WebhooksAPI.deliveries
+  sdk_conversion: Call mammoth.api.webhooks.WebhooksAPI.deliveries with validated request fields.
+  request_model: WebhookDeliveriesRequest
+  result_model: WebhookDeliveriesResult
+  mutation_class: read
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-WEBHOOK-DELIVERIES
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth webhook deliveries WEBHOOK_ID --help
+  agent_example: mammoth webhook deliveries 123 --output json --no-input
+  unit_tests:
+  - UT-WEBHOOK-DELIVERIES
+  contract_tests:
+  - CT-WEBHOOK-DELIVERIES-HUMAN
+  - CT-WEBHOOK-DELIVERIES-JSON
+  - CT-WEBHOOK-DELIVERIES-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: The last 50 pushes (kept 30 days) and today's counts; says why a sender's pushes
+    do not arrive.
+  reviewed_by: primary
 - command_id: webhook.get
   command_path: webhook get
   disposition: command
