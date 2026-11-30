@@ -61,6 +61,9 @@ async def test_known_refusals_get_a_plain_message(
     with pytest.raises(MammothAPIError, match=words) as raised:
         await client.dashboards.view_link_create(12)
     assert raised.value.status_code == 400
+    cause = raised.value.__cause__
+    assert isinstance(cause, MammothAPIError)
+    assert raised.value.details == cause.details  # the plain message keeps the server's details
 
 
 async def test_an_unknown_refusal_passes_through(

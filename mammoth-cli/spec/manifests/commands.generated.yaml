@@ -6011,7 +6011,7 @@ commands:
   undo:
     strategy: irreversible
     reason: Sends a test email now; a sent email cannot be recalled.
-  data_out: false
+  data_out: true
   confirmation: none
   wait_policy: not_async
   pagination_policy: none
@@ -10647,7 +10647,7 @@ commands:
   undo:
     strategy: irreversible
     reason: Sends a test email now; a sent email cannot be recalled.
-  data_out: false
+  data_out: true
   confirmation: none
   wait_policy: not_async
   pagination_policy: none

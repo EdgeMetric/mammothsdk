@@ -1018,6 +1018,7 @@ class DashboardsAPI:
                 response_body=exc.response_body,
                 method=exc.method,
                 request_id=exc.request_id,
+                details=exc.details,
             ) from exc
 
     async def view_link_settings_set(

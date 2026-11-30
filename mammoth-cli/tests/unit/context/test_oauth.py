@@ -469,3 +469,20 @@ def test_device_login_that_never_reaches_the_server_reports_the_endpoint(
     assert caught.value.code == "network_error"
     assert caught.value.details["endpoint"] == "https://x.test/oauth/token"
     assert caught.value.details["exception_type"] == "OAuthTransportError"
+
+
+def test_ten_other_profiles_on_one_connection_warn_about_the_login_cap() -> None:
+    new = OAuthSession(access="x", refresh="12.11.s.m", expires_at=0, client_id="c", grant_id=12)
+    others: dict[str, tuple[str, OAuthSession | None]] = {
+        f"p{n}": (
+            "https://app.mammoth.io",
+            OAuthSession(
+                access="y", refresh=f"12.{n}.s.m", expires_at=0, client_id="c", grant_id=12
+            ),
+        )
+        for n in range(oauth.MAX_LOGINS_PER_CONNECTION)
+    }
+    note = oauth.logins_over_cap_note("https://app.mammoth.io", new, others)
+    assert note is not None and "least recently used" in note
+    del others["p0"]
+    assert oauth.logins_over_cap_note("https://app.mammoth.io", new, others) is None

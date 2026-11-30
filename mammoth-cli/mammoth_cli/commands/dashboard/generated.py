@@ -336,11 +336,19 @@ def _with_active_page(service: Any, dashboard_id: Any, kwargs: dict[str, Any]) -
     body: dict[str, Any] = body_in if isinstance(body_in, dict) else {}
     params_in = body.get("params")
     params: dict[str, Any] = params_in if isinstance(params_in, dict) else {}
-    reference = kwargs.get("page") or params.get("active_page_id")
+    named = kwargs.get("page")
+    reference = named or params.get("active_page_id")
     if reference is None:
         return out
     canvas_doc = _dump_model(service.call(CANVAS_GET, dashboard_id=dashboard_id))
-    page_id = resolve_page_ref(canvas_doc, reference, dashboard_id)
+    try:
+        page_id = resolve_page_ref(canvas_doc, reference, dashboard_id)
+    except CliError:
+        if named:
+            raise
+        # A raw active_page_id the canvas does not list goes to the server as given: the
+        # server knows every page id and refuses one that resolves to no page itself.
+        return out
     return {**out, "body": {**body, "params": {**params, "active_page_id": page_id}}}
 
 

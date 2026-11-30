@@ -414,6 +414,9 @@ def _warn_signed_out_profiles(
         credential = credentials.load_credential(name)
         if name != profile_name and record is not None and credential is not None:
             others[name] = (resolve_base_url(record.server_prefix), credential.oauth)
+    crowded = oauth.logins_over_cap_note(base_url, session, others)
+    if crowded:
+        typer.echo(f"Warning: {crowded}", err=True)
     for name in oauth.signed_out_profiles(base_url, session, others):
         typer.echo(
             f'Warning: Profile "{name}" used the same Mammoth sign-in and is now signed out; '

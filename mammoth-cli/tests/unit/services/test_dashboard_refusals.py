@@ -186,3 +186,19 @@ def test_a_chat_edit_without_a_page_is_left_alone_and_reads_no_canvas() -> None:
     fake_service = FakeMammothService()
     kwargs = {"dashboard_id": 3, "body": {"params": {"prompt": "x"}}}
     assert _with_active_page(fake_service, 3, kwargs) == kwargs
+
+
+def test_a_raw_active_page_id_the_canvas_does_not_list_goes_to_the_server() -> None:
+    # The server knows every page id and refuses one that resolves to no page itself.
+    fake_service = FakeMammothService()
+    fake_service.responses[CANVAS_GET] = _CANVAS
+    kwargs = {"dashboard_id": 3, "body": {"params": {"prompt": "x", "active_page_id": "p9"}}}
+    assert _with_active_page(fake_service, 3, kwargs) == kwargs
+
+
+def test_a_page_named_with_page_that_matches_none_is_refused() -> None:
+    fake_service = FakeMammothService()
+    fake_service.responses[CANVAS_GET] = _CANVAS
+    kwargs = {"dashboard_id": 3, "page": "Nope", "body": {"params": {"prompt": "x"}}}
+    with pytest.raises(CliError):
+        _with_active_page(fake_service, 3, kwargs)

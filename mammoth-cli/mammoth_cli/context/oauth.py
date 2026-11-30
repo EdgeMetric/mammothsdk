@@ -326,9 +326,49 @@ def login_id_from_refresh_token(refresh_token: str) -> int | None:
         The session id, or None for an older three-part token that has no session.
     """
     parts = refresh_token.split(".")
-    if len(parts) != 4 or not parts[1].isdigit():
+    if len(parts) != 4 or not (parts[1].isascii() and parts[1].isdecimal()):
         return None
     return int(parts[1])
+
+
+#: Logins the server keeps per user and app connection; a new one past this ends the
+#: least recently used (mvc-service ``api/oauth_grants/sessions.py`` MAX_SESSIONS_PER_APP).
+MAX_LOGINS_PER_CONNECTION = 10
+
+
+def logins_over_cap_note(
+    new_base_url: str,
+    new_session: OAuthSession,
+    others: dict[str, tuple[str, OAuthSession | None]],
+) -> str | None:
+    """Warn when this login may have made the server end another profile's login.
+
+    Args:
+        new_base_url: The server the new login is for.
+        new_session: The session the new login stored.
+        others: Profile name to (base_url, session) for every other profile.
+
+    Returns:
+        The warning when other profiles here already hold the server's limit of logins on
+        the same connection, else None.
+    """
+    if new_session.grant_id is None or login_id_from_refresh_token(new_session.refresh) is None:
+        return None
+    same = sorted(
+        name
+        for name, (base_url, session) in others.items()
+        if base_url == new_base_url
+        and session is not None
+        and session.grant_id == new_session.grant_id
+    )
+    if len(same) < MAX_LOGINS_PER_CONNECTION:
+        return None
+    return (
+        f"Mammoth keeps {MAX_LOGINS_PER_CONNECTION} logins per user for this app and ends the "
+        f"least recently used one past that; {len(same)} other profiles here share this "
+        f"connection ({', '.join(same)}), so one of them may now be signed out. Remove "
+        "profiles you no longer use with mammoth auth logout --profile NAME."
+    )
 
 
 def session_from_grant(grant: TokenGrant, client_id: str, now: float | None = None) -> OAuthSession:
@@ -852,10 +892,13 @@ def signed_out_profiles(
     """Return the other profiles on the same server that the new login signed out.
 
     A server that issues per-login tokens (``<connection>.<session>.<random>.<mac>``)
-    gives each login its own session: a new login signs no other profile out, even
-    one of the same user, so the answer is empty (mammothsdk#444). Only an older
-    server, whose three-part tokens carry no session, rotated the one token family
-    every same-user profile shared.
+    gives each login its own session, so a new login does not replace another profile's
+    tokens, even one of the same user (mammothsdk#444): the answer is empty. The server
+    still keeps at most :data:`MAX_LOGINS_PER_CONNECTION` logins per connection and ends
+    the least recently used one past that; :func:`logins_over_cap_note` warns about that
+    case, since which login goes is the server's choice. Only an older server, whose
+    three-part tokens carry no session, rotated the one token family every same-user
+    profile shared, and that case is what this names.
 
     Args:
         new_base_url: The server the new login is for.
