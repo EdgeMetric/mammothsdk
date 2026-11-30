@@ -33635,8 +33635,7 @@ commands:
   mutation_class: benign_mutation
   edits_target: true
   undo:
-    strategy: irreversible
-    reason: Overwrites the workflow; the earlier value is not kept, so it cannot be restored.
+    strategy: pipeline_version
   confirmation: none
   wait_policy: not_async
   pagination_policy: none
@@ -35579,10 +35578,9 @@ commands:
   request_model: WorkflowSwapApplyRequest
   result_model: WorkflowSwapApplyResult
   mutation_class: benign_mutation
-  edits_target: false
+  edits_target: true
   undo:
-    strategy: irreversible
-    reason: Overwrites the workflow swap; the earlier value is not kept, so it cannot be restored.
+    strategy: pipeline_version
   confirmation: none
   wait_policy: not_async
   pagination_policy: none
@@ -35623,7 +35621,7 @@ commands:
   request_model: WorkflowSwapCancelRequest
   result_model: WorkflowSwapCancelResult
   mutation_class: benign_mutation
-  edits_target: false
+  edits_target: true
   undo:
     strategy: irreversible
     reason: Discards the workflow swap for good; no copy is kept.
@@ -35713,7 +35711,7 @@ commands:
   request_model: WorkflowSwapUndoRequest
   result_model: WorkflowSwapUndoResult
   mutation_class: benign_mutation
-  edits_target: false
+  edits_target: true
   undo:
     strategy: irreversible
     reason: Moves the workflow swap on (undo); the earlier state is not recorded and no command moves

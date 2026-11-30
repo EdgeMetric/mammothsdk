@@ -1804,7 +1804,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth workflow after unset 123 --yes
 - `mammoth workflow archive` [benign_mutation/none] -> mammoth.api.workflows.WorkflowsAPI.set_archived
   example: mammoth workflow archive 123 --input '{"archived": true}'
-- `mammoth workflow attach-dataset` [benign_mutation/none] -> mammoth.api.workflows.WorkflowsAPI.attach_dataset
+- `mammoth workflow attach-dataset` [reversible_pipeline/none] -> mammoth.api.workflows.WorkflowsAPI.attach_dataset
   example: mammoth workflow attach-dataset 123 456
 - `mammoth workflow before-after` [read/none] -> mammoth.api.workflows.WorkflowsAPI.before_after
   example: mammoth workflow before-after 123 --input '{"keys": ["Status"]}'
@@ -1892,7 +1892,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth workflow sentence read 123 --input '{"text": "Quarterly revenue summary"}'
 - `mammoth workflow step-lines` [read/none] -> mammoth.api.workflows.WorkflowsAPI.step_lines
   example: mammoth workflow step-lines 123 --input '{"view_ids": [1]}'
-- `mammoth workflow swap apply` [benign_mutation/none] -> mammoth.api.workflows.WorkflowsAPI.swap
+- `mammoth workflow swap apply` [reversible_pipeline/none] -> mammoth.api.workflows.WorkflowsAPI.swap
   example: mammoth workflow swap apply 123 456 789
 - `mammoth workflow swap cancel` [benign_mutation/none] -> mammoth.api.workflows.WorkflowsAPI.swap_cancel
   example: mammoth workflow swap cancel 123

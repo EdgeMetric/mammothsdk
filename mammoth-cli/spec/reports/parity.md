@@ -40,8 +40,8 @@ Generated from the reviewed manifests. Do not edit by hand.
 | Mutation class | Count |
 |---|---:|
 | read | 384 |
-| benign_mutation | 251 |
-| reversible_pipeline | 41 |
+| benign_mutation | 249 |
+| reversible_pipeline | 43 |
 | destructive | 72 |
 | high_impact | 126 |
 | external_effect | 43 |

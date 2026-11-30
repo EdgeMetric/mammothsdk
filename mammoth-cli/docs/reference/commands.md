@@ -8552,7 +8552,7 @@ Total commands: 917.
 - `WORKFLOW_ID` (int, required) — ID of the workflow.
 - `DATASOURCE_ID` (int, required) — ID of the datasource.
 
-- Mutation class: `benign_mutation`
+- Mutation class: `reversible_pipeline`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.attach_dataset`
 - Agent example: `mammoth workflow attach-dataset 123 456`
@@ -9008,7 +9008,7 @@ Total commands: 917.
 - `VIEW_ID` (int, required) — ID of the view.
 - `DATASET_ID` (int, required) — ID of the dataset.
 
-- Mutation class: `benign_mutation`
+- Mutation class: `reversible_pipeline`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.swap`
 - Agent example: `mammoth workflow swap apply 123 456 789`
