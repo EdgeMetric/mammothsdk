@@ -356,6 +356,7 @@ def _release_batch_spec_fields() -> tuple[FieldSpec, ...]:
         ),
         FieldSpec("validate_only", required=False, annotation=bool, default=False),
         FieldSpec("delete_source_ds", required=False, annotation=bool, default=False),
+        FieldSpec("replace", required=False, annotation=bool | None, default=None),
         FieldSpec("new_ds_details", required=False, annotation=NewDsDetails | None, default=None),
         FieldSpec("file_id", required=False, annotation=int | None, default=None),
         FieldSpec(

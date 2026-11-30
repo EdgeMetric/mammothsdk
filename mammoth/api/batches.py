@@ -118,6 +118,7 @@ class BatchesAPI:
         change_map: dict[str, Any] | None = None,
         delete_source_ds: bool = False,
         expected_destination_c_type: str = "TEXT",
+        replace: bool | None = None,
     ) -> dict[str, Any]:
         """Create a new batch for a dataset.
 
@@ -141,6 +142,10 @@ class BatchesAPI:
             expected_destination_c_type: Type stamped on every item of a
                 ``{src: dst}`` mapping dict (default ``"TEXT"``); ignored for
                 list mappings, which carry their own.
+            replace: ``True`` replaces the destination's older rows with the
+                appended ones; ``False`` combines them. ``None`` (the default)
+                sends nothing, so the dataset's saved data addition mode applies.
+                Servers before mvc-service PRD-3774 ignore it.
 
         Returns:
             Dict with created batch info.
@@ -192,6 +197,8 @@ class BatchesAPI:
             body["new_ds_details"] = new_ds_params
         if is_validation_required is not None:
             body["validate_only"] = is_validation_required
+        if replace is not None:
+            body["replace"] = replace
         if change_map is not None:
             warnings.warn(WARN_CHANGE_MAP_IGNORED, DeprecationWarning, stacklevel=2)
         return await self._client._request_json(

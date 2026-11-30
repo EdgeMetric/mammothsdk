@@ -25,6 +25,9 @@ commands:
     when source and destination types differ. SOURCE_ID is a standalone dataset in the same project (4BATC010
     INVALID_SOURCE_DATASET for a file id or an append child); to append a file use file upload with append_to_ds_id.
     delete_source_ds=true changes the mutation class to destructive and requires confirmation.
+    replace=true replaces every older row of the destination with the appended rows (the web app's
+    "Replace the older data" update method) and requires confirmation; omit it to use the dataset's saved
+    mode. Servers before mvc-service PRD-3774 ignore replace.
   readback:
     command: batch.list
     ids:

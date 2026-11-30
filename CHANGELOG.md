@@ -7,6 +7,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added (next mammoth-io, mammoth-cli)
+- `batch create` and `batch create-spec` take `replace`: `true` replaces every older row of the destination with the appended rows (the web app's "Replace the older data"), and asks first or takes `--yes`. Leave it out to use the dataset's saved mode. SDK: `BatchesAPI.create(replace=...)` and `BatchesPostRequest.replace`. Servers before mvc-service PRD-3774 ignore it (#401).
 
 - `mammoth room` commands for Ask rooms (the API calls them presets): `list`, `get`, `create`, `update`, `delete`, `test`, `retest`, `publish`, `unpublish`, `tables`, `boards`, `try-block` and `suggested-blocks`. `room update` reads the room first and changes only the fields you give. `publish` always needs `--yes`, because it emails the room's people. SDK: `AgentsAPI.room_*` (#416, #397, #489).
 - `agent access grant give` takes `room_id` to invite people into a room, and `room_name` to name the room it makes. `agent access today` takes `room_id` to read a room's Today page. SDK: `access_grant_give(room_id=, room_name=)` and `access_today(room_id=)` (#449, #446).

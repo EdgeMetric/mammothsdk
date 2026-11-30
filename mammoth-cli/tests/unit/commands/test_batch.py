@@ -234,6 +234,31 @@ def test_create_without_delete_source_needs_no_confirmation(
     assert fake_service.call_log[-1][1]["dataset_id"] == 9
 
 
+def test_create_replace_blocked_without_confirmation(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    doc = tmp_path / "in.json"
+    doc.write_text(json.dumps({"mapping": {"a": "a"}, "replace": True}), encoding="utf-8")
+    with pytest.raises(CliError) as excinfo:
+        batch_cmd.batch_create(
+            _inv("batch.create", project=180, extra_args=["9", "5"], input_file=str(doc))
+        )
+    assert excinfo.value.code == "confirmation_required"
+    assert fake_service.call_log == []
+
+
+def test_create_replace_with_yes_forwards_replace(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    fake_service.responses[_DATASET_GET] = _SCHEMA
+    doc = tmp_path / "in.json"
+    doc.write_text(json.dumps({"mapping": {"a": "a"}, "replace": True}), encoding="utf-8")
+    batch_cmd.batch_create(
+        _inv("batch.create", project=180, extra_args=["9", "5"], input_file=str(doc), yes=True)
+    )
+    assert fake_service.call_log[-1][1]["replace"] is True
+
+
 def test_update_remove_blocked_without_confirmation(
     fake_service: FakeMammothService, tmp_path: Path
 ) -> None:
