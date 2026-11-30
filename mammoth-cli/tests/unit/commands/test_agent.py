@@ -142,7 +142,7 @@ def test_session_delete_proceeds_with_yes(fake_service: FakeMammothService) -> N
 
 def test_session_list_with_no_input(fake_service: FakeMammothService) -> None:
     agent_cmd.agent_session_list(_inv("agent.session.list"))
-    assert fake_service.call_log == [(_SESSION_LIST, {})]
+    assert fake_service.call_log == [(_SESSION_LIST, {"workspace_id": 4})]
 
 
 def test_session_list_forwards_optional_fields(
@@ -156,12 +156,18 @@ def test_session_list_forwards_optional_fields(
     assert fake_service.call_log == [
         (
             _SESSION_LIST,
-            {"agent_key": "insights", "limit": 10, "offset": 5, "include_shared": True},
+            {
+                "workspace_id": 4,
+                "agent_key": "insights",
+                "limit": 10,
+                "offset": 5,
+                "include_shared": True,
+            },
         )
     ]
 
 
-def test_session_list_never_forwards_workspace_id(
+def test_session_list_rejects_a_workspace_id_in_the_input(
     fake_service: FakeMammothService, tmp_path: Path
 ) -> None:
     doc = _write(tmp_path, {"workspace_id": 999, "limit": 10})
