@@ -48,7 +48,7 @@ Run: `mammoth workflow attach-dataset`. Exact input fields: `mammoth schema get 
 
 Example: `mammoth workflow attach-dataset 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
-Result: `WorkflowAttachDatasetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+Result: `WorkflowAttachDatasetResult`; mutation `reversible_pipeline`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 
@@ -490,7 +490,7 @@ Run: `mammoth workflow swap apply`. Exact input fields: `mammoth schema get work
 
 Example: `mammoth workflow swap apply 123 456 789`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
-Result: `WorkflowSwapApplyResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+Result: `WorkflowSwapApplyResult`; mutation `reversible_pipeline`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 

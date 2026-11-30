@@ -33259,7 +33259,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth webhook deliveries WEBHOOK_ID --help
-  agent_example: mammoth webhook deliveries 123 --output json --no-input
+  agent_example: mammoth webhook deliveries 123
   unit_tests:
   - UT-WEBHOOK-DELIVERIES
   contract_tests:

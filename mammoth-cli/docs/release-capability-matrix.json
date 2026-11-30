@@ -173,6 +173,7 @@
     "connector.connection.query",
     "connector.draft.spec.get",
     "connector.version.spec.get",
+    "dataset.columns",
     "dataset.find",
     "dataset.schema-diff",
     "folder.find",

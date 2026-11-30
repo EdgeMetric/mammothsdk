@@ -398,6 +398,7 @@ _TARGETS: dict[str, str] = {
     "dataset.find": "mammoth_cli.commands.dataset.find:dataset_find",
     "dataset.list": "mammoth_cli.commands.dataset:dataset_list",
     "dataset.search": "mammoth_cli.commands.dataset.find:dataset_search",
+    "dataset.columns": "mammoth_cli.commands.dataset:dataset_columns",
     "dataset.schema-diff": "mammoth_cli.commands.dataset:dataset_schema_diff",
     "dataset.column-stats": "mammoth_cli.commands.dataset.find:dataset_column_stats",
     "dataset.definition.list": "mammoth_cli.commands.dataset:dataset_definition_list",

@@ -464,6 +464,10 @@ COMMAND_DISCOVERY_PURPOSES = {
         "resolve name what is this dataset view project called named which kind "
         "ambiguous same name another project lookup identify"
     ),
+    "dataset.columns": (
+        "list a dataset's columns names internal names types schema column list c_name c_id "
+        "c_type which columns does the table have"
+    ),
     "dataset.schema-diff": (
         "compare two datasets columns added removed renamed before append batch mapping "
         "schema difference same columns different names"

@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.2.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 918.
+Total commands: 919.
 
 ## activity
 
@@ -3868,6 +3868,17 @@ Total commands: 918.
 - Confirmation: `none`
 - Backing SDK: `mammoth_cli.commands.dataset.column_stats`
 - Agent example: `mammoth dataset column-stats`
+
+### `mammoth dataset columns`
+
+**Arguments**
+
+- `DATASET_ID` (int, required) — ID of the dataset.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth_cli.commands.dataset.columns`
+- Agent example: `mammoth dataset columns 10`
 
 ### `mammoth dataset create`
 

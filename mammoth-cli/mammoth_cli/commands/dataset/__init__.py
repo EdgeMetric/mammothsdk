@@ -431,6 +431,53 @@ def _sample_read(service: Any, dataset_id: int, project_id: int) -> Any:
     return service.call(_DATA_SYMBOL, dataset_id=dataset_id, project_id=project_id)
 
 
+def column_rows(record: Any) -> list[dict[str, Any]] | None:
+    """A dataset's columns as ``{name, internal_name, type}`` rows.
+
+    ``dataset get`` names each schema column ``c_name`` (the display name), ``c_id`` (the
+    internal name) and ``c_type``; ``view data`` and ``view get`` use ``internal_name`` and
+    ``type``. This is the one shape for a script (mammothsdk#421).
+
+    Args:
+        record: The ``DatasetsAPI.get`` result, with or without its ``dataset`` wrapper.
+
+    Returns:
+        One row per schema column, or ``None`` when the record carries no readable schema.
+    """
+    record = record.model_dump(mode="json") if hasattr(record, "model_dump") else record
+    if isinstance(record, dict) and isinstance(record.get("dataset"), dict):
+        record = record["dataset"]
+    schema = record.get("data_schema") if isinstance(record, dict) else None
+    if not isinstance(schema, list):
+        return None
+    return [
+        {
+            "name": column.get("c_name"),
+            "internal_name": column.get("c_id"),
+            "type": str(column["c_type"]).upper() if column.get("c_type") else None,
+        }
+        for column in schema
+        if isinstance(column, dict)
+    ]
+
+
+def dataset_columns(invocation: Invocation) -> HandlerResult:
+    """List a dataset's columns as ``{name, internal_name, type}``, the keys ``view data`` uses."""
+    project_id = require_project(invocation)
+    dataset_id = _require_int_positional(invocation, "dataset id")
+    with open_service(invocation) as (service, auth):
+        record = service.call(_DATASET_GET_SYMBOL, dataset_id=dataset_id, project_id=project_id)
+    columns = column_rows(record)
+    if columns is None:
+        raise CliError(
+            code="schema_unreadable",
+            message=f"Dataset {dataset_id} has no readable schema.",
+            exit_status=EXIT_API,
+            hint=f"Read the dataset with: mammoth dataset get {dataset_id}",
+        )
+    return columns, _meta(invocation, auth.workspace_id, project_id)
+
+
 def dataset_schema_diff(invocation: Invocation) -> HandlerResult:
     """Compare two datasets' columns and propose the ``batch create`` mapping.
 

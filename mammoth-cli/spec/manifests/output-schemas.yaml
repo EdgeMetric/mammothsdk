@@ -728,8 +728,21 @@ schemas:
       destination_dataset_id: {type: integer}
       source_dataset_id: {type: integer}
       next: {type: string}
+  DatasetColumns:
+    description: One row per column. name is the display name (dataset get calls it c_name), internal_name is
+      dataset get's c_id and type its c_type; view data and view get use the same internal_name and type.
+    type: array
+    items:
+      type: object
+      required: [name, internal_name, type]
+      properties:
+        name: {type: string}
+        internal_name: {type: string}
+        type: {type: [string, "null"]}
   DatasetGet:
-    description: The dataset as the API returns it, plus the view count and a hint.
+    description: 'The dataset as the API returns it, plus the view count and a hint. Each data_schema column
+      names its display name c_name, its internal name c_id and its type c_type (dataset columns returns
+      these as name, internal_name and type).'
     type: object
   Doctor:
     type: object

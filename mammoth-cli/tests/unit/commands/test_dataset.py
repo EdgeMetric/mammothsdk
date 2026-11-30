@@ -549,6 +549,40 @@ def test_refresh_pulls_a_webhook_or_connector_dataset_from_its_source(
     assert result["source"] == kind
 
 
+# -- columns ----------------------------------------------------------------
+
+
+def test_columns_reshapes_the_schema_into_the_keys_view_data_uses(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_GET] = {
+        "dataset": {
+            "data_schema": [
+                {"c_name": "Region", "c_id": "column_ab12", "c_type": "text"},
+                {"c_name": "Sales", "c_id": "column_cd34", "c_type": "NUMERIC"},
+            ]
+        }
+    }
+    result, meta = dataset_cmd.dataset_columns(
+        _inv("dataset.columns", project=180, extra_args=["7"])
+    )
+    assert result == [
+        {"name": "Region", "internal_name": "column_ab12", "type": "TEXT"},
+        {"name": "Sales", "internal_name": "column_cd34", "type": "NUMERIC"},
+    ]
+    assert fake_service.call_log == [(_GET, {"dataset_id": 7, "project_id": 180})]
+    assert meta["project_id"] == 180
+
+
+def test_columns_without_a_schema_is_an_error_not_an_empty_list(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_GET] = {"dataset": {"id": 7}}
+    with pytest.raises(CliError) as excinfo:
+        dataset_cmd.dataset_columns(_inv("dataset.columns", project=180, extra_args=["7"]))
+    assert excinfo.value.code == "schema_unreadable"
+
+
 # -- list -----------------------------------------------------------------
 
 
