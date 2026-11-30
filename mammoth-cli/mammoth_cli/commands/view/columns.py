@@ -17,7 +17,7 @@ from mammoth_cli.commands.view._common import (
 )
 from mammoth_cli.errors.envelope import CODE_INVALID_ARGUMENTS, EXIT_USAGE, CliError
 from mammoth_cli.output.normalize import DataRows
-from mammoth_cli.services import read_queries
+from mammoth_cli.services import date_bounds, read_queries
 from mammoth_cli.services.conditions import CONDITION_KWARG, compile_condition
 from mammoth_cli.services.read_queries import ReadContext
 
@@ -189,11 +189,9 @@ def _compile_query_filters(
     """
     if CONDITION_KWARG not in document and "columns" not in document:
         return None, None
-    metadata = (
-        _metadata_of(info)
-        if info is not None
-        else _dataview_metadata(service, dataset_id, dataview_id, project_id)
-    )
+    if info is None:
+        info = _dataview_info(service, dataset_id, dataview_id, project_id)
+    metadata = _metadata_of(info)
     column_map: dict[str, str] = {}
     column_types: dict[str, str] = {}
     for column in metadata:
@@ -207,6 +205,7 @@ def _compile_query_filters(
         spec = document[CONDITION_KWARG]
         if reads is not None:
             reads.display_to_internal, reads.column_types = column_map, column_types
+            reads.datetime_columns = date_bounds.datetime_columns(info)
             spec = read_queries.resolve_text_date_conditions(reads, spec)
         compiled = compile_condition(spec)
         kwargs[CONDITION_KWARG] = compiled.build(column_map or None, column_types or None)

@@ -47,6 +47,7 @@ from mammoth_cli.runtime.confirm import POLICY_PROMPT_OR_YES, enforce_confirmati
 from mammoth_cli.runtime.dryrun import DryRunStop
 from mammoth_cli.runtime.invocation import Invocation
 from mammoth_cli.runtime.session import resolved_project
+from mammoth_cli.services import date_bounds
 from mammoth_cli.services.column_type_guard import (
     DATE,
     NUMERIC,
@@ -536,10 +537,64 @@ def view_transform_filter(invocation: Invocation) -> HandlerResult:
     _require_field(document, CONDITION_KWARG)
     assert document is not None
     kwargs = _bind_transform_inputs(invocation, document)
-    prepare = _impact_check(invocation, view_id, measure_filter)
-    return _dispatch_view(
+    bounds: list[dict[str, str]] = []
+    prepare = _end_of_day_bounds(
+        invocation, view_id, bounds, _impact_check(invocation, view_id, measure_filter)
+    )
+    data, meta = _dispatch_view(
         invocation, view_id, "filter_rows", prepare=prepare, reduces_rows=True, **kwargs
     )
+    return _with_date_bound_notes(data, bounds), meta
+
+
+def _end_of_day_bounds(
+    invocation: Invocation,
+    view_id: int,
+    bounds: list[dict[str, str]],
+    inner: Callable[[Any, int, dict[str, Any]], Any],
+) -> Callable[[Any, int, dict[str, Any]], Any]:
+    """A ``prepare`` hook: widen a date-only upper bound on a date-time column to end of day.
+
+    Rewrites ``kwargs["condition"]`` in place (so the step sent, and the impact count
+    ``inner`` measures, both keep the whole last day) and records each rewrite in
+    ``bounds``. A view that cannot be read leaves the condition as given.
+
+    Args:
+        invocation: The running command.
+        view_id: The view being filtered.
+        bounds: Receives one entry per rewritten bound.
+        inner: The hook to run next (the impact check).
+
+    Returns:
+        The hook for ``_dispatch_view``.
+    """
+
+    def prepare(service: Any, dataset_id: int, kwargs: dict[str, Any]) -> Any:
+        try:
+            info = service.call(
+                _DATAVIEW_GET_SYMBOL,
+                dataset_id=dataset_id,
+                dataview_id=view_id,
+                project_id=resolved_project(invocation),
+            )
+        except CliError:
+            info = None
+        columns = date_bounds.datetime_columns(apply_column_renames(info))
+        if columns and kwargs.get(CONDITION_KWARG) is not None:
+            kwargs[CONDITION_KWARG] = date_bounds.rewrite_condition(
+                kwargs[CONDITION_KWARG], columns, bounds
+            )
+        return inner(service, dataset_id, kwargs)
+
+    return prepare
+
+
+def _with_date_bound_notes(data: Any, bounds: list[dict[str, str]]) -> Any:
+    """``data`` with ``date_bounds`` and a ``warnings`` sentence per widened end bound."""
+    if not bounds or not isinstance(data, dict):
+        return data
+    warnings = [*data.get("warnings", []), *date_bounds.warning_lines(bounds)]
+    return {**data, "date_bounds": list(bounds), "warnings": warnings}
 
 
 def _bind_view_table(

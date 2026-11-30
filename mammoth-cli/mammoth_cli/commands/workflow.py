@@ -311,6 +311,7 @@ _FOLLOWER_KINDS = frozenset({"dashboard", "schedule"})
 _HAS_STEPS_CODE = "4WKFL310"
 #: The plan-key prefix of a trash job's item type, where the two differ.
 _PLAN_KEY_PREFIX = {"dataview": "view"}
+_VIEW_KEY_PREFIX = "view:"
 
 
 def _delete_choice(document: dict[str, Any]) -> dict[str, Any]:
@@ -437,6 +438,8 @@ def delete_selection(
             reason = "not in the trash list"
         elif item.get("kind") == "input":
             reason = "inputs stay unless trash_inputs is set"
+        elif item.get("kind") in _STEP_KINDS and choice.get("keep_steps"):
+            reason = "keep_steps is set"
         elif item.get("follows") and item.get("kind") in _FOLLOWER_KINDS:
             reason = "its steps stay"
         else:
@@ -510,14 +513,19 @@ def _trash_failure_warning(entry: dict[str, Any]) -> str:
     return f"{item} was not moved to the Trash: {str(reason).rstrip('.')}."
 
 
-def _report_what_stayed(result: dict[str, Any]) -> None:
+def _report_what_stayed(
+    result: dict[str, Any], kept: list[dict[str, Any]] | None = None, project_id: int | None = None
+) -> None:
     """Add what a settled delete left behind to its result, in place.
 
     Items the job could not trash go under ``failed``, leave ``trashed`` and make the result
-    partial (exit 3). Kept steps get a warning that they show as their own workflow.
+    partial (exit 3). Kept steps get a warning that they show as their own workflow, and every
+    view that stayed is named with why and the ``view delete`` command that removes it.
 
     Args:
         result: The delete result, with the waited ``jobs`` when there were any.
+        kept: The plan items that were not sent (see :func:`delete_selection`).
+        project_id: The project for the ``view delete`` commands.
     """
     warnings: list[str] = []
     failures = _trash_failures(result.get("jobs"))
@@ -536,8 +544,68 @@ def _report_what_stayed(result: dict[str, Any]) -> None:
     if isinstance(kept_steps, list) and kept_steps:
         names = ", ".join(str(name) for name in kept_steps)
         warnings.append(f"Kept steps show as their own workflow after the delete: {names}.")
+    warnings.extend(_remaining_views_note(result, kept or [], project_id))
     if warnings:
         result["warnings"] = warnings
+
+
+def _remaining_views_note(
+    result: dict[str, Any], kept: list[dict[str, Any]], project_id: int | None
+) -> list[str]:
+    """What to say when views of the deleted workflow are still there (mammothsdk#471).
+
+    The server can record each leftover view as a new workflow named after its input file,
+    so a delete that leaves a view is never a clean success. Names every kept view and why,
+    gives the ``view delete`` command for each one nobody else uses, and puts the same
+    sentences in ``delete_check.notes`` so they reach ``verify.warnings``.
+
+    Args:
+        result: The delete result; gets ``delete_check`` when views remain.
+        kept: The plan items that were not sent, as built by :func:`delete_selection`.
+        project_id: The project to put in the ``view delete`` commands.
+
+    Returns:
+        The sentences to add to the result's ``warnings``; empty when no view stayed.
+    """
+    views = [item for item in kept if str(item.get("key", "")).startswith(_VIEW_KEY_PREFIX)]
+    failed_views = [
+        str(_failed_key(entry))
+        for entry in result.get("failed") or []
+        if str(_failed_key(entry)).startswith(_VIEW_KEY_PREFIX)
+    ]
+    if not views and not failed_views:
+        return []
+    scope = f" --project {project_id}" if project_id is not None else ""
+    remaining: list[dict[str, Any]] = []
+    sentences: list[str] = []
+    commands: list[str] = []
+    for item in views:
+        view_id = str(item["key"]).removeprefix(_VIEW_KEY_PREFIX)
+        label = f"View {view_id}" + (
+            f" ({item['name']})" if item.get("name") != item["key"] else ""
+        )
+        sentences.append(f"{label} stayed: {item.get('reason')}.")
+        remaining.append(
+            {"view_id": view_id, "name": item.get("name"), "reason": item.get("reason")}
+        )
+        if not str(item.get("reason", "")).startswith("used by workflow"):
+            commands.append(f"mammoth view delete {view_id}{scope} --yes")
+    for key in failed_views:
+        view_id = key.removeprefix(_VIEW_KEY_PREFIX)
+        remaining.append({"view_id": view_id, "reason": "the delete job could not trash it"})
+        commands.append(f"mammoth view delete {view_id}{scope} --yes")
+    sentences.append(
+        "The server may record each view that stays as a new workflow named after its input "
+        "file, so the workflow can come back. Not a clean delete."
+    )
+    if commands:
+        sentences.append("Delete the remaining views with: " + "; ".join(commands) + ".")
+    result["delete_check"] = {
+        "views_remaining": remaining,
+        "commands": commands,
+        "notes": sentences,
+    }
+    return sentences
 
 
 def workflow_delete(invocation: Invocation) -> HandlerResult:
@@ -568,7 +636,9 @@ def workflow_delete(invocation: Invocation) -> HandlerResult:
             result["delete_plan"] = "unavailable"
             result["note"] = (
                 "This server has no delete plan: only the workflow record was deleted. "
-                "Its steps were not touched."
+                "Its steps were not touched, and the server may record each view that stays as a "
+                "new workflow named after its input file. Delete those views with "
+                "'mammoth view delete VIEW_ID --yes' to stop that."
             )
             return result, _meta(invocation, auth.workspace_id, project_id)
         blocked = plan.get("blocked") if isinstance(plan, dict) else None
@@ -592,7 +662,7 @@ def workflow_delete(invocation: Invocation) -> HandlerResult:
                 job_ids=job_ids,
                 timeout=invocation.job_timeout or DEFAULT_MUTATION_JOB_TIMEOUT,
             )
-    _report_what_stayed(result)
+    _report_what_stayed(result, kept, project_id)
     result["sent"] = keys
     result["kept"] = kept
     return result, _meta(invocation, auth.workspace_id, project_id)
