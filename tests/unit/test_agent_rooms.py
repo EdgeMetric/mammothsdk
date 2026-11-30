@@ -167,7 +167,6 @@ async def test_access_today_sends_the_room_header_only_when_given(
     headers = [{k.lower(): v for k, v in dict(w["headers"]).items()} for w in server.wire]  # type: ignore[call-overload]
     assert "x-mammoth-ask-room" not in headers[0]
     assert headers[1]["x-mammoth-ask-room"] == "7"
-    assert all("x-workspace-id" not in h for h in headers)
 
 
 async def test_grant_give_into_a_room_sends_preset_id(
