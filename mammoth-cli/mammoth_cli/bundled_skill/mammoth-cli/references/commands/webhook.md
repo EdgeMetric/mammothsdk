@@ -26,7 +26,7 @@ Status on release: ran once on CLI 2.0.18 — fixture-lifecycle sweep 2026-09-19
 
 Run: `mammoth webhook deliveries`. Exact input fields: `mammoth schema get webhook.deliveries`.
 
-Example: `mammoth webhook deliveries 12`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth webhook deliveries 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WebhookDeliveriesResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
