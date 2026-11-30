@@ -18,6 +18,7 @@ belongs to callers (e.g. the CLI).
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
+from urllib.parse import quote
 
 from mammoth.exceptions import MammothValidationError
 
@@ -37,6 +38,21 @@ ERR_USER_PATCHES_EMPTY = "`patches` must be a non-empty list of patch operations
 ERR_INVITE_IDS_EMPTY = "`invite_ids` must be a non-empty list of invite ids."
 ERR_INVITE_ID_POSITIVE = "invite ids must be positive integers, got {0!r}."
 ERR_INVITE_ROLE_EMPTY = "`role` must be a non-empty string."
+ERR_EMAIL_SHOW_INVALID = "`show` must be 'mine' or 'everyone', got {0!r}."
+ERR_EMAIL_KIND_EMPTY = "`kind` must be a non-empty string."
+ERR_EMAIL_KIND_CHANGE_EMPTY = "give at least one of `enabled`, `audience` or `frequency`."
+ERR_EMAIL_AUDIENCE_INVALID = "`audience` must be one of creator, editors, everyone; got {0!r}."
+ERR_EMAIL_FREQUENCY_INVALID = "`frequency` must be 'every' or 'daily', got {0!r}."
+ERR_EMAIL_SOURCE_INVALID = (
+    "`source` must be one of digest, alert, email_update, automation, retention; got {0!r}."
+)
+ERR_EMAIL_KEY_EMPTY = "`key` must be a non-empty string."
+
+#: What the email-settings routes accept (mvc-service ``api.email_settings``).
+EMAIL_SHOW_VALUES = ("mine", "everyone")
+EMAIL_AUDIENCES = ("creator", "editors", "everyone")
+EMAIL_FREQUENCIES = ("every", "daily")
+EMAIL_SETUP_SOURCES = ("digest", "alert", "email_update", "automation", "retention")
 
 
 class WorkspacesAPI:
@@ -390,6 +406,115 @@ class WorkspacesAPI:
             MammothValidationError: If ``invite_ids`` is empty.
         """
         return await self.user_remove_batch(invite_ids=_invite_ids_csv(invite_ids))
+
+    # ── Email notifications (Settings > Emails) ──────────────────────────────
+
+    async def email_settings_get(self, show: str | None = None) -> dict[str, Any]:
+        """Read every automatic email the caller gets or set up.
+
+        Args:
+            show: ``"mine"`` (the default) lists the caller's own set-up emails;
+                ``"everyone"`` lists every set-up email in the workspace and needs
+                a workspace admin.
+
+        Returns:
+            Dict ``{is_admin, billing_email, kinds, setups}``. Each kind has ``key``,
+            ``group``, ``required``, ``enabled`` (for the caller), ``workspace_enabled``
+            (the workspace default), ``audience``, ``frequency`` and ``last_sent_at``;
+            each set-up email has ``source``, ``key``, ``name``, ``enabled``,
+            ``cadence``, ``recipients`` and its owner.
+
+        Raises:
+            MammothValidationError: If ``show`` is not ``mine`` or ``everyone``.
+            MammothAPIError: If the API request fails (403 for ``everyone`` without admin).
+        """
+        params: dict[str, Any] | None = None
+        if show is not None:
+            if show not in EMAIL_SHOW_VALUES:
+                raise MammothValidationError(ERR_EMAIL_SHOW_INVALID.format(show))
+            params = {"show": show}
+        return await self._client._request_json(
+            "GET", f"/workspaces/{self._ws()}/email-settings", params=params
+        )
+
+    async def email_settings_kind_set(
+        self,
+        kind: str,
+        enabled: bool | None = None,
+        audience: str | None = None,
+        frequency: str | None = None,
+        for_workspace: bool = False,
+    ) -> dict[str, Any]:
+        """Switch one of Mammoth's own emails, for the caller or the workspace.
+
+        Args:
+            kind: The email kind's key, from :meth:`email_settings_get` (for example
+                ``pipeline_failed``). Required kinds (billing, deletion warnings) cannot
+                be switched off.
+            enabled: Turn the email on or off.
+            audience: Who gets it: ``creator``, ``editors`` or ``everyone``. Only pipeline
+                and export failures take it; needs a workspace admin.
+            frequency: ``every`` or ``daily``. Same restrictions as ``audience``.
+            for_workspace: Change the workspace default instead of the caller's own
+                switch. Needs a workspace admin.
+
+        Returns:
+            The caller's settings after the change, as :meth:`email_settings_get` returns.
+
+        Raises:
+            MammothValidationError: If nothing is given to change, or a value is not allowed.
+            MammothAPIError: If the API request fails.
+        """
+        if not kind:
+            raise MammothValidationError(ERR_EMAIL_KIND_EMPTY)
+        if enabled is None and audience is None and frequency is None:
+            raise MammothValidationError(ERR_EMAIL_KIND_CHANGE_EMPTY)
+        if audience is not None and audience not in EMAIL_AUDIENCES:
+            raise MammothValidationError(ERR_EMAIL_AUDIENCE_INVALID.format(audience))
+        if frequency is not None and frequency not in EMAIL_FREQUENCIES:
+            raise MammothValidationError(ERR_EMAIL_FREQUENCY_INVALID.format(frequency))
+        body: dict[str, Any] = {"for_workspace": for_workspace}
+        if enabled is not None:
+            body["enabled"] = enabled
+        if audience is not None:
+            body["audience"] = audience
+        if frequency is not None:
+            body["frequency"] = frequency
+        return await self._client._request_json(
+            "PATCH",
+            f"/workspaces/{self._ws()}/email-settings/kinds/{quote(kind, safe='')}",
+            json=body,
+        )
+
+    async def email_settings_setup_set(
+        self, source: str, key: str, enabled: bool
+    ) -> dict[str, Any]:
+        """Switch an email someone set up (a digest, alert, email update, automation or
+        retention email) on or off.
+
+        Args:
+            source: One of ``digest``, ``alert``, ``email_update``, ``automation``,
+                ``retention``; the ``source`` of a set-up email in :meth:`email_settings_get`.
+            key: The set-up email's ``key``.
+            enabled: True to send it, False to stop it.
+
+        Returns:
+            The caller's settings after the change, as :meth:`email_settings_get` returns.
+
+        Raises:
+            MammothValidationError: If ``source`` or ``key`` is not allowed.
+            MammothAPIError: If the API request fails (403 unless the caller owns the
+                email or is a workspace admin).
+        """
+        if source not in EMAIL_SETUP_SOURCES:
+            raise MammothValidationError(ERR_EMAIL_SOURCE_INVALID.format(source))
+        if not key:
+            raise MammothValidationError(ERR_EMAIL_KEY_EMPTY)
+        return await self._client._request_json(
+            "PATCH",
+            f"/workspaces/{self._ws()}/email-settings/setups/{source}/{quote(str(key), safe='')}",
+            json={"enabled": enabled},
+        )
 
     async def _invite_patch(self, op: str, path: str, value: Any) -> dict[str, Any]:
         return await self.user_update_batch([{"op": op, "path": path, "value": value}])
