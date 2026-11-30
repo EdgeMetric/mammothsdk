@@ -33,6 +33,7 @@ edits_target_commands:
 - auth.connected-apps.revoke
 - automation.delete
 - automation.restore
+- automation.run
 - automation.trash
 - automation.update
 - batch.bulk-delete
@@ -245,6 +246,7 @@ edits_target_commands:
 - view.exportable-config.apply
 - view.optimize
 - view.pipeline.edit
+- view.pipeline.run
 - view.restore
 - view.task.add
 - view.task.delete
