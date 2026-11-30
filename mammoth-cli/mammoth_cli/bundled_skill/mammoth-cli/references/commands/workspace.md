@@ -78,7 +78,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workspace email-settings kind set`. Exact input fields: `mammoth schema get workspace.email-settings.kind.set`.
 
-Example: `mammoth workspace email-settings kind set pipeline_failed --input '{"enabled": false}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth workspace email-settings kind set pipeline_failed`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `WorkspaceEmailSettingsKindSetResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
@@ -88,7 +88,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workspace email-settings setup set`. Exact input fields: `mammoth schema get workspace.email-settings.setup.set`.
 
-Example: `mammoth workspace email-settings setup set digest 12 --input '{"enabled": false}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth workspace email-settings setup set digest 12 --input '{"enabled": true}'`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `WorkspaceEmailSettingsSetupSetResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 

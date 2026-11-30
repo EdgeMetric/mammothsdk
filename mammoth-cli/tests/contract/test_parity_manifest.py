@@ -112,6 +112,13 @@ _PENDING_ROUTE_ALLOWLIST: dict[str, str] = {
     "workflow.run.start": (
         "POST .../workflows/{id}/run ships with mvc-service feat/workflow-run-route"
     ),
+    "workspace.email-settings.kind.set": (
+        "PATCH .../email-settings/kinds/{kind} is on mvc-service release, in no pinned spec yet"
+    ),
+    "workspace.email-settings.setup.set": (
+        "PATCH .../email-settings/setups/{source}/{key} is on mvc-service release, in no pinned "
+        "spec yet"
+    ),
 }
 
 

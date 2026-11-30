@@ -9253,7 +9253,7 @@ Total commands: 920.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set`
-- Agent example: `mammoth workspace email-settings kind set pipeline_failed --input '{"enabled": false}' --yes`
+- Agent example: `mammoth workspace email-settings kind set pipeline_failed`
 
 ### `mammoth workspace email-settings setup set`
 
@@ -9265,7 +9265,7 @@ Total commands: 920.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_settings_setup_set`
-- Agent example: `mammoth workspace email-settings setup set digest 12 --input '{"enabled": false}' --yes`
+- Agent example: `mammoth workspace email-settings setup set digest 12 --input '{"enabled": true}'`
 
 ### `mammoth workspace export-hosts get`
 

@@ -304,7 +304,6 @@ commands:
     a workspace admin. for_workspace: true changes the default for everyone, needs an admin and always
     needs --yes. Required kinds (billing, deletion_warning) cannot be switched off. Kind keys are in
     workspace email-settings get.'
-  agent_example: 'mammoth workspace email-settings kind set pipeline_failed --input ''{"enabled": false}'' --yes'
 - command_id: workspace.email-settings.setup.set
   output_schema:
     type: object
@@ -323,7 +322,6 @@ commands:
   known_restrictions: 'Input: {enabled: true|false}. SOURCE (digest, alert, email_update, automation,
     retention) and KEY come from workspace email-settings get. Only the email''s owner or a workspace
     admin can switch it.'
-  agent_example: 'mammoth workspace email-settings setup set digest 12 --input ''{"enabled": false}'' --yes'
 - command_id: workspace.export-hosts.get
   output_schema: openapi
 - command_id: workspace.export-hosts.set

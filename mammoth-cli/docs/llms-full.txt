@@ -1948,9 +1948,9 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth workspace email-settings get` [read/none] -> mammoth.api.workspaces.WorkspacesAPI.email_settings_get
   example: mammoth workspace email-settings get
 - `mammoth workspace email-settings kind set` [benign_mutation/prompt_or_yes] -> mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set
-  example: mammoth workspace email-settings kind set pipeline_failed --input '{"enabled": false}' --yes
+  example: mammoth workspace email-settings kind set pipeline_failed
 - `mammoth workspace email-settings setup set` [benign_mutation/prompt_or_yes] -> mammoth.api.workspaces.WorkspacesAPI.email_settings_setup_set
-  example: mammoth workspace email-settings setup set digest 12 --input '{"enabled": false}' --yes
+  example: mammoth workspace email-settings setup set digest 12 --input '{"enabled": true}'
 - `mammoth workspace export-hosts get` [read/none] -> mammoth.api.exports.ExportsAPI.export_hosts
   example: mammoth workspace export-hosts get
 - `mammoth workspace export-hosts set` [high_impact/yes_always] -> mammoth.api.exports.ExportsAPI.set_export_hosts

@@ -421,7 +421,9 @@ def test_device_login_keeps_polling_through_a_transport_error(
 
     monkeypatch.setattr(oauth, "start_device_login", lambda *a, **k: _challenge())
     monkeypatch.setattr(oauth_sdk, "token_request", fake_token_request)
-    fake_time = types.SimpleNamespace(sleep=lambda _s: None, monotonic=time.monotonic)
+    fake_time = types.SimpleNamespace(
+        sleep=lambda _s: None, monotonic=time.monotonic, time=time.time
+    )
     monkeypatch.setattr(oauth, "time", fake_time)
     session = oauth.device_login("https://x.test", client_id="oc", say=lambda _m: None)
     assert session.access == _GRANT["access_token"]
