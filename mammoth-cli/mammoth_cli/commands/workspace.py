@@ -13,12 +13,14 @@ patch lists, email lists) come from the strict ``--input`` document.
 
 from __future__ import annotations
 
+import dataclasses
 from typing import Any
 
 from mammoth_cli.commands.dashboard.generated import generated_dashboard
 from mammoth_cli.commands.registry import HandlerResult
 from mammoth_cli.errors.envelope import (
     CODE_INVALID_ARGUMENT,
+    CODE_OUTCOME_UNKNOWN,
     CODE_MISSING_ARGUMENT,
     CODE_MISSING_FIELD,
     CODE_SDK_SYMBOL_UNRESOLVED,
@@ -334,8 +336,64 @@ def workspace_user_add(invocation: Invocation) -> HandlerResult:
         invocation, policy=POLICY_YES_ALWAYS, action=f"invite {email_ids} to the workspace"
     )
     with open_service(invocation) as (service, auth):
-        data = service.call(_symbol(invocation), **kwargs)
+        try:
+            data = service.call(_symbol(invocation), **kwargs)
+        except CliError as error:
+            if error.code not in _INVITE_UNSETTLED_CODES:
+                raise
+            raise _settle_invites(service, error, email_ids) from error
     return data, _meta(invocation, auth.workspace_id)
+
+
+#: Error codes after which some invites may already have been sent: the server invites
+#: as many addresses as it has seats before it fails on the rest.
+_INVITE_UNSETTLED_CODES = frozenset({"conflict", CODE_OUTCOME_UNKNOWN})
+
+_INVITE_LIST_SYMBOL = "mammoth.api.workspaces.WorkspacesAPI.invite_list"
+
+
+def _settle_invites(service: Any, error: CliError, email_ids: object) -> CliError:
+    """The error of a failed ``workspace user add``, saying which invites are pending.
+
+    A refused or lost invite request does not prove nothing was sent, so the pending
+    invites are read back once and compared with the requested addresses.
+
+    Args:
+        service: The open service.
+        error: The error the invite call raised.
+        email_ids: The requested addresses, as given in ``--input``.
+
+    Returns:
+        The same error with a message and details naming the invites that are pending and
+        those that are not; the original error when the pending invites cannot be read.
+    """
+    requested = [str(email) for email in email_ids] if isinstance(email_ids, list) else []
+    try:
+        listed = service.call(_INVITE_LIST_SYMBOL)
+    except CliError:
+        return error
+    invites = listed.get("invites") if isinstance(listed, dict) else None
+    if not requested or not isinstance(invites, list):
+        return error
+    pending_emails = {
+        str(invite.get("email", "")).lower() for invite in invites if isinstance(invite, dict)
+    }
+    sent = [email for email in requested if email.lower() in pending_emails]
+    missing = [email for email in requested if email.lower() not in pending_emails]
+    note = (
+        f"{len(sent)} of {len(requested)} invites are pending after this request failed "
+        f"({error.message}). They were sent and not rolled back; {len(missing)} were not sent."
+    )
+    return dataclasses.replace(
+        error,
+        message=note,
+        hint=(
+            "Run `mammoth workspace invite list` to see the pending invites. Invite only the "
+            "addresses in `not_invited` once the workspace has seats for them."
+        ),
+        details={**error.details, "invited_pending": sent, "not_invited": missing},
+        recovery_commands=["mammoth workspace invite list"],
+    )
 
 
 def workspace_user_get(invocation: Invocation) -> HandlerResult:

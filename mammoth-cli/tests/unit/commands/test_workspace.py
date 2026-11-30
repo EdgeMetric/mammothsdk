@@ -19,6 +19,7 @@ _CHECK_EXPRESSION = "mammoth.api.workspaces.WorkspacesAPI.check_expression"
 _CREATE = "mammoth.api.workspaces.WorkspacesAPI.create"
 _DELETE = "mammoth.api.workspace.WorkspaceAPI.delete"
 _GET = "mammoth.api.workspace.WorkspaceAPI.get"
+_INVITE_LIST = "mammoth.api.workspaces.WorkspacesAPI.invite_list"
 _LIST = "mammoth.api.workspace.WorkspaceAPI.list"
 _LLM_TASK = "mammoth.api.workspaces.WorkspacesAPI.llm_task"
 _REACTIVATE = "mammoth.api.workspace.WorkspaceAPI.reactivate"
@@ -336,6 +337,35 @@ def test_user_add_forwards_projects(fake_service: FakeMammothService, tmp_path: 
     assert fake_service.call_log == [
         (_USER_ADD, {"email_ids": ["a@x.com"], "projects": [{"project_id": 1}]})
     ]
+
+
+def test_user_add_conflict_reads_back_the_pending_invites(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    doc = _write(tmp_path, {"email_ids": ["a@x.com", "B@x.com", "c@x.com"]})
+    fake_service.responses[_USER_ADD] = CliError(code="conflict", message="HTTP 409 4SUBS112")
+    fake_service.responses[_INVITE_LIST] = {
+        "invites": [{"id": 1, "email": "a@x.com"}, {"id": 2, "email": "b@x.com"}]
+    }
+    with pytest.raises(CliError) as excinfo:
+        workspace_cmd.workspace_user_add(_inv("workspace.user.add", input_file=doc, yes=True))
+    error = excinfo.value
+    assert error.code == "conflict"
+    assert error.details["invited_pending"] == ["a@x.com", "B@x.com"]
+    assert error.details["not_invited"] == ["c@x.com"]
+    assert "2 of 3 invites are pending" in error.message
+    assert error.recovery_commands == ["mammoth workspace invite list"]
+
+
+def test_user_add_conflict_keeps_the_error_when_the_invites_cannot_be_read(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    doc = _write(tmp_path, {"email_ids": ["a@x.com"]})
+    fake_service.responses[_USER_ADD] = CliError(code="conflict", message="HTTP 409")
+    fake_service.responses[_INVITE_LIST] = CliError(code="network_error", message="down")
+    with pytest.raises(CliError) as excinfo:
+        workspace_cmd.workspace_user_add(_inv("workspace.user.add", input_file=doc, yes=True))
+    assert excinfo.value.message == "HTTP 409"
 
 
 # --- user get/list ---------------------------------------------------------------

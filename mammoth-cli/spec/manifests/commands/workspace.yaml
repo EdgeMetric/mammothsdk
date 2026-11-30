@@ -216,8 +216,11 @@ commands:
     strategy: manual
     command: workspace.user.remove
   confirmation: yes_always
+  known_restrictions: Sends invites, which stay pending until accepted; a pending invite is not a workspace
+    user, so read them back with workspace invite list. Invites as many addresses as the workspace has
+    free seats; a failure on the rest does not undo the ones already sent.
   readback:
-    command: workspace.user.list
+    command: workspace.invite.list
     ids: {}
     kind: object
 - command_id: workspace.user.get
