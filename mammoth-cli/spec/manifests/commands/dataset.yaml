@@ -449,6 +449,7 @@ commands:
     kind: object
 - command_id: dataset.update
   output_schema: {ref: WriteResult}
+  agent_example: mammoth dataset rename 123 "New name"
   no_readback: this command always rejects with a typed-command redirect before any write happens; there
     is no new state to read back
 - command_id: dataset.tool-claim.get

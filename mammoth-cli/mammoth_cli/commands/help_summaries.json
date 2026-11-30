@@ -411,7 +411,7 @@
   "dataset.tool-claim.get": "Say what an emailed Open tables link opens.",
   "dataset.tool-claim.redeem": "Add the tables of an emailed Open tables link to a project, in a new folder.",
   "dataset.trash": "Move one dataset to the project trash (reversible), waiting for the trash job.",
-  "dataset.update": "Reject untyped dataset patches; use a typed dataset command instead.",
+  "dataset.update": "Not available: rename with 'dataset rename ID NAME', or use a typed dataset command.",
   "dataset.update-method.get": "Say whether a new file replaces this dataset's rows or adds to them.",
   "dataset.update-method.set": "Set whether a new file replaces this dataset's rows ('replace') or adds to them.",
   "doctor": "Run environment and connectivity diagnostics.",

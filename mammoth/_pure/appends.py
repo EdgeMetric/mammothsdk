@@ -60,13 +60,15 @@ FAILURE_SCHEMA_MISMATCH = "schema_mismatch"
 SCHEMA_MISMATCH_REASON = (
     "The server did not append the file: its columns do not match dataset {0}'s (a column the"
     " dataset has is missing, or a column has another type). Nothing was added to dataset {0}."
-    " The file's own dataset {1} is kept in the project as a separate dataset that still holds"
-    " the rows."
+    " The file's own dataset {1} is a pending batch of dataset {0}, held until its columns are"
+    " mapped. It holds the rows now, but it is not a separate dataset: deleting dataset {0}"
+    " deletes it too."
 )
 #: What to do about it.
 SCHEMA_MISMATCH_NEXT = (
-    "Compare the file's columns with dataset {0}'s. Fix the file and upload it again, or delete"
-    " the kept dataset {1} if it is not wanted."
+    "Compare the file's columns with dataset {0}'s, then either map them to add the rows to"
+    " dataset {0} (a batch with a column mapping from dataset {1}), or fix the file and upload"
+    " it again. Delete the held dataset {1} only if its rows are not wanted."
 )
 #: Said when ``override_target_schema`` is asked for under a method the server ignores it for.
 OVERRIDE_NEEDS_REPLACE = (
@@ -428,7 +430,7 @@ def describe_append(
         the dataset failed) and, when the dataset ended in a failed status, ``append_failed``
         with that ``status``. A file the server held back because its columns do not match
         reports ``append_failed`` with ``failure`` ``schema_mismatch``, the ``reason``, the
-        ``kept_dataset_ids`` (the file's own datasets, which stay in the project) and a
+        ``kept_dataset_ids`` (the file's own datasets: pending batches of the target, deleted with it) and a
         ``next_step``.
     """
     entry = plan["update_method"]

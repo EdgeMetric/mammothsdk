@@ -1268,7 +1268,7 @@ def dataset_bulk_update(invocation: Invocation) -> HandlerResult:
 
 
 def dataset_update(invocation: Invocation) -> HandlerResult:
-    """Reject untyped dataset patches; use a typed dataset command instead."""
+    """Not available: rename with 'dataset rename ID NAME', or use a typed dataset command."""
     raise CliError(
         code=CODE_UNSUPPORTED_CONTRACT,
         message="Raw dataset patch operations are not available through the CLI.",

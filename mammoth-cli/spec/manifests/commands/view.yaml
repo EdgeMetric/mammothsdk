@@ -277,9 +277,15 @@ commands:
 - command_id: view.data.get
   output_schema:
     ref: OpenObject
+  known_restrictions: 'Rows are keyed by display name; the hidden row id (hash) is dropped. Input
+    with_row_ids true keeps it as a hash key on each row: the key an Edit cells or Delete rows step
+    matches a row on ({"hash": {"EQ": {"VALUE": H}}}). When the route sent no hash, row_ids_note says so.
+    offset counts rows to skip (0 reads the first page).'
 - command_id: view.data.query
   output_schema:
     ref: OpenObject
+  known_restrictions: 'B11 QUERY_OFFSET_SEMANTICS: one-indexed (offset=1) with no proven continuation;
+    --all is blocked. with_row_ids true keeps each row''s hidden id as a hash key (see view data get).'
 - command_id: view.data.aggregate
   output_schema:
     ref: OpenObject
