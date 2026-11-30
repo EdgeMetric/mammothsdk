@@ -14,6 +14,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `dashboard action` sends `params_sequence` and `params_filter_column`. It accepted both and then dropped them.
 - `dataset update-method set` to the mode the dataset already has reports `status: no_change` and succeeds. It exited 1 ("nothing changed"), which stopped the `replace-data` recipe on a dataset already in replace mode. `recipe run` takes an integer input given as a string of digits (`"dataset_id": "7"`), as an id typed over the quoted `"<dataset_id>"` placeholder from `mammoth how` comes back (#499).
+- `dashboard update` help and `schema get dashboard.update` no longer list `patch` as required. `style_id` and/or `mode` alone restyle the board, as the help says; `patch` is needed only without them (#501).
 
 ## mammoth-io 0.8.60, mammoth-cli 2.5.1, mammoth-mcp-server 0.2.17 (2026-11-26)
 
