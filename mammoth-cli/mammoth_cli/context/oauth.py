@@ -300,9 +300,35 @@ def exchange_code(
 
 
 def grant_id_from_refresh_token(refresh_token: str) -> int | None:
-    """The server connection id: the leading segment of ``<id>.<random>.<mac>``."""
+    """Return the server connection id, the leading segment of the refresh token.
+
+    Tokens are ``<connection>.<session>.<random>.<mac>``; older servers issued
+    ``<connection>.<random>.<mac>``. Every login of one user and client shares the
+    connection segment, so it names the app connection, not one login.
+
+    Args:
+        refresh_token: The refresh token the server issued.
+
+    Returns:
+        The connection id, or None when the token has no numeric leading segment.
+    """
     head = refresh_token.split(".", 1)[0]
     return int(head) if head.isdigit() else None
+
+
+def login_id_from_refresh_token(refresh_token: str) -> int | None:
+    """Return the per-login session id of a ``<connection>.<session>.<random>.<mac>`` token.
+
+    Args:
+        refresh_token: The refresh token the server issued.
+
+    Returns:
+        The session id, or None for an older three-part token that has no session.
+    """
+    parts = refresh_token.split(".")
+    if len(parts) != 4 or not parts[1].isdigit():
+        return None
+    return int(parts[1])
 
 
 def session_from_grant(grant: TokenGrant, client_id: str, now: float | None = None) -> OAuthSession:
@@ -823,12 +849,25 @@ def signed_out_profiles(
     new_session: OAuthSession,
     others: dict[str, tuple[str, OAuthSession | None]],
 ) -> list[str]:
-    """Names of other profiles on the same server that share the new session's grant.
+    """Return the other profiles on the same server that the new login signed out.
 
-    The server keeps one connection per user and client, so a new login rotates the
-    tokens those profiles hold. ``others`` maps profile name to (base_url, session).
+    A server that issues per-login tokens (``<connection>.<session>.<random>.<mac>``)
+    gives each login its own session: a new login signs no other profile out, even
+    one of the same user, so the answer is empty (mammothsdk#444). Only an older
+    server, whose three-part tokens carry no session, rotated the one token family
+    every same-user profile shared.
+
+    Args:
+        new_base_url: The server the new login is for.
+        new_session: The session the new login stored.
+        others: Profile name to (base_url, session) for every other profile.
+
+    Returns:
+        The sorted names of profiles whose tokens the new login replaced.
     """
     if new_session.grant_id is None:
+        return []
+    if login_id_from_refresh_token(new_session.refresh) is not None:
         return []
     return sorted(
         name

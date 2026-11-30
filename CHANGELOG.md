@@ -35,6 +35,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A lookup on a view whose dataset the CLI doesn't know yet names the view and the fix (#354).
 
 ### Fixed (next mammoth-io, mammoth-cli)
+- `auth login` no longer warns that every other profile of the same user is "now signed out". Each login has its own session on the server, so a new login ends no other one; the warning now shows only for an older server whose tokens carry no session (#444).
 
 - `auth login --device` keeps polling through network errors until the code expires. `network_error` names the endpoint and the exception type, and each poll goes to the run log (#456).
 - A stalled `GET /jobs/N` no longer uses up the whole wait. Each poll has its own timeout, and a wait that ends on a failed poll reports the last state read (for example `running`) instead of `outcome_unknown` (#455).

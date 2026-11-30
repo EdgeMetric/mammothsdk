@@ -392,6 +392,29 @@ def test_signed_out_profiles_names_same_server_same_grant_only() -> None:
     assert oauth.signed_out_profiles("https://app.mammoth.io", new, others) == ["stale"]
 
 
+def test_a_per_login_token_signs_no_other_profile_out() -> None:
+    # mammothsdk#444: per-login tokens share the connection segment across a user's
+    # logins, but each login has its own session, so a new one ends no other.
+    new = OAuthSession(
+        access="x", refresh="12.7.secret.mac", expires_at=0, client_id="c", grant_id=12
+    )
+    same_user = OAuthSession(
+        access="y", refresh="12.5.secret.mac", expires_at=0, client_id="c", grant_id=12
+    )
+    others = {"work": ("https://app.mammoth.io", same_user)}
+    assert oauth.signed_out_profiles("https://app.mammoth.io", new, others) == []
+
+
+@pytest.mark.parametrize(
+    ("token", "expected"),
+    [("12.7.secret.mac", 7), ("12.secret.mac", None), ("12.x.secret.mac", None), ("", None)],
+)
+def test_login_id_is_the_session_segment_of_a_four_part_token(
+    token: str, expected: int | None
+) -> None:
+    assert oauth.login_id_from_refresh_token(token) == expected
+
+
 def _challenge(expires_in: int = 600) -> oauth.DeviceChallenge:
     return oauth.DeviceChallenge(
         device_code="dc",
