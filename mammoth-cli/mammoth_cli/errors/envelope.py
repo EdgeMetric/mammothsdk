@@ -184,6 +184,12 @@ ERROR_SUMMARIES: dict[str, str] = {
     "invalid_credentials": "The sign-in details weren't accepted.",
     "invalid_input_document": _S_BAD_INPUT,
     "invalid_input": _S_BAD_INPUT,
+    "dashboard_chat_join_refused": (
+        "The dashboard chat does not join tables; the join runs on the view the board reads."
+    ),
+    "dashboard_chat_swap_data_refused": (
+        "The dashboard chat does not change a board's data source; use dashboard swap-data."
+    ),
     "dashboard_not_published": "The dashboard has to be published before viewers can be invited.",
     "invalid_input_encoding": _S_BAD_INPUT,
     "invalid_input_field_type": _S_BAD_INPUT,

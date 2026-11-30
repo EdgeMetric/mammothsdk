@@ -9,6 +9,8 @@ these commands are not blanket permission to replay a mutation.
 |---|---|---|
 | 4 | not_authenticated, authentication_failed | `mammoth auth login`; in the Mammoth app, ask the user to reload the page (an expired or invalid sign-in only) |
 | 4 | authorization_required (403) | check the view, dataset and project ids and the scope first; a reload does not fix a wrong id |
+| 3 | none (a result, not an error); `verify.outcome` is `partial` | the write landed but part of the ask was swapped, dropped or declined (a `dashboard chat edit` reply with "Couldn't do: ..."). Read `verify.reason` (it quotes the first note) and `warnings`, then do the missing part by hand or tell the user; do not replay the write |
+| 2 | dashboard_chat_join_refused, dashboard_chat_swap_data_refused | `dashboard chat edit` declined on purpose and changed nothing; `error.recovery_commands` is the CLI route (`view transform join` on the board's source view; `dashboard swap-data`) |
 | 2 | keyring_unavailable, keyring_unresponsive | operator runs `mammoth auth login --storage file` (or unlocks the OS keychain); not seen in the app |
 | 5 | resource_not_found | re-list to find the correct id |
 | 2 | project_required | `mammoth context project use ID` or `--project` (in the app: `--project` only) |
