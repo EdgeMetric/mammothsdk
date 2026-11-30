@@ -234,6 +234,44 @@ async def test_a_refresh_task_as_get_shows_it_writes_back() -> None:
     assert value["tasks"][0]["details"] == {"ds_details": [{"ds_id": 1}, {"ds_id": 2}]}
 
 
+async def test_an_append_task_as_get_shows_it_writes_back() -> None:
+    # Live check on vega, 2026-11-30: `get` returns an append_data task's details as a
+    # one-item list holding read-only fields and the shared schema's nulls.
+    api, client = _api()
+    item = AutomationPatchItem.model_validate(
+        {
+            "op": "replace",
+            "path": "details",
+            "value": {
+                "tasks": [
+                    {
+                        "task_type": "append_data",
+                        "details": [
+                            {
+                                "id": 444,
+                                "destination_dataset_ids": [6],
+                                "source_top_level": True,
+                                "source_dataset_id": None,
+                                "status": "idle",
+                                "last_run": None,
+                                "last_run_result": {},
+                            }
+                        ],
+                    }
+                ]
+            },
+        }
+    )
+
+    await api.update(7, patch=[item])
+
+    value = client._request_json.call_args.kwargs["json"]["patch"][0]["value"]
+    details = value["tasks"][0]["details"]
+    assert details["destination_dataset_ids"] == [6]
+    assert details["source_top_level"] is True
+    assert not {"id", "status", "last_run", "last_run_result"} & set(details)
+
+
 async def test_a_details_value_with_a_bad_task_names_the_field() -> None:
     api, client = _api()
     item = AutomationPatchItem.model_validate(

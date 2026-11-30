@@ -600,6 +600,29 @@ def test_schema_diff_next_is_a_runnable_batch_create_with_the_real_mapping(
     )
 
 
+def test_schema_diff_next_stays_runnable_when_a_source_column_is_unmapped(
+    fake_service: FakeMammothService,
+) -> None:
+    # Live check on vega, 2026-11-30: prose appended to `next` broke it as pasted.
+    schemas = {
+        7: [{"c_name": "id", "c_id": "c1", "c_type": "NUMERIC"}],
+        8: [
+            {"c_name": "id", "c_id": "c1", "c_type": "NUMERIC"},
+            {"c_name": "extra", "c_id": "c2", "c_type": "TEXT"},
+        ],
+    }
+    fake_service.responses[_GET] = lambda log: {
+        "dataset": {"data_schema": schemas[log[-1][1]["dataset_id"]]}
+    }
+    result, _meta = dataset_cmd.dataset_schema_diff(
+        _inv("dataset.schema-diff", project=180, extra_args=["7", "8"])
+    )
+    assert result["next"].startswith("mammoth batch create 7 8 --input '")
+    assert result["next"].endswith("'")
+    assert " -- " not in result["next"]
+    assert "extra" in result["next_note"]
+
+
 # -- list -----------------------------------------------------------------
 
 

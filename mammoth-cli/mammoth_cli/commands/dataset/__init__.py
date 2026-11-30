@@ -501,15 +501,15 @@ def dataset_schema_diff(invocation: Invocation) -> HandlerResult:
     result = {"destination_dataset_id": destination_id, "source_dataset_id": source_id, **diff}
     mapping = json.dumps({"mapping": diff["mapping"]}, separators=(",", ":"))
     command = f"mammoth batch create {destination_id} {source_id} --input '{mapping}'"
+    # ``next`` is only the command, so it runs as pasted; the caveat goes beside it.
+    result["next"] = command
     if diff["added"]:
         names = ", ".join(column["c_name"] for column in diff["added"])
-        result["next"] = (
-            f"{command} -- batch create refuses a source column with no destination, and "
-            f"this mapping leaves out: {names}. Map each of them to a destination column "
-            "(add it to the mapping) before running it."
+        result["next_note"] = (
+            "batch create refuses a source column with no destination, and this mapping "
+            f"leaves out: {names}. Map each of them to a destination column (add it to "
+            "the mapping) before running the next command."
         )
-    else:
-        result["next"] = command
     return result, _meta(invocation, auth.workspace_id, project_id)
 
 

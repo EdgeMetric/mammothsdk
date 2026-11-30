@@ -35,6 +35,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A lookup on a view whose dataset the CLI doesn't know yet names the view and the fix (#354).
 
 ### Fixed (next mammoth-io, mammoth-cli)
+- `dataset schema-diff`: `next` is only the `batch create` command, so it runs as pasted; the note about unmapped source columns moved to `next_note`. `batch create` sends the destination's column type in upper case, as the route requires, when the server reports it in lower case (#398).
+- `automation update` takes an `append_data` (or any other) task exactly as `automation get` returns it: the one-item `details` list is unwrapped and its read-only fields dropped (#366).
 - `auth login` no longer warns that every other profile of the same user is "now signed out". Each login has its own session on the server, so a new login ends no other one; the warning now shows only for an older server whose tokens carry no session (#444).
 
 - `auth login --device` keeps polling through network errors until the code expires. `network_error` names the endpoint and the exception type, and each poll goes to the run log (#456).

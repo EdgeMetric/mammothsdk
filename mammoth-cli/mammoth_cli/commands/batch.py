@@ -319,7 +319,10 @@ def _checked_batch_mapping(
             typed.append(item)
             continue
         _reject_type_change(item, dest_col, dataset_id)
-        item.setdefault("expected_destination_c_type", dest_col.get("c_type"))
+        # The route takes TEXT, NUMERIC or DATE only; some servers report c_type in
+        # lower case (vega, 2026-11-30), so the destination's type is upper-cased.
+        if dest_col.get("c_type"):
+            item.setdefault("expected_destination_c_type", str(dest_col["c_type"]).upper())
         typed.append(item)
         if src_col and src_col.get("c_type") and src_col["c_type"] != dest_col.get("c_type"):
             warnings.append(
