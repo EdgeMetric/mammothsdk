@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.2.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 937.
+Total commands: 940.
 
 ## activity
 
@@ -7977,6 +7977,39 @@ Total commands: 937.
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dataviews.DataviewsAPI.restore`
 - Agent example: `mammoth view restore 123 456`
+
+### `mammoth view share`
+
+**Arguments**
+
+- `VIEW_ID` (int, required) — ID of the view.
+
+- Mutation class: `external_effect`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.dashboards.DashboardsAPI.view_link_create`
+- Agent example: `mammoth view share 123 --yes`
+
+### `mammoth view share settings get`
+
+**Arguments**
+
+- `VIEW_ID` (int, required) — ID of the view.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.dashboards.DashboardsAPI.view_link_get`
+- Agent example: `mammoth view share settings get 123`
+
+### `mammoth view share settings set`
+
+**Arguments**
+
+- `VIEW_ID` (int, required) — ID of the view.
+
+- Mutation class: `external_effect`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.dashboards.DashboardsAPI.view_link_settings_set`
+- Agent example: `mammoth view share settings set 123 --yes`
 
 ### `mammoth view summary`
 

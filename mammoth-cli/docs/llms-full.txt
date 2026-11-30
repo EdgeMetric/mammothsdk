@@ -1704,6 +1704,12 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth view preview 123 456
 - `mammoth view restore` [benign_mutation/none] -> mammoth.api.dataviews.DataviewsAPI.restore
   example: mammoth view restore 123 456
+- `mammoth view share` [external_effect/prompt_or_yes] -> mammoth.api.dashboards.DashboardsAPI.view_link_create
+  example: mammoth view share 123 --yes
+- `mammoth view share settings get` [read/none] -> mammoth.api.dashboards.DashboardsAPI.view_link_get
+  example: mammoth view share settings get 123
+- `mammoth view share settings set` [external_effect/prompt_or_yes] -> mammoth.api.dashboards.DashboardsAPI.view_link_settings_set
+  example: mammoth view share settings set 123 --yes
 - `mammoth view summary` [read/none] -> mammoth.api.dataviews.DataviewsAPI.summary
   example: mammoth view summary 123 456
 - `mammoth view task add` [reversible_pipeline/none] -> mammoth.api.pipeline.PipelineAPI.add_task

@@ -120,6 +120,10 @@ _PENDING_ROUTE_ALLOWLIST: dict[str, str] = {
         "spec yet"
     ),
     **{
+        command_id: "the view-links routes are on mvc-service release, not in the pin yet"
+        for command_id in ("view.share", "view.share.settings.get", "view.share.settings.set")
+    },
+    **{
         command_id: "the Ask room (preset) routes are on mvc-service release, not in the pin yet"
         for command_id in (
             "room.create",

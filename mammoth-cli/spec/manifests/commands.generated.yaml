@@ -32164,6 +32164,132 @@ commands:
   undo_test: null
   known_restrictions: null
   reviewed_by: primary
+- command_id: view.share
+  command_path: view share
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: view_id
+    type: int
+    required: true
+    metavar: VIEW_ID
+    falls_back_to_field: null
+    help: ID of the view.
+  options: []
+  sdk_symbol: mammoth.api.dashboards.DashboardsAPI.view_link_create
+  sdk_conversion: Call mammoth.api.dashboards.DashboardsAPI.view_link_create with validated request fields.
+  request_model: ViewShareRequest
+  result_model: ViewShareResult
+  mutation_class: external_effect
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Sends the share to the people named; Mammoth cannot withdraw a sent message.
+  confirmation: yes_always
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: High-impact or external-effect operation without a disposable fixture.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth view share VIEW_ID --help
+  agent_example: mammoth view share 123 --yes
+  unit_tests:
+  - UT-VIEW-SHARE
+  contract_tests:
+  - CT-VIEW-SHARE-HUMAN
+  - CT-VIEW-SHARE-JSON
+  - CT-VIEW-SHARE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: view.share.settings.get
+  command_path: view share settings get
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: view_id
+    type: int
+    required: true
+    metavar: VIEW_ID
+    falls_back_to_field: null
+    help: ID of the view.
+  options: []
+  sdk_symbol: mammoth.api.dashboards.DashboardsAPI.view_link_get
+  sdk_conversion: Call mammoth.api.dashboards.DashboardsAPI.view_link_get with validated request fields.
+  request_model: ViewShareSettingsGetRequest
+  result_model: ViewShareSettingsGetResult
+  mutation_class: read
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-VIEW-SHARE-SETTINGS-GET
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth view share settings get VIEW_ID --help
+  agent_example: mammoth view share settings get 123
+  unit_tests:
+  - UT-VIEW-SHARE-SETTINGS-GET
+  contract_tests:
+  - CT-VIEW-SHARE-SETTINGS-GET-HUMAN
+  - CT-VIEW-SHARE-SETTINGS-GET-JSON
+  - CT-VIEW-SHARE-SETTINGS-GET-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: view.share.settings.set
+  command_path: view share settings set
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: view_id
+    type: int
+    required: true
+    metavar: VIEW_ID
+    falls_back_to_field: null
+    help: ID of the view.
+  options: []
+  sdk_symbol: mammoth.api.dashboards.DashboardsAPI.view_link_settings_set
+  sdk_conversion: Call mammoth.api.dashboards.DashboardsAPI.view_link_settings_set with validated request
+    fields.
+  request_model: ViewShareSettingsSetRequest
+  result_model: ViewShareSettingsSetResult
+  mutation_class: external_effect
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the view share settings; the earlier value is not kept, so it cannot be restored.
+  confirmation: yes_always
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: High-impact or external-effect operation without a disposable fixture.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth view share settings set VIEW_ID --help
+  agent_example: mammoth view share settings set 123 --yes
+  unit_tests:
+  - UT-VIEW-SHARE-SETTINGS-SET
+  contract_tests:
+  - CT-VIEW-SHARE-SETTINGS-SET-HUMAN
+  - CT-VIEW-SHARE-SETTINGS-SET-JSON
+  - CT-VIEW-SHARE-SETTINGS-SET-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
 - command_id: view.summary
   command_path: view summary
   disposition: command

@@ -1,5 +1,5 @@
 manifest_schema_version: 1
-method_count: 974
+method_count: 977
 generator_version: '1'
 methods:
 - sdk_symbol: mammoth._mixins._advanced_ops.AdvancedOpsMixin.add_sql
@@ -5781,6 +5781,45 @@ methods:
   mutation_class: null
   wait_policy: null
   pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.view_link_create
+  implementation_origin: mammoth.api.dashboards.DashboardsAPI.view_link_create
+  signature: 'view_link_create(self, view_id: ''int'', title: ''str'' = '''', columns: ''builtins.list[str]
+    | None'' = None, project_id: ''int | None'' = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: view.share
+  alias_of: null
+  no_command_reason: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.view_link_get
+  implementation_origin: mammoth.api.dashboards.DashboardsAPI.view_link_get
+  signature: 'view_link_get(self, view_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: view.share.settings.get
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.view_link_settings_set
+  implementation_origin: mammoth.api.dashboards.DashboardsAPI.view_link_settings_set
+  signature: 'view_link_settings_set(self, view_id: ''int'', columns: ''builtins.list[str] | None'' =
+    None, all_columns: ''bool'' = False, downloads: ''bool | None'' = None, up_to_date: ''bool | None''
+    = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: view.share.settings.set
+  alias_of: null
+  no_command_reason: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
   secret_fields: []
   reviewed_by: primary
 - sdk_symbol: mammoth.api.dashboards.DashboardsAPI.wait_for_job_by_url

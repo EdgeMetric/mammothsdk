@@ -2000,3 +2000,34 @@ commands:
 - command_id: view.task.preview-cancel
   output_schema: {ref: WriteResult}
   no_readback: stops a preview job and answers empty; nothing persisted to read back
+- command_id: view.share
+  output_schema: {ref: OpenObject}
+  confirmation: prompt_or_yes
+  agent_example: 'mammoth view share 123 --yes'
+  undo:
+    strategy: irreversible
+    reason: The link is public as soon as it is live; this CLI cannot turn it off. Turn it off in the web app (Share on the view).
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: Makes a view public; needs a disposable view on a non-sample dataset.
+  no_readback: returns the link itself, with its full address in share_url
+  known_restrictions: 'Makes the view readable by anyone holding the link: they can open and explore its rows. Returns the existing link at once (no prompt) when the view already has a live one; otherwise asks first, or needs --yes. Input (all optional): "title" names the link''s board, "columns" is a list of display names readers may see (a new link only; default every column except those the server holds back as personal), "dataset_id". The result carries "share_url" (the address to send), "url" (the viewer token), "type_of_auth" (public for a new link), "downloads" and "columns" (null means all). Refused on a view that reads sample data and past 100 links per workspace. Waits up to 30 seconds for the link to go live; if "ready" is still false, run the command again. A password or email-only sharing is not set here: use dashboard share with the result''s dashboard_id.'
+- command_id: view.share.settings.get
+  output_schema: {ref: OpenObject}
+  agent_example: 'mammoth view share settings get 123'
+  live_test: null
+  live_exemption_reason: Needs a view that already has a public link; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  known_restrictions: 'Read-only. Returns the link of the view: exists, live, downloads, columns (null means every column), type_of_auth, views_30d, ask_columns and never_columns (columns the server asks about or never shows), and "share_url" when it has one. A view with no link answers exists false; make one with view share.'
+- command_id: view.share.settings.set
+  output_schema: {ref: OpenObject}
+  confirmation: prompt_or_yes
+  undo:
+    strategy: manual
+    command: view.share.settings.set
+    note: Read the earlier values with view share settings get first, then set them back.
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: Changes what a public link shows; needs a disposable view with a link.
+  no_readback: returns the link after the change
+  known_restrictions: 'Changes what readers of the view''s public link get. Input, at least one of: "columns" (display names readers may see), "all_columns" true (show every column again), "downloads" (true or false), "up_to_date" (follow the view''s refreshes, or hold). A column or download change re-bakes the link and goes live by itself; "settled" false in the result means it is still baking, and view share (no change) waits for it. Always asks, or needs --yes. The view must already have a link (view share). Password and who-may-open are not settings of the link: use dashboard share with its dashboard_id.'

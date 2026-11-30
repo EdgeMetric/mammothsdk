@@ -89,6 +89,24 @@
         "PUT /agents/access/presets/{}"
       ]
     },
+    "view.share": {
+      "server_status": "pending",
+      "routes": [
+        "POST /dashboards/v3/view-links/{}"
+      ]
+    },
+    "view.share.settings.get": {
+      "server_status": "pending",
+      "routes": [
+        "GET /dashboards/v3/view-links/{}"
+      ]
+    },
+    "view.share.settings.set": {
+      "server_status": "pending",
+      "routes": [
+        "PUT /dashboards/v3/view-links/{}/settings"
+      ]
+    },
     "webhook.deliveries": {
       "server_status": "pending",
       "routes": [
