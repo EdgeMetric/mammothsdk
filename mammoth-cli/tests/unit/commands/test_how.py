@@ -172,3 +172,40 @@ def test_a_verb_form_reaches_its_recipe_word() -> None:
     result = _how("join orders and customers on customer id")
     assert result["matched"] is True
     assert result["recipe"]["id"] == "blend-by-key"
+
+
+_ISSUE_498_GOAL = (
+    "create a project, upload a csv, add a filter and a formula column to its view, "
+    "run a pipeline, export to csv"
+)
+
+
+def _clause_recipe_ids(goal: str) -> dict[str, str]:
+    """Each clause of ``goal`` with the recipe ``how`` composed for it."""
+    return {
+        clause: str(recipe["id"]) for clause, recipe in how_cmd._compose(goal)[0]  # noqa: SLF001
+    }
+
+
+def test_upload_a_csv_is_never_the_export_recipe() -> None:
+    """mammothsdk#498: a clause is met by its own words, not by an "export" in another."""
+    composed = _clause_recipe_ids(_ISSUE_498_GOAL)
+    assert "upload a csv" not in composed or composed["upload a csv"] != "export-csv"
+    assert composed.get("export to csv") == "export-csv"
+    assert "upload a csv" not in composed
+
+
+@pytest.mark.parametrize("goal", ["upload a csv", "upload a csv file", "upload sales.csv"])
+def test_a_plain_upload_matches_no_export_recipe(goal: str) -> None:
+    result = _how(goal)
+    ids = {
+        str(recipe["id"])
+        for recipe in [result.get("recipe") or {}, *(result.get("alternatives") or [])]  # type: ignore[attr-defined]
+        if recipe
+    }
+    assert not {"export-csv", "filter-export-csv", "export-xlsx"} & ids
+
+
+def test_the_export_clause_of_the_issue_goal_still_composes() -> None:
+    ids = [recipe["id"] for recipe in _how(_ISSUE_498_GOAL).get("recipes", [])]  # type: ignore[attr-defined]
+    assert "export-csv" in ids
