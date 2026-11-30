@@ -5210,7 +5210,7 @@ Total commands: 940.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.room_update`
-- Agent example: `mammoth room update 123 --yes`
+- Agent example: `mammoth room update 123 --input '{"name": "Revenue report"}' --yes`
 
 ## run
 
@@ -8009,7 +8009,7 @@ Total commands: 940.
 - Mutation class: `external_effect`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.view_link_settings_set`
-- Agent example: `mammoth view share settings set 123 --yes`
+- Agent example: `mammoth view share settings set 123 --input '{"downloads": false}' --yes`
 
 ### `mammoth view summary`
 
