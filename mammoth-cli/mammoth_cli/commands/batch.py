@@ -323,8 +323,14 @@ def _checked_batch_mapping(
         # lower case (vega, 2026-11-30), so the destination's type is upper-cased.
         if dest_col.get("c_type"):
             item.setdefault("expected_destination_c_type", str(dest_col["c_type"]).upper())
+        if item.get("expected_destination_c_type") is not None:
+            item["expected_destination_c_type"] = str(item["expected_destination_c_type"]).upper()
         typed.append(item)
-        if src_col and src_col.get("c_type") and src_col["c_type"] != dest_col.get("c_type"):
+        if (
+            src_col
+            and src_col.get("c_type")
+            and str(src_col["c_type"]).upper() != str(dest_col.get("c_type") or "").upper()
+        ):
             warnings.append(
                 f"mapped column {src_col['c_name']!r} is {str(src_col['c_type']).lower()} but "
                 f"destination column {dest_col['c_name']!r} is {str(dest_col['c_type']).lower()}"
