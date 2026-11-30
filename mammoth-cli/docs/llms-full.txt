@@ -183,6 +183,8 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth automation route order 123 --input '{"automation_ids": [12, 11]}'
 - `mammoth automation route preview` [read/none] -> mammoth.api.automations.AutomationsAPI.preview_routes
   example: mammoth automation route preview 123 --input '{"names": ["sales_2026-10.csv"]}'
+- `mammoth automation run` [benign_mutation/prompt_or_yes] -> mammoth.api.automations.AutomationsAPI.update
+  example: mammoth automation run 123 --yes
 - `mammoth automation run-file add-anyway` [benign_mutation/prompt_or_yes] -> mammoth.api.automations.AutomationsAPI.add_run_file_anyway
   example: mammoth automation run-file add-anyway 123 --yes
 - `mammoth automation runs` [read/none] -> mammoth.api.automations.AutomationsAPI.runs
@@ -840,6 +842,8 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth dataset bulk-update --input '{"patch_data": {"name": "Status"}}' --yes
 - `mammoth dataset column-stats` [read/none] -> mammoth_cli.commands.dataset.column_stats
   example: mammoth dataset column-stats
+- `mammoth dataset columns` [read/none] -> mammoth_cli.commands.dataset.columns
+  example: mammoth dataset columns 10
 - `mammoth dataset create` [benign_mutation/none] -> mammoth.api.datasets.DatasetsAPI.create
   example: mammoth dataset create --input '{"dataset_spec": {"url": "https://sampledata.mammoth.io/Multi-Store_Retail_Sales.csv"}, "ds_creation_type": "weburl"}'
 - `mammoth dataset create-from-pdf` [benign_mutation/none] -> mammoth.api.datasets.DatasetsAPI.create_from_pdf
@@ -1120,6 +1124,35 @@ Sensitive structured input must come from a private file or pipe; never put secr
 
 - `mammoth resolve` [read/none] -> mammoth_cli.commands.resolve.resolve
   example: mammoth resolve uqa-w29-ren
+
+## room
+
+- `mammoth room boards` [read/none] -> mammoth.api.agents.AgentsAPI.room_boards
+  example: mammoth room boards 123
+- `mammoth room create` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.room_create
+  example: mammoth room create --input '{"name": "Revenue report"}' --yes
+- `mammoth room delete` [destructive/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.room_delete
+  example: mammoth room delete 123 --yes
+- `mammoth room get` [read/none] -> mammoth.api.agents.AgentsAPI.room_get
+  example: mammoth room get 123
+- `mammoth room list` [read/none] -> mammoth.api.agents.AgentsAPI.room_list
+  example: mammoth room list
+- `mammoth room publish` [external_effect/yes_always] -> mammoth.api.agents.AgentsAPI.room_publish
+  example: mammoth room publish 123 --yes
+- `mammoth room retest` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.room_retest
+  example: mammoth room retest 123 --yes
+- `mammoth room suggested-blocks` [read/none] -> mammoth.api.agents.AgentsAPI.room_suggested_blocks
+  example: mammoth room suggested-blocks --input '{"items": [{"name": "Status"}]}'
+- `mammoth room tables` [read/none] -> mammoth.api.agents.AgentsAPI.room_tables
+  example: mammoth room tables 123
+- `mammoth room test` [read/none] -> mammoth.api.agents.AgentsAPI.room_test
+  example: mammoth room test 123
+- `mammoth room try-block` [read/none] -> mammoth.api.agents.AgentsAPI.room_try_block
+  example: mammoth room try-block --input '{"items": [{"name": "Status"}], "block": {"name": "Status"}}'
+- `mammoth room unpublish` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.room_unpublish
+  example: mammoth room unpublish 123 --yes
+- `mammoth room update` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.room_update
+  example: mammoth room update 123 --yes
 
 ## run
 
@@ -1663,12 +1696,20 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth view pipeline items-all 123 456
 - `mammoth view pipeline rerun` [benign_mutation/none] -> mammoth.api.pipeline.PipelineAPI.rerun
   example: mammoth view pipeline rerun 123
+- `mammoth view pipeline run` [benign_mutation/none] -> mammoth.api.pipeline.PipelineAPI.edit_pipeline
+  example: mammoth view pipeline run 123
 - `mammoth view pipeline wait` [read/none] -> mammoth.api.pipeline.PipelineAPI.wait_for_pipeline
   example: mammoth view pipeline wait 123
 - `mammoth view preview` [read/none] -> mammoth.api.dataviews.DataviewsAPI.preview
   example: mammoth view preview 123 456
 - `mammoth view restore` [benign_mutation/none] -> mammoth.api.dataviews.DataviewsAPI.restore
   example: mammoth view restore 123 456
+- `mammoth view share` [external_effect/prompt_or_yes] -> mammoth.api.dashboards.DashboardsAPI.view_link_create
+  example: mammoth view share 123 --yes
+- `mammoth view share settings get` [read/none] -> mammoth.api.dashboards.DashboardsAPI.view_link_get
+  example: mammoth view share settings get 123
+- `mammoth view share settings set` [external_effect/prompt_or_yes] -> mammoth.api.dashboards.DashboardsAPI.view_link_settings_set
+  example: mammoth view share settings set 123 --yes
 - `mammoth view summary` [read/none] -> mammoth.api.dataviews.DataviewsAPI.summary
   example: mammoth view summary 123 456
 - `mammoth view task add` [reversible_pipeline/none] -> mammoth.api.pipeline.PipelineAPI.add_task
@@ -1783,6 +1824,8 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth webhook create 'Revenue report'
 - `mammoth webhook delete` [destructive/prompt_or_yes] -> mammoth.api.webhooks.WebhooksAPI.delete
   example: mammoth webhook delete 123 --yes
+- `mammoth webhook deliveries` [read/none] -> mammoth.api.webhooks.WebhooksAPI.deliveries
+  example: mammoth webhook deliveries 123
 - `mammoth webhook get` [read/none] -> mammoth.api.webhooks.WebhooksAPI.get
   example: mammoth webhook get 123
 - `mammoth webhook list` [read/none] -> mammoth.api.webhooks.WebhooksAPI.list
@@ -1804,7 +1847,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth workflow after unset 123 --yes
 - `mammoth workflow archive` [benign_mutation/none] -> mammoth.api.workflows.WorkflowsAPI.set_archived
   example: mammoth workflow archive 123 --input '{"archived": true}'
-- `mammoth workflow attach-dataset` [benign_mutation/none] -> mammoth.api.workflows.WorkflowsAPI.attach_dataset
+- `mammoth workflow attach-dataset` [reversible_pipeline/none] -> mammoth.api.workflows.WorkflowsAPI.attach_dataset
   example: mammoth workflow attach-dataset 123 456
 - `mammoth workflow before-after` [read/none] -> mammoth.api.workflows.WorkflowsAPI.before_after
   example: mammoth workflow before-after 123 --input '{"keys": ["Status"]}'
@@ -1892,7 +1935,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth workflow sentence read 123 --input '{"text": "Quarterly revenue summary"}'
 - `mammoth workflow step-lines` [read/none] -> mammoth.api.workflows.WorkflowsAPI.step_lines
   example: mammoth workflow step-lines 123 --input '{"view_ids": [1]}'
-- `mammoth workflow swap apply` [benign_mutation/none] -> mammoth.api.workflows.WorkflowsAPI.swap
+- `mammoth workflow swap apply` [reversible_pipeline/none] -> mammoth.api.workflows.WorkflowsAPI.swap
   example: mammoth workflow swap apply 123 456 789
 - `mammoth workflow swap cancel` [benign_mutation/none] -> mammoth.api.workflows.WorkflowsAPI.swap_cancel
   example: mammoth workflow swap cancel 123
@@ -1945,6 +1988,12 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth workspace current
 - `mammoth workspace delete` [high_impact/confirm_target] -> mammoth.api.workspace.WorkspaceAPI.delete
   example: mammoth workspace delete 123 --yes --confirm 123
+- `mammoth workspace email-settings get` [read/none] -> mammoth.api.workspaces.WorkspacesAPI.email_settings_get
+  example: mammoth workspace email-settings get
+- `mammoth workspace email-settings kind set` [benign_mutation/prompt_or_yes] -> mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set
+  example: mammoth workspace email-settings kind set pipeline_failed --yes
+- `mammoth workspace email-settings setup set` [benign_mutation/prompt_or_yes] -> mammoth.api.workspaces.WorkspacesAPI.email_settings_setup_set
+  example: mammoth workspace email-settings setup set digest 12 --input '{"enabled": true}' --yes
 - `mammoth workspace export-hosts get` [read/none] -> mammoth.api.exports.ExportsAPI.export_hosts
   example: mammoth workspace export-hosts get
 - `mammoth workspace export-hosts set` [high_impact/yes_always] -> mammoth.api.exports.ExportsAPI.set_export_hosts

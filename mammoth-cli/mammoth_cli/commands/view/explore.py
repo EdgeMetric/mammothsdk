@@ -13,7 +13,7 @@ from mammoth_cli.commands.view._common import (
     _symbol,
 )
 from mammoth_cli.commands.view.column_checks import (
-    _column_profile_with_currency,
+    _column_profile_with_datetimes,
 )
 from mammoth_cli.commands.view.columns import (
     _measures,
@@ -166,7 +166,7 @@ def view_data_explore(invocation: Invocation) -> HandlerResult:
     with open_service(invocation) as (service, auth):
         dataset_id = _resolve_dataset_id(service, invocation, view_id, document, 2)
         meta = _read_meta(service, invocation, auth.workspace_id, dataset_id, view_id, project_id)
-        internal_to_display, column_types, currencies = _column_profile_with_currency(
+        internal_to_display, column_types, currencies, datetimes = _column_profile_with_datetimes(
             service, dataset_id, view_id, project_id
         )
         display_to_internal = {
@@ -183,6 +183,7 @@ def view_data_explore(invocation: Invocation) -> HandlerResult:
             column_types,
             document.get("sequence"),
             document.get("text_date_format"),
+            datetime_columns=datetimes,
         )
         bucket_dates = _explore_wants_text_dates(document, column_arg, column_type)
         as_map: dict[str, str] = {"group_0": "bucket", "agg_0": "count"}

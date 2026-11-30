@@ -8,11 +8,13 @@ import hashlib
 import json
 import threading
 import time
+import types
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import httpx
 import pytest
+from mammoth import oauth as oauth_sdk
 
 from mammoth_cli.context import credentials, oauth
 from mammoth_cli.context.credentials import OAuthSession
@@ -388,3 +390,99 @@ def test_signed_out_profiles_names_same_server_same_grant_only() -> None:
         "api-token": ("https://app.mammoth.io", None),
     }
     assert oauth.signed_out_profiles("https://app.mammoth.io", new, others) == ["stale"]
+
+
+def test_a_per_login_token_signs_no_other_profile_out() -> None:
+    # mammothsdk#444: per-login tokens share the connection segment across a user's
+    # logins, but each login has its own session, so a new one ends no other.
+    new = OAuthSession(
+        access="x", refresh="12.7.secret.mac", expires_at=0, client_id="c", grant_id=12
+    )
+    same_user = OAuthSession(
+        access="y", refresh="12.5.secret.mac", expires_at=0, client_id="c", grant_id=12
+    )
+    others = {"work": ("https://app.mammoth.io", same_user)}
+    assert oauth.signed_out_profiles("https://app.mammoth.io", new, others) == []
+
+
+@pytest.mark.parametrize(
+    ("token", "expected"),
+    [("12.7.secret.mac", 7), ("12.secret.mac", None), ("12.x.secret.mac", None), ("", None)],
+)
+def test_login_id_is_the_session_segment_of_a_four_part_token(
+    token: str, expected: int | None
+) -> None:
+    assert oauth.login_id_from_refresh_token(token) == expected
+
+
+def _challenge(expires_in: int = 600) -> oauth.DeviceChallenge:
+    return oauth.DeviceChallenge(
+        device_code="dc",
+        user_code="ABCD-EFGH",
+        verification_uri="https://example.test/device",
+        verification_uri_complete="",
+        expires_in=expires_in,
+        interval=1,
+    )
+
+
+def test_device_login_keeps_polling_through_a_transport_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    answers: list[object] = [
+        httpx.ConnectError("boom"),
+        (400, {"error": "authorization_pending"}),
+        (200, _GRANT),
+    ]
+
+    def fake_token_request(base_url: str, form: dict[str, str]) -> tuple[int, object]:
+        step = answers.pop(0)
+        if isinstance(step, Exception):
+            raise oauth_sdk.OAuthTransportError(str(step))
+        assert isinstance(step, tuple)
+        return step
+
+    monkeypatch.setattr(oauth, "start_device_login", lambda *a, **k: _challenge())
+    monkeypatch.setattr(oauth_sdk, "token_request", fake_token_request)
+    fake_time = types.SimpleNamespace(
+        sleep=lambda _s: None, monotonic=time.monotonic, time=time.time
+    )
+    monkeypatch.setattr(oauth, "time", fake_time)
+    session = oauth.device_login("https://x.test", client_id="oc", say=lambda _m: None)
+    assert session.access == _GRANT["access_token"]
+    assert answers == []
+
+
+def test_device_login_that_never_reaches_the_server_reports_the_endpoint(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def always_down(base_url: str, form: dict[str, str]) -> tuple[int, object]:
+        raise oauth_sdk.OAuthTransportError("down")
+
+    clock = iter(range(0, 10_000, 100))
+    monkeypatch.setattr(oauth, "start_device_login", lambda *a, **k: _challenge(250))
+    monkeypatch.setattr(oauth_sdk, "token_request", always_down)
+    fake_time = types.SimpleNamespace(sleep=lambda _s: None, monotonic=lambda: float(next(clock)))
+    monkeypatch.setattr(oauth, "time", fake_time)
+    with pytest.raises(CliError) as caught:
+        oauth.device_login("https://x.test", client_id="oc", say=lambda _m: None)
+    assert caught.value.code == "network_error"
+    assert caught.value.details["endpoint"] == "https://x.test/oauth/token"
+    assert caught.value.details["exception_type"] == "OAuthTransportError"
+
+
+def test_ten_other_profiles_on_one_connection_warn_about_the_login_cap() -> None:
+    new = OAuthSession(access="x", refresh="12.11.s.m", expires_at=0, client_id="c", grant_id=12)
+    others: dict[str, tuple[str, OAuthSession | None]] = {
+        f"p{n}": (
+            "https://app.mammoth.io",
+            OAuthSession(
+                access="y", refresh=f"12.{n}.s.m", expires_at=0, client_id="c", grant_id=12
+            ),
+        )
+        for n in range(oauth.MAX_LOGINS_PER_CONNECTION)
+    }
+    note = oauth.logins_over_cap_note("https://app.mammoth.io", new, others)
+    assert note is not None and "least recently used" in note
+    del others["p0"]
+    assert oauth.logins_over_cap_note("https://app.mammoth.io", new, others) is None

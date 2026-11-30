@@ -27,13 +27,85 @@
   },
   "mapping_counts": {
     "alias": 2,
-    "cli_and_sdk_mapped": 743,
+    "cli_and_sdk_mapped": 754,
     "internal_only": 38,
     "protocol_only": 12,
     "removed_on_server": 15,
-    "unmapped": 191
+    "unmapped": 180
   },
   "unrouted_sdk_calls": [
+    {
+      "method": "GET",
+      "path": "/agents/access/presets/{}/dashboards",
+      "state": "pending_server_release",
+      "pending_in": "origin/release",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.room_boards"
+      ],
+      "commands": [
+        "room.boards"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/agents/access/presets/{}/publish",
+      "state": "pending_server_release",
+      "pending_in": "origin/release",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.room_publish"
+      ],
+      "commands": [
+        "room.publish"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/agents/access/presets/{}/tables",
+      "state": "pending_server_release",
+      "pending_in": "origin/release",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.room_tables"
+      ],
+      "commands": [
+        "room.tables"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/agents/access/presets/{}/test",
+      "state": "pending_server_release",
+      "pending_in": "origin/release",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.room_test"
+      ],
+      "commands": [
+        "room.test"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/agents/access/presets/{}/test",
+      "state": "pending_server_release",
+      "pending_in": "origin/release",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.room_retest"
+      ],
+      "commands": [
+        "room.retest"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/agents/access/presets/{}/unpublish",
+      "state": "pending_server_release",
+      "pending_in": "origin/release",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.room_unpublish"
+      ],
+      "commands": [
+        "room.unpublish"
+      ]
+    },
     {
       "method": "POST",
       "path": "/agents/sessions/{}/runs/{}/{}",
@@ -43,6 +115,42 @@
         "mammoth.api.agents.AgentsAPI._run_action"
       ],
       "commands": []
+    },
+    {
+      "method": "GET",
+      "path": "/workspaces/{}/email-settings",
+      "state": "pending_server_release",
+      "pending_in": "origin/release",
+      "sdk_symbols": [
+        "mammoth.api.workspaces.WorkspacesAPI.email_settings_get"
+      ],
+      "commands": [
+        "workspace.email-settings.get"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/workspaces/{}/email-settings/kinds/{}",
+      "state": "pending_server_release",
+      "pending_in": "origin/release",
+      "sdk_symbols": [
+        "mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set"
+      ],
+      "commands": [
+        "workspace.email-settings.kind.set"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/workspaces/{}/email-settings/setups/{}/{}",
+      "state": "pending_server_release",
+      "pending_in": "origin/release",
+      "sdk_symbols": [
+        "mammoth.api.workspaces.WorkspacesAPI.email_settings_setup_set"
+      ],
+      "commands": [
+        "workspace.email-settings.setup.set"
+      ]
     },
     {
       "method": "GET",
@@ -173,6 +281,7 @@
     "connector.connection.query",
     "connector.draft.spec.get",
     "connector.version.spec.get",
+    "dataset.columns",
     "dataset.find",
     "dataset.schema-diff",
     "folder.find",
@@ -7496,6 +7605,7 @@
       "schema_id": "automation.update",
       "sdk_symbol": "mammoth.api.automations.AutomationsAPI.update",
       "bound_commands": [
+        "automation.run",
         "automation.update"
       ],
       "mapping_state": "cli_and_sdk_mapped",
@@ -7735,7 +7845,8 @@
       "schema_id": "view.pipeline.edit",
       "sdk_symbol": "mammoth.api.pipeline.PipelineAPI.edit_pipeline",
       "bound_commands": [
-        "view.pipeline.edit"
+        "view.pipeline.edit",
+        "view.pipeline.run"
       ],
       "mapping_state": "cli_and_sdk_mapped",
       "mapping_gap_reason": null,
@@ -19365,12 +19476,14 @@
       "operation_id": "ListAskPresets",
       "method": "GET",
       "path": "/agents/access/presets",
-      "canonical_command": null,
-      "schema_id": null,
-      "sdk_symbol": null,
-      "bound_commands": [],
-      "mapping_state": "unmapped",
-      "mapping_gap_reason": "No reviewed CLI command or SDK symbol recorded.",
+      "canonical_command": "room.list",
+      "schema_id": "room.list",
+      "sdk_symbol": "mammoth.api.agents.AgentsAPI.room_list",
+      "bound_commands": [
+        "room.list"
+      ],
+      "mapping_state": "cli_and_sdk_mapped",
+      "mapping_gap_reason": null,
       "evidence": null,
       "evidence_version": null
     },
@@ -19383,12 +19496,14 @@
       "operation_id": "CreateAskPreset",
       "method": "POST",
       "path": "/agents/access/presets",
-      "canonical_command": null,
-      "schema_id": null,
-      "sdk_symbol": null,
-      "bound_commands": [],
-      "mapping_state": "unmapped",
-      "mapping_gap_reason": "No reviewed CLI command or SDK symbol recorded.",
+      "canonical_command": "room.create",
+      "schema_id": "room.create",
+      "sdk_symbol": "mammoth.api.agents.AgentsAPI.room_create",
+      "bound_commands": [
+        "room.create"
+      ],
+      "mapping_state": "cli_and_sdk_mapped",
+      "mapping_gap_reason": null,
       "evidence": null,
       "evidence_version": null
     },
@@ -19437,12 +19552,14 @@
       "operation_id": "AskPresetSuggestedBlocks",
       "method": "POST",
       "path": "/agents/access/presets/suggested-blocks",
-      "canonical_command": null,
-      "schema_id": null,
-      "sdk_symbol": null,
-      "bound_commands": [],
-      "mapping_state": "unmapped",
-      "mapping_gap_reason": "No reviewed CLI command or SDK symbol recorded.",
+      "canonical_command": "room.suggested-blocks",
+      "schema_id": "room.suggested-blocks",
+      "sdk_symbol": "mammoth.api.agents.AgentsAPI.room_suggested_blocks",
+      "bound_commands": [
+        "room.suggested-blocks"
+      ],
+      "mapping_state": "cli_and_sdk_mapped",
+      "mapping_gap_reason": null,
       "evidence": null,
       "evidence_version": null
     },
@@ -19473,12 +19590,14 @@
       "operation_id": "AskPresetTryBlock",
       "method": "POST",
       "path": "/agents/access/presets/try-block",
-      "canonical_command": null,
-      "schema_id": null,
-      "sdk_symbol": null,
-      "bound_commands": [],
-      "mapping_state": "unmapped",
-      "mapping_gap_reason": "No reviewed CLI command or SDK symbol recorded.",
+      "canonical_command": "room.try-block",
+      "schema_id": "room.try-block",
+      "sdk_symbol": "mammoth.api.agents.AgentsAPI.room_try_block",
+      "bound_commands": [
+        "room.try-block"
+      ],
+      "mapping_state": "cli_and_sdk_mapped",
+      "mapping_gap_reason": null,
       "evidence": null,
       "evidence_version": null
     },
@@ -19491,12 +19610,14 @@
       "operation_id": "DeleteAskPreset",
       "method": "DELETE",
       "path": "/agents/access/presets/{preset_id}",
-      "canonical_command": null,
-      "schema_id": null,
-      "sdk_symbol": null,
-      "bound_commands": [],
-      "mapping_state": "unmapped",
-      "mapping_gap_reason": "No reviewed CLI command or SDK symbol recorded.",
+      "canonical_command": "room.delete",
+      "schema_id": "room.delete",
+      "sdk_symbol": "mammoth.api.agents.AgentsAPI.room_delete",
+      "bound_commands": [
+        "room.delete"
+      ],
+      "mapping_state": "cli_and_sdk_mapped",
+      "mapping_gap_reason": null,
       "evidence": null,
       "evidence_version": null
     },
@@ -19509,12 +19630,14 @@
       "operation_id": "GetAskPreset",
       "method": "GET",
       "path": "/agents/access/presets/{preset_id}",
-      "canonical_command": null,
-      "schema_id": null,
-      "sdk_symbol": null,
-      "bound_commands": [],
-      "mapping_state": "unmapped",
-      "mapping_gap_reason": "No reviewed CLI command or SDK symbol recorded.",
+      "canonical_command": "room.get",
+      "schema_id": "room.get",
+      "sdk_symbol": "mammoth.api.agents.AgentsAPI.room_get",
+      "bound_commands": [
+        "room.get"
+      ],
+      "mapping_state": "cli_and_sdk_mapped",
+      "mapping_gap_reason": null,
       "evidence": null,
       "evidence_version": null
     },
@@ -19527,12 +19650,14 @@
       "operation_id": "UpdateAskPreset",
       "method": "PUT",
       "path": "/agents/access/presets/{preset_id}",
-      "canonical_command": null,
-      "schema_id": null,
-      "sdk_symbol": null,
-      "bound_commands": [],
-      "mapping_state": "unmapped",
-      "mapping_gap_reason": "No reviewed CLI command or SDK symbol recorded.",
+      "canonical_command": "room.update",
+      "schema_id": "room.update",
+      "sdk_symbol": "mammoth.api.agents.AgentsAPI.room_update",
+      "bound_commands": [
+        "room.update"
+      ],
+      "mapping_state": "cli_and_sdk_mapped",
+      "mapping_gap_reason": null,
       "evidence": null,
       "evidence_version": null
     },
@@ -20321,12 +20446,14 @@
       "operation_id": "ViewLinkRead",
       "method": "GET",
       "path": "/dashboards/v3/view-links/{view_id}",
-      "canonical_command": null,
-      "schema_id": null,
-      "sdk_symbol": null,
-      "bound_commands": [],
-      "mapping_state": "unmapped",
-      "mapping_gap_reason": "No reviewed CLI command or SDK symbol recorded.",
+      "canonical_command": "view.share.settings.get",
+      "schema_id": "view.share.settings.get",
+      "sdk_symbol": "mammoth.api.dashboards.DashboardsAPI.view_link_get",
+      "bound_commands": [
+        "view.share.settings.get"
+      ],
+      "mapping_state": "cli_and_sdk_mapped",
+      "mapping_gap_reason": null,
       "evidence": null,
       "evidence_version": null
     },
@@ -20339,12 +20466,14 @@
       "operation_id": "ViewLinkCreate",
       "method": "POST",
       "path": "/dashboards/v3/view-links/{view_id}",
-      "canonical_command": null,
-      "schema_id": null,
-      "sdk_symbol": null,
-      "bound_commands": [],
-      "mapping_state": "unmapped",
-      "mapping_gap_reason": "No reviewed CLI command or SDK symbol recorded.",
+      "canonical_command": "view.share",
+      "schema_id": "view.share",
+      "sdk_symbol": "mammoth.api.dashboards.DashboardsAPI.view_link_create",
+      "bound_commands": [
+        "view.share"
+      ],
+      "mapping_state": "cli_and_sdk_mapped",
+      "mapping_gap_reason": null,
       "evidence": null,
       "evidence_version": null
     },
@@ -20357,12 +20486,14 @@
       "operation_id": "ViewLinkSettings",
       "method": "PUT",
       "path": "/dashboards/v3/view-links/{view_id}/settings",
-      "canonical_command": null,
-      "schema_id": null,
-      "sdk_symbol": null,
-      "bound_commands": [],
-      "mapping_state": "unmapped",
-      "mapping_gap_reason": "No reviewed CLI command or SDK symbol recorded.",
+      "canonical_command": "view.share.settings.set",
+      "schema_id": "view.share.settings.set",
+      "sdk_symbol": "mammoth.api.dashboards.DashboardsAPI.view_link_settings_set",
+      "bound_commands": [
+        "view.share.settings.set"
+      ],
+      "mapping_state": "cli_and_sdk_mapped",
+      "mapping_gap_reason": null,
       "evidence": null,
       "evidence_version": null
     },
@@ -21537,12 +21668,14 @@
       "operation_id": "GetWebhookDeliveries",
       "method": "GET",
       "path": "/workspaces/{workspace_id}/projects/{project_id}/webhooks/{webhook_id}/deliveries",
-      "canonical_command": null,
-      "schema_id": null,
-      "sdk_symbol": null,
-      "bound_commands": [],
-      "mapping_state": "unmapped",
-      "mapping_gap_reason": "No reviewed CLI command or SDK symbol recorded.",
+      "canonical_command": "webhook.deliveries",
+      "schema_id": "webhook.deliveries",
+      "sdk_symbol": "mammoth.api.webhooks.WebhooksAPI.deliveries",
+      "bound_commands": [
+        "webhook.deliveries"
+      ],
+      "mapping_state": "cli_and_sdk_mapped",
+      "mapping_gap_reason": null,
       "evidence": null,
       "evidence_version": null
     },

@@ -356,6 +356,7 @@ def _release_batch_spec_fields() -> tuple[FieldSpec, ...]:
         ),
         FieldSpec("validate_only", required=False, annotation=bool, default=False),
         FieldSpec("delete_source_ds", required=False, annotation=bool, default=False),
+        FieldSpec("replace", required=False, annotation=bool | None, default=None),
         FieldSpec("new_ds_details", required=False, annotation=NewDsDetails | None, default=None),
         FieldSpec("file_id", required=False, annotation=int | None, default=None),
         FieldSpec(
@@ -478,6 +479,7 @@ _LOCAL_COMMANDS = frozenset(
         "context.project.use",
         "context.show",
         "dataset.column-stats",
+        "dataset.columns",
         "dataset.definition.add",
         "dataset.definition.list",
         "dataset.definition.remove",
@@ -732,10 +734,10 @@ S7_COMMANDS = frozenset(
         "support",
         "user",
     }
-    # The S7 ledger is a frozen 104-route cohort.  REL-480 was added later
-    # and has its own focused contract tests; do not silently change this
-    # cohort denominator when new AI bindings land.
-    and str(record["command_id"]) != "ai.retention.condition"
+    # The S7 ledger is a frozen 104-route cohort.  REL-480 and ``automation run`` (#486) were
+    # added later and have their own focused tests; do not silently change this cohort
+    # denominator when new bindings land.
+    and str(record["command_id"]) not in {"ai.retention.condition", "automation.run"}
 )
 
 #: Fields the SDK method requires but the handler does not: another input stands in for them
@@ -768,6 +770,11 @@ _REQUIRED_BY_HANDLER: dict[str, frozenset[str]] = {
 # admission, and handler binding agree instead of treating every arbitrary
 # keyword as valid.
 _S7_ADDITIONAL_INPUT_FIELDS: dict[str, tuple[FieldSpec, ...]] = {
+    # The page the edit is made on, by id or title; the handler sends it as
+    # ``body.params.active_page_id``. Without it an edit sees page 1 only.
+    "dashboard.chat.edit": (
+        FieldSpec("page", required=False, annotation=str | None, default=None),
+    ),
     # The parent as ``folder list`` shows it; the handler turns it into the label id.
     "folder.create": (
         FieldSpec("parent_resource_id", required=False, annotation=int | str | None, default=None),
@@ -833,6 +840,7 @@ _S7_ADDITIONAL_INPUT_FIELDS: dict[str, tuple[FieldSpec, ...]] = {
         FieldSpec("limit", required=False, annotation=int, default=50),
         FieldSpec("offset", required=False, annotation=int, default=0),
         FieldSpec("columns", required=False, annotation=list[str] | None, default=None),
+        FieldSpec("with_row_ids", required=False, annotation=bool, default=False),
     ),
     # The dataview GET takes a server-side projection: "__min", "__standard",
     # "__full" or a comma-separated field list.
@@ -855,6 +863,7 @@ _S7_ADDITIONAL_INPUT_FIELDS: dict[str, tuple[FieldSpec, ...]] = {
     ),
     "view.data.query": (
         FieldSpec("text_date_format", required=False, annotation=str | None, default=None),
+        FieldSpec("with_row_ids", required=False, annotation=bool, default=False),
     ),
     # ``names`` returns up to 500 bare ``{id, name}`` rows in one call; ``full`` returns the raw
     # ``{id, name}`` list instead of the summaries; ``name`` keeps

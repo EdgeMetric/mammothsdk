@@ -797,6 +797,52 @@ def test_transform_filter_forwards_optional(
     ]
 
 
+_TIMED_VIEW = {
+    "row_count": 10,
+    "metadata": [{"internal_name": "column_1", "display_name": "When", "type": "DATE"}],
+    "display_properties": {"FORMAT_INFO": {"column_1": {"date_format": "%Y-%m-%d %H:%M:%S"}}},
+}
+
+
+def test_transform_filter_keeps_the_whole_last_day_on_a_date_time_column(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    fake_service.responses[_DV_GET] = _TIMED_VIEW
+    doc = _write(
+        tmp_path,
+        {
+            "condition": {
+                "column": "When",
+                "operator": "IN_RANGE",
+                "value": ["2026-10-01", "2026-10-31"],
+            }
+        },
+    )
+    data, _meta = view_transforms.view_transform_filter(
+        _inv("view.transform.filter", extra_args=["3"], resource_ref=_parent(3), input_file=doc)
+    )
+    (call,) = [c for c in fake_service.view_call_log if c[1] == "filter_rows"]
+    assert call[2]["condition"]["value"] == ["2026-10-01", "2026-10-31 23:59:59.999999"]
+    assert data["date_bounds"][0]["column"] == "When"
+    assert "When" in data["warnings"][0]
+    assert "2026-10-31 23:59:59.999999" in data["warnings"][0]
+
+
+def test_transform_filter_leaves_a_plain_date_column_alone(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    plain = {**_TIMED_VIEW, "display_properties": {"FORMAT_INFO": {}}}
+    fake_service.responses[_DV_GET] = plain
+    condition = {"column": "When", "operator": "LTE", "value": "2026-10-31"}
+    doc = _write(tmp_path, {"condition": condition})
+    data, _meta = view_transforms.view_transform_filter(
+        _inv("view.transform.filter", extra_args=["3"], resource_ref=_parent(3), input_file=doc)
+    )
+    (call,) = [c for c in fake_service.view_call_log if c[1] == "filter_rows"]
+    assert call[2]["condition"] == condition
+    assert "date_bounds" not in data
+
+
 def test_transform_generate_sql_requires_intent(fake_service: FakeMammothService) -> None:
     with pytest.raises(CliError) as excinfo:
         view_transforms.view_transform_generate_sql(

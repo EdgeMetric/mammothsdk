@@ -1,7 +1,7 @@
 # What is proven on release
 
 Generated from `docs/release-capability-matrix.json`; do not edit by hand.
-The CLI publishes 917 commands. 743 of them bind one of the 1001 API operations in the matrix; the remainder are local commands (`schema`, `auth`, `doctor`, `log`, ...) or typed variants that share an operation (`view transform *` commands submit through `view.task.add`, except `rename-columns` and `sort`, which set view display properties through `view.update`). 259 bound commands ran once successfully on release, 1 are not supported there, and the rest are untried. Untried is not broken: discover the contract with `mammoth schema get COMMAND_ID`, run it, and treat the structured error envelope as the answer. Use an untried command normally: confirm a write with the user first, check its result with a read afterwards, and never refuse a command only because it is untried.
+The CLI publishes 940 commands. 754 of them bind one of the 1001 API operations in the matrix; the remainder are local commands (`schema`, `auth`, `doctor`, `log`, ...) or typed variants that share an operation (`view transform *` commands submit through `view.task.add`, except `rename-columns` and `sort`, which set view display properties through `view.update`). 259 bound commands ran once successfully on release, 1 are not supported there, and the rest are untried. Untried is not broken: discover the contract with `mammoth schema get COMMAND_ID`, run it, and treat the structured error envelope as the answer. Use an untried command normally: confirm a write with the user first, check its result with a read afterwards, and never refuse a command only because it is untried.
 
 Status meanings:
 
@@ -21,7 +21,7 @@ The typed `view transform *` commands all submit through `view.task.add` (`renam
 |---|---|---|---|---|
 | `dashboard` | 166 | 81 | 1 | 84 |
 | `support` | 117 | 9 | 0 | 108 |
-| `view` | 71 | 58 | 0 | 13 |
+| `view` | 74 | 58 | 0 | 16 |
 | `workflow` | 56 | 9 | 0 | 47 |
 | `agent` | 42 | 1 | 0 | 41 |
 | `connector` | 41 | 3 | 0 | 38 |
@@ -36,8 +36,9 @@ The typed `view transform *` commands all submit through `view.task.add` (`renam
 | `file` | 8 | 5 | 0 | 3 |
 | `folder` | 8 | 8 | 0 | 0 |
 | `snippet` | 8 | 6 | 0 | 2 |
+| `webhook` | 8 | 5 | 0 | 3 |
+| `room` | 7 | 0 | 0 | 7 |
 | `user` | 7 | 3 | 0 | 4 |
-| `webhook` | 7 | 5 | 0 | 2 |
 | `addon` | 6 | 0 | 0 | 6 |
 | `batch` | 6 | 6 | 0 | 0 |
 | `ai` | 5 | 3 | 0 | 2 |

@@ -597,6 +597,97 @@ sdk_methods:
   wait_policy: not_async
   pagination_policy: none
   openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_boards
+  canonical_command: room.boards
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_create
+  canonical_command: room.create
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_delete
+  canonical_command: room.delete
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_get
+  canonical_command: room.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_list
+  canonical_command: room.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_publish
+  canonical_command: room.publish
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_retest
+  canonical_command: room.retest
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_suggested_blocks
+  canonical_command: room.suggested-blocks
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_tables
+  canonical_command: room.tables
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_test
+  canonical_command: room.test
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_try_block
+  canonical_command: room.try-block
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_unpublish
+  canonical_command: room.unpublish
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_update
+  canonical_command: room.update
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
 - sdk_symbol: mammoth.api.agents.AgentsAPI.session_delete
   canonical_command: agent.session.delete
   alias_of: null
@@ -2084,6 +2175,27 @@ sdk_methods:
   pagination_policy: none
   openapi_operation_ids: []
   notes: URL is a slug, not an arbitrary request URL.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.view_link_create
+  canonical_command: view.share
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.view_link_get
+  canonical_command: view.share.settings.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.view_link_settings_set
+  canonical_command: view.share.settings.set
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
 - sdk_symbol: mammoth.api.dashboards.DashboardsAPI.get_draft_data
   canonical_command: dashboard.data.draft
   alias_of: null
@@ -5259,6 +5371,15 @@ sdk_methods:
   pagination_policy: none
   openapi_operation_ids: []
   notes: A secure webhook's secret is masked (secret_redacted true); --reveal prints it.
+- sdk_symbol: mammoth.api.webhooks.WebhooksAPI.deliveries
+  canonical_command: webhook.deliveries
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids:
+  - GetWebhookDeliveries
+  notes: "The last 50 pushes (kept 30 days) and today's counts; says why a sender's pushes do not arrive."
 - sdk_symbol: mammoth.api.webhooks.WebhooksAPI.delete
   canonical_command: webhook.delete
   alias_of: null
@@ -6928,6 +7049,32 @@ sdk_methods:
   openapi_operation_ids:
   - GetWorkflowRunResult
   notes: "The run's status, its report lines and the tables it ends in, each with app_url and data_path."
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_settings_get
+  canonical_command: workspace.email-settings.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Every automatic email you get or set up (kinds and set-up emails); show=everyone lists the whole workspace for admins."
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set
+  canonical_command: workspace.email-settings.kind.set
+  alias_of: null
+  mutation_class: benign_mutation
+  confirmation: prompt_or_yes
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Switches one of Mammoth's own emails for you, or with for_workspace for the workspace default (admins)."
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_settings_setup_set
+  canonical_command: workspace.email-settings.setup.set
+  alias_of: null
+  mutation_class: benign_mutation
+  confirmation: prompt_or_yes
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Switches a set-up email (digest, alert, email update, automation, retention) on or off; its owner or an admin."
 notes_on_dispositions:
 - 'DatasetsAPI.bulk_delete: "the SDK sends collection DELETE without target IDs. The command is forbidden
   until OpenAPI proves exact targets and a typed SDK request carries them" (BLOCKED[B08], and doc 09 states

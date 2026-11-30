@@ -16,7 +16,7 @@ from mammoth_cli.commands.view._common import (
     _symbol,
 )
 from mammoth_cli.commands.view.column_checks import (
-    _column_profile_with_currency,
+    _column_profile_with_datetimes,
 )
 from mammoth_cli.commands.view.columns import (
     _measures,
@@ -288,7 +288,7 @@ def open_aggregate_source(
     project_id = require_project(invocation)
     dataset_id = _resolve_dataset_id(service, invocation, view_id, document)
     meta = _read_meta(service, invocation, workspace_id, dataset_id, view_id, project_id)
-    internal_to_display, column_types, currencies = _column_profile_with_currency(
+    internal_to_display, column_types, currencies, datetimes = _column_profile_with_datetimes(
         service, dataset_id, view_id, project_id
     )
     display_to_internal = {display: internal for internal, display in internal_to_display.items()}
@@ -301,6 +301,7 @@ def open_aggregate_source(
         column_types,
         document.get("sequence"),
         document.get("text_date_format"),
+        datetime_columns=datetimes,
     )
     return AggregateSource(reads, currencies, meta)
 

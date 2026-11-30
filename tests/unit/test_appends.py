@@ -246,7 +246,7 @@ class TestAFileTheServerHeldBack:
         assert report["failure"] == "schema_mismatch"
         assert report["kept_dataset_ids"] == [900]
         assert "900" in report["reason"] and "Nothing was added" in report["reason"]
-        assert "Fix the file" in report["next_step"]
+        assert "fix the file" in report["next_step"]
         assert report["rows_added"] == 0
         assert "append_pending" not in report
 

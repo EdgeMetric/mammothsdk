@@ -3,11 +3,24 @@ commands:
 - command_id: webhook.create
   output_schema:
     ref: WriteResult
+  known_restrictions: 'Input fields: name, mode (replace or combine), folder_resource_id, origins,
+    is_secure, add_every (every_5_min, hourly, daily or by_hand). The server''s own defaults for a new
+    webhook are mode combine, add_every every_5_min and json_columns true, but this command sends mode
+    replace when the input names none: pass mode combine for the server default. A webhook made before
+    these settings existed reads add_every daily and json_columns false. Change them with webhook update.'
   readback:
     command: webhook.get
     ids:
       webhook_id: result.webhook.id
     kind: object
+- command_id: webhook.deliveries
+  output_schema:
+    type: object
+  agent_example: mammoth webhook deliveries 123
+  known_restrictions: 'Read-only. Returns {last_received_at, today: {accepted, rejected}, recent: [{at,
+    accepted, reason, preview, test}]}: the last 50 pushes, kept 30 days. reason is wrong_secret (the
+    X-SECRET header did not match) or origin_not_allowed for a push turned away. Needs a server with
+    the deliveries route.'
 - command_id: webhook.delete
   output_schema:
     ref: WriteResult
@@ -34,6 +47,11 @@ commands:
     CLI can read back
 - command_id: webhook.update
   output_schema: {ref: WriteResult}
+  known_restrictions: 'Input fields: mode (replace or combine), origins, is_secure, add_every (how
+    often the rows waiting are added: every_5_min, hourly, daily or by_hand), json_columns (true turns
+    the pushed JSON''s keys into columns of the dataset''s view). Needs at least one. A new webhook
+    starts with add_every every_5_min and json_columns true; an older one reads daily and false.
+    Read the log of pushes with webhook deliveries.'
   readback:
     command: webhook.get
     ids:

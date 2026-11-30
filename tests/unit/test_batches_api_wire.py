@@ -316,3 +316,14 @@ async def test_update_rejects_bad_patches_before_any_request(
     with pytest.raises(MammothValidationError, match=message):
         await client.batches.update(77, patch)
     assert server.requests == []
+
+
+async def test_create_sends_replace_only_when_given(
+    server: RecordingServer, client: MammothClient  # noqa: F811
+) -> None:
+    await client.batches.create(77, 12, {"A": "a"}, replace=True)
+    assert _last(server)["body"]["replace"] is True
+    await client.batches.create(77, 12, {"A": "a"}, replace=False)
+    assert _last(server)["body"]["replace"] is False  # False is a value: combine
+    await client.batches.create(77, 12, {"A": "a"})
+    assert "replace" not in _last(server)["body"]  # unset keeps the saved mode

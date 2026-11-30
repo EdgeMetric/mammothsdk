@@ -52,7 +52,9 @@ class _Handler(BaseHTTPRequestHandler):
                 "body": _decode_body(raw, content_type),
             }
         )
-        self.server.wire.append({"content_type": content_type, "raw": raw})
+        self.server.wire.append(
+            {"content_type": content_type, "raw": raw, "headers": dict(self.headers.items())}
+        )
         scripted = self.server.answers.get(f"{self.command} {path}", self.server.answers.get(path))
         status, body = scripted if isinstance(scripted, tuple) else (200, scripted or {"ok": True})
         self.send_response(status)

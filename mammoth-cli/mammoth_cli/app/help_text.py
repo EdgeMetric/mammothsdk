@@ -64,6 +64,10 @@ _GROUP_DESCRIPTIONS = {
     "parameter": "Manage parameters and parameter groups.",
     "project": "Create and manage projects.",
     "report": "Create and manage reports.",
+    "room": (
+        "Manage Ask rooms: the data, Today page and people a group of guests asks about. "
+        "The API calls a room a preset."
+    ),
     "schedule": "Manage scheduled work.",
     "schema": "Find concise command input guidance or fetch full schemas.",
     "skill": "Install and manage the Mammoth agent skill.",
@@ -244,6 +248,8 @@ _SUBGROUP_DESCRIPTIONS = {
     "view export": "Export a view to a file, database or service.",
     "view exportable-config": "Read and apply a view's exportable config.",
     "view pipeline": "Read, edit, rerun and wait on a view's pipeline.",
+    "view share": "Create or read a view's public link and its settings.",
+    "view share settings": "Read or change what a view's public link shows.",
     "view task": "Add, list, update and delete pipeline tasks.",
     "view transform": "Add transformations to a view.",
     "view variants": "Create view variants.",
@@ -261,6 +267,9 @@ _SUBGROUP_DESCRIPTIONS = {
     "workflow template": (
         "Browse the workflow template catalog, match it to your tables, preview and build it."
     ),
+    "workspace email-settings": "Read and switch the automatic emails Mammoth sends.",
+    "workspace email-settings kind": "Switch one of Mammoth's own emails.",
+    "workspace email-settings setup": "Switch an email someone set up, such as a digest.",
     "workspace export-hosts": "Read and set the hosts exports may send data to.",
     "workspace invite": "List, resend, revoke and delete workspace invites.",
     "workspace oauth-client": "Register, list, delete and revoke OAuth client grants.",
@@ -300,6 +309,7 @@ _ROOT_HELP_PANELS = {
     "dashboard": "Build and share",
     "collection": "Build and share",
     "report": "Build and share",
+    "room": "Manage resources",
     "template": "Build and share",
     "snippet": "Build and share",
     "automation": "Automate and integrate",

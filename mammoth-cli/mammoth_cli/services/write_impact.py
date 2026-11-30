@@ -21,7 +21,7 @@ from typing import Any
 
 from mammoth_cli.errors.envelope import CODE_EMPTIES_VIEW, CODE_NO_OP, EXIT_USAGE, CliError
 from mammoth_cli.services import data_profile as dp
-from mammoth_cli.services import read_queries
+from mammoth_cli.services import date_bounds, read_queries
 from mammoth_cli.services.conditions import compile_condition
 
 #: Duplicate groups read back, largest first; more than this is reported as a floor.
@@ -216,6 +216,7 @@ def measure_filter(read: ImpactRead, kwargs: Mapping[str, Any]) -> Measured:
         read.project_id,
         read.display_to_internal(),
         read.column_types(),
+        datetime_columns=date_bounds.datetime_columns(read.info),
     )
     spec = read_queries.resolve_text_date_conditions(reads, read.document["condition"])
     matching = read.count(compile_condition(spec))

@@ -18,6 +18,15 @@ class WebhookMode(str, Enum):
     COMBINE = "combine"
 
 
+class WebhookAddEvery(str, Enum):
+    """How often the rows a webhook has taken in are added to its dataset."""
+
+    EVERY_5_MIN = "every_5_min"
+    HOURLY = "hourly"
+    DAILY = "daily"
+    BY_HAND = "by_hand"
+
+
 class WebhookInfo(MammothModel):
     """Information about a webhook dataset (matches WebhookStandardSchema)."""
 
@@ -30,6 +39,8 @@ class WebhookInfo(MammothModel):
     ds_id: int | None = None
     origins: str | None = None
     secret: str | None = None
+    add_every: str | None = None
+    json_columns: bool | None = None
 
 
 class WebhookCreate(MammothModel):

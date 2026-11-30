@@ -120,8 +120,14 @@ FIELD_ENUMS: dict[str, dict[str, tuple[str, ...]]] = {
     "view.impact": {"scope": ("task", "view")},
     "dataset.update-method.set": {"mode": _UPDATE_MODES},
     "file.upload": {"mode": _UPDATE_MODES},
-    "webhook.create": {"mode": ("replace", "combine")},
-    "webhook.update": {"mode": ("replace", "combine")},
+    "webhook.create": {
+        "mode": ("replace", "combine"),
+        "add_every": ("every_5_min", "hourly", "daily", "by_hand"),
+    },
+    "webhook.update": {
+        "mode": ("replace", "combine"),
+        "add_every": ("every_5_min", "hourly", "daily", "by_hand"),
+    },
     **{
         f"skill.{verb}": {"scope": ("user", "project")}
         for verb in ("install", "path", "uninstall", "update")

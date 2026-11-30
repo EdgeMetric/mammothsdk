@@ -936,6 +936,16 @@ Result: `ViewPipelineRerunResult`; mutation `benign_mutation`, confirmation `non
 
 Status on release: ran once on CLI 2.0.14 — write sweep 2026-09-18: exit 0 on release with CLI 2.0.14. Empty result on this fixture. Attempt 1 with only dataset_id (from_sequence omitted, marked optional in schema) -> HTTP 400 4GENR007 extra=[{key:data,message:(quote)data(quote)}] (CLI sends an empty P…
 
+### `view.pipeline.run`
+
+Run: `mammoth view pipeline run`. Exact input fields: `mammoth schema get view.pipeline.run`.
+
+Example: `mammoth view pipeline run 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewPipelineRunResult`; mutation `benign_mutation`, confirmation `none`, wait policy `always_wait`.
+
+Status on release: untried; no live run recorded.
+
 ### `view.pipeline.wait`
 
 Run: `mammoth view pipeline wait`. Exact input fields: `mammoth schema get view.pipeline.wait`.
@@ -965,6 +975,36 @@ Example: `mammoth view restore 123 456`. Placeholders are illustrative; resolve 
 Result: `ViewRestoreResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
 Status on release: ran once on CLI 2.0.14 — write sweep 2026-09-18: exit 0 on release with CLI 2.0.14. job 349 restore_dataview -> status success (view 72 restored after view.trash). Single invocation only.
+
+### `view.share`
+
+Run: `mammoth view share`. Exact input fields: `mammoth schema get view.share`.
+
+Example: `mammoth view share 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `ViewShareResult`; mutation `external_effect`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `view.share.settings.get`
+
+Run: `mammoth view share settings get`. Exact input fields: `mammoth schema get view.share.settings.get`.
+
+Example: `mammoth view share settings get 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewShareSettingsGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `view.share.settings.set`
+
+Run: `mammoth view share settings set`. Exact input fields: `mammoth schema get view.share.settings.set`.
+
+Example: `mammoth view share settings set 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `ViewShareSettingsSetResult`; mutation `external_effect`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
 
 ### `view.summary`
 

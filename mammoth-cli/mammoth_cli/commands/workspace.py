@@ -13,6 +13,7 @@ patch lists, email lists) come from the strict ``--input`` document.
 
 from __future__ import annotations
 
+import dataclasses
 from typing import Any
 
 from mammoth_cli.commands.dashboard.generated import generated_dashboard
@@ -21,6 +22,7 @@ from mammoth_cli.errors.envelope import (
     CODE_INVALID_ARGUMENT,
     CODE_MISSING_ARGUMENT,
     CODE_MISSING_FIELD,
+    CODE_OUTCOME_UNKNOWN,
     CODE_SDK_SYMBOL_UNRESOLVED,
     EXIT_USAGE,
     CliError,
@@ -303,6 +305,81 @@ def workspace_export_hosts_set(invocation: Invocation) -> HandlerResult:
     return data, _meta(invocation, auth.workspace_id)
 
 
+def workspace_email_settings_get(invocation: Invocation) -> HandlerResult:
+    """Read the automatic emails you get or set up. ``show: everyone`` (admins) lists all.
+
+    The answer lists each kind of Mammoth email (``kinds``: whether you and the workspace
+    get it) and each email someone set up (``setups``: digests, alerts, email updates,
+    automation and retention emails, with their recipients).
+    """
+    document = invocation.load_input() or {}
+    kwargs: dict[str, Any] = {}
+    _forward_optional(document, kwargs, ("show",))
+    with open_service(invocation) as (service, auth):
+        data = service.call(_symbol(invocation), **kwargs)
+    return data, _meta(invocation, auth.workspace_id)
+
+
+def workspace_email_settings_kind_set(invocation: Invocation) -> HandlerResult:
+    """Switch one of Mammoth's emails (kind is the positional) for you or the workspace.
+
+    ``enabled``, ``audience`` and ``frequency`` come from ``--input``. Your own switch asks
+    first (or takes ``--yes``); ``for_workspace: true`` changes the default for everyone,
+    needs a workspace admin and always needs ``--yes``.
+    """
+    kind = _require_string_positional(invocation, "email kind")
+    document = invocation.load_input()
+    if not document or not {"enabled", "audience", "frequency"} & document.keys():
+        raise CliError(
+            code=CODE_MISSING_FIELD,
+            message="This command needs at least one of 'enabled', 'audience' or 'frequency'.",
+            exit_status=EXIT_USAGE,
+            hint="Pass it via --input, for example: --input '{\"enabled\": false}'.",
+        )
+    kwargs: dict[str, Any] = {"kind": kind}
+    _forward_optional(document, kwargs, ("enabled", "audience", "frequency", "for_workspace"))
+    for_workspace = kwargs.get("for_workspace") is True
+    with open_service(invocation) as (service, auth):
+        enforce_confirmation(
+            invocation,
+            policy=POLICY_YES_ALWAYS if for_workspace else POLICY_PROMPT_OR_YES,
+            action=(
+                f"change the workspace default of the '{kind}' email for everyone"
+                if for_workspace
+                else f"change your '{kind}' email setting"
+            ),
+        )
+        data = service.call(_symbol(invocation), **kwargs)
+    return data, _meta(invocation, auth.workspace_id)
+
+
+def workspace_email_settings_setup_set(invocation: Invocation) -> HandlerResult:
+    """Switch an email someone set up on or off: ``SOURCE KEY`` are the positionals.
+
+    ``enabled`` (true or false) comes from ``--input``. Only the email's owner or a
+    workspace admin can do it. Asks first, or takes ``--yes``.
+    """
+    if len(invocation.extra_args) < 2:
+        raise CliError(
+            code=CODE_MISSING_ARGUMENT,
+            message="This command requires a source and a key argument.",
+            exit_status=EXIT_USAGE,
+            hint="Pass them as in `mammoth workspace email-settings setup set digest 12`; "
+            "`mammoth workspace email-settings get` lists each email's source and key.",
+        )
+    source, key = invocation.extra_args[0], invocation.extra_args[1]
+    document = invocation.load_input()
+    enabled = _require_field(document, "enabled")
+    with open_service(invocation) as (service, auth):
+        enforce_confirmation(
+            invocation,
+            policy=POLICY_PROMPT_OR_YES,
+            action=f"switch the {source} email {key} {'on' if enabled else 'off'}",
+        )
+        data = service.call(_symbol(invocation), source=source, key=key, enabled=enabled)
+    return data, _meta(invocation, auth.workspace_id)
+
+
 def workspace_update(invocation: Invocation) -> HandlerResult:
     """Patch workspace settings. High-impact: ``--yes --confirm WORKSPACE_ID``."""
     explicit = _int_positional(invocation, "workspace id")
@@ -334,8 +411,64 @@ def workspace_user_add(invocation: Invocation) -> HandlerResult:
         invocation, policy=POLICY_YES_ALWAYS, action=f"invite {email_ids} to the workspace"
     )
     with open_service(invocation) as (service, auth):
-        data = service.call(_symbol(invocation), **kwargs)
+        try:
+            data = service.call(_symbol(invocation), **kwargs)
+        except CliError as error:
+            if error.code not in _INVITE_UNSETTLED_CODES:
+                raise
+            raise _settle_invites(service, error, email_ids) from error
     return data, _meta(invocation, auth.workspace_id)
+
+
+#: Error codes after which some invites may already have been sent: the server invites
+#: as many addresses as it has seats before it fails on the rest.
+_INVITE_UNSETTLED_CODES = frozenset({"conflict", CODE_OUTCOME_UNKNOWN})
+
+_INVITE_LIST_SYMBOL = "mammoth.api.workspaces.WorkspacesAPI.invite_list"
+
+
+def _settle_invites(service: Any, error: CliError, email_ids: object) -> CliError:
+    """The error of a failed ``workspace user add``, saying which invites are pending.
+
+    A refused or lost invite request does not prove nothing was sent, so the pending
+    invites are read back once and compared with the requested addresses.
+
+    Args:
+        service: The open service.
+        error: The error the invite call raised.
+        email_ids: The requested addresses, as given in ``--input``.
+
+    Returns:
+        The same error with a message and details naming the invites that are pending and
+        those that are not; the original error when the pending invites cannot be read.
+    """
+    requested = [str(email) for email in email_ids] if isinstance(email_ids, list) else []
+    try:
+        listed = service.call(_INVITE_LIST_SYMBOL)
+    except CliError:
+        return error
+    invites = listed.get("invites") if isinstance(listed, dict) else None
+    if not requested or not isinstance(invites, list):
+        return error
+    pending_emails = {
+        str(invite.get("email", "")).lower() for invite in invites if isinstance(invite, dict)
+    }
+    sent = [email for email in requested if email.lower() in pending_emails]
+    missing = [email for email in requested if email.lower() not in pending_emails]
+    note = (
+        f"{len(sent)} of {len(requested)} invites are pending after this request failed "
+        f"({error.message}). They were sent and not rolled back; {len(missing)} were not sent."
+    )
+    return dataclasses.replace(
+        error,
+        message=note,
+        hint=(
+            "Run `mammoth workspace invite list` to see the pending invites. Invite only the "
+            "addresses in `not_invited` once the workspace has seats for them."
+        ),
+        details={**error.details, "invited_pending": sent, "not_invited": missing},
+        recovery_commands=["mammoth workspace invite list"],
+    )
 
 
 def workspace_user_get(invocation: Invocation) -> HandlerResult:

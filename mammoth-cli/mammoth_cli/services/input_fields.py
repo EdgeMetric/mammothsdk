@@ -82,6 +82,9 @@ _HANDLER_OWNED_FIELDS: dict[str, frozenset[str]] = {
     "view.data.aggregate": frozenset({"sort"}),
     # ``view update`` offers only the typed rename; the handler builds the patch.
     "view.update": frozenset({"patch_data"}),
+    # These run one fixed ``run`` command patch; the handler builds it.
+    "view.pipeline.run": frozenset({"patches"}),
+    "automation.run": frozenset({"patch"}),
     # The endpoint names the target page as ``page``; the handler maps it onto these two.
     "dashboard.figure.add": frozenset({"page_id", "page_new_title"}),
     # The password comes from ``password_file``, never from the command line.

@@ -31,6 +31,32 @@ def _optional_project_id() -> tuple[PositionalSpec, ...]:
 # Commands whose positionals the signature cannot express correctly. Each entry
 # replaces the derivation wholesale; the drift test proves the union is right.
 POSITIONAL_OVERRIDES: dict[str, tuple[PositionalSpec, ...]] = {
+    # Settings > Emails: the email's kind (or source and key) is named on the command line.
+    "workspace.email-settings.kind.set": (
+        PositionalSpec(
+            name="kind",
+            type=str,
+            required=True,
+            help="Key of the email kind, as workspace email-settings get lists it.",
+            example_value="pipeline_failed",
+        ),
+    ),
+    "workspace.email-settings.setup.set": (
+        PositionalSpec(
+            name="source",
+            type=str,
+            required=True,
+            help="Where it was set up: digest, alert, email_update, automation or retention.",
+            example_value="digest",
+        ),
+        PositionalSpec(
+            name="key",
+            type=str,
+            required=True,
+            help="Key of the set-up email, as workspace email-settings get lists it.",
+            example_value="12",
+        ),
+    ),
     # The chat session is the global ``--session`` option, never a positional or
     # an --input field; only the action or run being addressed is positional.
     "agent.action.list": (),
@@ -887,6 +913,15 @@ POSITIONAL_OVERRIDES: dict[str, tuple[PositionalSpec, ...]] = {
             "when --input gives 'columns'. Matches in other projects are listed too, "
             "marked in_project when --project is given.",
             example_value="sales",
+        ),
+    ),
+    "dataset.columns": (
+        PositionalSpec(
+            name="dataset_id",
+            type=int,
+            required=True,
+            help="ID of the dataset.",
+            example_value="10",
         ),
     ),
     "dataset.schema-diff": (

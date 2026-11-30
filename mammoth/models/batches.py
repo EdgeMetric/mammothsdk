@@ -48,6 +48,10 @@ class BatchesPostRequest(MammothModel):
     mapping: list[ColumnNameMapping] | list[ColumnIdMapping] | None = None
     validate_only: bool = False
     delete_source_ds: bool = False
+    replace: bool | None = Field(
+        None,
+        description="True replaces the destination's older rows; omit to use the saved mode",
+    )
     new_ds_details: NewDsDetails | None = None
     file_id: int | None = None
     projected_source_schema: list[ProjectedSourceColumn] | None = None

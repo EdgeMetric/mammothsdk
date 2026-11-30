@@ -229,6 +229,7 @@
         "result_model": {"$ref": "#/$defs/no_placeholder"},
         "mutation_class": {"$ref": "#/$defs/mutation_class"},
         "edits_target": {"type": "boolean"},
+        "data_out": {"type": "boolean", "default": false, "description": "The command hands data out of Mammoth (a file, a link, or a write to an outside system); separate from mutation_class. See data-out.source.yaml."},
         "undo": {"$ref": "#/$defs/undo"},
         "output_schema": {
           "oneOf": [

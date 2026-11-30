@@ -19,6 +19,7 @@ _GET = "mammoth.api.webhooks.WebhooksAPI.get"
 _CREATE = "mammoth.api.webhooks.WebhooksAPI.create"
 _UPDATE = "mammoth.api.webhooks.WebhooksAPI.update"
 _DELETE = "mammoth.api.webhooks.WebhooksAPI.delete"
+_DELIVERIES = "mammoth.api.webhooks.WebhooksAPI.deliveries"
 _SEND = "mammoth.api.webhooks.WebhooksAPI.send_data"
 _SEND_GET = "mammoth.api.webhooks.WebhooksAPI.send_data_get"
 
@@ -125,6 +126,31 @@ def test_update_forwards_optional_fields(fake_service: FakeMammothService, tmp_p
     assert fake_service.call_log == [
         (_UPDATE, {"webhook_id": 7, "mode": "replace", "origins": "*", "is_secure": False})
     ]
+
+
+def test_update_forwards_add_every_and_json_columns(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    doc = tmp_path / "in.json"
+    doc.write_text(json.dumps({"add_every": "hourly", "json_columns": True}), encoding="utf-8")
+    webhook_cmd.webhook_update(_inv("webhook.update", extra_args=["7"], input_file=str(doc)))
+    assert fake_service.call_log == [
+        (_UPDATE, {"webhook_id": 7, "add_every": "hourly", "json_columns": True})
+    ]
+
+
+def test_deliveries_reads_the_log_of_one_webhook(fake_service: FakeMammothService) -> None:
+    log = {"last_received_at": None, "today": {"accepted": 0, "rejected": 2}, "recent": []}
+    fake_service.responses[_DELIVERIES] = log
+    result, _ = webhook_cmd.webhook_deliveries(_inv("webhook.deliveries", extra_args=["7"]))
+    assert result == log
+    assert fake_service.call_log == [(_DELIVERIES, {"webhook_id": 7})]
+
+
+def test_deliveries_requires_webhook_id(fake_service: FakeMammothService) -> None:
+    with pytest.raises(CliError) as excinfo:
+        webhook_cmd.webhook_deliveries(_inv("webhook.deliveries"))
+    assert excinfo.value.code == "missing_argument"
 
 
 def test_delete_blocked_without_confirmation(fake_service: FakeMammothService) -> None:

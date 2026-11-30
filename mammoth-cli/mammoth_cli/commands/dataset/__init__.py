@@ -10,6 +10,7 @@ seam to the public SDK method named by the command's reviewed manifest
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from mammoth_cli.commands.dataset._common import (
@@ -431,6 +432,53 @@ def _sample_read(service: Any, dataset_id: int, project_id: int) -> Any:
     return service.call(_DATA_SYMBOL, dataset_id=dataset_id, project_id=project_id)
 
 
+def column_rows(record: Any) -> list[dict[str, Any]] | None:
+    """A dataset's columns as ``{name, internal_name, type}`` rows.
+
+    ``dataset get`` names each schema column ``c_name`` (the display name), ``c_id`` (the
+    internal name) and ``c_type``; ``view data`` and ``view get`` use ``internal_name`` and
+    ``type``. This is the one shape for a script (mammothsdk#421).
+
+    Args:
+        record: The ``DatasetsAPI.get`` result, with or without its ``dataset`` wrapper.
+
+    Returns:
+        One row per schema column, or ``None`` when the record carries no readable schema.
+    """
+    record = record.model_dump(mode="json") if hasattr(record, "model_dump") else record
+    if isinstance(record, dict) and isinstance(record.get("dataset"), dict):
+        record = record["dataset"]
+    schema = record.get("data_schema") if isinstance(record, dict) else None
+    if not isinstance(schema, list):
+        return None
+    return [
+        {
+            "name": column.get("c_name"),
+            "internal_name": column.get("c_id"),
+            "type": str(column["c_type"]).upper() if column.get("c_type") else None,
+        }
+        for column in schema
+        if isinstance(column, dict)
+    ]
+
+
+def dataset_columns(invocation: Invocation) -> HandlerResult:
+    """List a dataset's columns as name, internal_name and type rows, as ``view data`` keys."""
+    project_id = require_project(invocation)
+    dataset_id = _require_int_positional(invocation, "dataset id")
+    with open_service(invocation) as (service, auth):
+        record = service.call(_DATASET_GET_SYMBOL, dataset_id=dataset_id, project_id=project_id)
+    columns = column_rows(record)
+    if columns is None:
+        raise CliError(
+            code="schema_unreadable",
+            message=f"Dataset {dataset_id} has no readable schema.",
+            exit_status=EXIT_API,
+            hint=f"Read the dataset with: mammoth dataset get {dataset_id}",
+        )
+    return columns, _meta(invocation, auth.workspace_id, project_id)
+
+
 def dataset_schema_diff(invocation: Invocation) -> HandlerResult:
     """Compare two datasets' columns and propose the ``batch create`` mapping.
 
@@ -451,11 +499,17 @@ def dataset_schema_diff(invocation: Invocation) -> HandlerResult:
             column_samples(_sample_read(service, source_id, project_id), source),
         )
     result = {"destination_dataset_id": destination_id, "source_dataset_id": source_id, **diff}
-    result["next"] = (
-        f"mammoth batch create {destination_id} {source_id} --input "
-        "'{\"mapping\": <mapping>}'; batch create refuses a source column with no destination, "
-        "so map or drop each added column first."
-    )
+    mapping = json.dumps({"mapping": diff["mapping"]}, separators=(",", ":"))
+    command = f"mammoth batch create {destination_id} {source_id} --input '{mapping}'"
+    # ``next`` is only the command, so it runs as pasted; the caveat goes beside it.
+    result["next"] = command
+    if diff["added"]:
+        names = ", ".join(column["c_name"] for column in diff["added"])
+        result["next_note"] = (
+            "batch create refuses a source column with no destination, and this mapping "
+            f"leaves out: {names}. Map each of them to a destination column (add it to "
+            "the mapping) before running the next command."
+        )
     return result, _meta(invocation, auth.workspace_id, project_id)
 
 
@@ -853,7 +907,9 @@ def dataset_refresh(invocation: Invocation) -> HandlerResult:
     with open_service(invocation) as (service, auth):
         record = service.call(_DATASET_GET_SYMBOL, dataset_id=dataset_id, project_id=project_id)
         source_type, source_id = refresh_source(record)
-        if source_type == "weburl":
+        if source_type in ("weburl", "unknown"):
+            # The server pulls a connector dataset from its connector whatever is named, and
+            # refuses an upload with its own reason, so an unnamed source takes this route.
             handle = service.call(_symbol(invocation), dataset_id=dataset_id, project_id=project_id)
         else:
             handle = service.call(
@@ -876,17 +932,24 @@ def refresh_source(record: Any) -> tuple[str, int | None]:
     """How to pull a dataset in again, from the ``sources`` its ``dataset get`` lists.
 
     ``dataset refresh`` always sent the URL refresh, so a webhook or connector dataset was
-    refused as if it were an upload (mammothsdk#372, #414).
+    refused as if it were an upload (mammothsdk#372, #414). The kind is named only when the
+    record shows it; a dataset whose sources show neither a connector, a webhook nor a link
+    is reported as ``"unknown"`` rather than guessed as a web URL (mammothsdk#465).
 
     Args:
         record: The ``DatasetsAPI.get`` result.
 
     Returns:
         ``("webhook", webhook id)`` for a webhook's dataset, ``("cloud", None)`` for a
-        connector table, else ``("weburl", None)`` (the server says when it is an upload).
+        connector table (also when the record's ``source_type`` says ``cloud``),
+        ``("weburl", None)`` for a dataset made from a link, else ``("unknown", None)``.
     """
     record = record.model_dump(mode="json") if hasattr(record, "model_dump") else record
-    sources = record.get("sources") if isinstance(record, dict) else None
+    if not isinstance(record, dict):
+        return "unknown", None
+    if str(record.get("source_type") or "").lower() == "cloud":
+        return "cloud", None
+    sources = record.get("sources")
     for source in sources if isinstance(sources, list) else []:
         if not isinstance(source, dict):
             continue
@@ -896,7 +959,9 @@ def refresh_source(record: Any) -> tuple[str, int | None]:
             return "cloud", None
         if details.get("id") and "origins" in details and "key" in details:
             return "webhook", int(details["id"])
-    return "weburl", None
+        if source.get("type") in ("weburl", "url") or details.get("url"):
+            return "weburl", None
+    return "unknown", None
 
 
 def dataset_trash(invocation: Invocation) -> HandlerResult:
@@ -1210,7 +1275,7 @@ def dataset_bulk_update(invocation: Invocation) -> HandlerResult:
 
 
 def dataset_update(invocation: Invocation) -> HandlerResult:
-    """Reject untyped dataset patches; use a typed dataset command instead."""
+    """Not available: rename with 'dataset rename ID NAME', or use a typed dataset command."""
     raise CliError(
         code=CODE_UNSUPPORTED_CONTRACT,
         message="Raw dataset patch operations are not available through the CLI.",

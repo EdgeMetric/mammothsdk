@@ -31,6 +31,10 @@ _POLL_GROWTH = 1.5
 #: A job still running after this long is a long one: stop checking as often.
 _POLL_SLOW_AFTER = 60.0
 _POLL_SLOW_CAP = 5.0
+#: Longest one ``GET /jobs/{id}`` may take, so a stalled answer leaves room to ask again.
+_POLL_REQUEST_CAP = 30.0
+#: Shortest per-request timeout a poll gets while the budget allows it.
+_POLL_REQUEST_FLOOR = 5.0
 
 
 def _failure_message(job: dict[str, Any]) -> str:
@@ -100,6 +104,11 @@ def _transient_poll_failure(error: MammothAPIError) -> bool:
     if error.status_code is None:
         return "protocol_error" not in error.details
     return error.status_code in _TRANSIENT_POLL_STATUSES
+
+
+def _poll_request_timeout(budget: float) -> float:
+    """Timeout for one job poll request: a third of the budget, within 5 s and 30 s."""
+    return min(_POLL_REQUEST_CAP, max(_POLL_REQUEST_FLOOR, budget / 3))
 
 
 def _poll_delay(attempt: int, cap: float, elapsed: float = 0.0) -> float:
@@ -233,18 +242,23 @@ class JobsAPI:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 break
+            # One stalled answer must not use the whole budget: cap each request so the
+            # poll can be asked again inside it.
+            request_timeout = min(remaining, _poll_request_timeout(timeout))
             try:
                 job_response = (
-                    await fetch(job_id, remaining)
+                    await fetch(job_id, request_timeout)
                     if fetch is not None
-                    else await self.get_job(job_id, timeout=remaining)
+                    else await self.get_job(job_id, timeout=request_timeout)
                 )
             except MammothAPIError as failure:
                 _polling_failure(failure, [job_id])
                 left = max(0.0, deadline - time.monotonic())
-                if not _transient_poll_failure(failure) or left <= 0:
+                if not _transient_poll_failure(failure):
                     raise
                 unread = failure
+                if left <= 0:
+                    break
                 # One bad read says nothing about the job: poll again while time allows.
                 await asyncio.sleep(min(_poll_delay(attempt, poll_interval, timeout - left), left))
                 attempt += 1
@@ -299,7 +313,7 @@ class JobsAPI:
                 attempt += 1
 
         # Timeout reached
-        if unread is not None:
+        if unread is not None and last_observed is None:
             # The job was never read before time ran out: say that, not "still running".
             raise unread
         timeout_phase = "polling"

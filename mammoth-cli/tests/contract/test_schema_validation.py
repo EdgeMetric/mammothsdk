@@ -102,6 +102,33 @@ def test_generator_source_matches_committed_edits_target() -> None:
         assert list(stamped) == list(record), record["command_id"]
 
 
+def test_every_compiled_command_declares_data_out() -> None:
+    from mammoth_cli.manifest.loader import load_commands
+
+    records = load_commands()
+    assert all(isinstance(r.get("data_out"), bool) for r in records)
+    assert {"dashboard.bi-export", "view.explore-panel.export-image"} <= {
+        r["command_id"] for r in records if r["data_out"]
+    }
+
+
+def test_generator_source_matches_committed_data_out() -> None:
+    """A regeneration must emit exactly the committed data_out values."""
+    from mammoth_cli.manifest.loader import load_commands
+
+    generator = _generator()
+    source = generator._load_data_out_commands()
+    committed = {r["command_id"] for r in load_commands() if r["data_out"]}
+    assert source == committed
+
+
+def test_schema_accepts_data_out_boolean_only() -> None:
+    validator = _validator("command_record")
+    record = dict(_command_records()[0])
+    record["data_out"] = "yes"
+    assert any("data_out" in e.json_path for e in validator.iter_errors(record))
+
+
 def test_build_leaves_hand_maintained_command_records_untouched(tmp_path, monkeypatch) -> None:
     """A regeneration rewrites no hand-written file and reproduces the generated records."""
     generator = _generator()

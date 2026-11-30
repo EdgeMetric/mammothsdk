@@ -68,3 +68,27 @@ def test_a_plain_query_with_rows_reads_the_view_once(fake_service: FakeMammothSe
     assert data["data"] == [{"a": "x", "b": 5}]
     assert _count(fake_service, _DATAVIEW_GET) == 1
     assert _count(fake_service, _DATASET_GET) == 1
+
+
+def test_a_query_widens_a_date_only_end_on_a_date_time_column(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    fake_service.responses[_DATAVIEW_GET] = {
+        "metadata": [{"internal_name": "column_1", "display_name": "When", "type": "DATE"}],
+        "display_properties": {"FORMAT_INFO": {"column_1": {"date_format": "%Y-%m-%d %H:%M"}}},
+    }
+    fake_service.responses[_DATA_QUERY] = {"data": [{"column_1": "2026-10-31 18:00:00"}]}
+    doc = tmp_path / "in.json"
+    doc.write_text(
+        json.dumps({"condition": {"column": "When", "operator": "LTE", "value": "2026-10-31"}}),
+        encoding="utf-8",
+    )
+    data, _meta = view_cmd.view_data_query(
+        Invocation(
+            command_id="view.data.query", project=180, extra_args=["7", "9"], input_file=str(doc)
+        )
+    )
+    (sent,) = [kw for name, kw in fake_service.call_log if name == _DATA_QUERY]
+    assert "2026-10-31 23:59:59.999999" in json.dumps(sent["condition"])
+    assert data["date_bounds"][0]["used"] == "2026-10-31 23:59:59.999999"
+    assert "When" in data["warnings"][0]

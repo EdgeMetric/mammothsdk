@@ -875,13 +875,16 @@ class SdkMammothService:
             raise CliError(
                 code=CODE_MISSING_ARGUMENT,
                 message=(
-                    f"'{view_kwarg}' {value} needs its exact parent '{parent_kwarg}'; "
+                    f"View {value} (input '{view_kwarg}', the other view this step reads) has no "
+                    f"known dataset, so its columns cannot be matched by display name. "
+                    f"'{parent_kwarg}' is missing and the CLI has not read view {value} before: "
                     "project-wide parent discovery is only performed for reads."
                 ),
                 exit_status=EXIT_USAGE,
                 hint=(
-                    f"Add '{parent_kwarg}' to --input with the dataset that owns view {value} "
-                    "(from 'view list DATASET_ID' or a 'view get' read)."
+                    f"Add '{parent_kwarg}' to --input with the dataset that owns view {value}, "
+                    f"or run 'mammoth view get {value}' once (a read finds its dataset and the "
+                    "CLI remembers it), then run this command again."
                 ),
                 details={view_kwarg: value, "missing_field": parent_kwarg},
                 recovery_commands=[f"mammoth view get {value}"],

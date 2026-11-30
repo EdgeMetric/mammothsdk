@@ -156,7 +156,7 @@ if TYPE_CHECKING:
         WindowFunction,
         WindowRange,
     )
-    from mammoth.models.webhooks import WebhookMode
+    from mammoth.models.webhooks import WebhookAddEvery, WebhookMode
     from mammoth.models.workspaces import (
         BillingCycle,
         UserRolePatchOp,
@@ -276,6 +276,7 @@ _LAZY: dict[str, tuple[str, str]] = {
     "RepeatBoundKind": ("mammoth.models.pipeline", "RepeatBoundKind"),
     "RepeatOrder": ("mammoth.models.pipeline", "RepeatOrder"),
     "RepeatSeries": ("mammoth.models.pipeline", "RepeatSeries"),
+    "WebhookAddEvery": ("mammoth.models.webhooks", "WebhookAddEvery"),
     "WebhookMode": ("mammoth.models.webhooks", "WebhookMode"),
     "BillingCycle": ("mammoth.models.workspaces", "BillingCycle"),
     "UserRolePatchOp": ("mammoth.models.workspaces", "UserRolePatchOp"),
@@ -434,6 +435,7 @@ __all__ = [
     "MammothValidationError",
     "MammothExportError",
     # Webhooks
+    "WebhookAddEvery",
     "WebhookMode",
     # Workflow run callbacks
     "verify_callback",

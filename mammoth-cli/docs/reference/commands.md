@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.2.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 917.
+Total commands: 940.
 
 ## activity
 
@@ -762,6 +762,17 @@ Total commands: 917.
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.automations.AutomationsAPI.preview_routes`
 - Agent example: `mammoth automation route preview 123 --input '{"names": ["sales_2026-10.csv"]}'`
+
+### `mammoth automation run`
+
+**Arguments**
+
+- `AUTOMATION_ID` (int, required) — ID of the automation.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.automations.AutomationsAPI.update`
+- Agent example: `mammoth automation run 123 --yes`
 
 ### `mammoth automation run-file add-anyway`
 
@@ -3869,6 +3880,17 @@ Total commands: 917.
 - Backing SDK: `mammoth_cli.commands.dataset.column_stats`
 - Agent example: `mammoth dataset column-stats`
 
+### `mammoth dataset columns`
+
+**Arguments**
+
+- `DATASET_ID` (int, required) — ID of the dataset.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth_cli.commands.dataset.columns`
+- Agent example: `mammoth dataset columns 10`
+
 ### `mammoth dataset create`
 
 - Mutation class: `benign_mutation`
@@ -5060,6 +5082,135 @@ Total commands: 917.
 - Confirmation: `none`
 - Backing SDK: `mammoth_cli.commands.resolve.resolve`
 - Agent example: `mammoth resolve uqa-w29-ren`
+
+## room
+
+### `mammoth room boards`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_boards`
+- Agent example: `mammoth room boards 123`
+
+### `mammoth room create`
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_create`
+- Agent example: `mammoth room create --input '{"name": "Revenue report"}' --yes`
+
+### `mammoth room delete`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `destructive`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_delete`
+- Agent example: `mammoth room delete 123 --yes`
+
+### `mammoth room get`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_get`
+- Agent example: `mammoth room get 123`
+
+### `mammoth room list`
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_list`
+- Agent example: `mammoth room list`
+
+### `mammoth room publish`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `external_effect`
+- Confirmation: `yes_always`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_publish`
+- Agent example: `mammoth room publish 123 --yes`
+
+### `mammoth room retest`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_retest`
+- Agent example: `mammoth room retest 123 --yes`
+
+### `mammoth room suggested-blocks`
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_suggested_blocks`
+- Agent example: `mammoth room suggested-blocks --input '{"items": [{"name": "Status"}]}'`
+
+### `mammoth room tables`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_tables`
+- Agent example: `mammoth room tables 123`
+
+### `mammoth room test`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_test`
+- Agent example: `mammoth room test 123`
+
+### `mammoth room try-block`
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_try_block`
+- Agent example: `mammoth room try-block --input '{"items": [{"name": "Status"}], "block": {"name": "Status"}}'`
+
+### `mammoth room unpublish`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_unpublish`
+- Agent example: `mammoth room unpublish 123 --yes`
+
+### `mammoth room update`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_update`
+- Agent example: `mammoth room update 123 --yes`
 
 ## run
 
@@ -7781,6 +7932,17 @@ Total commands: 917.
 - Backing SDK: `mammoth.api.pipeline.PipelineAPI.rerun`
 - Agent example: `mammoth view pipeline rerun 123`
 
+### `mammoth view pipeline run`
+
+**Arguments**
+
+- `DATAVIEW_ID` (int, required) — ID of the dataview.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.pipeline.PipelineAPI.edit_pipeline`
+- Agent example: `mammoth view pipeline run 123`
+
 ### `mammoth view pipeline wait`
 
 **Arguments**
@@ -7815,6 +7977,39 @@ Total commands: 917.
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dataviews.DataviewsAPI.restore`
 - Agent example: `mammoth view restore 123 456`
+
+### `mammoth view share`
+
+**Arguments**
+
+- `VIEW_ID` (int, required) — ID of the view.
+
+- Mutation class: `external_effect`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.dashboards.DashboardsAPI.view_link_create`
+- Agent example: `mammoth view share 123 --yes`
+
+### `mammoth view share settings get`
+
+**Arguments**
+
+- `VIEW_ID` (int, required) — ID of the view.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.dashboards.DashboardsAPI.view_link_get`
+- Agent example: `mammoth view share settings get 123`
+
+### `mammoth view share settings set`
+
+**Arguments**
+
+- `VIEW_ID` (int, required) — ID of the view.
+
+- Mutation class: `external_effect`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.dashboards.DashboardsAPI.view_link_settings_set`
+- Agent example: `mammoth view share settings set 123 --yes`
 
 ### `mammoth view summary`
 
@@ -8455,6 +8650,17 @@ Total commands: 917.
 - Backing SDK: `mammoth.api.webhooks.WebhooksAPI.delete`
 - Agent example: `mammoth webhook delete 123 --yes`
 
+### `mammoth webhook deliveries`
+
+**Arguments**
+
+- `WEBHOOK_ID` (int, required) — ID of the webhook.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.webhooks.WebhooksAPI.deliveries`
+- Agent example: `mammoth webhook deliveries 123`
+
 ### `mammoth webhook get`
 
 **Arguments**
@@ -8552,7 +8758,7 @@ Total commands: 917.
 - `WORKFLOW_ID` (int, required) — ID of the workflow.
 - `DATASOURCE_ID` (int, required) — ID of the datasource.
 
-- Mutation class: `benign_mutation`
+- Mutation class: `reversible_pipeline`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.attach_dataset`
 - Agent example: `mammoth workflow attach-dataset 123 456`
@@ -9008,7 +9214,7 @@ Total commands: 917.
 - `VIEW_ID` (int, required) — ID of the view.
 - `DATASET_ID` (int, required) — ID of the dataset.
 
-- Mutation class: `benign_mutation`
+- Mutation class: `reversible_pipeline`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.swap`
 - Agent example: `mammoth workflow swap apply 123 456 789`
@@ -9236,6 +9442,36 @@ Total commands: 917.
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.workspace.WorkspaceAPI.delete`
 - Agent example: `mammoth workspace delete 123 --yes --confirm 123`
+
+### `mammoth workspace email-settings get`
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_settings_get`
+- Agent example: `mammoth workspace email-settings get`
+
+### `mammoth workspace email-settings kind set`
+
+**Arguments**
+
+- `KIND` (str, required) — Key of the email kind, as workspace email-settings get lists it.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set`
+- Agent example: `mammoth workspace email-settings kind set pipeline_failed --yes`
+
+### `mammoth workspace email-settings setup set`
+
+**Arguments**
+
+- `SOURCE` (str, required) — Where it was set up: digest, alert, email_update, automation or retention.
+- `KEY` (str, required) — Key of the set-up email, as workspace email-settings get lists it.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_settings_setup_set`
+- Agent example: `mammoth workspace email-settings setup set digest 12 --input '{"enabled": true}' --yes`
 
 ### `mammoth workspace export-hosts get`
 

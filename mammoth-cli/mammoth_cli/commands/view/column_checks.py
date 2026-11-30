@@ -15,6 +15,7 @@ from mammoth_cli.commands.view.columns import (
     _metadata_of,
     _relabel_columns,
 )
+from mammoth_cli.services import date_bounds
 from mammoth_cli.services.data_quality import column_warnings, duplicate_rows_fact
 
 
@@ -34,6 +35,15 @@ def _column_profile_with_currency(
     """One metadata read: internal-to-display names, display name to type, and display
     name to the currency its format sets."""
     return _profile_of_info(_dataview_info(service, dataset_id, dataview_id, project_id))
+
+
+def _column_profile_with_datetimes(
+    service: Any, dataset_id: int, dataview_id: int, project_id: int | None
+) -> tuple[dict[str, str], dict[str, str], dict[str, str], frozenset[str]]:
+    """:func:`_column_profile_with_currency` plus the display names of the date-time columns
+    (one metadata read), so a read can widen a date-only end bound on them."""
+    info = _dataview_info(service, dataset_id, dataview_id, project_id)
+    return (*_profile_of_info(info), date_bounds.datetime_columns(info))
 
 
 def _profile_of_info(

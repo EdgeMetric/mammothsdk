@@ -113,7 +113,7 @@ stops working after 30 days. A command that uses an expired key stops with
 `cli_key_expired` (exit code 4). Run `mammoth auth login` again, then create a new
 key. Keys you create in Settings never expire.
 
-- `mammoth auth status` shows `credential: oauth` and `access_token_expires_at`: when the one-hour access token ends (the older `expires_at` field is the same value). It is not when your login ends; `refreshes_automatically: true` says the CLI renews it on its own. `mammoth auth status --check` also names the workspace (`workspace_name`) and a pinned project (`token_project_name`).
+- `mammoth auth status` shows `credential: oauth` and `access_token_expires_at`: when the one-hour access token ends (the older `expires_at` field is the same value). It is not when your login ends; `refreshes_automatically: true` says the CLI renews it on its own. `mammoth auth status` shows the profile's saved project as `project_id` (null when none); `--check` also names the workspace (`workspace_name`), that project (`project_name`) and a pinned project (`token_project_name`).
 - If the refresh fails, commands stop with `login_expired` (exit code 4). Run
   `mammoth auth login` again.
 - `mammoth auth logout` removes the local login and asks the server to revoke

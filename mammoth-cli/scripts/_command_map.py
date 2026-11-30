@@ -121,6 +121,21 @@ PENDING_SERVER_RELEASE: dict[str, str] = {
     "POST /workspaces/{}/projects/{}/workflows/{}/start": "origin/release",
     "GET /workspaces/{}/projects/{}/workflows/{}/runs/{}": "origin/release",
     "GET /workspaces/{}/projects/{}/workflows/{}/runs/{}/result": "origin/release",
+    # Settings > Emails (mvc-service apiv2/email_settings): on release, in no pinned snapshot yet.
+    "GET /workspaces/{}/email-settings": "origin/release",
+    "PATCH /workspaces/{}/email-settings/kinds/{}": "origin/release",
+    "PATCH /workspaces/{}/email-settings/setups/{}/{}": "origin/release",
+    # Ask room (preset) routes on mvc-service release, in no pinned snapshot yet.
+    "GET /agents/access/presets/{}/test": "origin/release",
+    "POST /agents/access/presets/{}/test": "origin/release",
+    "POST /agents/access/presets/{}/publish": "origin/release",
+    "POST /agents/access/presets/{}/unpublish": "origin/release",
+    "GET /agents/access/presets/{}/tables": "origin/release",
+    "GET /agents/access/presets/{}/dashboards": "origin/release",
+    # A view shared as a link (the data editor's Share): on release, in no pinned snapshot yet.
+    "GET /dashboards/v3/view-links/{}": "origin/release",
+    "POST /dashboards/v3/view-links/{}": "origin/release",
+    "PUT /dashboards/v3/view-links/{}/settings": "origin/release",
 }
 
 # --- Operations that alias another command (identical behavior) ------------
@@ -881,6 +896,8 @@ OVERRIDES: dict[str, str] = {
     "ListWorkspaceChartTypes": "dashboard.chart-type.list",
     "CreateWorkspaceChartType": "dashboard.chart-type.create",
     "DeleteWorkspaceChartType": "dashboard.chart-type.delete",
+    # Webhooks: what reached a webhook (PRD-3319).
+    "GetWebhookDeliveries": "webhook.deliveries",
     # Automations: watched folders, file routing rules, run history.
     "GetWatchedFolders": "automation.folders",
     "GetAutomationRuns": "automation.runs",

@@ -414,6 +414,9 @@ def _warn_signed_out_profiles(
         credential = credentials.load_credential(name)
         if name != profile_name and record is not None and credential is not None:
             others[name] = (resolve_base_url(record.server_prefix), credential.oauth)
+    crowded = oauth.logins_over_cap_note(base_url, session, others)
+    if crowded:
+        typer.echo(f"Warning: {crowded}", err=True)
     for name in oauth.signed_out_profiles(base_url, session, others):
         typer.echo(
             f'Warning: Profile "{name}" used the same Mammoth sign-in and is now signed out; '
@@ -954,13 +957,16 @@ def _run_status(invocation: Invocation, *, check: bool) -> tuple[dict[str, Any],
     if record is not None:
         endpoint = resolve_base_url(record.server_prefix)
         workspace_id: int | None = record.workspace_id
+        saved_project = record.project_id
     else:
         endpoint = resolve_base_url(None)
         workspace_id = None
+        saved_project = None
 
     data: dict[str, Any] = {
         "profile": profile_name,
         "workspace_id": workspace_id,
+        "project_id": saved_project,
         "endpoint": endpoint,
         "has_credentials": has_creds,
         "credential": credential.kind if credential is not None else None,
@@ -988,6 +994,10 @@ def _run_status(invocation: Invocation, *, check: bool) -> tuple[dict[str, Any],
             ws_name = labels.workspace_name(service, workspace_id) if workspace_id else None
             if ws_name:
                 data["workspace_name"] = ws_name
+            if saved_project is not None:
+                saved_name = pin_names(service, (saved_project,)).get(saved_project)
+                if saved_name:
+                    data["project_name"] = saved_name
             pinned_names = pin_names(service, pins)
             if pins is not None and len(pins) == 1 and pinned_names.get(pins[0]):
                 data["token_project_name"] = pinned_names[pins[0]]

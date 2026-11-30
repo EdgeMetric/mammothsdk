@@ -5,7 +5,9 @@ from __future__ import annotations
 import asyncio
 import base64
 import builtins
+import json
 import os
+import re
 import tempfile
 import zipfile
 from contextlib import suppress
@@ -15,7 +17,7 @@ from urllib.parse import quote
 
 from pydantic import ValidationError
 
-from mammoth.exceptions import MammothValidationError
+from mammoth.exceptions import MammothAPIError, MammothValidationError
 from mammoth.models.dashboard_generated import DuplicateDashboardResponse
 from mammoth.models.dashboards import (
     AddPagesResponse,
@@ -154,6 +156,58 @@ _BI_EXPORT_EXTENSIONS: dict[Literal["powerbi", "tableau"], str] = {
     "powerbi": "zip",
     "tableau": "twbx",
 }
+
+
+_API_VERSION_SUFFIX = re.compile(r"/v\d+$")
+_VIEW_LINK_REFUSALS = (
+    (
+        ("4DASH008", "DASHBOARD_ON_SAMPLE_DATA"),
+        "This view reads sample data, so it cannot get a public link. Swap in your own data first.",
+    ),
+    (
+        ("view_link_limit",),
+        "This workspace already has 100 view links, the most it may have. Turn one off in the "
+        "web app (Share on a view that has a link) before making another.",
+    ),
+    (
+        ("4SUBS105", "WORKSPACE_OVER_PLAN_LIMITS"),
+        "This workspace is over its plan's limits, so no new link can be made. Remove items "
+        "over the limit or upgrade the plan.",
+    ),
+)
+
+
+def view_link_share_url(base_url: str, token: str) -> str:
+    """Build the address anyone can open from an API base url and a view link's viewer token.
+
+    Args:
+        base_url: The API base url, e.g. ``https://app.mammoth.io/api/v2``.
+        token: The ``url`` field of a view link.
+
+    Returns:
+        The address the web app's Share dialog shows (always on the v2 API root).
+    """
+    root = _API_VERSION_SUFFIX.sub("/v2", base_url.rstrip("/"))
+    return f"{root}/dashboards/url/{quote(token, safe='')}/share"
+
+
+def view_link_refusal(exc: MammothAPIError) -> str | None:
+    """Say in plain words why the server refused a view link, when it is a known refusal.
+
+    Args:
+        exc: The API error from the create call.
+
+    Returns:
+        A sentence naming the cause and the next step, or ``None`` for any other error.
+    """
+    try:
+        text = json.dumps(exc.response_body, default=str) + str(exc)
+    except (TypeError, ValueError):
+        text = str(exc)
+    for markers, message in _VIEW_LINK_REFUSALS:
+        if any(marker in text for marker in markers):
+            return message
+    return None
 
 
 class DashboardsAPI:
@@ -903,6 +957,110 @@ class DashboardsAPI:
 
         return await self._client._request_json(
             "POST", f"/dashboards/{dashboard_id}/action", json=body
+        )
+
+    async def view_link_get(self, view_id: int) -> dict[str, Any]:
+        """Read the public link of a view, if it has one.
+
+        Args:
+            view_id: ID of the view (dataview).
+
+        Returns:
+            Dict with ``exists``, ``live``, ``sample_data``, ``dashboard_id``, ``url`` (the
+            viewer token), ``type_of_auth``, ``downloads``, ``columns`` (``None`` means every
+            column) and ``ask_columns``/``never_columns`` (columns that may hold personal
+            details). A view with no link answers ``{"exists": false, ...}``.
+        """
+        return await self._client._request_json("GET", f"/dashboards/v3/view-links/{view_id}")
+
+    async def view_link_create(
+        self,
+        view_id: int,
+        title: str = "",
+        columns: builtins.list[str] | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Create the public link of a view, or put an existing one live.
+
+        Idempotent: the first call makes a public one-page Explore board that follows the
+        view's refreshes, and every call publishes it once it has baked. ``ready`` false in the
+        answer means call again in a moment.
+
+        Args:
+            view_id: ID of the view (dataview).
+            title: Name of the link's board (the server uses the view's name when empty).
+            columns: Display names of the columns readers may see; ``None`` shows every column.
+            project_id: Project to file the link's board in (optional).
+
+        Returns:
+            The link as :meth:`view_link_get` returns it, plus ``ready``.
+
+        Raises:
+            MammothAPIError: With a plain message when the view reads sample data or the
+                workspace already has 100 view links; other refusals pass through.
+        """
+        params: dict[str, Any] = {"title": title, "columns": columns}
+        query = {"project_id": project_id} if project_id is not None else None
+        try:
+            return await self._client._request_json(
+                "POST",
+                f"/dashboards/v3/view-links/{view_id}",
+                json={"params": params},
+                params=query,
+            )
+        except MammothAPIError as exc:
+            refusal = view_link_refusal(exc)
+            if refusal is None:
+                raise
+            raise MammothAPIError(
+                refusal,
+                status_code=exc.status_code,
+                response_body=exc.response_body,
+                method=exc.method,
+                request_id=exc.request_id,
+                details=exc.details,
+            ) from exc
+
+    async def view_link_settings_set(
+        self,
+        view_id: int,
+        columns: builtins.list[str] | None = None,
+        all_columns: bool = False,
+        downloads: bool | None = None,
+        up_to_date: bool | None = None,
+    ) -> dict[str, Any]:
+        """Change what the readers of a view's link get.
+
+        A column or download change starts a re-bake that goes live by itself; call
+        :meth:`view_link_create` to wait for it.
+
+        Args:
+            view_id: ID of the view (dataview).
+            columns: Display names of the columns readers may see; ``None`` leaves them as set.
+            all_columns: Show every column again (wins over ``columns``).
+            downloads: Whether readers may download the data; ``None`` leaves it as set.
+            up_to_date: Whether the link follows the view's refreshes; ``None`` leaves it.
+
+        Returns:
+            The link as :meth:`view_link_get` returns it.
+
+        Raises:
+            MammothValidationError: If nothing is given to change.
+        """
+        if not all_columns and columns is None and downloads is None and up_to_date is None:
+            raise MammothValidationError(
+                "Give at least one of columns, all_columns, downloads or up_to_date."
+            )
+        params: dict[str, Any] = {"all_columns": all_columns}
+        for key, value in (
+            ("columns", columns),
+            ("downloads", downloads),
+            ("up_to_date", up_to_date),
+        ):
+            if value is not None:
+                params[key] = value
+        return await self._client._request_json(
+            "PUT", f"/dashboards/v3/view-links/{view_id}/settings", json={"params": params}
         )
 
     async def get_by_url(self, url: str) -> dict[str, Any]:

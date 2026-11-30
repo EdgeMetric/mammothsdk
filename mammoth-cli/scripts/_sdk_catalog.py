@@ -357,6 +357,9 @@ EXTRA_OP_HINTS: dict[str, dict[str, Any]] = {
     "workflow.before-after": {"operation_ids": ["WorkflowBeforeAfter"], "method": "GET"},
     "workflow.values": {"operation_ids": ["ViewColumnValues"], "method": "GET"},
     "workflow.held.check": {"operation_ids": ["CheckHeldChanges"], "method": "POST"},
+    # Server release (apiv2/webhooks/controller.py, PRD-3319): the log of pushes a webhook took
+    # or turned away.
+    "webhook.deliveries": {"operation_ids": ["GetWebhookDeliveries"], "method": "GET"},
     "workflow.sentence.read": {"operation_ids": ["ReadSentence"], "method": "POST"},
     "workflow.sentence.dismiss-ask": {"operation_ids": ["DismissSentenceAsk"], "method": "DELETE"},
     "workflow.swap.fit": {"operation_ids": ["WorkflowSwapFit"], "method": "POST"},

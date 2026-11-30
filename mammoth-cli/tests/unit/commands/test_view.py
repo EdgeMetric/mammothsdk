@@ -2211,6 +2211,49 @@ def test_pipeline_edit_forwards_dataset_id_to_wait(
     ]
 
 
+def test_pipeline_edit_gives_a_valueless_run_patch_the_null_value_the_server_requires(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """mammothsdk#410: ``{"op": "command", "path": "run"}`` was a 400 without ``"value": null``."""
+    doc = _doc(
+        tmp_path,
+        {
+            "patches": [
+                {"op": "command", "path": "run"},
+                {"op": "command", "path": "reset", "value": None},
+                {"op": "replace", "path": "auto_run", "value": True},
+            ],
+            "dataset_id": 9,
+        },
+    )
+    view_cmd.view_pipeline_edit(
+        _inv("view.pipeline.edit", extra_args=["7"], input_file=doc, yes=True, confirm="7")
+    )
+    sent = next(
+        kwargs for symbol, kwargs in _without_meta(fake_service.call_log) if symbol == _PIPE_EDIT
+    )
+    assert sent["patches"] == [
+        {"op": "command", "path": "run", "value": None},
+        {"op": "command", "path": "reset", "value": None},
+        {"op": "replace", "path": "auto_run", "value": True},
+    ]
+
+
+def test_pipeline_run_sends_the_run_patch_with_a_null_value(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    doc = _doc(tmp_path, {"dataset_id": 9})
+    view_cmd.view_pipeline_run(_inv("view.pipeline.run", extra_args=["7"], input_file=doc))
+    assert (
+        _PIPE_EDIT,
+        {
+            "dataview_id": 7,
+            "patches": [{"op": "command", "path": "run", "value": None}],
+            "dataset_id": 9,
+        },
+    ) in _without_meta(fake_service.call_log)
+
+
 def test_pipeline_get_passes_dataview_id(fake_service: FakeMammothService) -> None:
     view_cmd.view_pipeline_get(_inv("view.pipeline.get", extra_args=["7"]))
     assert _without_meta(fake_service.call_log) == [(_PIPE_GET, {"dataview_id": 7})]

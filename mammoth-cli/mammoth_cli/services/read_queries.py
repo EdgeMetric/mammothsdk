@@ -33,7 +33,7 @@ from mammoth_cli.errors.envelope import (
 )
 from mammoth_cli.output.normalize import DataRows
 from mammoth_cli.services import data_profile as dp
-from mammoth_cli.services import text_dates
+from mammoth_cli.services import date_bounds, text_dates
 from mammoth_cli.services.conditions import CONDITION_KWARG, _resolve_operator, compile_condition
 
 AGGREGATE_SYMBOL = "mammoth.api.dataviews.DataviewsAPI.aggregate"
@@ -72,6 +72,10 @@ class ReadContext:
     sequence: int | None = None
     requested_format: str | None = None
     assumptions: dict[str, dict[str, Any]] = field(default_factory=dict)
+    #: Display names of the DATE columns that hold times (see :mod:`date_bounds`).
+    datetime_columns: frozenset[str] = frozenset()
+    #: Date-only upper bounds widened to the end of their day, one entry per rewrite.
+    bound_notes: list[dict[str, str]] = field(default_factory=list)
     _days: dict[str, tuple[text_dates.TextDateFormat, dict[str, date | None]]] = field(
         default_factory=dict
     )
@@ -166,6 +170,7 @@ def _tester(operator: str, bounds: list[date]) -> Any:
 
 
 def _rewrite_leaf(ctx: ReadContext, leaf: dict[str, Any]) -> dict[str, Any]:
+    leaf = date_bounds.end_of_day_leaf(leaf, ctx.datetime_columns, ctx.bound_notes)
     column = str(leaf.get("column"))
     operator = _resolve_operator(leaf.get("operator"))
     if operator not in _RANGE_OPERATORS or not ctx.is_text(column) or leaf.get("value_is_column"):
@@ -744,10 +749,21 @@ def with_case_hint(ctx: ReadContext, data: Any, spec: Any) -> Any:
 
 
 def with_assumptions(ctx: ReadContext, data: Any) -> Any:
-    """Attach the text-date formats a read assumed, so the answer can state them."""
-    if not ctx.assumptions or not isinstance(data, dict):
+    """Attach what a read assumed, so the answer can state it.
+
+    That is the text-date formats it parsed (``text_dates``) and the date-only upper bounds
+    it widened to the end of the day on a date-time column (``date_bounds``, with one
+    sentence each in ``warnings``).
+    """
+    if not isinstance(data, dict):
         return data
-    return {**data, "text_dates": list(ctx.assumptions.values())}
+    result = data
+    if ctx.assumptions:
+        result = {**result, "text_dates": list(ctx.assumptions.values())}
+    if ctx.bound_notes:
+        warnings = [*result.get("warnings", []), *date_bounds.warning_lines(ctx.bound_notes)]
+        result = {**result, "date_bounds": list(ctx.bound_notes), "warnings": warnings}
+    return result
 
 
 # ---------------------------------------------------------------------------

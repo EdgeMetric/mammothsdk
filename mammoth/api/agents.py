@@ -27,8 +27,15 @@ ERR_VISIBILITY_INVALID = '`visibility` must be "private" or "shared", got {0!r}.
 
 VALID_VISIBILITIES = frozenset({"private", "shared"})
 
+#: The header that makes an Ask read run inside one room (the server's ``ASK_ROOM_HEADER``).
+ASK_ROOM_HEADER = "X-Mammoth-Ask-Room"
+#: What ``room_update`` carries over from the room it reads, as the server's whole-preset body.
+_ROOM_KEEP_FIELDS = ("can_download", "starters", "blocks", "explore", "allow_explore")
+_ROOM_ITEM_FIELDS = ("project_id", "file_ids", "folder_ids", "hidden", "views")
+
 ERR_ACCESS_NOTHING_TO_CHANGE = "Give at least one {0} field to change."
 ERR_ACCESS_NEEDS_PEOPLE = "`emails` must list at least one address."
+ERR_ROOM_NAME = "`name` must be a non-empty room name."
 ERR_ACCESS_NEEDS_ITEMS = "`items` must list at least one project."
 ERR_GRANT_LEVEL_INVALID = '`level` must be "ask" or "explore", got {0!r}.'
 ERR_REQUEST_STATUS_INVALID = (
@@ -881,18 +888,24 @@ class AgentsAPI:
         }
         return await self._client._request_json("GET", "/agents/access/me", params=params or None)
 
-    async def access_today(self) -> dict[str, Any]:
-        """Read the caller's Today page on the Ask home.
+    async def access_today(self, room_id: int | None = None) -> dict[str, Any]:
+        """Read the caller's Today page on the Ask home, or a room's.
 
         The server starts writing a new page when one is due, so the read can queue work;
         it changes nothing the caller wrote.
+
+        Args:
+            room_id: Read the Today page as a member of this Ask room sees it (a builder
+                otherwise gets their own page). The API calls a room a preset; this sends
+                the room id in the ``X-Mammoth-Ask-Room`` header.
 
         Returns:
             Dict with ``state`` (``page``, ``writing`` or ``empty``), ``updating`` (a newer
             page is being written; the one shown stays until it is), ``blocks`` (the page,
             each ``{id, about, shape, state, answer, ...}``), ``blocks_label`` and ``alerts``.
         """
-        return await self._client._request_json("GET", "/agents/access/today")
+        headers = {ASK_ROOM_HEADER: str(room_id)} if room_id is not None else {}
+        return await self._client._request_json("GET", "/agents/access/today", headers=headers)
 
     async def access_settings_get(self) -> dict[str, Any]:
         """Get the workspace's AI Agent controls. Managers only.
@@ -964,11 +977,14 @@ class AgentsAPI:
         level: str,
         items: list[dict[str, Any]],
         can_download: bool | None = None,
+        room_id: int | None = None,
+        room_name: str | None = None,
     ) -> dict[str, Any]:
         """Give people access to ask about projects. Managers only.
 
         People outside the workspace are invited as free guests. A person who can already
-        open a project gets no grant for it.
+        open a project gets no grant for it. Every invite goes into an Ask room (the API
+        calls it a preset): the one named by *room_id*, or else a new room made from *items*.
 
         Args:
             emails: Email addresses of the people (at least one).
@@ -976,6 +992,11 @@ class AgentsAPI:
             items: What to cover (at least one), each ``{"project_id": 1}`` for the whole
                 project or ``{"project_id": 1, "file_ids": [2, 3]}`` for those files only.
             can_download: Whether they may download answer tables (server default if left out).
+            room_id: Invite them into this published Ask room (sent as ``preset_id``). The
+                room's own data and download setting replace *items* and *can_download*, but
+                the server still needs *items* to list at least one project.
+            room_name: Name for the room made when no *room_id* is given (the server names it
+                from the data if left out).
 
         Returns:
             Dict with ``grants`` (new grant ids), ``invited`` and ``already_had_access``.
@@ -988,6 +1009,10 @@ class AgentsAPI:
         body: dict[str, Any] = {"emails": emails, "level": level, "items": items}
         if can_download is not None:
             body["can_download"] = can_download
+        if room_id is not None:
+            body["preset_id"] = room_id
+        if room_name is not None:
+            body["room_name"] = room_name
         return await self._client._request_json("POST", "/agents/access/grants", json=body)
 
     async def access_grant_update(
@@ -1289,6 +1314,314 @@ class AgentsAPI:
         session, turn = quote(session_id, safe=""), quote(turn_id, safe="")
         return await self._client._request_json(
             "POST", f"/agents/sessions/{session}/turns/{turn}/feedback", json=body
+        )
+
+    # Ask rooms. The API calls a room a preset: /agents/access/presets. Workspace owners
+    # only, except room_list (a guest sees the one room they were given).
+
+    async def room_list(self) -> list[dict[str, Any]]:
+        """List the Ask rooms the caller may use (owners: all; others: the one given to them).
+
+        Returns:
+            One dict per room: ``id``, ``name``, ``items`` (its projects and files),
+            ``starters``, ``blocks``, ``people``, ``set_up``, ``today_ready`` and ``waiting``.
+        """
+        return await self._client._request_list("GET", "/agents/access/presets")
+
+    async def room_get(self, room_id: int) -> dict[str, Any]:
+        """Get one Ask room. Workspace owners only.
+
+        Args:
+            room_id: ID of the room (its ``id`` in :meth:`room_list`).
+
+        Returns:
+            The room, as in :meth:`room_list`.
+        """
+        return await self._client._request_json("GET", f"/agents/access/presets/{int(room_id)}")
+
+    async def room_create(
+        self,
+        name: str,
+        items: list[dict[str, Any]] | None = None,
+        can_download: bool | None = None,
+        starters: list[str] | None = None,
+        blocks: list[dict[str, Any]] | None = None,
+        explore: list[int] | None = None,
+        canvas_ids: list[int] | None = None,
+        allow_explore: bool | None = None,
+    ) -> dict[str, Any]:
+        """Make an Ask room (a draft until published). Workspace owners only.
+
+        Args:
+            name: Room name (1 to 80 characters).
+            items: The room's data, each ``{"project_id": 1}`` for a whole project or
+                ``{"project_id": 1, "file_ids": [2, 3]}`` for those files only.
+            can_download: Whether people in the room may download answer tables.
+            starters: Starting questions (the server takes a few).
+            blocks: The room's Today blocks, each ``{"about": "...", "shape": "words"}``;
+                left out, the agent suggests them from the data.
+            explore: IDs of the files people can explore.
+            canvas_ids: IDs of canvases to put in the room.
+            allow_explore: Whether people in the room may explore.
+
+        Returns:
+            The new room.
+
+        Raises:
+            MammothValidationError: If *name* is empty.
+        """
+        if not name or not name.strip():
+            raise MammothValidationError(ERR_ROOM_NAME)
+        body: dict[str, Any] = {"name": name}
+        fields = {
+            "items": items,
+            "can_download": can_download,
+            "starters": starters,
+            "blocks": blocks,
+            "explore": explore,
+            "canvas_ids": canvas_ids,
+            "allow_explore": allow_explore,
+        }
+        body.update({key: value for key, value in fields.items() if value is not None})
+        return await self._client._request_json("POST", "/agents/access/presets", json=body)
+
+    async def room_update(
+        self,
+        room_id: int,
+        name: str | None = None,
+        items: list[dict[str, Any]] | None = None,
+        can_download: bool | None = None,
+        starters: list[str] | None = None,
+        blocks: list[dict[str, Any]] | None = None,
+        explore: list[int] | None = None,
+        canvas_ids: list[int] | None = None,
+        allow_explore: bool | None = None,
+    ) -> dict[str, Any]:
+        """Change an Ask room. Workspace owners only.
+
+        The server saves the whole room (``PUT``), and a field left out would reset: no
+        data, and Today blocks suggested again. So this reads the room first and sends it
+        back with only the fields you give changed.
+
+        A change to the data or downloads changes the access of everyone still following
+        the room (``moved`` in the result).
+
+        Args:
+            room_id: ID of the room.
+            name: New name.
+            items: New data, replacing the old (same shape as :meth:`room_create`).
+            can_download: Whether people in the room may download answer tables.
+            starters: New starting questions, replacing the old.
+            blocks: New Today blocks, replacing the old.
+            explore: New explore file IDs, replacing the old.
+            canvas_ids: New canvas IDs, replacing the old.
+            allow_explore: Whether people in the room may explore.
+
+        Returns:
+            Dict with ``preset`` (the saved room) and ``moved`` (people whose access changed).
+
+        Raises:
+            MammothValidationError: If nothing to change was given.
+        """
+        changes = {
+            "name": name,
+            "items": items,
+            "can_download": can_download,
+            "starters": starters,
+            "blocks": blocks,
+            "explore": explore,
+            "canvas_ids": canvas_ids,
+            "allow_explore": allow_explore,
+        }
+        given = {key: value for key, value in changes.items() if value is not None}
+        if not given:
+            raise MammothValidationError(ERR_ACCESS_NOTHING_TO_CHANGE.format("room"))
+        current = await self.room_get(room_id)
+        body: dict[str, Any] = {"name": current.get("name")}
+        for key in _ROOM_KEEP_FIELDS:
+            if current.get(key) is not None:
+                body[key] = current[key]
+        body["items"] = [
+            {key: item[key] for key in _ROOM_ITEM_FIELDS if item.get(key) is not None}
+            for item in current.get("items") or []
+        ]
+        body["canvas_ids"] = [canvas["id"] for canvas in current.get("canvases") or []]
+        body.update(given)
+        return await self._client._request_json(
+            "PUT", f"/agents/access/presets/{int(room_id)}", json=body
+        )
+
+    async def room_delete(self, room_id: int) -> dict[str, Any]:
+        """Delete an Ask room. Workspace owners only.
+
+        People given the room keep their access and their copies.
+
+        Args:
+            room_id: ID of the room.
+
+        Returns:
+            Empty dict (the server answers 204).
+        """
+        return await self._client._request_json("DELETE", f"/agents/access/presets/{int(room_id)}")
+
+    async def room_test(self, room_id: int) -> dict[str, Any]:
+        """Read a room's last test: the questions the agent asked in it. Owners only.
+
+        Args:
+            room_id: ID of the room.
+
+        Returns:
+            Dict with ``asked_at``, ``questions``, ``stopped`` and ``skipped``; an empty
+            result when the room was never tested.
+        """
+        return await self._client._request_json(
+            "GET", f"/agents/access/presets/{int(room_id)}/test"
+        )
+
+    async def room_retest(self, room_id: int) -> dict[str, Any]:
+        """Ask a tested room its questions again. Workspace owners only.
+
+        The test runs in a worker task (the server answers 202); read the result with
+        :meth:`room_test` a little later. The server answers 409 for a room never tested.
+
+        Args:
+            room_id: ID of the room.
+
+        Returns:
+            Empty dict.
+        """
+        return await self._client._request_json(
+            "POST", f"/agents/access/presets/{int(room_id)}/test"
+        )
+
+    async def room_publish(self, room_id: int) -> dict[str, Any]:
+        """Make a draft room live. Workspace owners only.
+
+        The room shows in Ask's room switcher and everyone given it while it was a draft
+        is emailed. The server answers 400 ``ROOM_TODAY_NOT_READY`` until its Today has
+        blocks; a room already live is returned as it is.
+
+        Args:
+            room_id: ID of the room.
+
+        Returns:
+            The room.
+        """
+        return await self._client._request_json(
+            "POST", f"/agents/access/presets/{int(room_id)}/publish"
+        )
+
+    async def room_unpublish(self, room_id: int) -> dict[str, Any]:
+        """Put a live room back to draft. Workspace owners only.
+
+        The room closes to everyone given it until it is published again, and nobody can
+        be invited to it meanwhile.
+
+        Args:
+            room_id: ID of the room.
+
+        Returns:
+            The room.
+        """
+        return await self._client._request_json(
+            "POST", f"/agents/access/presets/{int(room_id)}/unpublish"
+        )
+
+    async def room_tables(self, room_id: int) -> dict[str, Any]:
+        """List the tables a room uses and why the rest are not used. Owners only.
+
+        Args:
+            room_id: ID of the room.
+
+        Returns:
+            Dict with ``state`` (``ready``, or ``working`` while the AI sorts the tables:
+            ask again in a few seconds), ``set_up``, ``total``, ``used``, ``not_used``
+            and ``new``.
+        """
+        return await self._client._request_json(
+            "GET", f"/agents/access/presets/{int(room_id)}/tables"
+        )
+
+    async def room_boards(self, room_id: int) -> list[dict[str, Any]]:
+        """List a room's dashboards and what each reads. Workspace owners only.
+
+        Args:
+            room_id: ID of the room.
+
+        Returns:
+            One dict per dashboard, in the owner's order: ``id``, ``title``, ``state``
+            (``ready`` when people in the room can open it) and ``needs``.
+        """
+        return await self._client._request_list(
+            "GET", f"/agents/access/presets/{int(room_id)}/dashboards"
+        )
+
+    async def room_suggested_blocks(
+        self,
+        items: list[dict[str, Any]],
+        name: str | None = None,
+        about: str | None = None,
+        starters: list[str] | None = None,
+        boards: list[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Get the Today blocks the agent suggests for a room's data. Owners only.
+
+        Nothing is saved: pass the blocks you keep to :meth:`room_create` or
+        :meth:`room_update`.
+
+        Args:
+            items: The room's data (same shape as :meth:`room_create`; at least one).
+            name: The room's name, to steer the suggestion.
+            about: Who the room is for, in the owner's words (up to 600 characters).
+            starters: The room's starting questions.
+            boards: What the room's dashboards track (up to 12 measures).
+
+        Returns:
+            Suggested blocks, each ``{"id", "about", "shape", ...}``.
+
+        Raises:
+            MammothValidationError: If *items* is empty.
+        """
+        if not items:
+            raise MammothValidationError(ERR_ACCESS_NEEDS_ITEMS)
+        fields = {"name": name, "about": about, "starters": starters, "boards": boards}
+        body: dict[str, Any] = {"items": items}
+        body.update({key: value for key, value in fields.items() if value is not None})
+        return await self._client._request_list(
+            "POST", "/agents/access/presets/suggested-blocks", json=body
+        )
+
+    async def room_try_block(
+        self,
+        items: list[dict[str, Any]],
+        block: dict[str, Any],
+        can_download: bool | None = None,
+        room_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Answer one Today block from a room's data, to try it before saving. Owners only.
+
+        Args:
+            items: The room's data (same shape as :meth:`room_create`; at least one).
+            block: The block, ``{"about": "what it shows", "shape": "words"}``.
+            can_download: The room's download setting, so the answer is what a person in
+                the room would see.
+            room_id: The room being edited, so its house rules shape the answer.
+
+        Returns:
+            The block with its answer.
+
+        Raises:
+            MammothValidationError: If *items* is empty.
+        """
+        if not items:
+            raise MammothValidationError(ERR_ACCESS_NEEDS_ITEMS)
+        body: dict[str, Any] = {"items": items, "block": block}
+        if can_download is not None:
+            body["can_download"] = can_download
+        if room_id is not None:
+            body["room_id"] = room_id
+        return await self._client._request_json(
+            "POST", "/agents/access/presets/try-block", json=body
         )
 
     async def _run_action(self, session_id: str, run_id: str, action: str) -> dict[str, Any]:
