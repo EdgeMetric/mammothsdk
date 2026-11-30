@@ -474,8 +474,36 @@ def test_refresh_sends_the_dataset_and_waits_for_the_job(
 
     assert fake_service.call_log[-1] == (_REFRESH, {"dataset_id": 7, "project_id": 180})
     assert "wait_if_job" in fake_service.calls
-    assert result == {"dataset_id": 7, "refreshed": True, "source": "weburl"}
+    # No source is listed, so the CLI does not claim a kind; the server decides.
+    assert result == {"dataset_id": 7, "refreshed": True, "source": "unknown"}
     assert meta["project_id"] == 180
+
+
+def test_refresh_names_a_dataset_made_from_a_link_as_weburl(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_GET] = {
+        "id": 7,
+        "sources": [{"type": "append", "details": {"url": "https://x.test/a.csv"}}],
+    }
+    fake_service.responses[_REFRESH] = {"job_id": 88}
+    result, _ = dataset_cmd.dataset_refresh(
+        _inv("dataset.refresh", project=180, extra_args=["7"], yes=True)
+    )
+    assert fake_service.call_log[-1] == (_REFRESH, {"dataset_id": 7, "project_id": 180})
+    assert result["source"] == "weburl"
+
+
+def test_refresh_never_sends_the_url_patch_to_a_connector_dataset(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_GET] = {"id": 7, "source_type": "cloud", "sources": []}
+    fake_service.responses[_REFRESH_SOURCE] = {"job_id": 9}
+    result, _ = dataset_cmd.dataset_refresh(
+        _inv("dataset.refresh", project=180, extra_args=["7"], yes=True)
+    )
+    assert all(call[0] != _REFRESH for call in fake_service.call_log)
+    assert result["source"] == "cloud"
 
 
 def test_refresh_shows_the_servers_reason_for_a_dataset_not_made_from_a_url(

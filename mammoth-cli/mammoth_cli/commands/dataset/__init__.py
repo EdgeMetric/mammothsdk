@@ -853,7 +853,9 @@ def dataset_refresh(invocation: Invocation) -> HandlerResult:
     with open_service(invocation) as (service, auth):
         record = service.call(_DATASET_GET_SYMBOL, dataset_id=dataset_id, project_id=project_id)
         source_type, source_id = refresh_source(record)
-        if source_type == "weburl":
+        if source_type in ("weburl", "unknown"):
+            # The server pulls a connector dataset from its connector whatever is named, and
+            # refuses an upload with its own reason, so an unnamed source takes this route.
             handle = service.call(_symbol(invocation), dataset_id=dataset_id, project_id=project_id)
         else:
             handle = service.call(
@@ -876,17 +878,24 @@ def refresh_source(record: Any) -> tuple[str, int | None]:
     """How to pull a dataset in again, from the ``sources`` its ``dataset get`` lists.
 
     ``dataset refresh`` always sent the URL refresh, so a webhook or connector dataset was
-    refused as if it were an upload (mammothsdk#372, #414).
+    refused as if it were an upload (mammothsdk#372, #414). The kind is named only when the
+    record shows it; a dataset whose sources show neither a connector, a webhook nor a link
+    is reported as ``"unknown"`` rather than guessed as a web URL (mammothsdk#465).
 
     Args:
         record: The ``DatasetsAPI.get`` result.
 
     Returns:
         ``("webhook", webhook id)`` for a webhook's dataset, ``("cloud", None)`` for a
-        connector table, else ``("weburl", None)`` (the server says when it is an upload).
+        connector table (also when the record's ``source_type`` says ``cloud``),
+        ``("weburl", None)`` for a dataset made from a link, else ``("unknown", None)``.
     """
     record = record.model_dump(mode="json") if hasattr(record, "model_dump") else record
-    sources = record.get("sources") if isinstance(record, dict) else None
+    if not isinstance(record, dict):
+        return "unknown", None
+    if str(record.get("source_type") or "").lower() == "cloud":
+        return "cloud", None
+    sources = record.get("sources")
     for source in sources if isinstance(sources, list) else []:
         if not isinstance(source, dict):
             continue
@@ -896,7 +905,9 @@ def refresh_source(record: Any) -> tuple[str, int | None]:
             return "cloud", None
         if details.get("id") and "origins" in details and "key" in details:
             return "webhook", int(details["id"])
-    return "weburl", None
+        if source.get("type") in ("weburl", "url") or details.get("url"):
+            return "weburl", None
+    return "unknown", None
 
 
 def dataset_trash(invocation: Invocation) -> HandlerResult:
