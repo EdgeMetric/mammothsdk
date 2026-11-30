@@ -8475,7 +8475,7 @@ Total commands: 919.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.webhooks.WebhooksAPI.deliveries`
-- Agent example: `mammoth webhook deliveries 12`
+- Agent example: `mammoth webhook deliveries 123`
 
 ### `mammoth webhook get`
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "task": "C2/S5 exports-connectors",
-  "route_count": 86,
+  "route_count": 87,
   "families": {
     "view_export": 30,
     "connector": 41,
@@ -1241,6 +1241,42 @@
       "wire": {
         "method": "GET",
         "path": "/workspaces/{workspace}/projects/{project}/webhooks/{webhook_id}",
+        "body": "none",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "webhook.deliveries",
+      "sdk_symbol": "mammoth.api.webhooks.WebhooksAPI.deliveries",
+      "field_destinations": {
+        "webhook_id": {
+          "source": "positional",
+          "destination": "webhook_id",
+          "wire": "path_or_context"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "GET",
+        "path": "/workspaces/{workspace}/projects/{project}/webhooks/{webhook_id}/deliveries",
         "body": "none",
         "checks": [
           "method",

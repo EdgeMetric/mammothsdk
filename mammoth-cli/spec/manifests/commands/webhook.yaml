@@ -16,7 +16,7 @@ commands:
 - command_id: webhook.deliveries
   output_schema:
     type: object
-  agent_example: mammoth webhook deliveries 12
+  agent_example: mammoth webhook deliveries 123
   known_restrictions: 'Read-only. Returns {last_received_at, today: {accepted, rejected}, recent: [{at,
     accepted, reason, preview, test}]}: the last 50 pushes, kept 30 days. reason is wrong_secret (the
     X-SECRET header did not match) or origin_not_allowed for a push turned away. Needs a server with
