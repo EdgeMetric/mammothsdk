@@ -343,7 +343,7 @@ def test_delete_reports_every_failed_item_of_every_job(
     data, _ = _delete(fake_service, tmp_path)
     assert data["failed"] == [first, second, third]
     assert data["trashed"] == ["view:4"]
-    assert data["warnings"][:-1] == [
+    assert data["warnings"][:3] == [
         "view:1 was not moved to the Trash: A.",
         "dataset:2 was not moved to the Trash: B.",
         "dashboard:3 was not moved to the Trash: C.",
@@ -367,7 +367,8 @@ def test_delete_kept_steps_are_explained_and_clean_delete_is_quiet(
     fake_service.responses[_PLAN] = _plan(_item("view:1", "steps"))
     fake_service.responses[_DELETE] = {"trashed": [], "kept_steps": ["Sales"], "job_ids": []}
     data, _ = _delete(fake_service, tmp_path, {"keep_steps": True})
-    assert data["warnings"] == ["Kept steps show as their own workflow after the delete: Sales."]
+    assert data["warnings"][0] == "Kept steps show as their own workflow after the delete: Sales."
+    assert "View 1 stayed: keep_steps is set." in data["warnings"]
     assert "partial" not in data
     fake_service.responses[_DELETE] = {"trashed": ["view:1"], "kept_steps": [], "job_ids": [9]}
     fake_service.responses[_WAIT_JOBS] = {
@@ -683,3 +684,54 @@ def test_block_type_requires_connection_type(fake_service: FakeMammothService) -
             _inv("workflow.block.type", project=180, extra_args=["7", "3"])
         )
     assert excinfo.value.code == "missing_field"
+
+
+def test_delete_that_leaves_views_names_each_one_and_the_commands(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    fake_service.responses[_PLAN] = _plan(
+        _item("view:11", "steps", name="Budget vs actual · budget"),
+        _item("view:12", "steps", name="Budget vs actual · actuals", locked_by="Other"),
+        _item("dataset:5", "input", checked=False),
+    )
+    fake_service.responses[_DELETE] = {"trashed": [], "kept_steps": [], "job_ids": []}
+    data, _ = _delete(fake_service, tmp_path, {"keep_steps": True})
+    warnings = data["warnings"]
+    assert any(
+        "View 11 (Budget vs actual · budget) stayed: keep_steps is set." in w for w in warnings
+    )
+    assert any(
+        "View 12 (Budget vs actual · actuals) stayed: used by workflow Other." in w
+        for w in warnings
+    )
+    assert any("new workflow named after its input file" in w for w in warnings)
+    assert (
+        "Delete the remaining views with: mammoth view delete 11 --project 180 --yes." in warnings
+    )
+    assert data["delete_check"]["commands"] == ["mammoth view delete 11 --project 180 --yes"]
+    assert [v["view_id"] for v in data["delete_check"]["views_remaining"]] == ["11", "12"]
+    assert data["delete_check"]["notes"] == warnings
+
+
+def test_delete_that_could_not_trash_a_view_gives_its_command(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    fake_service.responses[_PLAN] = _plan(_item("view:1", "steps"))
+    fake_service.responses[_DELETE] = {"trashed": ["view:1"], "job_ids": [9]}
+    failed = {"id": 1, "type": "dataview", "information": "Busy."}
+    fake_service.responses[_WAIT_JOBS] = {"jobs": [{"id": 9, "response": {"failed": [failed]}}]}
+    data, _ = _delete(fake_service, tmp_path)
+    assert data["delete_check"]["commands"] == ["mammoth view delete 1 --project 180 --yes"]
+
+
+def test_delete_that_leaves_only_inputs_has_no_view_caveat(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    fake_service.responses[_PLAN] = _plan(
+        _item("view:1", "steps"), _item("dataset:5", "input", checked=False)
+    )
+    fake_service.responses[_DELETE] = {"trashed": ["view:1"], "kept_steps": [], "job_ids": [9]}
+    fake_service.responses[_WAIT_JOBS] = {"jobs": [{"id": 9, "response": {"failed": []}}]}
+    data, _ = _delete(fake_service, tmp_path)
+    assert "delete_check" not in data
+    assert "warnings" not in data
