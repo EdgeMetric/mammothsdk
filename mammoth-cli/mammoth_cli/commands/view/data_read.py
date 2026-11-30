@@ -40,7 +40,6 @@ from mammoth_cli.services.conditions import CONDITION_KWARG
 from mammoth_cli.services.paging import paging_block
 from mammoth_cli.services.read_queries import ReadContext
 
-
 #: The hidden column Edit cells and Delete rows steps key a row on.
 _ROW_ID_COLUMN = "hash"
 

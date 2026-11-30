@@ -899,7 +899,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth dataset trash` [benign_mutation/none] -> mammoth.api.datasets.DatasetsAPI.trash
   example: mammoth dataset trash 123
 - `mammoth dataset update` [high_impact/confirm_target] -> mammoth.api.datasets.DatasetsAPI.update
-  example: mammoth dataset update --input '{"patch_data": [{"name": "Status"}]}' --yes
+  example: mammoth dataset rename 123 "New name"
   agent note: raw patch input is intentionally blocked; use a separately typed command or return unsupported_contract.
 - `mammoth dataset update-method get` [read/none] -> mammoth.api.datasets.DatasetsAPI.get_update_method
   example: mammoth dataset update-method get 123

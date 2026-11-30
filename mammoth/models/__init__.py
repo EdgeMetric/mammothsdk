@@ -138,9 +138,9 @@ if TYPE_CHECKING:
         ProjectUserPatch,
     )
     from .webhooks import (
+        WebhookAddEvery,
         WebhookCreate,
         WebhookInfo,
-        WebhookAddEvery,
         WebhookMode,
     )
     from .workspaces import (

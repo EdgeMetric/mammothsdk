@@ -430,7 +430,8 @@ def describe_append(
         the dataset failed) and, when the dataset ended in a failed status, ``append_failed``
         with that ``status``. A file the server held back because its columns do not match
         reports ``append_failed`` with ``failure`` ``schema_mismatch``, the ``reason``, the
-        ``kept_dataset_ids`` (the file's own datasets: pending batches of the target, deleted with it) and a
+        ``kept_dataset_ids`` (the file's own datasets: pending batches of the target, deleted
+        with it) and a
         ``next_step``.
     """
     entry = plan["update_method"]

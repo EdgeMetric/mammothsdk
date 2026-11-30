@@ -393,7 +393,10 @@ COMMAND_DISCOVERY_PURPOSES = {
     "view.list": "list all views",
     "view.task.delete": "undo remove the last step task from the pipeline revert a transformation",
     "view.data.query": "query rows with a filter condition sort columns and get rows back",
-    "batch.create": "append add new data to an existing dataset",
+    "batch.create": (
+        "append add new data to an existing dataset resolve schema mismatch needs_input "
+        "flagged pending append map columns of the held file batch"
+    ),
     "auth.login": "log in sign in login authenticate token workspace",
     "auth.status": "who am i signed in logged in as current user session status check",
     "doctor": "check my setup health diagnose environment install doctor",
@@ -470,7 +473,8 @@ COMMAND_DISCOVERY_PURPOSES = {
     ),
     "dataset.schema-diff": (
         "compare two datasets columns added removed renamed before append batch mapping "
-        "schema difference same columns different names"
+        "schema difference same columns different names schema mismatch needs_input "
+        "append held pending batch fix mapping"
     ),
     "dataset.broken-rows.list": (
         "unstructured skipped ragged rows lines unparsed mismatched columns monitor "

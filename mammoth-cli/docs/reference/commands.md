@@ -4168,7 +4168,7 @@ Total commands: 919.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.datasets.DatasetsAPI.update`
-- Agent example: `mammoth dataset update --input '{"patch_data": [{"name": "Status"}]}' --yes`
+- Agent example: `mammoth dataset rename 123 "New name"`
 
   **Agent note:** raw patch input is intentionally blocked because its
   backend grammar is not a typed CLI contract. Do not infer an `op`,

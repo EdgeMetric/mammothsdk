@@ -10,6 +10,7 @@ seam to the public SDK method named by the command's reviewed manifest
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from mammoth_cli.commands.dataset._common import (
@@ -498,11 +499,17 @@ def dataset_schema_diff(invocation: Invocation) -> HandlerResult:
             column_samples(_sample_read(service, source_id, project_id), source),
         )
     result = {"destination_dataset_id": destination_id, "source_dataset_id": source_id, **diff}
-    result["next"] = (
-        f"mammoth batch create {destination_id} {source_id} --input "
-        "'{\"mapping\": <mapping>}'; batch create refuses a source column with no destination, "
-        "so map or drop each added column first."
-    )
+    mapping = json.dumps({"mapping": diff["mapping"]}, separators=(",", ":"))
+    command = f"mammoth batch create {destination_id} {source_id} --input '{mapping}'"
+    if diff["added"]:
+        names = ", ".join(column["c_name"] for column in diff["added"])
+        result["next"] = (
+            f"{command} -- batch create refuses a source column with no destination, and "
+            f"this mapping leaves out: {names}. Map each of them to a destination column "
+            "(add it to the mapping) before running it."
+        )
+    else:
+        result["next"] = command
     return result, _meta(invocation, auth.workspace_id, project_id)
 
 

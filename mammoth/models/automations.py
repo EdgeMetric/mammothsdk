@@ -385,7 +385,7 @@ class AutomationTaskSpec(MammothModel):
             return data
         if data.get("task_type") != AutomationTaskType.RUN_DATA_RETRIEVAL:
             return data
-        refreshed = []
+        refreshed: list[Any] = []
         for item in data["details"]:
             ds_details = item.get("ds_details") if isinstance(item, dict) else None
             if isinstance(ds_details, dict):

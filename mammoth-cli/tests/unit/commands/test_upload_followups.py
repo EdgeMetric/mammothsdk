@@ -201,7 +201,9 @@ def test_a_schema_mismatched_append_is_a_failure_with_its_own_code() -> None:
     assert error.code == "schema_mismatch"
     assert error.exit_status == 1
     assert "do not match dataset 9" in error.message
-    assert error.hint == "Fix the file and upload it again."
+    assert error.hint.startswith("Fix the file and upload it again.")
+    assert "mammoth dataset schema-diff 9 900" in error.hint
+    assert "mammoth batch create 9 900 --input" in error.hint
     assert error.details["kept_dataset_ids"] == [900]
     assert error.details["rows_added"] == 0
 

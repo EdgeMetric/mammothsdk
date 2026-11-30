@@ -583,6 +583,23 @@ def test_columns_without_a_schema_is_an_error_not_an_empty_list(
     assert excinfo.value.code == "schema_unreadable"
 
 
+def test_schema_diff_next_is_a_runnable_batch_create_with_the_real_mapping(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_GET] = {
+        "dataset": {"data_schema": [{"c_name": "id", "c_id": "c1", "c_type": "NUMERIC"}]}
+    }
+    result, _meta = dataset_cmd.dataset_schema_diff(
+        _inv("dataset.schema-diff", project=180, extra_args=["7", "8"])
+    )
+    assert "<mapping>" not in result["next"]
+    mapping = json.dumps({"mapping": [{"source_c_name": "id", "destination_c_name": "id"}]})
+    assert result["next"] == (
+        "mammoth batch create 7 8 --input "
+        f"'{json.dumps(json.loads(mapping), separators=(',', ':'))}'"
+    )
+
+
 # -- list -----------------------------------------------------------------
 
 

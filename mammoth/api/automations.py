@@ -90,8 +90,8 @@ ERR_PATCH_DETAILS_EMPTY = (
 ERR_PATCH_DETAILS_INVALID = (
     "op='replace', path='details' value is not a valid details object ({0}). Send an "
     "object with name, description, tasks or conditions, and a data-refresh task as "
-    "{{\"task_type\": \"run_data_retrieval\", \"details\": {{\"ds_details\": "
-    "[{{\"ds_id\": N}}]}}}}. To add or remove datasets on a data-refresh automation, "
+    '{{"task_type": "run_data_retrieval", "details": {{"ds_details": '
+    '[{{"ds_id": N}}]}}}}. To add or remove datasets on a data-refresh automation, '
     "use add_datasets / remove_datasets instead."
 )
 # The backend's wire vocabulary for `path=status` is "suspend"/"restore"
