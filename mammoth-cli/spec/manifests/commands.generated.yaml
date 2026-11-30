@@ -32186,6 +32186,7 @@ commands:
   undo:
     strategy: irreversible
     reason: Sends the share to the people named; Mammoth cannot withdraw a sent message.
+  data_out: true
   confirmation: yes_always
   wait_policy: not_async
   pagination_policy: none
@@ -32225,6 +32226,7 @@ commands:
   request_model: ViewShareSettingsGetRequest
   result_model: ViewShareSettingsGetResult
   mutation_class: read
+  data_out: false
   confirmation: none
   wait_policy: not_async
   pagination_policy: none
@@ -32269,6 +32271,7 @@ commands:
   undo:
     strategy: irreversible
     reason: Overwrites the view share settings; the earlier value is not kept, so it cannot be restored.
+  data_out: true
   confirmation: yes_always
   wait_policy: not_async
   pagination_policy: none

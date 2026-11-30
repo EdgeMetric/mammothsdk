@@ -1000,7 +1000,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth view share settings set`. Exact input fields: `mammoth schema get view.share.settings.set`.
 
-Example: `mammoth view share settings set 123 --input '{"downloads": false}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth view share settings set 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `ViewShareSettingsSetResult`; mutation `external_effect`, confirmation `prompt_or_yes`, wait policy `not_async`.
 

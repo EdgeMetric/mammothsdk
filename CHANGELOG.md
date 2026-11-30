@@ -19,6 +19,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `view data get` and `view data query` take `with_row_ids: true`, which keeps each row's `hash` (the id that Edit cells and Delete rows steps use) (#463).
 - `append_data` automation tasks accept `source_top_level` to watch the whole project (#478).
 - `auth status` shows the profile's saved project (`project_id`), and `--check` adds its name (#445).
+- `view share VIEW_ID` makes a view's public link, or returns the one it already has, with the full address in `share_url`. It asks first or takes `--yes`. A view on sample data, or a workspace past 100 links, is refused with a plain message. `view share settings get|set VIEW_ID` reads and changes which columns readers see, whether they may download, and whether the link follows the view. SDK: `DashboardsAPI.view_link_get`, `view_link_create` and `view_link_settings_set` (#474).
+- Command records have a `data_out` flag, true on commands that take data out of Mammoth as a file, a link or a write to an outside system (downloads, exports, BI, PDF, video and image export, public view links). It shows in `schema get` and `schema list` and is separate from `mutation_class` (#495).
 
 ### Changed (next mammoth-io, mammoth-cli)
 
@@ -40,6 +42,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `view pipeline edit` accepts `{"op": "command", "path": "run"}` (and `submit-changes`, `reset`, `discard-changes`) without `"value": null` (#410).
 - `mammoth how` no longer maps "upload a csv" to the export-csv recipe when another part of the goal says "export" (#498).
 - `dataset update --help` points to `dataset rename` (#489).
+- A date-only end on a date-time column (an `IN_RANGE` end, or `LTE`) now means the end of that day, not midnight, so the last day is no longer dropped. This applies to `view data aggregate`, `view data query`, `view data explore` and `view transform filter`. The result names the column and the bound used under `date_bounds` and `warnings`. Start bounds, explicit times and date-only columns are unchanged (#466).
+- `workflow delete` no longer reports a bare success when views stay. It names each view that stayed and why, warns that the server may record them as new workflows, and gives the `mammoth view delete ...` commands (#471).
 
 ## mammoth-io 0.8.61, mammoth-cli 2.5.2 (2026-11-30)
 

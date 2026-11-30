@@ -38,3 +38,5 @@ data_out_commands:
 - view.export.sftp
 - view.export.sharepoint
 - view.export.tableau
+- view.share
+- view.share.settings.set
