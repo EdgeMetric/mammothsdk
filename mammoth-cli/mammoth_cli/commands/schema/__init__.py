@@ -572,6 +572,7 @@ def schema_entries() -> list[dict[str, Any]]:
                 "options": record.get("options", []),
                 **_schema_common(record),
                 "mutation_class": record["mutation_class"],
+                "data_out": bool(record.get("data_out")),
                 "confirmation": record["confirmation"],
                 "wait_policy": record["wait_policy"],
                 "pagination_policy": record["pagination_policy"],
@@ -593,6 +594,7 @@ _BRIEF_SCHEMA_KEYS = (
     "accepted_fields",
     "agent_example",
     "mutation_class",
+    "data_out",
     "confirmation",
     "wait_policy",
     "scope",
@@ -818,6 +820,9 @@ def get_schema(command_id: str) -> dict[str, Any] | None:
         # detail endpoint self-sufficient so an agent does not need a second
         # inventory lookup before deciding whether it may dispatch.
         "mutation_class": record["mutation_class"],
+        # True when the command hands data out of Mammoth (a file, a link or an outside
+        # write), even if it is a read.
+        "data_out": bool(record.get("data_out")),
         "confirmation": record["confirmation"],
         # Named so a caller knows which fields must arrive through a protected
         # ``--input FILE`` rather than an inline document or argv.

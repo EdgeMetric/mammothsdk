@@ -146,10 +146,14 @@ def command_records() -> list[dict[str, Any]]:
         if data:
             written.update((record["command_id"], record) for record in data.get("commands", []))
     order = [*written, *sorted(set(generated) - set(written))]
-    return [
+    records = [
         merge_command_record(generated.get(command_id), written.get(command_id, {}))
         for command_id in order
     ]
+    for record in records:
+        # A command nobody listed in data-out.source.yaml takes no data out.
+        record.setdefault("data_out", False)
+    return records
 
 
 def _parse_yaml_commands() -> list[dict[str, Any]]:
