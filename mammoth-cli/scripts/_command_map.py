@@ -125,6 +125,13 @@ PENDING_SERVER_RELEASE: dict[str, str] = {
     "GET /workspaces/{}/email-settings": "origin/release",
     "PATCH /workspaces/{}/email-settings/kinds/{}": "origin/release",
     "PATCH /workspaces/{}/email-settings/setups/{}/{}": "origin/release",
+    # Ask room (preset) routes on mvc-service release, in no pinned snapshot yet.
+    "GET /agents/access/presets/{}/test": "origin/release",
+    "POST /agents/access/presets/{}/test": "origin/release",
+    "POST /agents/access/presets/{}/publish": "origin/release",
+    "POST /agents/access/presets/{}/unpublish": "origin/release",
+    "GET /agents/access/presets/{}/tables": "origin/release",
+    "GET /agents/access/presets/{}/dashboards": "origin/release",
 }
 
 # --- Operations that alias another command (identical behavior) ------------

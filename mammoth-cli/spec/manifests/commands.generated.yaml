@@ -20112,6 +20112,513 @@ commands:
   undo_test: null
   known_restrictions: null
   reviewed_by: primary
+- command_id: room.boards
+  command_path: room boards
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_boards
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_boards with validated request fields.
+  request_model: RoomBoardsRequest
+  result_model: RoomBoardsResult
+  mutation_class: read
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-ROOM-BOARDS
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room boards ROOM_ID --help
+  agent_example: mammoth room boards 123
+  unit_tests:
+  - UT-ROOM-BOARDS
+  contract_tests:
+  - CT-ROOM-BOARDS-HUMAN
+  - CT-ROOM-BOARDS-JSON
+  - CT-ROOM-BOARDS-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: room.create
+  command_path: room create
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals: []
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_create
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_create with validated request fields.
+  request_model: RoomCreateRequest
+  result_model: RoomCreateResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: manual
+    command: room.delete
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-ROOM-CREATE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room create --help
+  agent_example: 'mammoth room create --input ''{"name": "Revenue report"}'''
+  unit_tests:
+  - UT-ROOM-CREATE
+  contract_tests:
+  - CT-ROOM-CREATE-HUMAN
+  - CT-ROOM-CREATE-JSON
+  - CT-ROOM-CREATE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: room.delete
+  command_path: room delete
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_delete
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_delete with validated request fields.
+  request_model: RoomDeleteRequest
+  result_model: RoomDeleteResult
+  mutation_class: destructive
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Deletes the room permanently; Mammoth keeps no copy to restore.
+  confirmation: prompt_or_yes
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-ROOM-DELETE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room delete ROOM_ID --help
+  agent_example: mammoth room delete 123 --yes
+  unit_tests:
+  - UT-ROOM-DELETE
+  contract_tests:
+  - CT-ROOM-DELETE-HUMAN
+  - CT-ROOM-DELETE-JSON
+  - CT-ROOM-DELETE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: room.get
+  command_path: room get
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_get
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_get with validated request fields.
+  request_model: RoomGetRequest
+  result_model: RoomGetResult
+  mutation_class: read
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-ROOM-GET
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room get ROOM_ID --help
+  agent_example: mammoth room get 123
+  unit_tests:
+  - UT-ROOM-GET
+  contract_tests:
+  - CT-ROOM-GET-HUMAN
+  - CT-ROOM-GET-JSON
+  - CT-ROOM-GET-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: room.list
+  command_path: room list
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals: []
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_list
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_list with validated request fields.
+  request_model: RoomListRequest
+  result_model: RoomListResult
+  mutation_class: read
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-ROOM-LIST
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room list --help
+  agent_example: mammoth room list
+  unit_tests:
+  - UT-ROOM-LIST
+  contract_tests:
+  - CT-ROOM-LIST-HUMAN
+  - CT-ROOM-LIST-JSON
+  - CT-ROOM-LIST-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: room.publish
+  command_path: room publish
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_publish
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_publish with validated request fields.
+  request_model: RoomPublishRequest
+  result_model: RoomPublishResult
+  mutation_class: external_effect
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the room; the earlier value is not kept, so it cannot be restored.
+  confirmation: yes_always
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: High-impact or external-effect operation without a disposable fixture.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room publish ROOM_ID --help
+  agent_example: mammoth room publish 123 --yes
+  unit_tests:
+  - UT-ROOM-PUBLISH
+  contract_tests:
+  - CT-ROOM-PUBLISH-HUMAN
+  - CT-ROOM-PUBLISH-JSON
+  - CT-ROOM-PUBLISH-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: room.retest
+  command_path: room retest
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_retest
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_retest with validated request fields.
+  request_model: RoomRetestRequest
+  result_model: RoomRetestResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the room; the earlier value is not kept, so it cannot be restored.
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-ROOM-RETEST
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room retest ROOM_ID --help
+  agent_example: mammoth room retest 123
+  unit_tests:
+  - UT-ROOM-RETEST
+  contract_tests:
+  - CT-ROOM-RETEST-HUMAN
+  - CT-ROOM-RETEST-JSON
+  - CT-ROOM-RETEST-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: room.suggested-blocks
+  command_path: room suggested-blocks
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals: []
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_suggested_blocks
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_suggested_blocks with validated request fields.
+  request_model: RoomSuggestedBlocksRequest
+  result_model: RoomSuggestedBlocksResult
+  mutation_class: read
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-ROOM-SUGGESTED-BLOCKS
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room suggested-blocks --help
+  agent_example: 'mammoth room suggested-blocks --input ''{"items": [{"name": "Status"}]}'''
+  unit_tests:
+  - UT-ROOM-SUGGESTED-BLOCKS
+  contract_tests:
+  - CT-ROOM-SUGGESTED-BLOCKS-HUMAN
+  - CT-ROOM-SUGGESTED-BLOCKS-JSON
+  - CT-ROOM-SUGGESTED-BLOCKS-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: room.tables
+  command_path: room tables
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_tables
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_tables with validated request fields.
+  request_model: RoomTablesRequest
+  result_model: RoomTablesResult
+  mutation_class: read
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-ROOM-TABLES
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room tables ROOM_ID --help
+  agent_example: mammoth room tables 123
+  unit_tests:
+  - UT-ROOM-TABLES
+  contract_tests:
+  - CT-ROOM-TABLES-HUMAN
+  - CT-ROOM-TABLES-JSON
+  - CT-ROOM-TABLES-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: room.test
+  command_path: room test
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_test
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_test with validated request fields.
+  request_model: RoomTestRequest
+  result_model: RoomTestResult
+  mutation_class: read
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-ROOM-TEST
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room test ROOM_ID --help
+  agent_example: mammoth room test 123
+  unit_tests:
+  - UT-ROOM-TEST
+  contract_tests:
+  - CT-ROOM-TEST-HUMAN
+  - CT-ROOM-TEST-JSON
+  - CT-ROOM-TEST-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: room.try-block
+  command_path: room try-block
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals: []
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_try_block
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_try_block with validated request fields.
+  request_model: RoomTryBlockRequest
+  result_model: RoomTryBlockResult
+  mutation_class: read
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-ROOM-TRY-BLOCK
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room try-block --help
+  agent_example: 'mammoth room try-block --input ''{"items": [{"name": "Status"}], "block": {"name": "Status"}}'''
+  unit_tests:
+  - UT-ROOM-TRY-BLOCK
+  contract_tests:
+  - CT-ROOM-TRY-BLOCK-HUMAN
+  - CT-ROOM-TRY-BLOCK-JSON
+  - CT-ROOM-TRY-BLOCK-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: room.unpublish
+  command_path: room unpublish
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_unpublish
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_unpublish with validated request fields.
+  request_model: RoomUnpublishRequest
+  result_model: RoomUnpublishResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the room; the earlier value is not kept, so it cannot be restored.
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-ROOM-UNPUBLISH
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room unpublish ROOM_ID --help
+  agent_example: mammoth room unpublish 123
+  unit_tests:
+  - UT-ROOM-UNPUBLISH
+  contract_tests:
+  - CT-ROOM-UNPUBLISH-HUMAN
+  - CT-ROOM-UNPUBLISH-JSON
+  - CT-ROOM-UNPUBLISH-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: room.update
+  command_path: room update
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_update
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_update with validated request fields.
+  request_model: RoomUpdateRequest
+  result_model: RoomUpdateResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the room; the earlier value is not kept, so it cannot be restored.
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-ROOM-UPDATE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room update ROOM_ID --help
+  agent_example: mammoth room update 123
+  unit_tests:
+  - UT-ROOM-UPDATE
+  contract_tests:
+  - CT-ROOM-UPDATE-HUMAN
+  - CT-ROOM-UPDATE-JSON
+  - CT-ROOM-UPDATE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
 - command_id: schedule.create
   command_path: schedule create
   disposition: command

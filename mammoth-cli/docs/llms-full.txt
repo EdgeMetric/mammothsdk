@@ -1121,6 +1121,35 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth resolve` [read/none] -> mammoth_cli.commands.resolve.resolve
   example: mammoth resolve uqa-w29-ren
 
+## room
+
+- `mammoth room boards` [read/none] -> mammoth.api.agents.AgentsAPI.room_boards
+  example: mammoth room boards 123
+- `mammoth room create` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.room_create
+  example: mammoth room create --input '{"name": "Revenue report"}' --yes
+- `mammoth room delete` [destructive/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.room_delete
+  example: mammoth room delete 123 --yes
+- `mammoth room get` [read/none] -> mammoth.api.agents.AgentsAPI.room_get
+  example: mammoth room get 123
+- `mammoth room list` [read/none] -> mammoth.api.agents.AgentsAPI.room_list
+  example: mammoth room list
+- `mammoth room publish` [external_effect/yes_always] -> mammoth.api.agents.AgentsAPI.room_publish
+  example: mammoth room publish 123 --yes
+- `mammoth room retest` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.room_retest
+  example: mammoth room retest 123 --yes
+- `mammoth room suggested-blocks` [read/none] -> mammoth.api.agents.AgentsAPI.room_suggested_blocks
+  example: mammoth room suggested-blocks --input '{"items": [{"name": "Status"}]}'
+- `mammoth room tables` [read/none] -> mammoth.api.agents.AgentsAPI.room_tables
+  example: mammoth room tables 123
+- `mammoth room test` [read/none] -> mammoth.api.agents.AgentsAPI.room_test
+  example: mammoth room test 123
+- `mammoth room try-block` [read/none] -> mammoth.api.agents.AgentsAPI.room_try_block
+  example: mammoth room try-block --input '{"items": [{"name": "Status"}], "block": {"name": "Status"}}'
+- `mammoth room unpublish` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.room_unpublish
+  example: mammoth room unpublish 123 --yes
+- `mammoth room update` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.room_update
+  example: mammoth room update 123 --yes
+
 ## run
 
 - `mammoth run` [read/none] -> mammoth_cli.commands.run.run

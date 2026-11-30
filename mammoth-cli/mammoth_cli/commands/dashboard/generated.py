@@ -125,6 +125,14 @@ _SDK_RULES: dict[str, Callable[[dict[str, Any]], object]] = {
 _CONFIRM_ACTIONS: dict[str, str] = {
     "agent.access.grant.give": "invite people to ask the agent about projects (they are emailed)",
     "agent.access.grant.revoke": "revoke agent access grant {grant_id} (the person loses access)",
+    "room.create": "make an Ask room (the API calls it a preset); it starts as a draft",
+    "room.delete": (
+        "delete Ask room {room_id} (people given it keep their access; the room cannot be restored)"
+    ),
+    "room.publish": "make Ask room {room_id} live (people given it as a draft are emailed)",
+    "room.retest": "ask Ask room {room_id} its test questions again",
+    "room.unpublish": "put Ask room {room_id} back to draft (it closes to everyone given it)",
+    "room.update": "change Ask room {room_id} (a data change moves the access of everyone in it)",
     "agent.access.request.resolve": (
         "close agent access request {request_id} for good (irreversible: it cannot be reopened "
         "and the requester is told)"

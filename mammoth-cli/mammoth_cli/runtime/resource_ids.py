@@ -64,6 +64,7 @@ class Created(NamedTuple):
 CREATE_RESOURCES: dict[str, Created | None] = {
     "agent.access.request.create": Created("access_request"),
     "annotation.create": Created("annotation"),
+    "room.create": Created("room", plain_id=True),
     "automation.create": Created("automation"),
     "batch.create": Created("batch"),
     "batch.create-spec": Created("batch"),

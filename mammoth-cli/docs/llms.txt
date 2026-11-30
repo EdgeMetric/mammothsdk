@@ -60,6 +60,7 @@
 - `recipe` (2 commands)
 - `report` (1 commands)
 - `resolve` (1 commands)
+- `room` (13 commands)
 - `run` (1 commands)
 - `schedule` (5 commands)
 - `schema` (3 commands)
