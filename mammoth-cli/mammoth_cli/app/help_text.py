@@ -64,6 +64,10 @@ _GROUP_DESCRIPTIONS = {
     "parameter": "Manage parameters and parameter groups.",
     "project": "Create and manage projects.",
     "report": "Create and manage reports.",
+    "room": (
+        "Manage Ask rooms: the data, Today page and people a group of guests asks about. "
+        "The API calls a room a preset."
+    ),
     "schedule": "Manage scheduled work.",
     "schema": "Find concise command input guidance or fetch full schemas.",
     "skill": "Install and manage the Mammoth agent skill.",
@@ -300,6 +304,7 @@ _ROOT_HELP_PANELS = {
     "dashboard": "Build and share",
     "collection": "Build and share",
     "report": "Build and share",
+    "room": "Manage resources",
     "template": "Build and share",
     "snippet": "Build and share",
     "automation": "Automate and integrate",

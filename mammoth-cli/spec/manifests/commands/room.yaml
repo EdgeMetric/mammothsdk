@@ -1,0 +1,91 @@
+manifest_schema_version: 1
+commands:
+- command_id: room.boards
+  output_schema: {ref: OpenObjectList}
+  known_restrictions: Workspace owners only. A room is what the API calls a preset. Lists the room's dashboards
+    in the owner's order; state ready means people in the room can open it in Ask, anything else means it
+    reads a table the room does not use.
+- command_id: room.create
+  agent_example: 'mammoth room create --input ''{"name": "Revenue report"}'' --yes'
+  output_schema: {ref: WriteResult}
+  confirmation: prompt_or_yes
+  live_test: null
+  live_exemption_reason: Needs an owner session on a disposable workspace; contract coverage only.
+  known_restrictions: Writes. Workspace owners only. A room is what the API calls a preset. The room starts
+    as a draft nobody can open; read its Today with room suggested-blocks, then run room publish. Pass
+    name and items (the room's data), and optionally starters, blocks, explore, canvas_ids, can_download
+    and allow_explore. Prompt or --yes.
+  no_readback: returns the new room
+- command_id: room.delete
+  output_schema: {ref: WriteResult}
+  live_test: null
+  live_exemption_reason: Needs an owner session on a disposable workspace; contract coverage only.
+  known_restrictions: Writes. Workspace owners only. A room is what the API calls a preset. People given
+    the room keep their access and their copies; the room itself cannot be restored. Prompt or --yes.
+  no_readback: removes the room; room list no longer shows it
+- command_id: room.get
+  output_schema: {ref: OpenObject}
+  known_restrictions: Workspace owners only. A room is what the API calls a preset.
+- command_id: room.list
+  output_schema: {ref: OpenObjectList}
+  known_restrictions: Owners see every room; anyone else sees the room they were given. A room is what the
+    API calls a preset.
+- command_id: room.publish
+  output_schema: {ref: WriteResult}
+  live_test: null
+  live_exemption_reason: Emails the people given the room; no disposable fixture.
+  known_restrictions: Writes. Workspace owners only. Makes a draft room live, and emails everyone given
+    it while it was a draft. Fails with ROOM_TODAY_NOT_READY until the room's Today has blocks (room suggested-blocks,
+    then room update). A live room is returned as it is. Needs --yes.
+  no_readback: returns the room
+- command_id: room.retest
+  agent_example: 'mammoth room retest 123 --yes'
+  output_schema: {ref: WriteResult}
+  confirmation: prompt_or_yes
+  live_test: null
+  live_exemption_reason: Starts an AI test run; contract coverage only.
+  known_restrictions: Writes. Workspace owners only. Asks a tested room its questions again in a worker
+    task (the server answers 202); read the new result a few seconds later with room test ROOM_ID. A
+    room never tested answers 409. Prompt or --yes.
+  readback:
+    command: room.test
+    ids: {room_id: positional.0}
+    kind: object
+- command_id: room.suggested-blocks
+  output_schema: {ref: OpenObjectList}
+  known_restrictions: Workspace owners only. Read-only; saves nothing. Pass items (the room's data, at
+    least one) and optionally name, about, starters and boards to steer it. Put the blocks you keep in
+    room create or room update.
+- command_id: room.tables
+  output_schema: {ref: OpenObject}
+  known_restrictions: Workspace owners only. A room is what the API calls a preset. state is working while
+    the AI sorts the room's data; ask again in a few seconds.
+- command_id: room.test
+  output_schema: {ref: OpenObject}
+  known_restrictions: Workspace owners only. Reads the last test of the room (the questions the agent
+    asked in it); empty when the room was never tested. Start a new run with room retest.
+- command_id: room.try-block
+  output_schema: {ref: OpenObject}
+  known_restrictions: Workspace owners only. Read-only; saves nothing. Answers one Today block from the
+    room's data. Pass items, block (an object with about and shape) and optionally can_download and room_id
+    (so the room's house rules apply).
+- command_id: room.unpublish
+  agent_example: 'mammoth room unpublish 123 --yes'
+  output_schema: {ref: WriteResult}
+  confirmation: prompt_or_yes
+  live_test: null
+  live_exemption_reason: Closes a room to its people; no disposable fixture.
+  known_restrictions: Writes. Workspace owners only. Puts a live room back to draft; it closes to everyone
+    given it and nobody can be invited until room publish. Prompt or --yes.
+  no_readback: returns the room
+- command_id: room.update
+  agent_example: 'mammoth room update 123 --yes'
+  output_schema: {ref: WriteResult}
+  confirmation: prompt_or_yes
+  live_test: null
+  live_exemption_reason: Needs an owner session on a disposable workspace; contract coverage only.
+  known_restrictions: Writes. Workspace owners only. A room is what the API calls a preset. Give only
+    the fields to change (name, items, starters, blocks, explore, canvas_ids, can_download, allow_explore);
+    the command reads the room first and sends the rest back unchanged. Changing items or can_download
+    changes the access of everyone following the room (moved in the result). Prompt or --yes.
+  no_readback: returns the saved room and how many people's access moved

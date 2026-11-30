@@ -112,6 +112,17 @@ _PENDING_ROUTE_ALLOWLIST: dict[str, str] = {
     "workflow.run.start": (
         "POST .../workflows/{id}/run ships with mvc-service feat/workflow-run-route"
     ),
+    **{
+        command_id: "the Ask room (preset) routes are on mvc-service release, not in the pin yet"
+        for command_id in (
+            "room.create",
+            "room.delete",
+            "room.publish",
+            "room.retest",
+            "room.unpublish",
+            "room.update",
+        )
+    },
 }
 
 

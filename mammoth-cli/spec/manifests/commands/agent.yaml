@@ -354,7 +354,10 @@ commands:
   output_schema:
     ref: WriteResult
   known_restrictions: Only a manager of the workspace's AI Agent settings can give access. People outside
-    the workspace are invited as free guests. Needs --yes. Read `agent access grant list` afterwards.
+    the workspace are invited as free guests. Every invite goes into an Ask room, so pass room_id (a published
+    room from `room list`; the API calls it preset_id) to invite them into that room, or leave it out and
+    a new room is made from items (name it with room_name). With room_id the room's own data replaces
+    items, but items must still list at least one project. Needs --yes. Read `agent access grant list` afterwards.
   readback:
     command: agent.access.grant.list
     ids: {}
@@ -381,6 +384,8 @@ commands:
 - command_id: agent.access.me
   output_schema: openapi
 - command_id: agent.access.today
+  known_restrictions: Pass room_id (from `room list`) to read the Today page as a member of that Ask room
+    sees it; without it a builder reads their own page, which is empty when they have none.
   output_schema:
     type: object
     required: [state, updating, blocks]
