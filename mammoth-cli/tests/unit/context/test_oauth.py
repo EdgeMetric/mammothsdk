@@ -8,12 +8,14 @@ import hashlib
 import json
 import threading
 import time
+import types
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import httpx
 import pytest
 
+from mammoth import oauth as oauth_sdk
 from mammoth_cli.context import credentials, oauth
 from mammoth_cli.context.credentials import OAuthSession
 from mammoth_cli.errors.envelope import CliError
@@ -388,3 +390,57 @@ def test_signed_out_profiles_names_same_server_same_grant_only() -> None:
         "api-token": ("https://app.mammoth.io", None),
     }
     assert oauth.signed_out_profiles("https://app.mammoth.io", new, others) == ["stale"]
+
+
+def _challenge(expires_in: int = 600) -> oauth.DeviceChallenge:
+    return oauth.DeviceChallenge(
+        device_code="dc",
+        user_code="ABCD-EFGH",
+        verification_uri="https://example.test/device",
+        verification_uri_complete="",
+        expires_in=expires_in,
+        interval=1,
+    )
+
+
+def test_device_login_keeps_polling_through_a_transport_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    answers: list[object] = [
+        httpx.ConnectError("boom"),
+        (400, {"error": "authorization_pending"}),
+        (200, _GRANT),
+    ]
+
+    def fake_token_request(base_url: str, form: dict[str, str]) -> tuple[int, object]:
+        step = answers.pop(0)
+        if isinstance(step, Exception):
+            raise oauth_sdk.OAuthTransportError(str(step))
+        assert isinstance(step, tuple)
+        return step
+
+    monkeypatch.setattr(oauth, "start_device_login", lambda *a, **k: _challenge())
+    monkeypatch.setattr(oauth_sdk, "token_request", fake_token_request)
+    fake_time = types.SimpleNamespace(sleep=lambda _s: None, monotonic=time.monotonic)
+    monkeypatch.setattr(oauth, "time", fake_time)
+    session = oauth.device_login("https://x.test", client_id="oc", say=lambda _m: None)
+    assert session.access == _GRANT["access_token"]
+    assert answers == []
+
+
+def test_device_login_that_never_reaches_the_server_reports_the_endpoint(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def always_down(base_url: str, form: dict[str, str]) -> tuple[int, object]:
+        raise oauth_sdk.OAuthTransportError("down")
+
+    clock = iter(range(0, 10_000, 100))
+    monkeypatch.setattr(oauth, "start_device_login", lambda *a, **k: _challenge(250))
+    monkeypatch.setattr(oauth_sdk, "token_request", always_down)
+    fake_time = types.SimpleNamespace(sleep=lambda _s: None, monotonic=lambda: float(next(clock)))
+    monkeypatch.setattr(oauth, "time", fake_time)
+    with pytest.raises(CliError) as caught:
+        oauth.device_login("https://x.test", client_id="oc", say=lambda _m: None)
+    assert caught.value.code == "network_error"
+    assert caught.value.details["endpoint"] == "https://x.test/oauth/token"
+    assert caught.value.details["exception_type"] == "OAuthTransportError"
