@@ -84,10 +84,21 @@ async def list_projects(
     pinned = own_projects()
     if pinned is not None:
         return await _the_pinned_projects(workspace_id, pinned)
+    # Every project, as the projects route lists them, not only the caller's own.
+    listing = {"limit": limit, "offset": offset, "include_non_members": True}
     page = await run_command(
-        ["project", "list", "--input", json.dumps({"limit": limit, "offset": offset, "include_non_members": True})],
-        workspace_id=workspace_id,
+        ["project", "list", "--input", json.dumps(listing)], workspace_id=workspace_id
     )
+    projects = page.get(ListFields.PROJECTS)
+    if isinstance(projects, list):
+        # The CLI marks each row `member`; the tool lists projects as Mammoth gives them.
+        page = {
+            **page,
+            ListFields.PROJECTS: [
+                {k: v for k, v in row.items() if k != "member"} if isinstance(row, dict) else row
+                for row in projects
+            ],
+        }
     return tidy_page(page, ListFields.PROJECTS, limit)
 
 
