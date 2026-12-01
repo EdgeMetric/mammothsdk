@@ -913,7 +913,7 @@ def dashboard_cancel_generation(invocation: Invocation) -> HandlerResult:
 
 
 def dashboard_generate(invocation: Invocation) -> HandlerResult:
-    """Have Mammoth build a dashboard on a view from a brief, and wait for the build.
+    """For embedding hosts: lean twin of dashboard v3 generate, no checks, no numbers.
 
     The lean twin of ``dashboard v3 generate``: it sends the same brief (``params`` with
     ``dataview_id``, ``intent``, ``format``, ``title``) through the SDK's ``generate_v3`` and

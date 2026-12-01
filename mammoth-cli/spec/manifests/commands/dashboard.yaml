@@ -880,6 +880,8 @@ commands:
     ids: {}
     kind: object
 - command_id: dashboard.generate
+  operation_ids:
+  - GenerateDashboardV3
   output_schema:
     ref: WriteResult
   undo:

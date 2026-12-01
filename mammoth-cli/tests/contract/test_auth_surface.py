@@ -17,11 +17,14 @@ and fails loudly if any base-url input creeps back in.
 from __future__ import annotations
 
 import dataclasses
+from pathlib import Path
 
 from mammoth_cli.context import resolver
 from mammoth_cli.context.profiles import ProfileRecord
 from mammoth_cli.context.resolver import ExplicitLogin
 from mammoth_cli.runtime import options as go
+
+CLI_ROOT = Path(__file__).resolve().parents[2]
 
 # The exact set of environment variables the resolver may read.
 _ALLOWED_ENV_VARS = {
@@ -46,9 +49,12 @@ def test_resolver_defines_no_base_url_env_var() -> None:
     ), f"resolver exposes unexpected env vars: {env_constants - _ALLOWED_ENV_VARS}"
 
 
-def test_explicit_login_has_no_base_url_field() -> None:
+def test_explicit_login_takes_a_base_url_from_an_embedding_host_only() -> None:
+    """`base_url`/`api_root` are for a host that embeds the CLI (the MCP server), not a user.
+
+    No CLI path fills them in: the one ExplicitLogin built from user input names a prefix.
+    """
     fields = {f.name for f in dataclasses.fields(ExplicitLogin)}
-    assert "base_url" not in fields
     assert fields == {
         "api_token",
         "api_key",
@@ -56,7 +62,17 @@ def test_explicit_login_has_no_base_url_field() -> None:
         "workspace_id",
         "server_prefix",
         "headers",
+        "base_url",
+        "api_root",
     }
+    sources = (CLI_ROOT / "mammoth_cli").rglob("*.py")
+    setters = sorted(
+        str(path.relative_to(CLI_ROOT))
+        for path in sources
+        if "ExplicitLogin(" in (text := path.read_text(encoding="utf-8"))
+        and "base_url=" in text.split("ExplicitLogin(", 1)[1].split(")", 1)[0]
+    )
+    assert setters == []
 
 
 def test_profile_record_has_no_base_url_field() -> None:
