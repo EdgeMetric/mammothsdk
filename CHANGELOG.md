@@ -19,6 +19,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   write's own result.
 - `mammoth workspace get` takes `--input '{"fields": "__min"}'`, as `workspace list` does.
 
+### Fixed (next mammoth-cli)
+
+- After a view write, the wait for the pipeline to settle stops at `--pipeline-timeout`
+  when that is shorter than its own 60 seconds; before, `--pipeline-timeout 5` still waited
+  up to a minute.
+
 ### Added (next mammoth-io)
 
 - `WorkspaceAPI.get(fields=...)` asks for only the fields named, e.g. `"__min"`.

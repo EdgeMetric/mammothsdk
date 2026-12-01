@@ -308,6 +308,14 @@ class SdkMammothService:
             self._default_pipeline_timeout if pipeline_timeout is None else pipeline_timeout
         )
 
+    def pipeline_wait(self) -> float:
+        """The longest this command may wait for a pipeline, in seconds.
+
+        Returns:
+            The ``--pipeline-timeout`` the command was given, else the SDK default.
+        """
+        return float(self._client.pipeline_timeout)
+
     def _run(self, work: Any) -> Any:
         """Run one SDK coroutine to completion and hand back its result.
 

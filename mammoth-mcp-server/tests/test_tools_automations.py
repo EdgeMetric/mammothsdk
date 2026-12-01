@@ -168,7 +168,7 @@ class TestARetentionPolicy:
 
 def test_a_refusal_mammoth_gives_no_way_forward_for_gets_this_servers_hint() -> None:
     # A file dataset cannot be refreshed: Mammoth says only "Invalid source type".
-    refresh = {"task_type": "run_data_retrieval", "details": {"datasource_ids": [5]}}
+    refresh = {"task_type": "run_data_retrieval", "details": {"ds_details": [{"ds_id": 5}]}}
     refused = {"error_code": "4AUTO006", "message": "Invalid source type"}
     with a_fake_api() as api, as_caller(), pytest.raises(ToolError) as error:
         api.answer("POST", AUTOMATIONS, refused, status=400)

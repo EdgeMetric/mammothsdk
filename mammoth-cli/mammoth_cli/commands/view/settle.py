@@ -94,6 +94,10 @@ def wait_for_pipeline_to_settle(
     pipeline to be ready, so the poll is skipped; the execution error is still read.
     """
     wait_error: str | None = None
+    # Never past the command's own --pipeline-timeout (a service without one keeps the bound).
+    pipeline_wait = getattr(service, "pipeline_wait", None)
+    if callable(pipeline_wait):
+        settle_timeout = min(settle_timeout, pipeline_wait())
     try:
         if not already_ready:
             service.call(
