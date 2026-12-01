@@ -38,6 +38,7 @@ class TestViews:
         arguments = {**IDS, "name": "Scratch"}
         with a_fake_api() as api, as_caller():
             api.answer("POST", VIEWS, {"dataview_id": VIEW})
+            api.answer("GET", f"{VIEWS}/{VIEW}", {"id": VIEW, "name": "Scratch", "metadata": []})
             created = run(mcp_server.call_tool("create_view", arguments)).structured_content
 
         assert created["mammoth_url"].endswith(VIEW_PAGE)

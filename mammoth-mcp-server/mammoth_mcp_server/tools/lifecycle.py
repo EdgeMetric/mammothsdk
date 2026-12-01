@@ -4,12 +4,14 @@ Deleting a dataset is `delete_views` with `whole_dataset`: Mammoth moves a
 dataset to the trash with its last view anyway, so one tool owns both.
 """
 
+import json
 from typing import Literal
 
 from mcp.server.mcpserver.exceptions import ToolError
 
+from ..cli_bridge import run_command
 from ..consts import MAMMOTH_PROJECT_URL, ListFields, RenameFields
-from ..sdk import JsonValue, build_client, named_projects, own_projects, read_sdk_errors
+from ..sdk import JsonValue, named_projects, own_projects
 from ..server import mcp_server
 from ..shape import dataset_url, view_url
 from ..tool_kinds import CHANGES
@@ -33,8 +35,9 @@ async def create_project(workspace_id: int, name: str) -> dict[str, JsonValue]:
             " a new project. Ask the user to create it in Mammoth, or to connect again"
             " without choosing projects."
         )
-    async with build_client(workspace_id) as client:
-        made = await read_sdk_errors(client.projects.create(name, workspace_id=workspace_id))
+    made = await run_command(
+        ["project", "create", "--input", json.dumps({"name": name})], workspace_id=workspace_id
+    )
     project_id = made[ListFields.ID]
     return {
         RenameFields.PROJECT_ID: project_id,
@@ -69,25 +72,50 @@ async def rename(
     Returns:
         `renamed` (what), its `id`, the new `name`, and its `mammoth_url`.
     """
-    async with build_client(workspace_id, project_id) as client:
-        if what == RenameFields.PROJECT:
-            await read_sdk_errors(
-                client.projects.update(project_id, name=name, workspace_id=workspace_id)
-            )
-            return _renamed(
-                what,
-                project_id,
-                name,
-                MAMMOTH_PROJECT_URL.format(workspace_id=workspace_id, project_id=project_id),
-            )
-        dataset = _needed(dataset_id, RenameFields.DATASET_ID)
-        if what == RenameFields.DATASET:
-            await read_sdk_errors(client.datasets.rename(dataset, name, project_id=project_id))
-            return _renamed(what, dataset, name, dataset_url(workspace_id, project_id, dataset))
-        view = _needed(view_id, RenameFields.VIEW_ID)
-        patch = [{"op": "replace", "path": ListFields.NAME, "value": name}]
-        await read_sdk_errors(client.dataviews.update(dataset, view, patch, project_id=project_id))
-        return _renamed(what, view, name, view_url(workspace_id, project_id, view))
+    if what == RenameFields.PROJECT:
+        await _rename_with(["project", "update", str(project_id)], name, workspace_id, project_id)
+        return _renamed(
+            what,
+            project_id,
+            name,
+            MAMMOTH_PROJECT_URL.format(workspace_id=workspace_id, project_id=project_id),
+        )
+    dataset = _needed(dataset_id, RenameFields.DATASET_ID)
+    if what == RenameFields.DATASET:
+        # The name as asked: the command would add a number to a name another dataset has.
+        await _rename_with(
+            ["dataset", "rename", str(dataset)], name, workspace_id, project_id, unique=False
+        )
+        return _renamed(what, dataset, name, dataset_url(workspace_id, project_id, dataset))
+    view = _needed(view_id, RenameFields.VIEW_ID)
+    await _rename_with(["view", "update", str(view), str(dataset)], name, workspace_id, project_id)
+    return _renamed(what, view, name, view_url(workspace_id, project_id, view))
+
+
+async def _rename_with(
+    command: list[str],
+    name: str,
+    workspace_id: int,
+    project_id: int,
+    **more: JsonValue,
+) -> dict[str, JsonValue]:
+    """Run a rename command with the new name in its input, so no name reads as an option.
+
+    Args:
+        command: The command and the ids it takes.
+        name: The new name.
+        workspace_id: Which workspace it is in.
+        project_id: The project, or the project the thing renamed is in.
+        **more: More fields of the command's input.
+
+    Returns:
+        What the command answered.
+    """
+    return await run_command(
+        [*command, "--input", json.dumps({"name": name, **more})],
+        workspace_id=workspace_id,
+        project_id=project_id,
+    )
 
 
 def _needed(given: int | None, argument: str) -> int:
