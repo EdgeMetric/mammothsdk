@@ -39,6 +39,10 @@ class TestCreatingAProject:
     def test_the_new_project_is_named_and_linked(self) -> None:
         with a_fake_api() as api, as_caller():
             api.answer("POST", f"{WORKSPACE_PATH}/projects", {"id": 44, "name": "Q4 sales"})
+            # The command asks whether the token is limited to some projects, and opens the
+            # new project to be sure the caller can reach it.
+            api.answer("GET", "/workspaces/current", {"id": WORKSPACE})
+            api.answer("GET", f"{WORKSPACE_PATH}/projects/44/datasets", {"datasets": []})
             made = call("create_project", workspace_id=WORKSPACE, name="Q4 sales")
 
         (sent,) = api.sent("POST", f"{WORKSPACE_PATH}/projects")

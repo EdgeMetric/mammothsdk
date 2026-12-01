@@ -5,8 +5,18 @@ of transformation tasks over a dataset. These tools walk that hierarchy; every
 one of them calls the same API route the web app calls, as the signed-in user.
 """
 
+import json
+
 from ..appends import read_append_history
-from ..consts import LIST_LIMIT_DEFAULT, ApiFields, ApiPaths, BrowseFields, ListFields
+from ..cli_bridge import run_command
+from ..consts import (
+    LIST_LIMIT_DEFAULT,
+    ApiFields,
+    ApiPaths,
+    BrowseFields,
+    ListFields,
+    ViewShape,
+)
 from ..sdk import (
     JsonValue,
     ListLimit,
@@ -20,6 +30,12 @@ from ..server import mcp_server
 from ..shape import dataset_url, link_each, not_found_message, slim_view, tidy_page, view_url
 from ..tool_kinds import READS
 
+# What `dataset get` puts beside the dataset's own record, for a terminal user.
+COMMAND_ADDITIONS = frozenset({"view_count", "hint"})
+# The fields of a view `get_view` reports, which are what `slim_view` keeps. Asked for
+# by name, the record carries none of the display properties `view get` renames columns by.
+VIEW_FIELDS = {ApiFields.FIELDS: ",".join((*ViewShape.KEPT, ViewShape.METADATA))}
+
 
 @mcp_server.tool(title="List workspaces", annotations=READS)
 async def list_workspaces() -> dict[str, JsonValue]:
@@ -30,13 +46,17 @@ async def list_workspaces() -> dict[str, JsonValue]:
     one workspace and takes no paging: there is nothing else to page through.
     """
     mine = own_workspace()
-    async with build_client(None) as client:
-        found = await request_api(
-            client,
-            "GET",
-            ApiPaths.WORKSPACE.format(workspace_id=mine),
-            query={ApiFields.FIELDS: ApiFields.MINIMAL},
-        )
+    # Only the connection's own workspace is read: Mammoth never sends this server the others.
+    found = await run_command(
+        [
+            "workspace",
+            "get",
+            str(mine),
+            "--input",
+            json.dumps({ApiFields.FIELDS: ApiFields.MINIMAL}),
+        ],
+        workspace_id=mine,
+    )
     return {ListFields.WORKSPACES: [found]}
 
 
@@ -59,15 +79,21 @@ async def list_projects(
     pinned = own_projects()
     if pinned is not None:
         return await _the_pinned_projects(workspace_id, pinned)
-    async with build_client(workspace_id) as client:
-        page = await read_sdk_errors(
-            client.browse.projects(
-                workspace_id=workspace_id,
-                fields=ApiFields.MINIMAL,
-                limit=limit,
-                offset=offset,
-            )
-        )
+    # Every project, as the projects route lists them, not only the caller's own.
+    listing = {"limit": limit, "offset": offset, "include_non_members": True}
+    page = await run_command(
+        ["project", "list", "--input", json.dumps(listing)], workspace_id=workspace_id
+    )
+    projects = page.get(ListFields.PROJECTS)
+    if isinstance(projects, list):
+        # The CLI marks each row `member`; the tool lists projects as Mammoth gives them.
+        page = {
+            **page,
+            ListFields.PROJECTS: [
+                {k: v for k, v in row.items() if k != "member"} if isinstance(row, dict) else row
+                for row in projects
+            ],
+        }
     return tidy_page(page, ListFields.PROJECTS, limit)
 
 
@@ -171,15 +197,13 @@ async def get_dataset(
         read) and `batches` with their `total`, each with `removable`: whether `undo`
         will remove it (only a batch an upload through this server added under "add").
     """
-    async with build_client(workspace_id) as client:
-        read = await read_sdk_errors(
-            client.datasets.get(
-                dataset_id,
-                project_id=project_id,
-                fields=ApiFields.STANDARD,
-            ),
-            not_found_message(workspace_id, project_id, dataset_id),
-        )
+    found = await run_command(
+        ["dataset", "get", str(dataset_id)],
+        workspace_id=workspace_id,
+        project_id=project_id,
+        not_found=not_found_message(workspace_id, project_id, dataset_id),
+    )
+    read = {key: value for key, value in found.items() if key not in COMMAND_ADDITIONS}
     link = {ListFields.MAMMOTH_URL: dataset_url(workspace_id, project_id, dataset_id)}
     history = (
         await read_append_history(workspace_id, project_id, dataset_id) if include_batches else {}
@@ -248,19 +272,13 @@ async def get_view(
         dataset_id: Which dataset the view belongs to.
         view_id: Which view to read.
     """
-    # The SDK finds the view's latest pipeline step first, so the columns
-    # reported are the ones the transformations left — at the cost of a second
-    # request, which the route worked out for itself.
-    async with build_client(workspace_id, project_id) as client:
-        view = await read_sdk_errors(
-            client.dataviews.get(
-                dataset_id,
-                view_id,
-                project_id=project_id,
-                fields=ApiFields.STANDARD,
-            ),
-            not_found_message(workspace_id, project_id, dataset_id, view_id),
-        )
+    # The route reads the columns the view's latest pipeline step left.
+    view = await run_command(
+        ["view", "get", str(view_id), str(dataset_id), "--input", json.dumps(VIEW_FIELDS)],
+        workspace_id=workspace_id,
+        project_id=project_id,
+        not_found=not_found_message(workspace_id, project_id, dataset_id, view_id),
+    )
     return {
         **slim_view(view),
         ListFields.MAMMOTH_URL: view_url(workspace_id, project_id, view_id),

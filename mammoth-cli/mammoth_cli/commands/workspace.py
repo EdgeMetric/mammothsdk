@@ -190,11 +190,17 @@ def workspace_delete(invocation: Invocation) -> HandlerResult:
 
 
 def workspace_get(invocation: Invocation) -> HandlerResult:
-    """Get one workspace by id (positional), or the client's own workspace."""
+    """Get one workspace by id (positional), or the client's own workspace.
+
+    ``--input`` may name the ``fields`` to return, as ``workspace list`` takes them.
+    """
     explicit = _int_positional(invocation, "workspace id")
+    document = invocation.load_input() or {}
     kwargs: dict[str, Any] = {}
     if explicit is not None:
         kwargs["workspace_id"] = explicit
+    if document.get("fields") is not None:
+        kwargs["fields"] = str(document["fields"])
     with open_service(invocation) as (service, auth):
         data = service.call(_symbol(invocation), **kwargs)
     return data, _meta(invocation, auth.workspace_id)

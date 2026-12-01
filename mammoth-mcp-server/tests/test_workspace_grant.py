@@ -65,7 +65,8 @@ class TestListingWorkspaces:
             api.answer("GET", WORKSPACE_PATH, a_workspace(WORKSPACE))
             with as_caller():
                 run(list_workspaces())
-        assert api.sent("GET", WORKSPACE_PATH)
+        [request] = api.sent("GET", WORKSPACE_PATH)
+        assert request.url.params["fields"] == "__min"
         assert not api.sent("GET", WORKSPACES_PATH)
 
     def test_a_workspace_mammoth_will_not_answer_for_is_reported_not_swallowed(self) -> None:

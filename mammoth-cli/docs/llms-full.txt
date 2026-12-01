@@ -625,6 +625,8 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth dashboard gallery get revenue-overview
 - `mammoth dashboard gallery list` [read/none] -> mammoth.api.dashboards.DashboardsAPI.gallery_list
   example: mammoth dashboard gallery list
+- `mammoth dashboard generate` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.generate_v3
+  example: mammoth dashboard generate --input '{"params": {"intent": "Weekly sales by region", "dataview_id": 1}}'
 - `mammoth dashboard get` [read/none] -> mammoth.api.dashboards.DashboardsAPI.get
   example: mammoth dashboard get 123
 - `mammoth dashboard get-by-url` [read/none] -> mammoth.api.dashboards.DashboardsAPI.get_by_url

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -169,6 +170,16 @@ def test_server_prefix_and_headers_reach_the_sdk_session() -> None:
     assert auth.workspace_id == 9
     assert "X-WORKSPACE-ID" not in service._client.session.headers
 
+    # A host that names its own address (in-cluster, or a loopback test server) is used as is.
+    hosted = replace(_login(9, token="jwt-9"), base_url="http://127.0.0.1:1", api_root=None)
+    token = embedded.enter(embedded.EmbeddedCall(login=hosted))
+    try:
+        auth = resolve_auth(Invocation(command_id="project.list", output="json"))
+    finally:
+        embedded.leave(token)
+
+    assert SdkMammothService(auth)._client.base_url == "http://127.0.0.1:1"
+
 
 def test_update_check_and_run_log_are_off_when_embedded() -> None:
     from mammoth_cli.runtime import executor, updates
@@ -308,3 +319,19 @@ def test_a_pinned_envelope_version_is_returned_or_refused() -> None:
     assert envelope["meta"]["run_id"]
     with pytest.raises(ValueError, match="envelope version"):
         invoke(["calc", "1 + 1"], login=_login(4), schema_version=2)
+
+
+@pytest.mark.parametrize("read_back", [True, False])
+def test_a_host_can_leave_out_the_read_back_of_a_write(
+    monkeypatch: pytest.MonkeyPatch, read_back: bool
+) -> None:
+    fake = FakeMammothService()
+    fake.responses["mammoth.api.dashboards.DashboardsAPI.trash"] = {"status": "success"}
+    fake.responses["mammoth.api.dashboards.DashboardsAPI.list"] = {"dashboards": []}
+    monkeypatch.setattr(service_factory, "build_service", lambda auth, **_kw: fake)
+
+    envelope = invoke(["dashboard", "trash", "7"], login=_login(5), read_back=read_back)
+
+    assert ("state" in envelope["data"]) is read_back
+    assert ("mammoth.api.dashboards.DashboardsAPI.list" in fake.calls) is read_back
+    assert "verify" in envelope["data"]

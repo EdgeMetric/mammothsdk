@@ -14,7 +14,7 @@ from typing import Any
 from mammoth_cli.commands.registry import HANDLERS, Handler, HandlerResult
 from mammoth_cli.errors.envelope import not_implemented_error
 from mammoth_cli.manifest.loader import command_by_id
-from mammoth_cli.runtime import validate
+from mammoth_cli.runtime import embedded, validate
 from mammoth_cli.runtime.compact import with_compact
 from mammoth_cli.runtime.confirm import refuse_mismatched_confirm
 from mammoth_cli.runtime.dataset_health import with_dataset_health
@@ -157,7 +157,8 @@ def apply_verify(invocation: Invocation, data: Any) -> Any:
     record = command_by_id(invocation.command_id) or {}
     if record.get("mutation_class") == "read" or not record.get("sdk_symbol"):
         return data
-    return with_state(invocation, with_verify(data, invocation))
+    verified = with_verify(data, invocation)
+    return with_state(invocation, verified) if embedded.reads_back() else verified
 
 
 def dry_run(handler: Handler, invocation: Invocation) -> HandlerResult | Outcome:

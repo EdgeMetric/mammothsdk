@@ -430,6 +430,7 @@ _EXAMPLE_INPUT_HINTS: dict[str, dict[str, Any]] = {
     # Blank dashboard creation requires a typed params envelope. Keep the
     # generated destructive example runnable with the explicit approval flag.
     "dashboard.create-blank": {"params": {"dataview_id": 1}},
+    "dashboard.generate": {"params": {"intent": "Weekly sales by region", "dataview_id": 1}},
     # The generator builds the dashboard from the intent: an example without one makes
     # a dashboard about nothing in particular.
     "dashboard.v3.generate": {

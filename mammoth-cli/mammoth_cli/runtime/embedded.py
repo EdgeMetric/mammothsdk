@@ -33,6 +33,8 @@ class EmbeddedCall:
     hide_pending: bool = False
     #: Send every request once: the SDK does not retry a 429/502/503/504 read (mammothsdk#431).
     no_retry: bool = False
+    #: Read a write's target back after it (the manifest's ``state`` block); False skips it.
+    read_back: bool = True
     #: Text written to ``sys.stdout`` / ``sys.stderr`` while the call ran, by stream name.
     stray: dict[str, list[str]] = field(default_factory=lambda: {"stdout": [], "stderr": []})
 
@@ -54,6 +56,12 @@ def hides_pending() -> bool:
     """Whether this embedded call refuses and hides commands pending a server release."""
     call = _CURRENT.get()
     return call is not None and call.hide_pending
+
+
+def reads_back() -> bool:
+    """Whether a write reads its target back after it: always, unless the embedded call says not."""
+    call = _CURRENT.get()
+    return call is None or call.read_back
 
 
 def capture(envelope: dict[str, Any]) -> bool:

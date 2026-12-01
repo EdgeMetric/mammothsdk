@@ -114,11 +114,12 @@ class TestTheServerCard:
 
 class TestWhoMammothSeesCalling:
     def test_a_tool_call_says_it_comes_from_the_mcp_server(self) -> None:
+        datasets = f"/workspaces/{WORKSPACE}/projects/3/datasets"
         with a_fake_api() as api, as_caller():
-            api.answer("GET", f"/workspaces/{WORKSPACE}/projects", {"projects": []})
-            call_tool("list_projects", workspace_id=WORKSPACE)
+            api.answer("GET", datasets, {"datasets": []})
+            call_tool("list_datasets", workspace_id=WORKSPACE, project_id=3)
 
-        [sent] = api.sent("GET", f"/workspaces/{WORKSPACE}/projects")
+        [sent] = api.sent("GET", datasets)
         # The server names itself first; the SDK adds its own name after it.
         assert f"mammoth-mcp-server/{__version__}" == USER_AGENT
         assert sent.headers["user-agent"].split()[0] == USER_AGENT

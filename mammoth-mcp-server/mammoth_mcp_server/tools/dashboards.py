@@ -16,16 +16,14 @@ to give the user is `share_url`, and it opens nothing until the dashboard is
 published — which is `publish_dashboard`'s job.
 """
 
+import json
+
 from mammoth.api.dashboards import DashboardsAPI
-from mammoth.models.dashboards import (
-    CreateBlankParams,
-    DashboardActionType,
-    DashboardAuthType,
-    GenerateV3Params,
-)
+from mammoth.models.dashboards import CreateBlankParams, DashboardActionType, DashboardAuthType
 from mcp.server.mcpserver.exceptions import ToolError
 
 from ..board_values import OLDER_ENGINE, board_values
+from ..cli_bridge import run_batch, run_command
 from ..consts import (
     BUILD_WAIT_SECONDS,
     DASHBOARD_EDITOR_URL,
@@ -37,7 +35,7 @@ from ..consts import (
     DashboardFields,
     JobFields,
 )
-from ..jobs import JobStillRunning, still_running, wait_for_job
+from ..deadline import seconds_left
 from ..sdk import JsonValue, build_client, read_sdk_errors
 from ..server import mcp_server
 from ..tool_kinds import CHANGES, DESTRUCTIVE, DESTRUCTIVE_OUTSIDE, READS
@@ -68,11 +66,19 @@ async def list_dashboards(
         With `include_tags`, `tags`: each workspace tag's `id`, `name` and how
         many dashboards carry it.
     """
-    async with build_client(workspace_id) as client:
-        listed = await read_sdk_errors(client.dashboards.list(project_id=project_id))
-        tags = await read_sdk_errors(client.dashboards.list_tags()) if include_tags else {}
-    # The SDK unwraps the route's one-key object; the tool's callers read it.
-    dashboards: dict[str, JsonValue] = {DashboardFields.DASHBOARDS: list[JsonValue](listed)}
+    listed = await run_command(
+        ["dashboard", "list"], workspace_id=workspace_id, project_id=project_id
+    )
+    tags = (
+        await run_command(["dashboard", "tags", "list"], workspace_id=workspace_id)
+        if include_tags
+        else {}
+    )
+    # The CLI answers with the dashboards alone, which the bridge hands over as `items`.
+    items = listed.get("items")
+    dashboards: dict[str, JsonValue] = {
+        DashboardFields.DASHBOARDS: items if isinstance(items, list) else []
+    }
     return {**dashboards, **({DashboardFields.TAGS: tags[DashboardFields.TAGS]} if tags else {})}
 
 
@@ -135,19 +141,21 @@ async def generate_dashboard(
         still be going when this returns: then `status` is "building", and
         `get_dashboard` shows the dashboard once it is done.
     """
-    async with build_client(workspace_id) as client:
-        started = await read_sdk_errors(
-            client.dashboards.generate_v3(
-                # Validated from plain values: the styles are the model's to check.
-                GenerateV3Params.model_validate(
-                    {"dataview_id": view_id, "intent": intent, "format": style, "title": title}
-                )
-            )
-        )
-    try:
-        built = await wait_for_job(workspace_id, started, seconds=BUILD_WAIT_SECONDS)
-    except JobStillRunning as running:
-        return describe_unfinished_build(running.job)
+    # The brief goes as plain values: the CLI checks the styles, which are the model's to pick.
+    brief = {"params": {"dataview_id": view_id, "intent": intent, "format": style, "title": title}}
+    built = await run_command(
+        [
+            "dashboard",
+            "generate",
+            "--input",
+            json.dumps(brief),
+            "--job-timeout",
+            str(max(1.0, min(BUILD_WAIT_SECONDS, seconds_left()))),
+        ],
+        workspace_id=workspace_id,
+    )
+    if is_still_going(built):
+        return await describe_build_in_progress(workspace_id, built[JobFields.JOB_ID])
     readable = {field: built[field] for field in DashboardFields.GENERATED if field in built}
     # The generate route builds on the current engine only, so the links are
     # that engine's; the job reports the dashboard's own url but not its engine.
@@ -157,6 +165,27 @@ async def generate_dashboard(
         **dashboard_links(built, workspace_id),
         DashboardFields.STATUS: DashboardFields.READY,
     }
+
+
+async def describe_build_in_progress(workspace_id: int, job_id: JsonValue) -> dict[str, JsonValue]:
+    """Report the build a `dashboard generate` left going, naming its dashboard if it has one.
+
+    Args:
+        workspace_id: Which workspace the build runs in.
+        job_id: The build job the command handed back.
+    """
+    try:
+        read = await run_command(["job", "get", str(job_id)], workspace_id=workspace_id)
+    except ToolError:
+        # The build is going all the same: say so, without its dashboard.
+        return describe_unfinished_build({})
+    job = read.get(JobFields.JOB)
+    return describe_unfinished_build(job if isinstance(job, dict) else {})
+
+
+def is_still_going(answer: dict[str, JsonValue]) -> bool:
+    """Whether a CLI answer is the handle of a job that outlasted the call, not a result."""
+    return JobFields.JOB_ID in answer and answer.get(JobFields.STATUS) == JobFields.PROCESSING
 
 
 def describe_unfinished_build(job: dict[str, JsonValue]) -> dict[str, JsonValue]:
@@ -231,12 +260,13 @@ async def delete_dashboard(workspace_id: int, dashboard_id: int) -> dict[str, Js
         move outlasts the call: the job's `job_id`, its `status` and a `note`
         saying not to delete it again.
     """
-    async with build_client(workspace_id) as client:
-        started = await read_sdk_errors(client.dashboards.trash(dashboard_id))
-    try:
-        await wait_for_job(workspace_id, started)
-    except JobStillRunning as running:
-        return still_running(running, STILL_TRASHING)
+    trashed = await run_command(
+        ["dashboard", "trash", str(dashboard_id)],
+        workspace_id=workspace_id,
+        still_going=STILL_TRASHING,
+    )
+    if is_still_going(trashed):
+        return trashed
     return {
         DashboardFields.TRASHED: dashboard_id,
         DashboardFields.NEXT_STEP: DashboardFields.IN_THE_TRASH,
@@ -274,13 +304,19 @@ async def publish_dashboard(
         `published` true.
     """
     who = read_audience(audience)
+    target = str(dashboard_id)
+    publish = {"action": DashboardActionType.PUBLISH_PRESENTATION.value}
+    share = {"type_of_auth": who.value}
+    await run_batch(
+        [
+            ["dashboard", "action", target, "--input", json.dumps(publish), "--yes"],
+            ["dashboard", "share", target, "--input", json.dumps(share), "--yes"],
+        ],
+        workspace_id=workspace_id,
+    )
+    # The dashboard itself reports who it is shared with. It is read on the SDK: the CLI's own
+    # `dashboard get` also works out the numbers and looks up each source's dataset.
     async with build_client(workspace_id) as client:
-        await read_sdk_errors(
-            client.dashboards.action(dashboard_id, DashboardActionType.PUBLISH_PRESENTATION)
-        )
-        # The share route answers with no body, so there is nothing to read back
-        # from it; the dashboard itself reports who it is shared with.
-        await read_sdk_errors(client.dashboards.share(dashboard_id, who))
         return await read_dashboard(client.dashboards, workspace_id, dashboard_id)
 
 

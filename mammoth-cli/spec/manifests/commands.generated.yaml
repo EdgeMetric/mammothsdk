@@ -11587,6 +11587,46 @@ commands:
   undo_test: null
   known_restrictions: null
   reviewed_by: primary
+- command_id: dashboard.generate
+  command_path: dashboard generate
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals: []
+  options: []
+  sdk_symbol: mammoth.api.dashboards.DashboardsAPI.generate_v3
+  sdk_conversion: Call mammoth.api.dashboards.DashboardsAPI.generate_v3 with validated request fields.
+  request_model: DashboardGenerateRequest
+  result_model: DashboardGenerateResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the dashboard; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: none
+  wait_policy: always_wait
+  pagination_policy: none
+  acceptance_evidence: contract_only_no_disposable_fixture
+  live_test: null
+  live_exemption_reason: Dashboard mutation has contract coverage but no automated disposable-dashboard
+    fixture in tests/live.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth dashboard generate --help
+  agent_example: 'mammoth dashboard generate --input ''{"params": {"intent": "Weekly sales by region",
+    "dataview_id": 1}}'''
+  unit_tests:
+  - UT-DASHBOARD-GENERATE
+  contract_tests:
+  - CT-DASHBOARD-GENERATE-HUMAN
+  - CT-DASHBOARD-GENERATE-JSON
+  - CT-DASHBOARD-GENERATE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
 - command_id: dashboard.get
   command_path: dashboard get
   disposition: command

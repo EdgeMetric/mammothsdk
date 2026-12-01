@@ -912,6 +912,29 @@ def dashboard_cancel_generation(invocation: Invocation) -> HandlerResult:
     return data, _meta(invocation, auth.workspace_id)
 
 
+def dashboard_generate(invocation: Invocation) -> HandlerResult:
+    """For embedding hosts: lean twin of dashboard v3 generate, no checks, no numbers.
+
+    The lean twin of ``dashboard v3 generate``: it sends the same brief (``params`` with
+    ``dataview_id``, ``intent``, ``format``, ``title``) through the SDK's ``generate_v3`` and
+    returns the build job's result, with none of that command's canvas read, deliverable check or
+    evaluated numbers. A build that outlasts ``--job-timeout`` comes back as a running handle
+    under ``--return-running``.
+
+    Args:
+        invocation: The parsed call; ``--input`` carries ``params``.
+
+    Returns:
+        The finished build's result (``id``, ``title``, ``message``, ``tags``, ``url``, ...) and
+        the call's metadata.
+    """
+    kwargs = _bound_document(invocation)
+    with open_service(invocation) as (service, auth):
+        data = service.call(_symbol(invocation), **kwargs)
+        data = _resolve_job(service, invocation, data)
+    return data, _meta(invocation, auth.workspace_id)
+
+
 def dashboard_restore(invocation: Invocation) -> HandlerResult:
     """Restore a trashed dashboard."""
     dashboard_id = _require_int_positional(invocation, "dashboard id")

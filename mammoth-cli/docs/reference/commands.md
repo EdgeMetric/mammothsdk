@@ -1,10 +1,10 @@
 # Command reference
 
-Generated from the reviewed command manifests for mammoth-cli 2.5.3.
+Generated from the reviewed command manifests for mammoth-cli 2.5.4.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 940.
+Total commands: 941.
 
 ## activity
 
@@ -2779,6 +2779,13 @@ Total commands: 940.
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.gallery_list`
 - Agent example: `mammoth dashboard gallery list`
+
+### `mammoth dashboard generate`
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.dashboards.DashboardsAPI.generate_v3`
+- Agent example: `mammoth dashboard generate --input '{"params": {"intent": "Weekly sales by region", "dataview_id": 1}}'`
 
 ### `mammoth dashboard get`
 

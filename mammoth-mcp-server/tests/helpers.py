@@ -19,6 +19,7 @@ from mcp.server.auth.middleware.auth_context import auth_context_var
 from mcp.server.auth.middleware.bearer_auth import AuthenticatedUser
 from mcp.server.auth.provider import AccessToken
 
+from mammoth_mcp_server.cli_bridge import close_runtime
 from mammoth_mcp_server.config import MCP_RESOURCE_URL
 from mammoth_mcp_server.consts import TokenClaims
 from mammoth_mcp_server.sdk import set_api_url
@@ -97,7 +98,7 @@ class FakeApi:
 
 @contextmanager
 def a_fake_api() -> Generator[FakeApi]:
-    """Send every SDK client a tool builds to a fake API, for the block."""
+    """Send every SDK client a tool or its CLI command builds to a fake API, for the block."""
     api = FakeApi()
 
     class ClientOverAFake(MammothClient):
@@ -109,8 +110,16 @@ def a_fake_api() -> Generator[FakeApi]:
             )
 
     set_api_url(API_URL)
-    with patch("mammoth_mcp_server.sdk.MammothClient", ClientOverAFake):
-        yield api
+    # The CLI a tool runs builds its own client (`mammoth.client.MammothClient`): it is
+    # sent to the fake too, and the shared CLI runtime (its cached reads) is dropped after.
+    with (
+        patch("mammoth_mcp_server.sdk.MammothClient", ClientOverAFake),
+        patch("mammoth.client.MammothClient", ClientOverAFake),
+    ):
+        try:
+            yield api
+        finally:
+            close_runtime()
 
 
 def call_tool(tool: str, /, **arguments: object) -> Any:

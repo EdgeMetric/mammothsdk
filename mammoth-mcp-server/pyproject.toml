@@ -7,7 +7,9 @@ license = "LicenseRef-Proprietary"
 readme = "README.md"
 requires-python = ">=3.12,<3.15"
 dependencies = [
-    "mammoth-io (>=0.8.60,<0.9)",
+    "mammoth-io (>=0.8.63,<0.9)",
+    # Every tool runs its work as a CLI command (mammoth_cli.embed).
+    "mammoth-cli (>=2.5.4,<3)",
     "mcp (>=2.2.0,<3)",
     "pydantic (>=2.12.5,<3)",
     "redis (>=5,<8)",

@@ -38,6 +38,7 @@ class TestViews:
         arguments = {**IDS, "name": "Scratch"}
         with a_fake_api() as api, as_caller():
             api.answer("POST", VIEWS, {"dataview_id": VIEW})
+            api.answer("GET", f"{VIEWS}/{VIEW}", {"id": VIEW, "name": "Scratch", "metadata": []})
             created = run(mcp_server.call_tool("create_view", arguments)).structured_content
 
         assert created["mammoth_url"].endswith(VIEW_PAGE)
@@ -56,9 +57,12 @@ class TestDatasets:
     def test_a_dataset_read_links_to_its_page(self) -> None:
         with a_fake_api() as api, as_caller():
             api.answer("GET", f"{DATASETS}/{DATASET}", {"dataset": {"id": DATASET, "name": "q1"}})
+            # `dataset get` also counts the dataset's views, and says so beside the record.
+            api.answer("GET", VIEWS, {"dataviews": []})
             read = call_tool("get_dataset", **IDS)
 
         assert read["dataset"]["mammoth_url"].endswith(DATASET_PAGE)
+        assert set(read) == {"dataset"}
 
     def test_each_dataset_listed_links_to_its_page(self) -> None:
         with a_fake_api() as api, as_caller():

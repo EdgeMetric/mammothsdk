@@ -258,6 +258,10 @@ class SdkMammothService:
             # Forwarded headers (Cookie) replace the credential headers; they live on this
             # client's own requests, never on a pool other clients may share.
             shared["default_headers"] = extra_headers
+        if auth.host_endpoint:
+            # An embedding host's own address (in-cluster, or a loopback test server).
+            shared["api_root"] = auth.api_root
+            shared["allow_insecure_loopback_http"] = True
         self._client = MammothClient(
             **credential,
             base_url=auth.base_url,
@@ -303,6 +307,14 @@ class SdkMammothService:
         self._client.pipeline_timeout = (
             self._default_pipeline_timeout if pipeline_timeout is None else pipeline_timeout
         )
+
+    def pipeline_wait(self) -> float:
+        """The longest this command may wait for a pipeline, in seconds.
+
+        Returns:
+            The ``--pipeline-timeout`` the command was given, else the SDK default.
+        """
+        return float(self._client.pipeline_timeout)
 
     def _run(self, work: Any) -> Any:
         """Run one SDK coroutine to completion and hand back its result.

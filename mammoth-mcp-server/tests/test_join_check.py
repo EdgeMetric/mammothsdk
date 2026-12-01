@@ -6,13 +6,13 @@ import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
 from mammoth_mcp_server.join_check import count_unmatched, join_check, measure
-from mammoth_mcp_server.sdk import build_client
 
-from .helpers import WORKSPACE, a_fake_api, as_caller, run
+from .helpers import WORKSPACE, FakeApi, a_fake_api, as_caller, run
 
 PROJECT, DATASET, VIEW = 3, 5, 9
 VIEW_PATH = f"/workspaces/{WORKSPACE}/projects/{PROJECT}/datasets/{DATASET}/dataviews/{VIEW}"
 QUERY = f"{VIEW_PATH}/data/query"
+DATASET_PATH = f"/workspaces/{WORKSPACE}/projects/{PROJECT}/datasets/{DATASET}"
 IDS = {"workspace_id": WORKSPACE, "project_id": PROJECT, "dataset_id": DATASET, "dataview_id": VIEW}
 ORDERS = [{"display_name": "Region", "internal_name": "column_1", "type": "TEXT"}]
 MANAGER = {"display_name": "Manager", "internal_name": "column_2", "type": "TEXT"}
@@ -21,6 +21,11 @@ BUDGET = {"display_name": "Budget", "internal_name": "column_3", "type": "NUMERI
 
 def a_view(rows: int, *added: dict[str, Any]) -> dict[str, Any]:
     return {"id": VIEW, "row_count": rows, "metadata": [*ORDERS, *added]}
+
+
+def a_dataset(api: FakeApi) -> None:
+    """The dataset read the CLI makes beside a view read, to name the source of a count."""
+    api.answer("GET", DATASET_PATH, {"id": DATASET, "name": "Orders", "stats": {"row_count": 40}})
 
 
 class TestTheCheck:
@@ -74,6 +79,7 @@ class TestMeasuringTheView:
     def test_the_rows_with_every_added_column_empty_are_counted_by_mammoth(self) -> None:
         with a_fake_api() as api, as_caller():
             api.answer("GET", VIEW_PATH, a_view(40, MANAGER, BUDGET))
+            a_dataset(api)
             api.answer("POST", QUERY, {"data": [{"agg_0": 4}]})
             check = run(measure(IDS, a_view(40)))
 
@@ -97,18 +103,17 @@ class TestMeasuringTheView:
         [{}, {"data": []}, {"data": [{}]}, {"data": [{"agg_0": ""}]}, {"data": [{"agg_0": "abc"}]}],
     )
     def test_an_answer_with_no_count_is_not_read_as_zero(self, answer: dict[str, Any]) -> None:
-        async def count() -> int:
-            async with build_client(WORKSPACE, PROJECT) as client:
-                return await count_unmatched(client, IDS, ["column_2"])
-
         with a_fake_api() as api, as_caller(), pytest.raises(ToolError, match="no count"):
+            api.answer("GET", VIEW_PATH, a_view(40, MANAGER))
+            a_dataset(api)
             api.answer("POST", QUERY, answer)
-            run(count())
+            run(count_unmatched(IDS, ["Manager"]))
 
     def test_a_join_that_could_not_be_counted_is_not_reported_as_a_full_match(self) -> None:
         # The step is in: an error here would read as a failed add, and a retry adds it twice.
         with a_fake_api() as api, as_caller():
             api.answer("GET", VIEW_PATH, a_view(40, MANAGER))
+            a_dataset(api)
             api.answer("POST", QUERY, {"data": []})
             check = run(measure(IDS, a_view(40)))
 
