@@ -319,3 +319,19 @@ def test_a_pinned_envelope_version_is_returned_or_refused() -> None:
     assert envelope["meta"]["run_id"]
     with pytest.raises(ValueError, match="envelope version"):
         invoke(["calc", "1 + 1"], login=_login(4), schema_version=2)
+
+
+@pytest.mark.parametrize("read_back", [True, False])
+def test_a_host_can_leave_out_the_read_back_of_a_write(
+    monkeypatch: pytest.MonkeyPatch, read_back: bool
+) -> None:
+    fake = FakeMammothService()
+    fake.responses["mammoth.api.dashboards.DashboardsAPI.trash"] = {"status": "success"}
+    fake.responses["mammoth.api.dashboards.DashboardsAPI.list"] = {"dashboards": []}
+    monkeypatch.setattr(service_factory, "build_service", lambda auth, **_kw: fake)
+
+    envelope = invoke(["dashboard", "trash", "7"], login=_login(5), read_back=read_back)
+
+    assert ("state" in envelope["data"]) is read_back
+    assert ("mammoth.api.dashboards.DashboardsAPI.list" in fake.calls) is read_back
+    assert "verify" in envelope["data"]

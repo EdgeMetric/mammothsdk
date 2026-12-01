@@ -11564,7 +11564,8 @@ methods:
   reviewed_by: primary
 - sdk_symbol: mammoth.api.workspace.WorkspaceAPI.get
   implementation_origin: mammoth.api.workspace.WorkspaceAPI.get
-  signature: 'get(self, workspace_id: ''int | None'' = None) -> ''dict[str, Any]'''
+  signature: 'get(self, workspace_id: ''int | None'' = None, fields: ''str | None'' = None) -> ''dict[str,
+    Any]'''
   openapi_operation_ids: []
   canonical_command: workspace.get
   alias_of: null

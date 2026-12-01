@@ -18,6 +18,7 @@ from .helpers import WORKSPACE, a_fake_api, as_caller, run
 
 OTHER = WORKSPACE + 1
 WORKSPACES_PATH = "/workspaces"
+WORKSPACE_PATH = f"/workspaces/{WORKSPACE}"
 
 
 def a_workspace(workspace_id: int) -> dict[str, object]:
@@ -37,7 +38,7 @@ class TestTheCallersOwnWorkspace:
 class TestListingWorkspaces:
     def test_the_caller_is_shown_the_workspace_their_token_belongs_to(self) -> None:
         with a_fake_api() as api:
-            api.answer("GET", WORKSPACES_PATH, {ListFields.WORKSPACES: [a_workspace(WORKSPACE)]})
+            api.answer("GET", WORKSPACE_PATH, a_workspace(WORKSPACE))
             with as_caller():
                 found = run(list_workspaces())
         assert found[ListFields.WORKSPACES] == [a_workspace(WORKSPACE)]
@@ -51,26 +52,25 @@ class TestListingWorkspaces:
                 WORKSPACES_PATH,
                 {ListFields.WORKSPACES: [a_workspace(WORKSPACE), a_workspace(OTHER)]},
             )
+            api.answer("GET", WORKSPACE_PATH, a_workspace(WORKSPACE))
             with as_caller():
                 found = run(list_workspaces())
         assert found[ListFields.WORKSPACES] == [a_workspace(WORKSPACE)]
         assert f"workspace {OTHER}" not in str(found)
 
-    def test_it_asks_for_the_minimal_fields(self) -> None:
+    def test_it_asks_for_the_grants_workspace_by_id(self) -> None:
+        """Asked for by id, not filtered out of a page: the account's other
+        workspaces are never sent to this server at all."""
         with a_fake_api() as api:
-            api.answer("GET", WORKSPACES_PATH, {ListFields.WORKSPACES: [a_workspace(WORKSPACE)]})
+            api.answer("GET", WORKSPACE_PATH, a_workspace(WORKSPACE))
             with as_caller():
                 run(list_workspaces())
-        assert api.sent("GET", WORKSPACES_PATH)[0].url.params["fields"] == "__min"
-
-    def test_a_grant_whose_workspace_is_not_listed_is_told_so_not_shown_another(self) -> None:
-        with a_fake_api() as api:
-            api.answer("GET", WORKSPACES_PATH, {ListFields.WORKSPACES: [a_workspace(OTHER)]})
-            with as_caller(), pytest.raises(ToolError, match=f"workspace {WORKSPACE}"):
-                run(list_workspaces())
+        [request] = api.sent("GET", WORKSPACE_PATH)
+        assert request.url.params["fields"] == "__min"
+        assert not api.sent("GET", WORKSPACES_PATH)
 
     def test_a_workspace_mammoth_will_not_answer_for_is_reported_not_swallowed(self) -> None:
         with a_fake_api() as api:
-            api.answer("GET", WORKSPACES_PATH, {"message": "gone"}, status=404)
+            api.answer("GET", WORKSPACE_PATH, {"message": "gone"}, status=404)
             with as_caller(), pytest.raises(ToolError):
                 run(list_workspaces())

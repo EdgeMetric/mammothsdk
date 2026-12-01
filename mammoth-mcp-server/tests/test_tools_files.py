@@ -238,13 +238,9 @@ class TestTheRowsThatWouldNotGoIn:
     def test_discarding_goes_on_until_a_read_brings_no_more_lines(self) -> None:
         # One read lists the first lines only, so a file that set many aside
         # takes more than one.
-        # The CLI reads the lines back after each discard, which takes one answer.
-        after = {UnstructuredFields.ROWS: []}
         read, called = self.review(
             {UnstructuredFields.ROWS: [self.set_aside(5, 7)]},
-            after,
             {UnstructuredFields.ROWS: [self.set_aside(5, 8)]},
-            after,
             {UnstructuredFields.ROWS: []},
             discard=True,
         )
@@ -315,8 +311,12 @@ class TestChangingOneThingAboutAFile:
         )
 
         assert change[FilePatchFields.PATH] == FilePatchFields.EXTRACT_SHEETS
-        # The CLI's patch also names the extract options, at the server's own defaults.
-        assert change[FilePatchFields.VALUE][FilePatchFields.SHEETS] == ["North", "South"]
+        # The CLI's patch names the extract options too, at the server's own defaults.
+        assert change[FilePatchFields.VALUE] == {
+            FilePatchFields.SHEETS: ["North", "South"],
+            "delete_file_after_extract": True,
+            "combine_after_extract": False,
+        }
 
     def test_a_slow_extract_is_reported_as_going_not_as_failed(self) -> None:
         running = {"job": {"id": 41, "status": "processing", "response": None}}

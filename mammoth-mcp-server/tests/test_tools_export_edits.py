@@ -5,6 +5,7 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
+from mammoth_cli.output.normalize import REDACTED
 from mcp.server.mcpserver.exceptions import ToolError
 
 from .helpers import WORKSPACE, FakeApi, a_fake_api, as_caller, call_tool
@@ -411,6 +412,37 @@ class TestReadingAnExport:
         assert asked.url.params["limit"] == "5"
         assert [run["status"] for run in answer["recent_runs"]] == ["failed", "success"]
         assert answer["recent_runs"][0]["error_message"] == "Authentication failed"
+
+
+class TestACredentialRoundTrip:
+    """A credential the CLI shows as REDACTED is never read out, nor written back over the real one."""
+
+    def test_a_read_shows_the_credential_redacted(self) -> None:
+        stored = deepcopy(TO_SFTP)
+        stored["target_properties"]["password"] = "hunter2"
+        with a_fake_api() as api, as_caller():
+            api.answer("GET", EXPORT, stored)
+            api.answer("GET", RUNS, {"export_id": EXPORT_ID, "runs": []})
+            answer = call_tool("get_export", export_id=EXPORT_ID, **IDS)
+
+        assert "hunter2" not in str(answer)
+        assert REDACTED in str(answer)
+
+    def test_sending_the_redacted_credential_back_keeps_the_stored_one(self) -> None:
+        with a_fake_api() as api, as_caller():
+            a_view(api, [TO_SFTP])
+            call_tool(
+                "edit_export",
+                export_id=EXPORT_ID,
+                change="replace",
+                settings={"directory": "/out", "password": REDACTED},
+                **IDS,
+            )
+
+        settings = the_patch(api)["value"]["target_properties"]
+        # The mask Mammoth stored goes back, which Mammoth reads as "keep the password".
+        assert settings["password"] == "******"
+        assert settings["directory"] == "/out"
 
 
 class TestDeletingAnExport:

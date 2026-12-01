@@ -4,7 +4,7 @@ import pytest
 from mammoth_cli.commands.registry import HANDLERS
 from mcp.server.mcpserver.exceptions import ToolError
 
-from mammoth_mcp_server.cli_bridge import TOOL_COMMANDS
+from mammoth_mcp_server.cli_bridge import TOOL_COMMANDS, TOOL_FOR_COMMAND, as_tool_hint
 from mammoth_mcp_server.server import mcp_server, register_tools
 
 from .helpers import WORKSPACE, a_fake_api, as_caller, call_tool, run
@@ -97,14 +97,25 @@ def test_the_server_offers_exactly_these_tools() -> None:
     assert missing == set()
 
 
+def test_a_cli_hint_names_tools_a_model_can_call_not_commands_it_cannot() -> None:
+    assert set(TOOL_FOR_COMMAND) <= set(HANDLERS)
+    assert set(TOOL_FOR_COMMAND.values()) <= TOOLS
+    hint = as_tool_hint("List the datasets with `mammoth dataset list --project 3`.")
+    assert hint == "List the datasets with the list_datasets tool."
+    # A command no tool runs, or a flag, is left out rather than passed on.
+    assert as_tool_hint('Describe the goal: mammoth how "GOAL"') == ""
+    assert as_tool_hint("Pass --yes to go on.") == ""
+    assert as_tool_hint("Check the column names.") == "Check the column names."
+
+
 def test_a_tool_that_builds_a_client_without_a_workspace_still_acts_as_the_caller() -> None:
-    # `list_workspaces` is the one tool that names no workspace, because its route is
-    # absolute. The caller's token still has to ride on it.
+    # `list_workspaces` is the one tool that builds its client with no workspace,
+    # because its route is absolute. The caller's token still has to ride on it.
     with a_fake_api() as api, as_caller():
-        api.answer("GET", "/workspaces", {"workspaces": [{"id": WORKSPACE, "name": "Home"}]})
+        api.answer("GET", f"/workspaces/{WORKSPACE}", {"id": WORKSPACE, "name": "Home"})
         listed = call_tool("list_workspaces")
 
-    [request] = api.sent("GET", "/workspaces")
+    [request] = api.sent("GET", f"/workspaces/{WORKSPACE}")
     assert listed["workspaces"] == [{"id": WORKSPACE, "name": "Home"}]
     assert request.headers["authorization"].startswith("Bearer mm_")
 
@@ -134,7 +145,7 @@ def test_a_known_argument_still_works_after_the_check() -> None:
     register_tools()  # twice: the check must not stack or break the tools
 
     with a_fake_api() as api, as_caller():
-        api.answer("GET", "/workspaces", {"workspaces": [{"id": WORKSPACE, "name": "Home"}]})
+        api.answer("GET", f"/workspaces/{WORKSPACE}", {"id": WORKSPACE, "name": "Home"})
         listed = call_tool("list_workspaces")
 
     assert listed["workspaces"] == [{"id": WORKSPACE, "name": "Home"}]

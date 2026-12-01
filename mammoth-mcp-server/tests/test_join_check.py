@@ -1,6 +1,5 @@
 """A join or a lookup reports how well it matched, so a poor match is not taken for success."""
 
-import json
 from typing import Any
 
 import pytest
@@ -85,10 +84,9 @@ class TestMeasuringTheView:
             check = run(measure(IDS, a_view(40)))
 
         (sent,) = api.sent("POST", QUERY)
-        # The CLI compiles the condition; it has to name both added columns, empty.
-        condition = api.body(sent)["param"]["CONDITION"]
-        assert {"column_2", "column_3"} <= set(json.dumps(condition).replace('"', " ").split())
-        assert json.dumps(condition).count("IS_EMPTY") == 2
+        assert api.body(sent)["param"]["CONDITION"] == {
+            "AND": [{"column_2": {"IS_EMPTY": True}}, {"column_3": {"IS_EMPTY": True}}]
+        }
         assert check["unmatched_rows"] == 4
         assert check["match_rate"] == 0.9
 

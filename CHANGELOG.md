@@ -14,6 +14,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `mammoth dashboard generate`: generates a dashboard from a view and an intent and
   answers with the dashboard alone, without the checks and numbers `dashboard v3 generate`
   adds. It is meant for embedding hosts such as the MCP server.
+- `mammoth_cli.embed.invoke(read_back=False)` skips the read of a write's target that
+  adds the `state` block; `verify` is still added. For a host that answers with the
+  write's own result.
+- `mammoth workspace get` takes `--input '{"fields": "__min"}'`, as `workspace list` does.
+
+### Added (next mammoth-io)
+
+- `WorkspaceAPI.get(fields=...)` asks for only the fields named, e.g. `"__min"`.
 
 ### Fixed (next mammoth-io)
 
@@ -26,6 +34,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   building API payloads themselves, so the server and the CLI share one implementation of
   payloads, draft staging, limits and error wording. Tool names, inputs and results are
   unchanged. The server now depends on `mammoth-cli`. (#308)
+- `add_transformations` refuses a step that would change nothing (a convert to the type
+  a column already has) instead of reporting it added, and adds none of the steps.
+- `create_automation` documents that an `apply_retention_policy` task waits for
+  approval: `require_approval` left out is set to true, and false with the delete action
+  is refused.
 
 ## mammoth-io 0.8.62, mammoth-cli 2.5.3 (2026-11-30)
 ### Added (mammoth-io 0.8.62, mammoth-cli 2.5.3)

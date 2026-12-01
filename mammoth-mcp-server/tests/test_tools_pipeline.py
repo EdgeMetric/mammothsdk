@@ -170,3 +170,20 @@ def test_a_call_cut_off_mid_tidy_still_leaves_the_view_out_of_draft() -> None:
     run(cut_off())
 
     assert sent == ["discard", "exit"]
+
+
+def test_a_step_that_would_change_nothing_is_not_reported_as_added() -> None:
+    # The CLI adds no task for a convert to the type the column already has, and says
+    # `no_change`: the tool must not answer that the step was added.
+    amount = {"display_name": "Amount", "internal_name": "column_1", "type": "NUMERIC"}
+    convert = {"op": "convert", "conversions": [{"column": "Amount", "to_type": "NUMERIC"}]}
+    with a_fake_api() as api, as_caller():
+        api.answer("GET", PIPELINE, {"draft_mode": "off"})
+        api.answer("POST", DRAFT, {"draft_mode": "clean"})
+        api.answer("GET", VIEW_PATH, {"id": VIEW, "row_count": 1, "metadata": [amount]})
+        api.answer("GET", f"{PIPELINE}/tasks", {"tasks": []})
+        with pytest.raises(ToolError, match=r"Step 1 \(convert\) was not added"):
+            call_tool("add_transformations", operations=[convert], **IDS)
+
+    assert not [r for r in api.requests if r.method == "POST" and r.url.path.endswith("/tasks")]
+    assert draft_operations(api) == ["enter", "discard", "exit"]

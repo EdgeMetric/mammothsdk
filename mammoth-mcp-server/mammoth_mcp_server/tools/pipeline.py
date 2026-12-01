@@ -45,6 +45,12 @@ from .transformations import (
 
 # What a tool tells the model when the run it started outlasts the call.
 RUN_GOES_ON = "The run is still going. Do not run it again: call get_pipeline later to see it end."
+#: The CLI's answer to a step that would change nothing, so was not added.
+NO_CHANGE = "no_change"
+NOTHING_ADDED = (
+    "Step {number} ({op}) was not added: {why} No step was added. Leave it out and send"
+    " the other steps again."
+)
 STAGING_OUTLASTED = (
     "Staging the steps took too long, so they were not run. Read the pipeline with"
     " get_pipeline to see what is there before adding any again, a few at a time."
@@ -515,16 +521,27 @@ async def _send_draft_changes(ids: dict[str, int], operations: tuple[str, ...]) 
 
 
 async def stage_steps(ids: dict[str, int], steps: list[TransformOperation]) -> None:
-    """Add the steps in order: each is built on the columns the one before left."""
-    for step in steps:
-        await stage_step(ids, step)
-
-
-async def stage_step(ids: dict[str, int], step: TransformOperation) -> None:
-    """Stage one step of a view that is in draft mode, with the CLI command that builds it.
+    """Add the steps in order: each is built on the columns the one before left.
 
     Raises:
-        ToolError: The step cannot be added, or staging it outlasted the call.
+        ToolError: A step cannot be added, would add nothing, or staging outlasted the call.
+    """
+    for number, step in enumerate(steps, start=1):
+        await stage_step(ids, step, number)
+
+
+async def stage_step(ids: dict[str, int], step: TransformOperation, number: int = 1) -> None:
+    """Stage one step of a view that is in draft mode, with the CLI command that builds it.
+
+    Args:
+        ids: The view's path ids.
+        step: The operation to add.
+        number: Where it is in the list the caller sent, counting from 1, for the error.
+
+    Raises:
+        ToolError: The step cannot be added, would add nothing (the CLI answers
+            `no_change`, e.g. a convert to the type a column already has), or staging it
+            outlasted the call.
     """
     cli = cli_input(step)
     if step.op == SQL_OPERATION:
@@ -538,6 +555,9 @@ async def stage_step(ids: dict[str, int], step: TransformOperation) -> None:
     )
     if outlasted(answer) is not None:
         raise ToolError(STAGING_OUTLASTED)
+    if answer.get(StepFields.STATUS) == NO_CHANGE:
+        why = answer.get("note") or "it would change nothing"
+        raise ToolError(NOTHING_ADDED.format(number=number, op=step.op, why=why))
 
 
 async def write_query(ids: dict[str, int], step: CliStep) -> CliStep:

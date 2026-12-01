@@ -380,14 +380,13 @@ class TestAChangeThatFailsPartWay:
         assert "already" not in str(refused.value)
 
 
-def test_a_change_off_the_draft_does_not_read_the_board_again_after_it() -> None:
+def test_a_change_off_the_draft_reads_the_board_once() -> None:
     with a_fake_api() as api, as_caller():
         api.answer("PUT", f"{DASHBOARD}/tags", {"tags": ["sales"]})
         a_board(api)
         answer = edit(tags=["sales"])
 
-    # One read by the tool; the other is the CLI's own check that the tags landed.
-    assert len(api.sent("GET", DASHBOARD)) == 2
+    assert len(api.sent("GET", DASHBOARD)) == 1
     assert answer["tags"] == ["sales"]
     assert answer["id"] == DASHBOARD_ID
 
@@ -404,8 +403,7 @@ def test_a_rename_alone_uses_one_client() -> None:
         answer = edit(title="Q3")
 
     assert opened.call_count == 1
-    # The board before, the CLI's own check of the new title, and the board after.
-    assert len(api.sent("GET", DASHBOARD)) == 3
+    assert len(api.sent("GET", DASHBOARD)) == 2
     assert "publish_dashboard" in answer["next_step"]
 
 

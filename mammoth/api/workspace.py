@@ -69,17 +69,22 @@ class WorkspaceAPI:
         answer = await self._client._request_json("GET", "/workspaces/current")
         return CurrentWorkspace.model_validate(answer)
 
-    async def get(self, workspace_id: int | None = None) -> dict[str, Any]:
+    async def get(
+        self, workspace_id: int | None = None, fields: str | None = None
+    ) -> dict[str, Any]:
         """Get details of a specific workspace.
 
         Args:
             workspace_id: ID of the workspace (uses client default if not provided).
+            fields: Which fields to return, e.g. ``"__min"``; the route's default set when
+                None.
 
         Returns:
             Dict with workspace details.
         """
         ws = workspace_id or self._ws()
-        return await self._client._request_json("GET", f"/workspaces/{ws}")
+        params = {"fields": fields} if fields is not None else None
+        return await self._client._request_json("GET", f"/workspaces/{ws}", params=params)
 
     async def update(
         self,

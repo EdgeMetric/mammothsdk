@@ -7,8 +7,6 @@ one of them calls the same API route the web app calls, as the signed-in user.
 
 import json
 
-from mcp.server.mcpserver.exceptions import ToolError
-
 from ..appends import read_append_history
 from ..cli_bridge import run_command
 from ..consts import (
@@ -48,21 +46,18 @@ async def list_workspaces() -> dict[str, JsonValue]:
     one workspace and takes no paging: there is nothing else to page through.
     """
     mine = own_workspace()
-    listed = await run_command(
-        ["workspace", "list", "--input", json.dumps({ApiFields.FIELDS: ApiFields.MINIMAL})],
-        workspace_id=None,
+    # Only the connection's own workspace is read: Mammoth never sends this server the others.
+    found = await run_command(
+        [
+            "workspace",
+            "get",
+            str(mine),
+            "--input",
+            json.dumps({ApiFields.FIELDS: ApiFields.MINIMAL}),
+        ],
+        workspace_id=mine,
     )
-    rows = listed.get(ListFields.WORKSPACES)
-    # The route lists the account. The connection is for one workspace of it, and
-    # that is the only one this tool tells of.
-    found: list[JsonValue] = [
-        row
-        for row in (rows if isinstance(rows, list) else [])
-        if isinstance(row, dict) and row.get(ListFields.ID) == mine
-    ]
-    if not found:
-        raise ToolError(f"Mammoth did not list workspace {mine}, the one this connection is for.")
-    return {ListFields.WORKSPACES: found}
+    return {ListFields.WORKSPACES: [found]}
 
 
 @mcp_server.tool(title="List projects", annotations=READS)

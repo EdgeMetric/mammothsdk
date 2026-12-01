@@ -6,21 +6,27 @@ command returns into the result it has always given. What only an MCP server kno
 stays here, in front of the CLI: the caller's token, which workspace and projects it
 is fenced to, and how long the tool call may still take.
 
-Every call runs in a worker thread (the CLI is synchronous) on one shared
-:class:`~mammoth_cli.embed.EmbedRuntime`, so connections and ETag'd reads are reused
-across calls and callers.
+Every command runs in one of a bounded set of worker threads (the CLI is synchronous)
+on one shared :class:`~mammoth_cli.embed.EmbedRuntime`, so connections and ETag'd
+reads are reused across calls and callers. Each command gets the time the tool call
+has left when it starts; a batch stops between commands once that runs out, or once
+the call is cancelled.
 """
 
 import asyncio
+import contextvars
+import functools
+import re
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from mammoth_cli.context.resolver import ExplicitLogin
-from mammoth_cli.embed import invoke, invoke_many
+from mammoth_cli.embed import invoke
 from mammoth_cli.runtime.embed_pool import close_shared_pool, shared_pool
 from mcp.server.mcpserver.exceptions import ToolError
 
-from .consts import JobFields
+from .consts import REFUSAL_HINTS, JobFields
 from .deadline import seconds_left
 from .sdk import (
     API_ERROR_PREFIX,
@@ -35,8 +41,32 @@ from .sdk import (
 #: The CLI's error code for a 404, which a tool may answer in its own words.
 NOT_FOUND_CODE = "resource_not_found"
 
+#: The CLI's verdict on a write Mammoth accepted that has not shown up yet.
+PENDING = "pending"
+
 #: The CLI envelope version this server reads.
 ENVELOPE_VERSION = 1
+
+#: How many CLI commands may run at once in this process; more wait their turn.
+CLI_THREADS = 32
+
+#: How long past the call's deadline to wait for a command before answering without it.
+#: The command's own job, pipeline and request timeouts end it before then.
+OVERRUN_SECONDS = 5.0
+
+#: What a tool says when a command did not answer by the call's deadline.
+NO_ANSWER_IN_TIME = (
+    "Mammoth did not answer in time, and the change may still have been made. Read what"
+    " it was meant to change before you try it again."
+)
+
+#: What a batch tool says when the call's time ran out between its commands.
+BATCH_STOPPED = (
+    "The call ran out of time after {done} of {total} steps, so the rest were not run."
+    " Read what it was meant to change before you try the rest again."
+)
+
+_executor: ThreadPoolExecutor | None = None
 
 #: What a tool says by default when its work outlasts the call.
 STILL_GOING = (
@@ -49,7 +79,7 @@ STILL_GOING = (
 #: its own help and undo). One block per tool family.
 TOOL_COMMANDS: dict[str, tuple[str, ...]] = {
     # discovery, data, jobs
-    "list_workspaces": ("workspace.list",),
+    "list_workspaces": ("workspace.get",),
     "list_projects": ("project.list",),
     # Left on the SDK: `dataset list` and `view list` take no `fields`, and these tools list
     # the API's minimal rows; `view data query` and `view data aggregate` take display
@@ -192,6 +222,47 @@ TOOL_COMMANDS: dict[str, tuple[str, ...]] = {
     "undo": (),
 }
 
+#: The tool that does what a command a CLI hint names does, for putting the hint in a
+#: model's terms. Only commands a tool serves as its own: a command a tool runs on the
+#: way to something else (`dataset trash` inside `delete_views`) is not that tool.
+TOOL_FOR_COMMAND: dict[str, str] = {
+    "workspace.get": "list_workspaces",
+    "workspace.list": "list_workspaces",
+    "project.list": "list_projects",
+    "dataset.list": "list_datasets",
+    "dataset.get": "get_dataset",
+    "view.list": "list_views",
+    "view.get": "get_view",
+    "view.data.query": "get_data",
+    "view.data.aggregate": "aggregate_data",
+    "view.pipeline.get": "get_pipeline",
+    "view.pipeline.run": "run_pipeline",
+    "job.get": "get_job",
+    "job.wait": "get_job",
+    "automation.list": "list_automations",
+    "automation.get": "get_automation",
+    "dashboard.list": "list_dashboards",
+    "dashboard.get": "get_dashboard",
+    "export.list": "list_exports",
+    "file.list": "list_files",
+    "file.get": "get_file",
+    "connection.list": "list_connections",
+    "trash.list": "list_trash",
+    "workflow.list": "list_workflows",
+    "workflow.get": "get_workflow",
+}
+
+#: The CLI's error codes for a change it holds back until it is confirmed.
+CONFIRMATION_CODES = ("confirmation_",)
+NOT_DONE = (
+    "Not done: it would {action}. Nothing was changed. Change the request, or ask the user"
+    " how to go on."
+)
+# What the change would do, as a confirmation refusal words it: "... to <action>."
+_UNCONFIRMED_ACTION = re.compile(r"\bto (.+?)\.?$")
+# A `mammoth ...` command in a hint: quoted, with its arguments, or bare words.
+_CLI_COMMAND = re.compile(r"`mammoth((?: [a-z][a-z0-9-]*)+)[^`]*`|\bmammoth((?: [a-z][a-z0-9-]*)+)")
+
 
 async def run_command(
     args: Sequence[str],
@@ -215,21 +286,11 @@ async def run_command(
         runs out comes back as `job_id` (or `view_id`), `status` and `note`.
 
     Raises:
-        ToolError: If the call is outside the caller's scope, or the command failed.
+        ToolError: If the call is outside the caller's scope, the command failed, or it
+            did not answer in time.
     """
     login, project_id = _login(workspace_id, project_id)
-    envelope = await asyncio.to_thread(
-        invoke,
-        list(args),
-        login=login,
-        project_id=project_id,
-        job_timeout=max(1.0, seconds_left()),
-        pipeline_timeout=max(1.0, seconds_left()),
-        return_running=True,
-        hide_pending=True,
-        runtime=shared_pool(),
-        schema_version=ENVELOPE_VERSION,
-    )
+    envelope = await _invoke_in_time(args, login, project_id)
     return tool_result(envelope, still_going, not_found)
 
 
@@ -243,6 +304,9 @@ async def run_batch(
 ) -> list[dict[str, JsonValue]]:
     """Run several CLI commands as the caller, in order, stopping at the first failure.
 
+    Each command gets the time the call has left when it starts. No command starts
+    once that is gone or the call was cancelled.
+
     Args:
         commands: Each command line after `mammoth`.
         workspace_id: The workspace the tool call acts in.
@@ -251,24 +315,78 @@ async def run_batch(
         not_found: What to say when Mammoth answers 404, in place of the CLI's words.
 
     Returns:
-        Each command's `data`, in order.
+        Each command's `data`, in order: one for every command.
 
     Raises:
-        ToolError: If the call is outside the caller's scope, or a command failed.
+        ToolError: If the call is outside the caller's scope, a command failed, or the
+            time ran out before every command ran.
     """
     login, project_id = _login(workspace_id, project_id)
-    envelopes = await asyncio.to_thread(
-        invoke_many,
-        [list(args) for args in commands],
+    answers: list[dict[str, JsonValue]] = []
+    for args in commands:
+        if answers and seconds_left() <= 0:
+            raise ToolError(
+                f"{API_ERROR_PREFIX}: "
+                + BATCH_STOPPED.format(done=len(answers), total=len(commands))
+            )
+        envelope = await _invoke_in_time(args, login, project_id)
+        answers.append(tool_result(envelope, still_going, not_found))
+    return answers
+
+
+async def _invoke_in_time(
+    args: Sequence[str], login: ExplicitLogin, project_id: int | None
+) -> dict[str, Any]:
+    """Run one command on a worker thread with the time the call has left.
+
+    The command's request, job and pipeline waits are all bounded by that time, so it
+    ends on its own by then; waiting a little longer is only a backstop. A thread cannot
+    be stopped, so a command that overruns still finishes, and the answer says so.
+
+    Args:
+        args: The command line after `mammoth`.
+        login: The caller's login.
+        project_id: The project it acts in, or None.
+
+    Returns:
+        The command's envelope.
+
+    Raises:
+        ToolError: The command did not answer by the deadline.
+    """
+    left = max(1.0, seconds_left())
+    run = functools.partial(
+        invoke,
+        list(args),
         login=login,
         project_id=project_id,
-        job_timeout=max(1.0, seconds_left()),
-        pipeline_timeout=max(1.0, seconds_left()),
+        timeout=left,
+        job_timeout=left,
+        pipeline_timeout=left,
         return_running=True,
         hide_pending=True,
+        # A tool answers with the write's own result: the CLI's read-back is never shown.
+        read_back=False,
         runtime=shared_pool(),
+        schema_version=ENVELOPE_VERSION,
     )
-    return [tool_result(envelope, still_going, not_found) for envelope in envelopes]
+    # The thread sees this call's context, as `asyncio.to_thread` would give it.
+    context = contextvars.copy_context()
+    loop = asyncio.get_running_loop()
+    pending = loop.run_in_executor(_workers(), context.run, run)
+    try:
+        envelope: dict[str, Any] = await asyncio.wait_for(pending, left + OVERRUN_SECONDS)
+    except TimeoutError:
+        raise ToolError(f"{API_ERROR_PREFIX}: {NO_ANSWER_IN_TIME}") from None
+    return envelope
+
+
+def _workers() -> ThreadPoolExecutor:
+    """The bounded pool CLI commands run on, made on first use."""
+    global _executor
+    if _executor is None:
+        _executor = ThreadPoolExecutor(max_workers=CLI_THREADS, thread_name_prefix="mammoth-cli")
+    return _executor
 
 
 def tool_result(
@@ -308,7 +426,9 @@ def without_read_back(data: dict[str, Any]) -> dict[str, JsonValue]:
 
     The CLI adds `verify` (and `state`, a fresh read of what a write made) to a
     write's answer, and may put its own verdict in `status`; a tool answers in its
-    own shape and checks what it needs itself.
+    own shape and checks what it needs itself. A `pending` verdict stays: Mammoth
+    said it was done, but the change has not shown up yet, and the model must not
+    read that as finished.
 
     Args:
         data: The command's `data`.
@@ -324,7 +444,7 @@ def without_read_back(data: dict[str, Any]) -> dict[str, JsonValue]:
         if key != "verify"
         and not (key == "state" and isinstance(state, dict) and "read_by" in state)
     }
-    if isinstance(verify, dict) and "reported_status" in verify:
+    if isinstance(verify, dict) and "reported_status" in verify and kept.get("status") != PENDING:
         kept["status"] = verify["reported_status"]
     return kept
 
@@ -332,18 +452,66 @@ def without_read_back(data: dict[str, Any]) -> dict[str, JsonValue]:
 def tool_error(error: dict[str, Any]) -> ToolError:
     """A CLI error envelope's `error` as the ToolError the model reads.
 
+    The way forward is this server's own hint for Mammoth's error code when it has one,
+    else the CLI's hint with each `mammoth ...` command it names put as the tool that
+    does the same. A hint naming a command no tool runs is left out: a model cannot
+    run a terminal command.
+
     Args:
         error: The envelope's `error` object.
     """
     said = str(error.get("message") or "").strip() or UNREADABLE_API_ERROR
-    hint = str(error.get("hint") or "").strip()
+    if str(error.get("code") or "").startswith(CONFIRMATION_CODES):
+        # A guard the CLI lifts with `--yes --confirm`: the tool never passes those for one.
+        action = _UNCONFIRMED_ACTION.search(said)
+        return ToolError(
+            NOT_DONE.format(action=action.group(1) if action else "change more than was asked")
+        )
+    details = error.get("details")
+    code = details.get("backend_code") if isinstance(details, dict) else None
+    hint = REFUSAL_HINTS.get(code) if code is not None else None
+    if hint is None:
+        hint = as_tool_hint(str(error.get("hint") or "").strip())
     if hint and hint not in said:
         said = f"{said.rstrip('.')}. {hint}"
     return ToolError(f"{API_ERROR_PREFIX}: {said}")
 
 
+def as_tool_hint(hint: str) -> str:
+    """A CLI hint with the `mammoth` commands it names put as MCP tools, or "".
+
+    Args:
+        hint: The CLI's hint, e.g. "List the datasets with `mammoth dataset list`."
+
+    Returns:
+        The hint naming tools instead ("... with the list_datasets tool."), or "" when
+        it names a command no tool runs or a command-line flag.
+    """
+
+    def swap(found: re.Match[str]) -> str:
+        quoted, bare = found.group(1), found.group(2)
+        words = (quoted or bare).split()
+        for size in range(len(words), 0, -1):
+            tool = TOOL_FOR_COMMAND.get(".".join(words[:size]))
+            if tool is not None:
+                rest = "" if quoted else "".join(f" {word}" for word in words[size:])
+                return f"the {tool} tool{rest}"
+        raise LookupError(found.group(0))
+
+    try:
+        put = _CLI_COMMAND.sub(swap, hint)
+    except LookupError:
+        return ""
+    # A flag (`--yes`, `--confirm x`) is a terminal user's way forward, not a model's.
+    return "" if "--" in put else put
+
+
 def close_runtime() -> None:
-    """Close the shared CLI runtime, when the server shuts down."""
+    """Close the worker threads and the shared CLI runtime, when the server shuts down."""
+    global _executor
+    workers, _executor = _executor, None
+    if workers is not None:
+        workers.shutdown(wait=False, cancel_futures=True)
     close_shared_pool()
 
 

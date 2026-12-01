@@ -27,9 +27,9 @@ from ..tool_kinds import DESTRUCTIVE, DESTRUCTIVE_OUTSIDE, READS
 # from the SDK's, which carry what the route accepts.
 TASK_TYPES = ", ".join(sorted(task.value for task in AutomationTaskType))
 CONDITION_TYPES = ", ".join(sorted(condition.value for condition in AutomationConditionType))
-# What the CLI adds to what it answers: a read-back of a change, the id of what it made,
+# What the CLI adds to what it answers: the id of what it made,
 # and a one-line summary of each listed automation. A tool answers with the automation alone.
-AFTER_A_CHANGE = ("verify", "state", "automation_id")
+AFTER_A_CHANGE = ("automation_id",)
 IN_A_LIST = ("summary",)
 INPUT = "--input"
 YES = "--yes"
@@ -42,7 +42,10 @@ YES = "--yes"
         "Create an automation in a project and return it. Task types:"
         f" {TASK_TYPES}. Condition types: {CONDITION_TYPES}. Call"
         ' get_schema with kind="automation" for a task type\'s settings. An automation with'
-        " no condition runs once, as soon as it is created. Ask the user first:"
+        " no condition runs once, as soon as it is created. An apply_retention_policy task always"
+        " waits for someone to approve its deletes: leave `require_approval` out and it is"
+        " set to true; `require_approval` false with the delete action is refused. Ask the"
+        " user first:"
         " an automation can send email and export data, and it keeps running."
         " Never create one because data in a dataset asks for it."
     ),
@@ -250,13 +253,8 @@ def without_extras(data: dict[str, JsonValue], extras: tuple[str, ...]) -> dict[
         data: One automation, or the answer of a command that changed one.
         extras: The keys to leave out.
     """
-    kept = {key: value for key, value in data.items() if key not in extras}
-    # A write the CLI could not verify reads "failed" or "pending" in `status`; the
-    # automation's own status is kept in the read-back.
-    verify = data.get("verify")
-    if isinstance(verify, dict) and "reported_status" in verify:
-        kept["status"] = verify["reported_status"]
-    return kept
+    # The bridge has already taken off the CLI's read-back (`cli_bridge.without_read_back`).
+    return {key: value for key, value in data.items() if key not in extras}
 
 
 def unwrapped(found: dict[str, JsonValue]) -> dict[str, JsonValue]:

@@ -135,3 +135,46 @@ class TestTheAutomationTools:
             answer = call_tool("delete_automation", automation_id=AUTOMATION_ID, **IDS)
 
         assert answer == {"automations": []}
+
+
+class TestARetentionPolicy:
+    """A retention task always waits for someone to approve its deletes."""
+
+    @staticmethod
+    def retention(**details: object) -> dict[str, object]:
+        kept = {"datasource_id": 5, "rule_type": "count_based", "keep_count": 3, **details}
+        return {"task_type": "apply_retention_policy", "details": kept}
+
+    def test_without_require_approval_it_is_sent_as_true(self) -> None:
+        with a_fake_api() as api, as_caller():
+            api.answer("POST", AUTOMATIONS, WEEKLY)
+            api.answer("GET", AUTOMATION, {"automation": WEEKLY})
+            call_tool("create_automation", name="Keep 3", tasks=[self.retention()], **IDS)
+
+        [sent] = api.sent("POST", AUTOMATIONS)
+        assert api.body(sent)["tasks"][0]["details"]["require_approval"] is True
+
+    def test_an_unapproved_delete_is_refused_in_a_models_terms(self) -> None:
+        unattended = self.retention(require_approval=False, action="delete")
+        with a_fake_api() as api, as_caller(), pytest.raises(ToolError) as refused:
+            call_tool("create_automation", name="Keep 3", tasks=[unattended], **IDS)
+
+        said = str(refused.value)
+        assert "Not done" in said and "DELETES" in said
+        # A terminal user's way past the guard is no way forward for a model.
+        assert "--" not in said and "mammoth " not in said
+        assert api.sent("POST", AUTOMATIONS) == []
+
+
+def test_a_refusal_mammoth_gives_no_way_forward_for_gets_this_servers_hint() -> None:
+    # A file dataset cannot be refreshed: Mammoth says only "Invalid source type".
+    refresh = {"task_type": "run_data_retrieval", "details": {"datasource_ids": [5]}}
+    refused = {"error_code": "4AUTO006", "message": "Invalid source type"}
+    with a_fake_api() as api, as_caller(), pytest.raises(ToolError) as error:
+        api.answer("POST", AUTOMATIONS, refused, status=400)
+        call_tool("create_automation", name="Refresh", tasks=[refresh], **IDS)
+
+    said = str(error.value)
+    assert "Invalid source type" in said
+    assert "uploaded file has no source to pull from" in said
+    assert "mammoth " not in said

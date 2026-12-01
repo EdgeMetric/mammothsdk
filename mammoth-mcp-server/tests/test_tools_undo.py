@@ -311,13 +311,20 @@ class TestADatasetWithMoreViewsThanAPage:
 
         assert seen["most"] > 1
 
-    def test_a_view_whose_impact_cannot_be_read_stops_the_delete(self) -> None:
-        # A read already in flight runs to its end in the CLI's own thread, and the
-        # reads still waiting are never started: nothing is trashed either way.
-        failing = f"{VIEWS}/{self.MANY[1]}/impact"
+    def test_a_view_whose_impact_cannot_be_read_stops_the_delete_and_the_other_reads(
+        self,
+    ) -> None:
+        # One read at a time, so which reads started is certain: the read after the
+        # failing one is never sent, and nothing is trashed.
+        first, failing, third = (f"{VIEWS}/{view}/impact" for view in self.MANY[:3])
         started: list[str] = []
-        with a_fake_api() as api, as_caller():
+        with (
+            a_fake_api() as api,
+            as_caller(),
+            patch("mammoth_mcp_server.tools.views.IMPACT_READS_AT_ONCE", 1),
+        ):
             self.many_views(api)
+            # A 400, not a 5xx: the CLI retries a read the server failed.
             api.answers[("GET", failing)] = [(400, {"message": "Impact unreadable"})]
             answer = api.handle
 
@@ -330,8 +337,8 @@ class TestADatasetWithMoreViewsThanAPage:
             with pytest.raises(ToolError, match="Impact unreadable"):
                 call_tool("delete_views", dataset_id=DATASET, view_ids=list(self.MANY[:3]), **IDS)
 
-        assert failing in started
-        assert not [r for r in api.requests if r.method == "POST"]
+        assert first in started and failing in started
+        assert third not in started
         assert not [r for r in api.requests if r.method == "POST"]
 
 
@@ -515,8 +522,8 @@ class TestDeletingADashboard:
             api.answer("GET", JOB, done({}))
             answer = call_tool("delete_dashboard", workspace_id=WORKSPACE, dashboard_id=7)
 
-        # Not every dashboard of the workspace, which the CLI lists to check the move: a model
-        # reads every word.
+        # Not every dashboard of the workspace: a model reads every word.
+        assert api.sent("GET", "/dashboards") == []
         assert answer["trashed"] == 7
         assert 'what="trash"' in answer["next_step"]
         assert set(answer) == {"trashed", "next_step"}
