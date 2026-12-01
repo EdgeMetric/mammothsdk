@@ -5,6 +5,7 @@ what the API answers, and checks what the tool sends and what it makes of it.
 """
 
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from mcp.server.mcpserver.exceptions import ToolError
@@ -310,7 +311,26 @@ class TestChangingOneThingAboutAFile:
         )
 
         assert change[FilePatchFields.PATH] == FilePatchFields.EXTRACT_SHEETS
-        assert change[FilePatchFields.VALUE] == {FilePatchFields.SHEETS: ["North", "South"]}
+        # The CLI's patch also names the extract options, at the server's own defaults.
+        assert change[FilePatchFields.VALUE][FilePatchFields.SHEETS] == ["North", "South"]
+
+    def test_a_slow_extract_is_reported_as_going_not_as_failed(self) -> None:
+        running = {"job": {"id": 41, "status": "processing", "response": None}}
+        with (
+            a_fake_api() as api,
+            as_caller(),
+            patch("mammoth_mcp_server.deadline.TOOL_CALL_SECONDS", 0.05),
+        ):
+            api.answer("PATCH", FILE_PATH, {"job": {"id": 41}})
+            api.answer("GET", "/jobs/41", running)
+            answer = run(
+                extract_sheets(
+                    workspace_id=WORKSPACE, project_id=PROJECT, file_id=FILE, sheets=["North"]
+                )
+            )
+
+        assert answer["job_id"] == 41
+        assert answer["status"] == "processing"
 
 
 class TestWhichWayRoundTheDatesRead:

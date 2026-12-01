@@ -373,10 +373,12 @@ class TestCreateWorkflow:
 
 def test_delete_workflow_deletes_it() -> None:
     with a_fake_api() as api, as_caller():
-        api.answer("DELETE", WORKFLOW, {})
+        api.answer("GET", f"{WORKFLOW}/delete-plan", {"blocked": None, "items": []})
+        api.answer("POST", f"{WORKFLOW}/delete", {"workflow_id": 41, "trashed": [], "job_ids": []})
         gone = _call("delete_workflow", workflow_id=41)
 
-    assert len(api.sent("DELETE", WORKFLOW)) == 1
+    [request] = api.sent("POST", f"{WORKFLOW}/delete")
+    assert api.body(request) == {"trash": []}
     assert gone == {"deleted": 41}
 
 
