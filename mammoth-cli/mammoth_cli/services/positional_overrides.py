@@ -326,6 +326,14 @@ POSITIONAL_OVERRIDES: dict[str, tuple[PositionalSpec, ...]] = {
             example_value="deals_2026-10.csv",
         ),
     ),
+    "agent.session.credentials": (
+        PositionalSpec(
+            name="session_id",
+            type=str,
+            required=True,
+            help="ID of the agent chat that shows the key card (from agent session list).",
+        ),
+    ),
     "connector.draft.credentials": (
         PositionalSpec(
             name="draft_id",

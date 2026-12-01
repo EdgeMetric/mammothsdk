@@ -430,12 +430,12 @@ Total commands: 941.
 
 **Arguments**
 
-- `SESSION_ID` (str, required) — ID of the agent chat that shows the key card.
+- `SESSION_ID` (str, required) — ID of the agent chat that shows the key card (from agent session list).
 
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.session_credential_test`
-- Agent example: `mammoth agent session credentials abc123 --input /private/path/request.json --yes`
+- Agent example: `mammoth agent session credentials resource-123 --input /private/path/request.json --yes`
 
 ### `mammoth agent session delete`
 

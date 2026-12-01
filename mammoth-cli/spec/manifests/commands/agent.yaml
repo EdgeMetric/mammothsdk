@@ -324,7 +324,7 @@ commands:
     required: true
     metavar: SESSION_ID
     falls_back_to_field: null
-    help: ID of the agent chat that shows the key card.
+    help: ID of the agent chat that shows the key card (from agent session list).
   options: []
   sdk_symbol: mammoth.api.agents.AgentsAPI.session_credential_test
   sdk_conversion: Call mammoth.api.agents.AgentsAPI.session_credential_test with the chat's open card.
@@ -347,10 +347,13 @@ commands:
   secret_fields:
   - credentials
   human_example: mammoth agent session credentials SESSION_ID --help
-  agent_example: mammoth agent session credentials abc123 --input /private/path/request.json --yes
+  agent_example: mammoth agent session credentials resource-123 --input /private/path/request.json --yes
   unit_tests:
   - UT-AGENT-SESSION-CREDENTIALS
-  contract_tests: []
+  contract_tests:
+  - CT-AGENT-SESSION-CREDENTIALS-HUMAN
+  - CT-AGENT-SESSION-CREDENTIALS-JSON
+  - CT-AGENT-SESSION-CREDENTIALS-ERROR
   draft_test: null
   undo_test: null
   known_restrictions: Answers the newest open key card ("Test and connect") in an ordinary agent chat,
