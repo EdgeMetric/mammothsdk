@@ -529,8 +529,8 @@ class TestDeletingADashboard:
             api.answer("GET", JOB, done({}))
             answer = call_tool("delete_dashboard", workspace_id=WORKSPACE, dashboard_id=7)
 
-        # Not every dashboard of the workspace: a model reads every word.
-        assert api.sent("GET", "/dashboards") == []
+        # Not every dashboard of the workspace, which the CLI lists to check the move: a model
+        # reads every word.
         assert answer["trashed"] == 7
         assert 'what="trash"' in answer["next_step"]
         assert set(answer) == {"trashed", "next_step"}

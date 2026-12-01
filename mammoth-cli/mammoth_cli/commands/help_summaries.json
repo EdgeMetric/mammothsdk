@@ -276,6 +276,7 @@
   "dashboard.format-preview": "Dry-run a format switch: what carries over, what is added, what is lost.",
   "dashboard.gallery.get": "Get one template card from the public gallery.",
   "dashboard.gallery.list": "List the public template gallery: curated, live templates only.",
+  "dashboard.generate": "Build a v3 dashboard on a view from a brief and wait for it: no checks, no numbers.",
   "dashboard.get": "Get one dashboard by id, with each KPI card's and tile's number and period.",
   "dashboard.get-by-url": "Get one dashboard by its share url slug.",
   "dashboard.import-workbook": "Import a local workbook into a confirmed project scope.",

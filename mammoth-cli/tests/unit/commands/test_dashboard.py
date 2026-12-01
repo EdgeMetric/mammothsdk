@@ -25,6 +25,7 @@ _ANALYTICS = "mammoth.api.dashboards.DashboardsAPI.get_analytics"
 _CANCEL_GENERATION = "mammoth.api.dashboards.DashboardsAPI.cancel_generation"
 _CREATE_BLANK = "mammoth.api.dashboards.DashboardsAPI.create_blank"
 _DATA_DRAFT = "mammoth.api.dashboards.DashboardsAPI.get_draft_data"
+_GENERATE = "mammoth.api.dashboards.DashboardsAPI.generate_v3"
 _DATA_PUBLISHED = "mammoth.api.dashboards.DashboardsAPI.get_publish_data"
 _GET = "mammoth.api.dashboards.DashboardsAPI.get"
 _GET_BY_URL = "mammoth.api.dashboards.DashboardsAPI.get_by_url"
@@ -509,6 +510,29 @@ def test_create_blank_is_an_ordinary_create_and_needs_no_confirmation(
             {"params": {"dataview_id": 42, "style": "presentation", "title": "Revenue"}},
         )
     ]
+
+
+def test_generate_sends_the_brief_and_waits_for_the_build(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    # The lean twin of ``dashboard v3 generate``: the SDK's generate_v3 with the brief as given,
+    # then the build job's result, with no canvas read and no evaluated numbers.
+    brief = {
+        "params": {
+            "dataview_id": 42,
+            "intent": "Revenue by region",
+            "format": "presentation",
+            "title": "Revenue",
+        }
+    }
+    fake_service.responses[_GENERATE] = {"job": {"id": 41}}
+    fake_service.job_result = {"id": 9, "title": "Revenue", "message": "Built it."}
+    data, _meta = dashboard_cmd.dashboard_generate(
+        _inv("dashboard.generate", input_file=_write_doc(tmp_path, brief))
+    )
+    assert fake_service.call_log == [(_GENERATE, brief)]
+    assert fake_service.wait_log == [{"job": {"id": 41}}]
+    assert data == {"id": 9, "title": "Revenue", "message": "Built it."}
 
 
 def test_create_blank_checks_the_view_itself_when_the_canvas_has_no_profile(

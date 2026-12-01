@@ -13,12 +13,15 @@ check rather than the AI's prose: `asks`, each ask of a turn that asked two
 things or more with its status, and `could_not_do`.
 """
 
+import json
+
 from mammoth.api.dashboard_generated import chat_edit
 from mammoth.api.dashboards import DashboardsAPI
 from mammoth.models.dashboard_generated import ChatEditParams, ChatEditSpec
-from mammoth.models.dashboards import DashboardPatchItem, DashboardPatchOp, DashboardPatchPath
+from mammoth.models.dashboards import DashboardPatchOp, DashboardPatchPath
 from mcp.server.mcpserver.exceptions import ToolError
 
+from ..cli_bridge import run_command
 from ..consts import ENGINE_V3, TOOL_CALL_SECONDS, DashboardFields, JobFields
 from ..jobs import JobStillRunning, read_job, wait_for_job
 from ..sdk import JsonValue, build_client, read_sdk_errors
@@ -131,7 +134,10 @@ async def edit_dashboard(
         refuse_older_engine(before, change)
         try:
             if title:
-                await read_sdk_errors(client.dashboards.update(dashboard_id, [new_title(title)]))
+                await run_command(
+                    ["dashboard", "update", str(dashboard_id), "--input", new_title(title)],
+                    workspace_id=workspace_id,
+                )
                 done.append("the title")
             embed = (
                 await change_embed(
@@ -141,11 +147,7 @@ async def edit_dashboard(
                 else None
             )
             done += ["the embed settings"] if embeds else []
-            tagged = (
-                await read_sdk_errors(client.dashboards.set_tags(dashboard_id, tags))
-                if tags is not None
-                else {}
-            )
+            tagged = await set_tags(workspace_id, dashboard_id, tags) if tags is not None else {}
             done += ["the tags"] if tags is not None else []
             started = await start_edit(client.dashboards, dashboard_id, change) if change else None
         except ToolError as refused:
@@ -275,11 +277,43 @@ def not_done(edited: dict[str, JsonValue]) -> list[str]:
     return missed or [str(note) for note in (notes if isinstance(notes, list) else [])]
 
 
-def new_title(title: str) -> DashboardPatchItem:
-    """The patch that renames a dashboard."""
-    return DashboardPatchItem(
-        op=DashboardPatchOp.REPLACE, path=DashboardPatchPath.TITLE, value=title
+def new_title(title: str) -> str:
+    """The input of `dashboard update` that renames a dashboard, as JSON."""
+    rename = {
+        "op": DashboardPatchOp.REPLACE.value,
+        "path": DashboardPatchPath.TITLE.value,
+        "value": title,
+    }
+    return json.dumps({"patch": [rename]})
+
+
+async def set_tags(workspace_id: int, dashboard_id: int, tags: list[str]) -> dict[str, JsonValue]:
+    """Replace the dashboard's tags, and return what it carries afterwards.
+
+    Args:
+        workspace_id: Which workspace the dashboard is in.
+        dashboard_id: Which dashboard.
+        tags: Every tag it should carry; an empty list clears them.
+
+    Raises:
+        ToolError: If the CLI refused the tags.
+    """
+    target = str(dashboard_id)
+    response = await run_command(
+        [
+            "dashboard",
+            "tags",
+            "set",
+            target,
+            "--input",
+            json.dumps({DashboardFields.TAGS: tags}),
+            "--yes",
+            "--confirm",
+            target,
+        ],
+        workspace_id=workspace_id,
     )
+    return {DashboardFields.TAGS: response.get(DashboardFields.TAGS, list[JsonValue](tags))}
 
 
 def what_to_tell(
