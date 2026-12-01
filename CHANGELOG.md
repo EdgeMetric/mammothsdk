@@ -11,6 +11,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `mammoth_cli.embed`: an embedding host can name its own API address with
   `ExplicitLogin(base_url=..., api_root=...)` (an in-cluster or loopback URL) instead of a
   server prefix.
+- `mammoth dashboard generate`: generates a dashboard from a view and an intent and
+  answers with the dashboard alone, without the checks and numbers `dashboard v3 generate`
+  adds. It is meant for embedding hosts such as the MCP server.
 
 ### Fixed (next mammoth-io)
 
