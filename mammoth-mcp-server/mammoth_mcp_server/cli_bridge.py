@@ -316,23 +316,6 @@ def tool_error(error: dict[str, Any]) -> ToolError:
     return ToolError(f"{API_ERROR_PREFIX}: {said}")
 
 
-def positional(value: str) -> str:
-    """A caller's text as a command's positional argument, never as an option.
-
-    Args:
-        value: A name or key the model passed, to go on the command line as is.
-
-    Returns:
-        The value, unchanged.
-
-    Raises:
-        ToolError: If it starts with `-`, which the CLI would read as an option.
-    """
-    if value.startswith("-"):
-        raise ToolError(f"{value!r} cannot start with '-'.")
-    return value
-
-
 def close_runtime() -> None:
     """Close the shared CLI runtime, when the server shuts down."""
     close_shared_pool()
