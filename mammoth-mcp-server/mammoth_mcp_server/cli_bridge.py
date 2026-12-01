@@ -47,14 +47,17 @@ TOOL_COMMANDS: dict[str, tuple[str, ...]] = {
     # discovery, data, jobs
     "list_workspaces": ("workspace.list",),
     "list_projects": ("project.list",),
-    "list_datasets": ("dataset.list",),
+    # Left on the SDK: `dataset list` and `view list` take no `fields`, and these tools list
+    # the API's minimal rows; `view data query` and `view data aggregate` take display
+    # names and answer in their own shape. `get_schema` reads this server's own schemas.
+    "list_datasets": (),
     "get_dataset": ("dataset.get",),
-    "list_views": ("view.list",),
+    "list_views": (),
     "get_view": ("view.get",),
-    "get_data": ("view.data.query",),
-    "aggregate_data": ("view.data.aggregate",),
+    "get_data": (),
+    "aggregate_data": (),
     "get_job": ("job.get",),
-    "get_schema": ("schema.get",),
+    "get_schema": (),
     #
     # pipeline
     "get_pipeline": ("view.pipeline.get", "view.task.list"),
