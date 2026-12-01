@@ -76,7 +76,7 @@ class TestTheAutomationTools:
         }
         weekly = {
             "condition_type": "at_specific_time",
-            "details": {"start_at": "2027-01-01T09:00:00"},
+            "details": {"interval": 1, "start_at": "2027-01-01T09:00:00"},
         }
         with a_fake_api() as api, as_caller():
             api.answer("POST", AUTOMATIONS, WEEKLY)
