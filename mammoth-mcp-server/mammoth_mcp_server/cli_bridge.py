@@ -96,13 +96,17 @@ TOOL_COMMANDS: dict[str, tuple[str, ...]] = {
     "delete_automation": ("automation.trash", "automation.list"),
     #
     # dashboards
-    "list_dashboards": ("dashboard.list",),
-    "create_dashboard": ("dashboard.create-blank",),
-    "generate_dashboard": ("dashboard.generate",),
-    "get_dashboard": ("dashboard.get",),
-    "edit_dashboard": ("dashboard.update",),
+    "list_dashboards": ("dashboard.list", "dashboard.tags.list"),
+    # create_dashboard stays on the SDK: `dashboard create-blank` is refused to an embedded caller.
+    "create_dashboard": (),
+    "generate_dashboard": ("dashboard.generate", "job.get"),
+    # get_dashboard stays on the SDK: `dashboard get` always works out the numbers and looks up
+    # each source's dataset, and reads the draft where this tool reads the published board.
+    "get_dashboard": (),
+    # The AI chat turn and the embed settings stay on the SDK (see tools/dashboard_edits.py).
+    "edit_dashboard": ("dashboard.update", "dashboard.tags.set"),
     "delete_dashboard": ("dashboard.trash",),
-    "publish_dashboard": ("dashboard.share",),
+    "publish_dashboard": ("dashboard.action", "dashboard.share"),
     #
     # workflows, files, connections, sources
     "find_workflow_template": ("workflow.template.fits", "workflow.template.list"),

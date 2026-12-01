@@ -511,6 +511,7 @@ _TARGETS: dict[str, str] = {
     "dashboard.data.published": "mammoth_cli.commands.dashboard:dashboard_data_published",
     "dashboard.delete": "mammoth_cli.commands.dashboard:dashboard_delete",
     "dashboard.get": "mammoth_cli.commands.dashboard:dashboard_get",
+    "dashboard.generate": "mammoth_cli.commands.dashboard:dashboard_generate",
     "dashboard.filter.add": "mammoth_cli.commands.dashboard:dashboard_filter_add",
     "dashboard.filter.list": "mammoth_cli.commands.dashboard:dashboard_filter_list",
     "dashboard.filter.remove": "mammoth_cli.commands.dashboard:dashboard_filter_remove",

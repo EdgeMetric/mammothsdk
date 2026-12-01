@@ -879,6 +879,18 @@ commands:
     command: dashboard.list
     ids: {}
     kind: object
+- command_id: dashboard.generate
+  output_schema:
+    ref: WriteResult
+  undo:
+    strategy: trash_created
+  no_readback: The result is the finished build job's own response (id, title, message, tags, url); the
+    board is read with dashboard get.
+  known_restrictions: 'The lean twin of dashboard v3 generate, for a host that reads the board itself:
+    the same brief, {"params": {"dataview_id": VIEW_ID, "intent": "<what the board should show>", "format":
+    "dashboard", "title": "<optional name>"}} ("qa" needs no intent), waits for the build and returns its
+    result, with no canvas read, deliverable check or evaluated numbers. A build that outlasts --job-timeout
+    returns a running handle under --return-running. A person at a terminal wants dashboard v3 generate.'
 - command_id: dashboard.update
   output_schema:
     ref: WriteResult
