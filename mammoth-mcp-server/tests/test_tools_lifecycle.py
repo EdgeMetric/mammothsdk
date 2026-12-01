@@ -114,9 +114,10 @@ class TestDeletingAFile:
     def test_the_dataset_made_from_it_stays_and_is_named(self) -> None:
         # Seen live: the file went, its dataset stayed, and the tool said nothing.
         with a_fake_api() as api, as_caller():
+            # Read before the delete, and gone when the CLI reads it back after.
             api.answer("GET", FILE_PATH, READ_FILE)
+            api.answer("GET", FILE_PATH, {"message": "no such file"}, 404)
             api.answer("DELETE", FILE_PATH, {"job": {"id": 41}})
-            api.answer("GET", "/jobs/41", {"job": {"id": 41, "status": "success", "response": {}}})
             answer = call("delete_file", file_id=FILE, **IDS)
 
         assert api.sent("DELETE", FILE_PATH)

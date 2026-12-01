@@ -7,16 +7,18 @@ decides what the query may read.
 """
 
 import base64
+import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Literal
 
 from mcp.server.mcpserver.exceptions import ToolError
 
+from ..cli_bridge import run_command
 from ..consts import ApiPaths, ConnectionFields, ConnectorFields, ErrorFields
 from ..dataset_app import NOT_A_DATABASE, check_query
-from ..jobs import JobStillRunning, wait_for_job
-from ..sdk import JsonValue, build_client, read_sdk_errors, request_api
+from ..jobs import wait_for_job
+from ..sdk import JsonValue, build_client, request_api
 from ..server import mcp_server
 from ..tool_kinds import DESTRUCTIVE_OUTSIDE, READS, READS_OUTSIDE
 
@@ -59,11 +61,12 @@ async def list_connections(
         which says what it connects to, such as the host and the database.
         Mammoth leaves the passwords out.
     """
-    async with build_client(workspace_id, project_id) as client:
-        listed = await read_sdk_errors(
-            client.connectors.list_connections(connector_key, project_id=project_id)
-        )
-    return {ConnectionFields.CONNECTIONS: list[JsonValue](listed)}
+    listed = await run_command(
+        ["connector", "connection", "list", connector_key],
+        workspace_id=workspace_id,
+        project_id=project_id,
+    )
+    return {ConnectionFields.CONNECTIONS: listed.get("items", [])}
 
 
 @mcp_server.tool(title="List tables", annotations=READS_OUTSIDE)
@@ -223,11 +226,25 @@ async def add_dataset_from_connection(
         },
         **choice.spec(),
     }
-    async with build_client(workspace_id, project_id) as client:
-        started = await read_sdk_errors(
-            client.datasets.create(spec, ConnectionFields.CREATION_TYPE, project_id=project_id)
-        )
-    await check_it_started(workspace_id, started)
+    # A refused dataset fails here, and one still pulling when the check ends is fine: the
+    # bridge answers that as a running job, which this tool does not need to tell apart.
+    await run_command(
+        [
+            "dataset",
+            "create",
+            "--input",
+            json.dumps(
+                {
+                    "dataset_spec": spec,
+                    "ds_creation_type": ConnectionFields.CREATION_TYPE,
+                }
+            ),
+            "--job-timeout",
+            str(ConnectionFields.CHECK_SECONDS),
+        ],
+        workspace_id=workspace_id,
+        project_id=project_id,
+    )
     return {
         ConnectorFields.SINCE: since,
         ConnectionFields.SCHEDULE: choice.in_words(),
@@ -311,15 +328,3 @@ class Schedule:
             self.on_refresh, f"updating the rows matched on {self.unique_column}"
         )
         return f"{words}, {refresh}."
-
-
-async def check_it_started(workspace_id: int, started: dict[str, JsonValue]) -> None:
-    """Wait briefly on the job, so a dataset Mammoth refuses is reported now.
-
-    Left to `find_new_datasets`, a failed job would read as "nothing yet" until
-    its watch ran out. A pull still running when the check ends is fine.
-    """
-    try:
-        await wait_for_job(workspace_id, started, ConnectionFields.CHECK_SECONDS)
-    except JobStillRunning:
-        return

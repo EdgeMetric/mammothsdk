@@ -279,11 +279,16 @@ class TestSetWorkflowTrigger:
 
     def test_a_link_is_made_and_turned_off(self) -> None:
         with a_fake_api() as api, as_caller():
-            api.answer("POST", f"{WORKFLOW}/link", {"automation_id": 7, "secret": "s"})
+            api.answer(
+                "POST",
+                f"{WORKFLOW}/link",
+                {"automation_id": 7, "path": "/workflow-runs/41/s", "secret": "s"},
+            )
             api.answer("DELETE", f"{WORKFLOW}/link", {}, 200)
             made = _call("set_workflow_trigger", workflow_id=41, kind="link")
             gone = _call("set_workflow_trigger", workflow_id=41, kind="unlink")
 
+        # The CLI masks the answer's `secret`: the tool shows it again, from the link's path.
         assert made["secret"] == "s"
         assert gone == {"unlinked": True}
 
@@ -373,10 +378,12 @@ class TestCreateWorkflow:
 
 def test_delete_workflow_deletes_it() -> None:
     with a_fake_api() as api, as_caller():
-        api.answer("DELETE", WORKFLOW, {})
+        api.answer("GET", f"{WORKFLOW}/delete-plan", {"blocked": None, "items": []})
+        api.answer("POST", f"{WORKFLOW}/delete", {"workflow_id": 41, "trashed": [], "job_ids": []})
         gone = _call("delete_workflow", workflow_id=41)
 
-    assert len(api.sent("DELETE", WORKFLOW)) == 1
+    [request] = api.sent("POST", f"{WORKFLOW}/delete")
+    assert api.body(request) == {"trash": []}
     assert gone == {"deleted": 41}
 
 

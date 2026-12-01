@@ -310,7 +310,8 @@ class TestChangingOneThingAboutAFile:
         )
 
         assert change[FilePatchFields.PATH] == FilePatchFields.EXTRACT_SHEETS
-        assert change[FilePatchFields.VALUE] == {FilePatchFields.SHEETS: ["North", "South"]}
+        # The CLI's patch also names the extract options, at the server's own defaults.
+        assert change[FilePatchFields.VALUE][FilePatchFields.SHEETS] == ["North", "South"]
 
 
 class TestWhichWayRoundTheDatesRead:

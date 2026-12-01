@@ -21,8 +21,9 @@ from string import Template
 from mcp.server.mcpserver.exceptions import ToolError
 
 from .chat_apps import chat_apps
+from .cli_bridge import run_command
 from .consts import DATASET_APP_URI, ConnectionFields
-from .sdk import JsonValue, build_client, read_sdk_errors
+from .sdk import JsonValue
 from .tool_kinds import DESTRUCTIVE_OUTSIDE
 
 NOT_A_DATABASE = (
@@ -281,16 +282,19 @@ async def preview_query(
         `columns` and the first `rows`. `source`: what the form makes the dataset from.
     """
     check_query(connector_key, query)
-    async with build_client(workspace_id, project_id) as client:
-        answer = await read_sdk_errors(
-            client.connectors.query_connection(
-                connector_key,
-                connection_key,
-                query,
-                project_id=project_id,
-                timeout=ConnectionFields.PREVIEW_SECONDS,
-            )
-        )
+    answer = await run_command(
+        [
+            "connector",
+            "connection",
+            "query",
+            connector_key,
+            connection_key,
+            "--input",
+            json.dumps({"query": query, "timeout": ConnectionFields.PREVIEW_SECONDS}),
+        ],
+        workspace_id=workspace_id,
+        project_id=project_id,
+    )
     shaped = shape_sample(answer.get(ConnectionFields.SAMPLE))
     shaped[ConnectionFields.SOURCE] = {
         ConnectionFields.WORKSPACE_ID: workspace_id,
