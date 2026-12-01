@@ -782,10 +782,9 @@ COMMAND_DISCOVERY_PURPOSES = {
         "create build make new generate dashboard board report from a view description "
         "intent sentence ai combined showing"
     ),
-    "dashboard.generate": (
-        "create build make new generate dashboard board from a view description "
-        "intent sentence ai without checks quick lean"
-    ),
+    # The lean twin for embedding hosts: it shares no goal words with the terminal's
+    # dashboard.v3.generate, so a user's phrasing for a new dashboard ranks that one first.
+    "dashboard.generate": "embedding host lean twin of dashboard v3 generate without checks",
     "dashboard.chat.edit": (
         "add change edit update chart charts kpi to an existing dashboard board "
         "by description sentence ai show instead"
