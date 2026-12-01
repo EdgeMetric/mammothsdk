@@ -5,14 +5,13 @@ experiment: copy the view, change the copy, delete the copy.
 """
 
 import asyncio
-from collections.abc import Awaitable
+import json
 
-from mammoth.client import MammothClient
 from mcp.server.mcpserver.exceptions import ToolError
 
+from ..cli_bridge import run_command
 from ..consts import IMPACT_READS_AT_ONCE, LIST_LIMIT_DEFAULT, JobFields, ListFields, ViewFields
-from ..jobs import JobStillRunning, still_running, wait_for_job
-from ..sdk import JsonValue, build_client, read_sdk_errors
+from ..sdk import JsonValue
 from ..server import mcp_server
 from ..shape import view_url
 from ..tool_kinds import CHANGES, DESTRUCTIVE
@@ -25,6 +24,10 @@ STILL_TRASHING = (
     "Mammoth is still moving the dataset to the trash. Do not delete it again: list_trash"
     " shows it once it is done."
 )
+STILL_TRASHING_VIEW = (
+    "Mammoth is still moving the view to the trash. Do not delete it again: list_trash"
+    " shows it once it is done."
+)
 ASK = (
     "Nothing was deleted yet. Tell the user what goes with them, under goes_with_them;"
     " when they agree, call again with confirmed=true. A view other views or"
@@ -35,6 +38,14 @@ LAST_VIEW = (
     " trash with its last view. To delete the dataset, ask the user, then call again"
     " with whole_dataset=true."
 )
+# The CLI's own names for what it reads and takes: a view's own id in a new view's answer,
+# the page of a dataset's views, and what a pipeline step says of its last run.
+_NEW_VIEW_IDS = ("view_id", "id")
+_LISTED_VIEWS = "dataviews"
+_TASKS = "tasks"
+_TASK_STATUS = "transform_status"
+_TASK_REFERENCE_ERRORS = "reference_errors"
+_TASK_FAILED = frozenset({"ERROR", "REFERROR", "EXCEPTION"})
 
 
 @mcp_server.tool(title="Create view", annotations=CHANGES)
@@ -63,25 +74,26 @@ async def create_view(
         The new view's id, under the key `dataview_id`, and `mammoth_url`, the
         page in Mammoth it opens on. `next_step` when a copied step failed.
     """
-    # The SDK waits for the creation job itself, so the new view's id is
-    # what comes back.
-    async with build_client(workspace_id) as client:
-        created = await read_sdk_errors(
-            client.dataviews.create(
-                dataset_id,
-                name=name,
-                clone_config_from=copy_from_view_id,
-                project_id=project_id,
-            )
-        )
-    # The answer is the run that built the view, down to the machine it ran
-    # on; the model needs the view.
-    view_id = created.get(ListFields.VIEW_ID)
+    document: dict[str, JsonValue] = {"name": name}
+    if copy_from_view_id is not None:
+        document["clone_from"] = copy_from_view_id
+    # The command waits for the creation job itself, so the new view's id is what
+    # comes back, along with a short summary the model has no use for.
+    created = await run_command(
+        ["view", "create", str(dataset_id), "--input", json.dumps(document)],
+        workspace_id=workspace_id,
+        project_id=project_id,
+    )
+    if created.get(JobFields.STATUS) == JobFields.PROCESSING:
+        return created
+    view_id = next((created[key] for key in _NEW_VIEW_IDS if created.get(key) is not None), None)
     view: dict[str, JsonValue] = {
         ListFields.VIEW_ID: view_id,
         ListFields.MAMMOTH_URL: view_url(workspace_id, project_id, view_id),
     }
-    if created.get(ViewFields.HAS_ERROR):
+    if copy_from_view_id is not None and await _a_step_failed(
+        workspace_id, project_id, dataset_id, view_id
+    ):
         view[ViewFields.NEXT_STEP] = ViewFields.COPY_FAILED
     return view
 
@@ -125,37 +137,85 @@ async def delete_views(
         `whole_dataset`, when the move outlasts the call: the job's `job_id`, its
         `status` and a `note` saying not to delete it again.
     """
-    async with build_client(workspace_id) as client:
-        ids = {"workspace_id": workspace_id, "project_id": project_id, "dataset_id": dataset_id}
-        targets = await _views_to_delete(client, ids, view_ids, whole_dataset)
-        goes = await _what_goes_with(client, ids, targets)
-        if whole_dataset:
-            goes = {ViewFields.DATASET: dataset_id, ViewFields.VIEWS: list(targets), **goes}
-        if goes and not confirmed:
-            return {ViewFields.DELETED: [], ViewFields.GOES_WITH: goes, ViewFields.NEXT_STEP: ASK}
-        if whole_dataset:
-            try:
-                await _trash(workspace_id, client.datasets.trash(dataset_id, project_id=project_id))
-            except JobStillRunning as running:
-                return still_running(running, STILL_TRASHING)
-            return {ViewFields.TRASHED_DATASET: dataset_id, ViewFields.NEXT_STEP: IN_THE_TRASH}
-        return await _trash_views(client, ids, targets)
+    ids = {"workspace_id": workspace_id, "project_id": project_id, "dataset_id": dataset_id}
+    targets = await _views_to_delete(ids, view_ids, whole_dataset)
+    goes = await _what_goes_with(ids, targets)
+    if whole_dataset:
+        goes = {ViewFields.DATASET: dataset_id, ViewFields.VIEWS: list(targets), **goes}
+    if goes and not confirmed:
+        return {ViewFields.DELETED: [], ViewFields.GOES_WITH: goes, ViewFields.NEXT_STEP: ASK}
+    if whole_dataset:
+        trashing = await run_command(
+            ["dataset", "trash", str(dataset_id)],
+            workspace_id=workspace_id,
+            project_id=project_id,
+            still_going=STILL_TRASHING,
+        )
+        if trashing.get(JobFields.STATUS) == JobFields.PROCESSING:
+            return trashing
+        return {ViewFields.TRASHED_DATASET: dataset_id, ViewFields.NEXT_STEP: IN_THE_TRASH}
+    return await _trash_views(ids, targets)
 
 
-async def _every_view(client: MammothClient, ids: dict[str, int]) -> list[int]:
+async def _a_step_failed(
+    workspace_id: int, project_id: int, dataset_id: int, view_id: JsonValue
+) -> bool:
+    """Whether a step copied into a new view failed to run, as the view's steps say.
+
+    Args:
+        workspace_id: Which workspace the view is in.
+        project_id: Which project the view is in.
+        dataset_id: Which dataset the view belongs to.
+        view_id: The new view.
+
+    Returns:
+        True when a step of the view reports a failed run or a reference error. A view
+        whose steps cannot be read is not reported as failed: it was created.
+    """
+    try:
+        listed = await run_command(
+            [
+                "view",
+                "task",
+                "list",
+                str(view_id),
+                "--input",
+                json.dumps({"dataset_id": dataset_id}),
+            ],
+            workspace_id=workspace_id,
+            project_id=project_id,
+        )
+    except ToolError:
+        return False
+    steps = listed.get(_TASKS)
+    return any(
+        isinstance(step, dict)
+        and (step.get(_TASK_STATUS) in _TASK_FAILED or step.get(_TASK_REFERENCE_ERRORS))
+        for step in (steps if isinstance(steps, list) else [])
+    )
+
+
+async def _every_view(ids: dict[str, int]) -> list[int]:
     """The ids of every view of the dataset, page by page: one page is not all of them."""
     every: list[int] = []
     while True:
-        page = await read_sdk_errors(
-            client.browse.dataviews(
-                ids["dataset_id"],
-                project_id=ids["project_id"],
-                limit=LIST_LIMIT_DEFAULT,
-                offset=len(every),
-            )
+        page = await run_command(
+            [
+                "view",
+                "list",
+                str(ids["dataset_id"]),
+                "--input",
+                # `full`: the views as Mammoth lists them, without a summary read for each.
+                json.dumps({"full": True, "limit": LIST_LIMIT_DEFAULT, "offset": len(every)}),
+            ],
+            workspace_id=ids["workspace_id"],
+            project_id=ids["project_id"],
         )
-        views = page.get(ListFields.VIEWS, [])
-        new = [view_id for view in views if (view_id := int(view[ListFields.ID])) not in every]
+        listed = page.get(_LISTED_VIEWS)
+        views = (
+            [view for view in listed if isinstance(view, dict)] if isinstance(listed, list) else []
+        )
+        new = [view_id for view in views if (view_id := int(str(view[ListFields.ID]))) not in every]
         every += new
         # A short page is the last; a page with nothing new means the route ignores `offset`.
         if len(views) < LIST_LIMIT_DEFAULT or not new:
@@ -163,14 +223,14 @@ async def _every_view(client: MammothClient, ids: dict[str, int]) -> list[int]:
 
 
 async def _views_to_delete(
-    client: MammothClient, ids: dict[str, int], view_ids: list[int] | None, whole: bool
+    ids: dict[str, int], view_ids: list[int] | None, whole: bool
 ) -> list[int]:
     """The views the call deletes, refused when they would take the dataset with them."""
     if not view_ids and not whole:
         raise ToolError("Name the views to delete in view_ids, or pass whole_dataset.")
     if view_ids and whole:
         raise ToolError("Name the views in view_ids, or pass whole_dataset: not both.")
-    every = await _every_view(client, ids)
+    every = await _every_view(ids)
     if whole:
         return every
     named = list(dict.fromkeys(view_ids or []))
@@ -179,25 +239,27 @@ async def _views_to_delete(
     return named
 
 
-async def _what_goes_with(
-    client: MammothClient, ids: dict[str, int], view_ids: list[int]
-) -> dict[str, JsonValue]:
+async def _what_goes_with(ids: dict[str, int], view_ids: list[int]) -> dict[str, JsonValue]:
     """What deleting the views takes with them, by kind, as Mammoth lists it."""
     at_once = asyncio.Semaphore(IMPACT_READS_AT_ONCE)
 
     async def impact_of(view_id: int) -> dict[str, JsonValue]:
         async with at_once:
-            return await read_sdk_errors(
-                client.dataviews.delete_impact(
-                    ids["dataset_id"],
-                    view_id,
-                    ViewFields.IMPACT_SCOPE,
-                    project_id=ids["project_id"],
-                )
+            return await run_command(
+                [
+                    "view",
+                    "impact",
+                    str(view_id),
+                    str(ids["dataset_id"]),
+                    "--input",
+                    json.dumps({"scope": ViewFields.IMPACT_SCOPE}),
+                ],
+                workspace_id=ids["workspace_id"],
+                project_id=ids["project_id"],
             )
 
     # Read side by side: a dataset of many views would spend the call's time in turn.
-    # A TaskGroup stops the other reads when one fails, before the client closes.
+    # A TaskGroup stops the other reads when one fails, before the call ends.
     try:
         async with asyncio.TaskGroup() as reads:
             tasks = [reads.create_task(impact_of(view_id)) for view_id in view_ids]
@@ -216,35 +278,57 @@ async def _what_goes_with(
     return dict(goes)
 
 
-async def _trash(workspace_id: int, started: Awaitable[dict[str, JsonValue]]) -> None:
-    await wait_for_job(workspace_id, await read_sdk_errors(started))
+async def _trash_view(ids: dict[str, int], view_id: int) -> dict[str, JsonValue]:
+    """Move one view to the trash and wait for the job that does it.
+
+    Args:
+        ids: The workspace, project and dataset the view is in.
+        view_id: The view.
+
+    Returns:
+        What the job came to, or its `job_id` with a `status` of processing when it
+        was still going at the end of the call.
+
+    Raises:
+        ToolError: If Mammoth refuses the view, or the job fails.
+    """
+    started = await run_command(
+        ["view", "trash", str(view_id), str(ids["dataset_id"])],
+        workspace_id=ids["workspace_id"],
+        project_id=ids["project_id"],
+    )
+    # The command answers when Mammoth took the move on; the move is the job it started.
+    job = started.get(JobFields.JOB)
+    job_id = job.get(JobFields.ID) if isinstance(job, dict) else started.get(JobFields.JOB_ID)
+    if job_id is None:
+        return started
+    return await run_command(
+        ["job", "wait", str(job_id)],
+        workspace_id=ids["workspace_id"],
+        still_going=STILL_TRASHING_VIEW,
+    )
 
 
-async def _trash_views(
-    client: MammothClient, ids: dict[str, int], view_ids: list[int]
-) -> dict[str, JsonValue]:
+async def _trash_views(ids: dict[str, int], view_ids: list[int]) -> dict[str, JsonValue]:
     deleted: list[JsonValue] = []
     failed: list[JsonValue] = []
     still_going: dict[str, JsonValue] = {}
     not_started: list[JsonValue] = []
     for place, view_id in enumerate(view_ids):
         try:
-            await _trash(
-                ids["workspace_id"],
-                client.dataviews.trash(ids["dataset_id"], view_id, project_id=ids["project_id"]),
-            )
-        except JobStillRunning as running:
+            moved = await _trash_view(ids, view_id)
+        except ToolError as error:
+            failed.append({ViewFields.VIEW_ID: view_id, ViewFields.ERROR: str(error)})
+            continue
+        if moved.get(JobFields.STATUS) == JobFields.PROCESSING:
             # The call has no time left for the rest, and this one has not failed.
             still_going = {
                 ViewFields.VIEW_ID: view_id,
-                JobFields.JOB_ID: running.job[JobFields.ID],
+                JobFields.JOB_ID: moved[JobFields.JOB_ID],
             }
             not_started = list(view_ids[place + 1 :])
             break
-        except ToolError as error:
-            failed.append({ViewFields.VIEW_ID: view_id, ViewFields.ERROR: str(error)})
-        else:
-            deleted.append(view_id)
+        deleted.append(view_id)
     return {
         ViewFields.DELETED: deleted,
         ViewFields.FAILED: failed,

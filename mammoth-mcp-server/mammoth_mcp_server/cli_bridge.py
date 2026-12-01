@@ -69,11 +69,13 @@ TOOL_COMMANDS: dict[str, tuple[str, ...]] = {
     "run_pipeline": ("view.pipeline.run",),
     #
     # views, projects, folders
-    "create_view": ("view.create",),
-    "delete_views": ("view.impact", "view.delete"),
+    "create_view": ("view.create", "view.task.list"),
+    "delete_views": ("view.list", "view.impact", "view.trash", "dataset.trash", "job.wait"),
     "create_project": ("project.create",),
     "rename": ("project.update", "dataset.rename", "view.update"),
-    "create_folder": ("folder.list", "folder.create"),
+    # Left on the SDK: `folder create` reports a folder by its resource id alone, so the
+    # tool's `folder_id` (the folder's own id) cannot be had from the command.
+    "create_folder": (),
     #
     # exports, automations
     "add_export": ("view.export.create",),
