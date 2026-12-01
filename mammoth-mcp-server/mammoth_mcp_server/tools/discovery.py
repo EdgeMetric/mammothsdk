@@ -85,7 +85,7 @@ async def list_projects(
     if pinned is not None:
         return await _the_pinned_projects(workspace_id, pinned)
     page = await run_command(
-        ["project", "list", "--input", json.dumps({"limit": limit, "offset": offset})],
+        ["project", "list", "--input", json.dumps({"limit": limit, "offset": offset, "include_non_members": True})],
         workspace_id=workspace_id,
     )
     return tidy_page(page, ListFields.PROJECTS, limit)
