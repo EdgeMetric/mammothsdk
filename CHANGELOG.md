@@ -6,6 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added (next mammoth-cli)
+- `agent session credentials SESSION_ID` answers a credential card ("Test and connect") in an ordinary agent chat, such as a built-in SFTP connector the agent opened, which has no connector draft to name. It takes `credentials` from an --input file or stdin, and `widget_id` defaults to the chat's open card. Needs `--yes` (#508).
+
 ## mammoth-io 0.8.62, mammoth-cli 2.5.3 (2026-11-30)
 ### Added (mammoth-io 0.8.62, mammoth-cli 2.5.3)
 - `batch create` and `batch create-spec` take `replace`: `true` replaces every older row of the destination with the appended rows (the web app's "Replace the older data"), and asks first or takes `--yes`. Leave it out to use the dataset's saved mode. SDK: `BatchesAPI.create(replace=...)` and `BatchesPostRequest.replace`. Servers before mvc-service PRD-3774 ignore it (#401).
