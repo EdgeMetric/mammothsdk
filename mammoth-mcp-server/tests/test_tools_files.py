@@ -238,9 +238,13 @@ class TestTheRowsThatWouldNotGoIn:
     def test_discarding_goes_on_until_a_read_brings_no_more_lines(self) -> None:
         # One read lists the first lines only, so a file that set many aside
         # takes more than one.
+        # The CLI reads the lines back after each discard, which takes one answer.
+        after = {UnstructuredFields.ROWS: []}
         read, called = self.review(
             {UnstructuredFields.ROWS: [self.set_aside(5, 7)]},
+            after,
             {UnstructuredFields.ROWS: [self.set_aside(5, 8)]},
+            after,
             {UnstructuredFields.ROWS: []},
             discard=True,
         )
