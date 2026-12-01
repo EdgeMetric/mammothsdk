@@ -7,8 +7,12 @@ import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
 from mammoth_mcp_server.consts import JobFields
-from mammoth_mcp_server.jobs import JobStillRunning
-from mammoth_mcp_server.tools.pipeline import run_in_one_draft, tidy_up, view_ids
+from mammoth_mcp_server.tools.pipeline import (
+    STAGING_OUTLASTED,
+    run_in_one_draft,
+    tidy_up,
+    view_ids,
+)
 
 from .helpers import WORKSPACE, a_fake_api, as_caller, call_tool, run
 
@@ -42,9 +46,10 @@ class TestARunThatOutlastsTheToolCall:
         # Leaving draft mode now would land under the run.
         with a_fake_api() as api, as_caller(), SHORT_CALL:
             a_view_whose_run_never_ends(api)
-            with pytest.raises(JobStillRunning):
-                run(run_in_one_draft(view_ids(WORKSPACE, PROJECT, DATASET, VIEW), []))
+            running = run(run_in_one_draft(view_ids(WORKSPACE, PROJECT, DATASET, VIEW), []))
 
+        assert running is not None
+        assert running[JobFields.JOB_ID] == 11
         assert draft_operations(api) == ["enter", "submit"]
 
     def test_adding_steps_answers_that_they_are_added_and_still_running(self) -> None:
@@ -79,7 +84,7 @@ class TestARunThatOutlastsTheToolCall:
 
 class TestStagingThatOutlastsTheToolCall:
     def test_it_drops_the_draft_and_does_not_say_the_steps_were_added(self) -> None:
-        stuck = AsyncMock(side_effect=JobStillRunning({"id": 11}, 1))
+        stuck = AsyncMock(side_effect=ToolError(STAGING_OUTLASTED))
         with a_fake_api() as api, as_caller(), patch(STAGE, stuck):
             a_view_whose_run_never_ends(api)
             with pytest.raises(ToolError, match="not run"):
@@ -88,7 +93,7 @@ class TestStagingThatOutlastsTheToolCall:
         assert draft_operations(api) == ["enter", "discard", "exit"]
 
     def test_the_tool_reports_an_error_and_no_job_to_wait_on(self) -> None:
-        stuck = AsyncMock(side_effect=JobStillRunning({"id": 11}, 1))
+        stuck = AsyncMock(side_effect=ToolError(STAGING_OUTLASTED))
         with a_fake_api() as api, as_caller(), patch(STAGE, stuck):
             a_view_whose_run_never_ends(api)
             with pytest.raises(ToolError, match="not run"):

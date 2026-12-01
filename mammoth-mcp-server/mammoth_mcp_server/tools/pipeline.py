@@ -2,23 +2,19 @@
 
 A step is one transformation in the pipeline, and `add_transformations` adds
 them. In draft mode, steps are staged without running until the draft is
-submitted.
+submitted. The `mammoth` CLI does the reading and the changing; a preview of a
+step, which no CLI command takes an operation for, is still built here.
 """
 
 import asyncio
 import logging
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
 from typing import Literal
 
-from mammoth.api.pipeline import PipelineAPI
-from mammoth.api.pipeline_versions import PipelineVersionsAPI
 from mcp.server.mcpserver.exceptions import ToolError
 
 from ..consts import (
     PREVIEW_ROWS_DEFAULT,
     PREVIEW_ROWS_MAX,
-    TOOL_CALL_SECONDS,
     JoinCheckFields,
     ListFields,
     PipelineFields,
@@ -26,7 +22,6 @@ from ..consts import (
     VersionFields,
     ViewShape,
 )
-from ..jobs import JobStillRunning, still_running, wait_for_job
 from ..join_check import MATCHING_OPERATIONS, measure, read_before, read_view
 from ..sdk import JsonValue, build_client, read_sdk_errors
 from ..server import mcp_server
@@ -34,15 +29,18 @@ from ..shape import view_url
 from ..step_names import with_display_names
 from ..tool_kinds import CHANGES_OUTSIDE, DESTRUCTIVE_OUTSIDE, READS
 from ..transform_operations import TransformOperation
+from ..view_commands import outlasted, run_view_command
 from .transformations import (
+    ADD_SQL,
     FIX_A_FAILED_STEP,
     OPERATION_NAMES,
-    add_step,
+    SQL_OPERATION,
+    CliStep,
     build_param,
     check_run,
+    cli_input,
     problems_of,
     read_operation,
-    wait_for_change,
 )
 
 # What a tool tells the model when the run it started outlasts the call.
@@ -59,6 +57,10 @@ STEPS_RUN_ON = (
 DELETE_RUNS_ON = (
     "The step was deleted and the view's run is still going. Call get_pipeline"
     " later to see it end."
+)
+NO_SQL_WRITTEN = (
+    "Mammoth wrote no SQL query for that intent. Rephrase the transformation more"
+    " concretely, or use a structured operation."
 )
 
 STAGED_NOT_RUN = (
@@ -79,6 +81,11 @@ DRAFT_ACTIONS: dict[str, str] = {
     "drop": PipelineFields.DRAFT_DISCARD,
     "stop": PipelineFields.DRAFT_OFF,
 }
+# The draft operations the CLI asks to confirm, as it would a person at a terminal.
+_CONFIRMED_DRAFT_OPERATIONS = frozenset({PipelineFields.DRAFT_SUBMIT, PipelineFields.DRAFT_DISCARD})
+# What the CLI adds to the answer of a change that waited for the view's run.
+_CLI_RUN_NOTES = ("row_check", "pipeline_error")
+_CLI_HINT = "hint"
 
 
 @mcp_server.tool(title="Get pipeline: steps and versions", annotations=READS)
@@ -110,21 +117,11 @@ async def get_pipeline(
         `modification_type` that made it, `created_at` and `change_summary`.
     """
     ids = view_ids(workspace_id, project_id, dataset_id, view_id)
-    # Every read goes through one client rather than one each.
-    async with build_client(workspace_id, project_id) as client:
-        tasks = await read_sdk_errors(
-            client.pipeline.list_tasks(ids["dataview_id"], dataset_id=ids["dataset_id"])
-        )
-        state = await read_sdk_errors(
-            client.pipeline.get_pipeline(ids["dataview_id"], dataset_id=ids["dataset_id"])
-        )
-        # The steps' last added columns are named only by the view itself.
-        view = await read_view(client, ids)
-        versions = (
-            {VersionFields.VERSIONS: await read_versions(client.pipeline_versions, ids)}
-            if include_versions
-            else {}
-        )
+    tasks = await run_view_command(ids, "view.task.list", view_id)
+    state = await read_pipeline_state(ids)
+    # The steps' last added columns are named only by the view itself.
+    view = await read_view(ids)
+    versions = {VersionFields.VERSIONS: await read_versions(ids)} if include_versions else {}
     steps = tasks[PipelineFields.TASKS]
     listed = steps if isinstance(steps, list) else []
     columns = view.get(ViewShape.METADATA)
@@ -139,19 +136,19 @@ async def get_pipeline(
     }
 
 
-async def read_versions(versions: PipelineVersionsAPI, ids: dict[str, int]) -> list[JsonValue]:
+async def read_versions(ids: dict[str, int]) -> list[JsonValue]:
     """A view's latest pipeline versions, newest first, with what a model needs of each."""
-    listed = await read_sdk_errors(
-        versions.list(
-            ids["dataset_id"],
-            ids["dataview_id"],
-            sort=VersionFields.NEWEST_FIRST,
-            limit=VersionFields.LISTED,
-        )
+    listed = await run_view_command(
+        ids,
+        "view.version.list",
+        ids["dataview_id"],
+        document={"sort": VersionFields.NEWEST_FIRST, "limit": VersionFields.LISTED},
     )
+    versions = listed[VersionFields.VERSIONS]
     return [
         {field: version[field] for field in VersionFields.ITEM_FIELDS if field in version}
-        for version in listed[VersionFields.VERSIONS]
+        for version in (versions if isinstance(versions, list) else [])
+        if isinstance(version, dict)
     ]
 
 
@@ -169,14 +166,13 @@ async def delete_transformation_step(
         step_id: The step's `id`, as `get_pipeline` lists it.
     """
     ids = view_ids(workspace_id, project_id, dataset_id, view_id)
-    async with _pipeline(ids) as pipeline:
-        answer = await read_sdk_errors(
-            pipeline.delete_task(ids["dataview_id"], step_id, dataset_id=ids["dataset_id"])
-        )
-    try:
-        return await wait_for_change(workspace_id, answer)
-    except JobStillRunning as running:
-        return still_running(running, DELETE_RUNS_ON)
+    answer = await run_view_command(
+        ids, "view.task.delete", view_id, step_id, confirmed=True, still_going=DELETE_RUNS_ON
+    )
+    running = outlasted(answer, DELETE_RUNS_ON)
+    if running is not None:
+        return running
+    return settled(answer, "The step was deleted but the pipeline")
 
 
 @mcp_server.tool(title="Preview transformation", annotations=READS)
@@ -252,11 +248,10 @@ async def manage_draft(
     if action != RUN_THE_DRAFT:
         return await read_pipeline(ids)
     # Only the submit starts a run; the other three answer for themselves.
-    try:
-        finished = await wait_for_job(workspace_id, answer)
-    except JobStillRunning as running:
-        return still_running(running, RUN_GOES_ON)
-    problems = problems_of(await read_steps(ids), finished)
+    running = outlasted(answer, RUN_GOES_ON)
+    if running is not None:
+        return running
+    problems = problems_of(await read_steps(ids), answer)
     if not problems:
         return await read_pipeline(ids)
     return {
@@ -325,10 +320,9 @@ async def add_transformations(
         return await read_pipeline(ids)
     matching = [step for step in steps if step.op in MATCHING_OPERATIONS]
     before = await read_before(ids) if matching and len(steps) == 1 else None
-    try:
-        await run_in_one_draft(ids, steps)
-    except JobStillRunning as running:
-        return still_running(running, STEPS_RUN_ON)
+    running = await run_in_one_draft(ids, steps)
+    if running is not None:
+        return running
     state = await read_pipeline(ids)
     if before is not None:
         state[JoinCheckFields.JOIN_CHECK] = await measure(ids, before)
@@ -356,19 +350,13 @@ async def run_pipeline(
         the run outlasts the call: the run's `job_id` and what to do next.
     """
     ids = view_ids(workspace_id, project_id, dataset_id, view_id)
-    async with _pipeline(ids) as pipeline:
-        started = await read_sdk_errors(
-            pipeline.edit_pipeline(
-                ids["dataview_id"],
-                [PipelineFields.RUN],
-                dataset_id=ids["dataset_id"],
-            )
-        )
-    try:
-        finished = await wait_for_job(workspace_id, started)
-    except JobStillRunning as running:
-        return still_running(running, RUN_GOES_ON)
-    check_run(finished, "The pipeline")
+    answer = await run_view_command(
+        ids, "view.pipeline.run", view_id, confirmed=True, still_going=RUN_GOES_ON
+    )
+    running = outlasted(answer, RUN_GOES_ON)
+    if running is not None:
+        return running
+    settled(answer, "The pipeline")
     return await read_pipeline(ids)
 
 
@@ -397,17 +385,35 @@ def what_needs_doing(state: dict[str, JsonValue], steps: list[JsonValue]) -> dic
     return {**told, StepFields.NEXT_STEP: " ".join(notes)} if notes else told
 
 
+def settled(answer: dict[str, JsonValue], lead: str) -> dict[str, JsonValue]:
+    """The answer of a change that waited for the view's run, once the run is known clean.
+
+    Args:
+        answer: What the CLI answered. It adds the rows before and after, and the run's
+            error, which are not part of what the tool has always reported.
+        lead: How to open the message when the run failed, e.g. "The pipeline".
+
+    Raises:
+        ToolError: The run failed, with why and what to do.
+    """
+    check_run(answer, lead)
+    if answer.get(StepFields.STATUS) == "failed":
+        raise ToolError(
+            f"{lead} failed to run: {answer.get('pipeline_error')}. {FIX_A_FAILED_STEP}"
+        )
+    return {key: value for key, value in answer.items() if key not in _CLI_RUN_NOTES}
+
+
 async def read_steps(ids: dict[str, int]) -> list[dict[str, JsonValue]]:
     """Read every step of a view's pipeline, in order."""
-    async with _pipeline(ids) as pipeline:
-        listed = await read_sdk_errors(
-            pipeline.list_tasks(ids["dataview_id"], dataset_id=ids["dataset_id"])
-        )
+    listed = await run_view_command(ids, "view.task.list", ids["dataview_id"])
     steps = listed.get(PipelineFields.TASKS)
     return [step for step in steps if isinstance(step, dict)] if isinstance(steps, list) else []
 
 
-async def run_in_one_draft(ids: dict[str, int], steps: list[TransformOperation]) -> None:
+async def run_in_one_draft(
+    ids: dict[str, int], steps: list[TransformOperation]
+) -> dict[str, JsonValue] | None:
     """Stage the steps in a draft of their own, run them once, and leave draft mode.
 
     A step that cannot be added drops the draft, so the view is left as it was.
@@ -421,32 +427,30 @@ async def run_in_one_draft(ids: dict[str, int], steps: list[TransformOperation])
     other step that cannot be added, so it is not reported as a run. A hard stop
     drops it too, in the background: the stop must not wait on the tidying.
 
+    Returns:
+        None when the steps have run. When the run outlasts the call: its job and
+        what to do next.
+
     Raises:
-        JobStillRunning: If the run outlasts the tool call.
-        ToolError: If a step could not be added, or staging ran out of time.
+        ToolError: If a step could not be added, staging ran out of time, or the
+            run failed.
     """
     await change_draft(ids, PipelineFields.DRAFT_ON)
     try:
         await stage_steps(ids, steps)
         submitted = await change_draft(ids, PipelineFields.DRAFT_SUBMIT)
-    except JobStillRunning as outlasted:
-        await tidy_up(ids, PipelineFields.DRAFT_DISCARD, PipelineFields.DRAFT_OFF)
-        raise ToolError(STAGING_OUTLASTED) from outlasted
     except asyncio.CancelledError:
         start_tidying(ids, PipelineFields.DRAFT_DISCARD, PipelineFields.DRAFT_OFF)
         raise
     except Exception:
         await tidy_up(ids, PipelineFields.DRAFT_DISCARD, PipelineFields.DRAFT_OFF)
         raise
-    try:
-        finished = await wait_for_job(ids["workspace_id"], submitted, TOOL_CALL_SECONDS)
-    except JobStillRunning:
-        raise
-    except Exception:
-        await tidy_up(ids, PipelineFields.DRAFT_OFF)
-        raise
+    running = outlasted(submitted, STEPS_RUN_ON)
+    if running is not None:
+        return running
     await tidy_up(ids, PipelineFields.DRAFT_OFF)
-    check_run(finished, "The pipeline")
+    check_run(submitted, "The pipeline")
+    return None
 
 
 async def tidy_up(ids: dict[str, int], *operations: str) -> None:
@@ -490,38 +494,70 @@ async def _send_draft_changes(ids: dict[str, int], operations: tuple[str, ...]) 
 async def stage_steps(ids: dict[str, int], steps: list[TransformOperation]) -> None:
     """Add the steps in order: each is built on the columns the one before left."""
     for step in steps:
-        await add_step(ids, step)
+        await stage_step(ids, step)
 
 
-@asynccontextmanager
-async def _pipeline(ids: dict[str, int]) -> AsyncIterator[PipelineAPI]:
-    """The SDK's pipeline client for the caller, in the view's own project.
+async def stage_step(ids: dict[str, int], step: TransformOperation) -> None:
+    """Stage one step of a view that is in draft mode, with the CLI command that builds it.
 
-    It reads the project off the client rather than taking it, and refuses one
-    that has none. Leaving the block closes the client's connections.
+    Raises:
+        ToolError: The step cannot be added, or staging it outlasted the call.
     """
-    async with build_client(ids["workspace_id"], ids["project_id"]) as client:
-        yield client.pipeline
+    cli = cli_input(step)
+    if step.op == SQL_OPERATION:
+        cli = await write_query(ids, cli)
+    answer = await run_view_command(
+        ids,
+        f"view.transform.{cli['op']}",
+        ids["dataview_id"],
+        document=cli["input"],
+        still_going=STAGING_OUTLASTED,
+    )
+    if outlasted(answer) is not None:
+        raise ToolError(STAGING_OUTLASTED)
+
+
+async def write_query(ids: dict[str, int], step: CliStep) -> CliStep:
+    """Have Mammoth write the SQL of an `sql` step, as the step that adds it.
+
+    Args:
+        ids: The view's path ids.
+        step: The `generate-sql` step `cli_input` made of the operation.
+
+    Raises:
+        ToolError: Mammoth wrote no query.
+    """
+    written = await run_view_command(
+        ids, "view.transform.generate-sql", ids["dataview_id"], document=step["input"]
+    )
+    query = written.get("apply_sql") or written.get("sql")
+    if not isinstance(query, str) or not query:
+        raise ToolError(NO_SQL_WRITTEN)
+    return {"op": ADD_SQL, "input": {"query": query}}
+
+
+async def read_pipeline_state(ids: dict[str, int]) -> dict[str, JsonValue]:
+    """A view's pipeline state, as the API reports it."""
+    state = await run_view_command(ids, "view.pipeline.get", ids["dataview_id"])
+    return {key: value for key, value in state.items() if key != _CLI_HINT}
 
 
 async def read_pipeline(ids: dict[str, int]) -> dict[str, JsonValue]:
     """Read a view's pipeline state, with the page in Mammoth the view opens on."""
-    async with _pipeline(ids) as pipeline:
-        state = await read_sdk_errors(
-            pipeline.get_pipeline(ids["dataview_id"], dataset_id=ids["dataset_id"])
-        )
+    state = await read_pipeline_state(ids)
     url = view_url(ids["workspace_id"], ids["project_id"], ids["dataview_id"])
     return {**state, ListFields.MAMMOTH_URL: url}
 
 
 async def change_draft(ids: dict[str, int], operation: str) -> dict[str, JsonValue]:
-    """Send one draft operation (enter, exit, submit or discard) for a view."""
-    async with build_client(ids["workspace_id"], ids["project_id"]) as client:
-        return await read_sdk_errors(
-            client.dataviews.draft_mode(
-                ids["dataset_id"],
-                ids["dataview_id"],
-                operation,
-                project_id=ids["project_id"],
-            )
-        )
+    """Send one draft operation (enter, exit, submit or discard) for a view.
+
+    A submit waits for the run it starts, and answers with its result.
+    """
+    return await run_view_command(
+        ids,
+        "view.draft.command",
+        ids["dataview_id"],
+        document={"command": operation},
+        confirmed=operation in _CONFIRMED_DRAFT_OPERATIONS,
+    )

@@ -6,7 +6,6 @@ import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
 from mammoth_mcp_server.join_check import count_unmatched, join_check, measure
-from mammoth_mcp_server.sdk import build_client
 
 from .helpers import WORKSPACE, a_fake_api, as_caller, run
 
@@ -97,13 +96,10 @@ class TestMeasuringTheView:
         [{}, {"data": []}, {"data": [{}]}, {"data": [{"agg_0": ""}]}, {"data": [{"agg_0": "abc"}]}],
     )
     def test_an_answer_with_no_count_is_not_read_as_zero(self, answer: dict[str, Any]) -> None:
-        async def count() -> int:
-            async with build_client(WORKSPACE, PROJECT) as client:
-                return await count_unmatched(client, IDS, ["column_2"])
-
         with a_fake_api() as api, as_caller(), pytest.raises(ToolError, match="no count"):
+            api.answer("GET", VIEW_PATH, a_view(40, MANAGER))
             api.answer("POST", QUERY, answer)
-            run(count())
+            run(count_unmatched(IDS, ["Manager"]))
 
     def test_a_join_that_could_not_be_counted_is_not_reported_as_a_full_match(self) -> None:
         # The step is in: an error here would read as a failed add, and a retry adds it twice.
