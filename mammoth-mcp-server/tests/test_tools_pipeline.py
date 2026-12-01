@@ -21,6 +21,8 @@ VIEW_PATH = f"/workspaces/{WORKSPACE}/projects/{PROJECT}/datasets/{DATASET}/data
 PIPELINE = f"{VIEW_PATH}/pipeline"
 DRAFT = f"{VIEW_PATH}/draft-mode"
 JOB = "/jobs/11"
+# An empty page as the SDK's `PipelineExportsPaginated` reads it (`next` is required).
+EMPTY_EXPORTS = {"limit": 10, "offset": 0, "next": "", "exports": []}
 RUNNING = {"job": {"id": 11, "status": "processing", "response": {}}}
 # A budget no test waits out, so a job that is still going outlasts the call.
 SHORT_CALL = patch("mammoth_mcp_server.deadline.TOOL_CALL_SECONDS", 0.05)
@@ -42,7 +44,7 @@ def a_view_whose_run_never_ends(api: object, draft_mode: str = "off") -> None:
     # What the CLI reads around a write: the view, its tasks and its end-of-pipeline exports.
     api.answer("GET", VIEW_PATH, {"id": VIEW, "row_count": 1, "metadata": []})  # type: ignore[attr-defined]
     api.answer("GET", f"{PIPELINE}/tasks", {"tasks": []})  # type: ignore[attr-defined]
-    api.answer("GET", f"{PIPELINE}/exports", {"exports": []})  # type: ignore[attr-defined]
+    api.answer("GET", f"{PIPELINE}/exports", EMPTY_EXPORTS)  # type: ignore[attr-defined]
 
 
 class TestARunThatOutlastsTheToolCall:
