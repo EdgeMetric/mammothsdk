@@ -346,7 +346,8 @@ class TestRunningNow:
             api.answers[("PATCH", EXPORT)] = [(200, {"job_id": 41})]
             answer = call_tool("edit_export", export_id=EXPORT_ID, change="run", **IDS)
 
-        assert len(api.sent("GET", JOB)) == 1
+        # The CLI settles a bare job reference itself, so the job is read at least once.
+        assert api.sent("GET", JOB)
         assert answer["outcome"] == "ran"
 
     def test_a_failed_run_says_why_and_how_to_fix_it(self) -> None:
@@ -394,7 +395,8 @@ class TestRunningNow:
             api.answers[("PATCH", EXPORT)] = [(200, {"id": 41, "status": "processing"})]
             answer = call_tool("edit_export", export_id=EXPORT_ID, change="run", **IDS)
 
-        assert len(api.sent("GET", JOB)) == 1
+        # The CLI settles a bare job reference itself, so the job is read at least once.
+        assert api.sent("GET", JOB)
         assert answer["outcome"] == "ran"
 
 

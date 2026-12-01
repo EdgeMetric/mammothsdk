@@ -250,7 +250,13 @@ def without_extras(data: dict[str, JsonValue], extras: tuple[str, ...]) -> dict[
         data: One automation, or the answer of a command that changed one.
         extras: The keys to leave out.
     """
-    return {key: value for key, value in data.items() if key not in extras}
+    kept = {key: value for key, value in data.items() if key not in extras}
+    # A write the CLI could not verify reads "failed" or "pending" in `status`; the
+    # automation's own status is kept in the read-back.
+    verify = data.get("verify")
+    if isinstance(verify, dict) and "reported_status" in verify:
+        kept["status"] = verify["reported_status"]
+    return kept
 
 
 def unwrapped(found: dict[str, JsonValue]) -> dict[str, JsonValue]:

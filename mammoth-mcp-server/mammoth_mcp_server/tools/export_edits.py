@@ -16,6 +16,7 @@ cannot give is the stored settings of an export: it redacts credentials, and a
 
 from typing import Literal
 
+from mammoth_cli.output.normalize import REDACTED
 from mcp.server.mcpserver.exceptions import ToolError
 
 from ..consts import ExportFields, StepFields
@@ -266,7 +267,10 @@ def replaced_settings(
     current = stored.get(ExportFields.SETTINGS)
     # Only a setting the caller sets to null is dropped; a stored null stays.
     dropped = {name for name, value in settings.items() if value is None}
-    merged = {**(current if isinstance(current, dict) else {}), **settings}
+    # What the CLI shows in place of a credential is not one: a caller who sends it back
+    # means to keep the stored credential, as with the mask Mammoth shows.
+    changes = {name: value for name, value in settings.items() if value != REDACTED}
+    merged = {**(current if isinstance(current, dict) else {}), **changes}
     kept: dict[str, JsonValue] = {
         name: value for name, value in merged.items() if name not in dropped
     }

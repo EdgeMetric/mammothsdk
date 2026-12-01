@@ -64,6 +64,36 @@ def test_an_unknown_task_type_names_the_ones_there_are() -> None:
 
 
 class TestTheAutomationTools:
+    def test_a_created_automation_is_reported_without_the_cli_read_back(self) -> None:
+        alert = {
+            "task_type": "send_an_alert",
+            "details": {
+                "alert_type": "email",
+                "recipients": ["ops@example.com"],
+                "subject": "Weekly",
+                "attachments": {"dataview_ids": [9]},
+            },
+        }
+        weekly = {
+            "condition_type": "at_specific_time",
+            "details": {"start_at": "2027-01-01T09:00:00"},
+        }
+        with a_fake_api() as api, as_caller():
+            api.answer("POST", AUTOMATIONS, WEEKLY)
+            api.answer("GET", AUTOMATION, {"automation": WEEKLY})
+            answer = call_tool(
+                "create_automation",
+                name="Weekly refresh",
+                tasks=[alert],
+                conditions=[weekly],
+                **IDS,
+            )
+
+        [sent] = api.sent("POST", AUTOMATIONS)
+        assert api.body(sent)["conditions"][0]["condition_type"] == "at_specific_time"
+        assert answer["id"] == AUTOMATION_ID
+        assert not {"verify", "state", "automation_id"} & set(answer)
+
     def test_the_list_is_the_automations_alone(self) -> None:
         with a_fake_api() as api, as_caller():
             api.answer("GET", AUTOMATIONS, {"automations": [WEEKLY]})

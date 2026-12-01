@@ -57,6 +57,8 @@ REMOVED_NOTE = (
 NOT_RUN_YET = frozenset({ExportFields.ADDED, ExportFields.EXECUTING})
 # How many exports one read of a view lists, when looking for one: the route's largest page.
 EXPORTS_PER_READ = 100
+# How many exports a list holds when it is not told how many.
+EXPORTS_PER_PAGE = 50
 # The CLI's keys for what an export read or a run list holds.
 EXPORTS = "exports"
 RUNS = "runs"
@@ -135,7 +137,12 @@ async def read_view_exports(ids: dict[str, int]) -> list[dict[str, JsonValue]]:
             {LIMIT: EXPORTS_PER_READ},
         ),
     )
-    return rows_of(data, EXPORTS)
+    exports = exports_page(data)[EXPORTS]
+    return (
+        [export for export in exports if isinstance(export, dict)]
+        if isinstance(exports, list)
+        else []
+    )
 
 
 async def read_exports(ids: dict[str, int]) -> dict[str, JsonValue]:
@@ -150,10 +157,21 @@ async def read_exports(ids: dict[str, int]) -> dict[str, JsonValue]:
     data = await run_in_view(
         ids, ["view", "export", "list", str(ids["dataview_id"]), str(ids["dataset_id"])]
     )
+    return exports_page(data)
+
+
+def exports_page(data: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    """A page of exports as the SDK's model dumps it, from what `view export list` answered.
+
+    The CLI replaces the route's `limit`, `offset` and `next` with a `paging` block.
+
+    Args:
+        data: What `run_command` returned.
+    """
     paging = data.get("paging")
     shown = paging if isinstance(paging, dict) else {}
     page = {
-        LIMIT: shown.get(LIMIT, EXPORTS_PER_READ),
+        LIMIT: shown.get(LIMIT, EXPORTS_PER_PAGE),
         "offset": shown.get("offset", 0),
         "next": "",
         EXPORTS: rows_of(data, EXPORTS),
