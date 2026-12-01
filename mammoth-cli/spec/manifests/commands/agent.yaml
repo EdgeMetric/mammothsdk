@@ -303,6 +303,63 @@ commands:
   known_restrictions: Read-only. One page of the units the run's steps do, optionally only one step (step),
     one state (queued, running, done, failed or skipped) or from an offset (cursor). Needs --session SESSION_ID;
     an embedded chat supplies it.
+- command_id: agent.session.credentials
+  output_schema:
+    type: object
+    required: [session_id, widget_id, outcome]
+    properties:
+      session_id:
+        type: string
+      widget_id:
+        type: string
+      outcome: {}
+  command_path: agent session credentials
+  disposition: command
+  alias_of: null
+  operation_ids:
+  - TestAgentCredentialCard
+  positionals:
+  - name: session_id
+    type: str
+    required: true
+    metavar: SESSION_ID
+    falls_back_to_field: null
+    help: ID of the agent chat that shows the key card.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.session_credential_test
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.session_credential_test with the chat's open card.
+  request_model: AgentSessionCredentialsRequest
+  result_model: AgentSessionCredentialsResult
+  mutation_class: external_effect
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Connects the source with the key; the server keeps no earlier value to restore.
+  data_out: false
+  confirmation: yes_always
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: High-impact or external-effect operation without a disposable fixture.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields:
+  - credentials
+  human_example: mammoth agent session credentials SESSION_ID --help
+  agent_example: mammoth agent session credentials abc123 --input /private/path/request.json --yes
+  unit_tests:
+  - UT-AGENT-SESSION-CREDENTIALS
+  contract_tests: []
+  draft_test: null
+  undo_test: null
+  known_restrictions: Answers the newest open key card ("Test and connect") in an ordinary agent chat,
+    for example a built-in connector such as SFTP that the agent opened, or the given widget_id. For a
+    connector draft's chat, `connector draft credentials DRAFT_ID` does the same. credentials must come
+    from an --input file or stdin; inline JSON is refused so a key never lands in shell history. Needs
+    --yes.
+  no_readback: the outcome is the server's check of the key; nothing readable is saved for a read to show
+  reviewed_by: primary
 - command_id: agent.session.delete
   output_schema:
     ref: WriteResult

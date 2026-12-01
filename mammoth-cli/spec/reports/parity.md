@@ -33,7 +33,7 @@ Generated from the reviewed manifests. Do not edit by hand.
 
 ## Command surface
 
-- Canonical + convenience commands: `940`
+- Canonical + convenience commands: `941`
 
 ### Mutation classes
 
@@ -44,13 +44,13 @@ Generated from the reviewed manifests. Do not edit by hand.
 | reversible_pipeline | 43 |
 | destructive | 73 |
 | high_impact | 126 |
-| external_effect | 46 |
+| external_effect | 47 |
 
 ### Acceptance evidence
 
 | Evidence class | Count |
 |---|---:|
-| contract_only_high_impact | 229 |
+| contract_only_high_impact | 230 |
 | contract_only_no_disposable_fixture | 154 |
 | live_disposable_project | 233 |
 | live_read_only | 324 |

@@ -45,6 +45,7 @@
   "agent.run.stop": "Pause, resume, stop or extend one run of a chat; needs RUN_ID and --session SESSION_ID.",
   "agent.run.units.list": "List one page of the units a run's steps do; the filters come from '--input'.",
   "agent.run.units.set": "Report the objects one plan step of a run will work on, as queued units.",
+  "agent.session.credentials": "Answer a credential card in an ordinary agent chat: test the key and connect.",
   "agent.session.delete": "Delete one agent session by id. Prompt or '--yes' required.",
   "agent.session.feedback.list": "List the ratings the creator gave one chat's replies.",
   "agent.session.list": "List agent sessions. All fields are optional and come from '--input'.",

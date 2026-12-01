@@ -25,7 +25,7 @@
 
 - `activity` (2 commands)
 - `addon` (6 commands)
-- `agent` (45 commands)
+- `agent` (46 commands)
 - `ai` (5 commands)
 - `annotation` (8 commands)
 - `auth` (5 commands)

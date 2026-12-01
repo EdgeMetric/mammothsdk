@@ -698,6 +698,7 @@ _TARGETS: dict[str, str] = {
     "agent.plan.discard": "mammoth_cli.commands.agent:agent_plan_discard",
     "agent.plan.skip": "mammoth_cli.commands.agent:agent_plan_skip",
     "agent.plan.edit-proposal": "mammoth_cli.commands.agent:agent_plan_edit_proposal",
+    "agent.session.credentials": "mammoth_cli.commands.agent:agent_session_credentials",
     "agent.session.delete": "mammoth_cli.commands.agent:agent_session_delete",
     "agent.session.list": "mammoth_cli.commands.agent:agent_session_list",
     "agent.session.messages": "mammoth_cli.commands.agent:agent_session_messages",

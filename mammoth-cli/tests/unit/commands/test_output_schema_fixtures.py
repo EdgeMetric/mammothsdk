@@ -100,6 +100,9 @@ _EXEMPT: dict[str, str] = {
     "connector.draft.credentials": (
         "reads the credentials from a private file the sample run does not have"
     ),
+    "agent.session.credentials": (
+        "reads the credentials from a private file the sample run does not have"
+    ),
     "view.share.settings.set": (
         "needs a view that already has a public link; the sample server has none"
     ),
@@ -879,6 +882,7 @@ _VERIFY = {
     "outcome": "settled",
 }
 _EXEMPT_RESULTS: dict[str, dict[str, Any]] = {
+    "agent.session.credentials": {"session_id": "s-1", "widget_id": "w-1", "outcome": "saved"},
     "connector.draft.credentials": {
         "draft_id": 12,
         "session_id": "s-1",

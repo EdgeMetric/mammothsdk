@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.3.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 940.
+Total commands: 941.
 
 ## activity
 
@@ -425,6 +425,17 @@ Total commands: 940.
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.run_units_set`
 - Agent example: `mammoth agent run units set resource-123 --input '{"step": 1, "kind": "dataset", "units": [{"id": 12, "name": "Sales", "project_id": 3}]}'`
+
+### `mammoth agent session credentials`
+
+**Arguments**
+
+- `SESSION_ID` (str, required) — ID of the agent chat that shows the key card.
+
+- Mutation class: `external_effect`
+- Confirmation: `yes_always`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.session_credential_test`
+- Agent example: `mammoth agent session credentials abc123 --input /private/path/request.json --yes`
 
 ### `mammoth agent session delete`
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Any
 
+from mammoth_cli.commands.connector import answer_credential_card, credential_card_input
 from mammoth_cli.commands.registry import HandlerResult
 from mammoth_cli.errors.envelope import (
     CODE_API_ERROR,
@@ -219,6 +220,35 @@ def agent_session_messages(invocation: Invocation) -> HandlerResult:
     waiting = _awaiting_plan_approval(session_id, data.get("plan"))
     if waiting is not None:
         data = {**data, "awaiting_plan_approval": waiting}
+    return data, _meta(invocation, auth.workspace_id, resolved_project(invocation))
+
+
+def agent_session_credentials(invocation: Invocation) -> HandlerResult:
+    """Answer a credential card in an ordinary agent chat: test the key and connect.
+
+    A built-in connector (SFTP, a database) opened from a chat shows the same "Test and
+    connect" card as a connector draft's chat, but has no draft (mammothsdk#508). The
+    newest open card is answered unless the input gives ``widget_id``.
+
+    Args:
+        invocation: The parsed command; positional 0 is the session id.
+
+    Returns:
+        The check's outcome with the chat and card ids, and the command metadata.
+
+    Raises:
+        CliError: On inline credentials, a missing field, no --yes, or a chat with no
+            open card.
+    """
+    session_id = _require_string_positional(invocation, "session id")
+    document = credential_card_input(
+        invocation, action=f"test and connect the key card of agent chat {session_id}"
+    )
+    with open_service(invocation) as (service, auth):
+        widget_id, outcome = answer_credential_card(
+            invocation, service, session_id, document, chat=f"Agent chat {session_id}"
+        )
+    data = {"session_id": session_id, "widget_id": widget_id, "outcome": outcome}
     return data, _meta(invocation, auth.workspace_id, resolved_project(invocation))
 
 
