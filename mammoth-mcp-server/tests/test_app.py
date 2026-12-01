@@ -166,7 +166,7 @@ class TestWhoMayCallTheMcpEndpoint:
     ) -> None:
         with a_fake_api() as api:
             knows_the_token(api)
-            api.answer("GET", f"/workspaces/{WORKSPACE}", {"id": WORKSPACE})
+            api.answer("GET", "/workspaces", {"workspaces": [{"id": WORKSPACE}]})
             called = server.post(
                 "/mcp",
                 json={
@@ -178,10 +178,9 @@ class TestWhoMayCallTheMcpEndpoint:
                 headers=AS_THE_USER,
             )
 
-        [request] = api.sent("GET", f"/workspaces/{WORKSPACE}")
+        [request] = api.sent("GET", "/workspaces")
         assert called.json()["result"]["structuredContent"] == {"workspaces": [{"id": WORKSPACE}]}
         assert request.headers["authorization"] == f"Bearer {GOOD_TOKEN}"
-        assert request.headers["x-workspace-id"] == str(WORKSPACE)
 
     def test_a_read_only_connection_is_told_why_a_write_was_refused(
         self, server: TestClient

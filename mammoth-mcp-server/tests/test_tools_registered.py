@@ -98,13 +98,13 @@ def test_the_server_offers_exactly_these_tools() -> None:
 
 
 def test_a_tool_that_builds_a_client_without_a_workspace_still_acts_as_the_caller() -> None:
-    # `list_workspaces` is the one tool that builds its client with no workspace,
-    # because its route is absolute. The caller's token still has to ride on it.
+    # `list_workspaces` is the one tool that names no workspace, because its route is
+    # absolute. The caller's token still has to ride on it.
     with a_fake_api() as api, as_caller():
-        api.answer("GET", f"/workspaces/{WORKSPACE}", {"id": WORKSPACE, "name": "Home"})
+        api.answer("GET", "/workspaces", {"workspaces": [{"id": WORKSPACE, "name": "Home"}]})
         listed = call_tool("list_workspaces")
 
-    [request] = api.sent("GET", f"/workspaces/{WORKSPACE}")
+    [request] = api.sent("GET", "/workspaces")
     assert listed["workspaces"] == [{"id": WORKSPACE, "name": "Home"}]
     assert request.headers["authorization"].startswith("Bearer mm_")
 
@@ -134,7 +134,7 @@ def test_a_known_argument_still_works_after_the_check() -> None:
     register_tools()  # twice: the check must not stack or break the tools
 
     with a_fake_api() as api, as_caller():
-        api.answer("GET", f"/workspaces/{WORKSPACE}", {"id": WORKSPACE, "name": "Home"})
+        api.answer("GET", "/workspaces", {"workspaces": [{"id": WORKSPACE, "name": "Home"}]})
         listed = call_tool("list_workspaces")
 
     assert listed["workspaces"] == [{"id": WORKSPACE, "name": "Home"}]
