@@ -8,24 +8,33 @@ Mammoth, so nothing here sends them unless the model asks for "run":
   from the next run.
 - "suspend" and "restore" stop and start the export running with the view.
 - "run" sends the rows now, and reports how the run went.
+
+Every change goes through `mammoth view export update`. The one read the CLI
+cannot give is the stored settings of an export: it redacts credentials, and a
+"replace" must send the settings back with the credentials as Mammoth masked them.
 """
 
 from typing import Literal
 
-from mammoth.client import MammothClient
 from mcp.server.mcpserver.exceptions import ToolError
 
 from ..consts import ExportFields, StepFields
 from ..export_runs import (
+    DATASET_ID,
     RUN_FAILED_NOTE,
     RUN_GOES_ON,
+    YES,
+    is_still_going,
     last_run,
     read_view_exports,
     report,
     report_run,
+    run_in_view,
     run_since,
+    wait_for_change,
+    with_input,
 )
-from ..jobs import JobStillRunning, job_id_of, still_running, wait_for_job
+from ..jobs import JobStillRunning, job_id_of, still_running
 from ..sdk import JsonValue, build_client, read_sdk_errors
 from ..server import mcp_server
 from ..tool_kinds import DESTRUCTIVE_OUTSIDE
@@ -39,6 +48,9 @@ RESTORE = "restore"
 RUN = "run"
 # What an export's status reads while it does not run with its view.
 NOT_RUNNING = frozenset({ExportFields.SUSPENDED, ExportFields.SUSPENDING})
+# The preset of the export route that returns the export whole.
+FULL = "__full"
+PATCHES = "patches"
 
 NOT_CHANGED = "The export was not changed"
 REPLACED_NOTE = (
@@ -87,25 +99,32 @@ async def edit_export(
         `mammoth_url`: the view in Mammoth.
     """
     ids = view_ids(workspace_id, project_id, dataset_id, view_id)
-    async with build_client(workspace_id, project_id) as client:
-        export = find_export(await read_view_exports(client, ids), export_id)
-        patch = export_patch(view_id, export, change, settings)
-        # The newest run before this one, so an older run is not reported as this one.
-        before = await last_run(client, ids, export_id)
-        try:
-            await send_export_change(client, ids, export_id, patch)
-        except JobStillRunning as running:
-            return still_running(running, RUN_GOES_ON)
-        except ToolError as failed:
-            if change != RUN:
-                raise
-            note = f"{RUN_FAILED_NOTE} Mammoth said: {failed}"
-            run = await run_since(client, ids, export_id, before)
-            return await report(client, ids, export_id, StepFields.RUN_FAILED, note, run)
+    export = find_export(await read_view_exports(ids), export_id)
+    document = await export_update(ids, export, change, settings)
+    # The newest run before this one, so an older run is not reported as this one.
+    before = await last_run(ids, export_id)
+    command = [
+        *with_input(["view", "export", "update", str(view_id), str(export_id)], document),
+        YES,
+    ]
+    try:
+        answer = await run_in_view(ids, command, RUN_GOES_ON)
+        if is_still_going(answer, RUN_GOES_ON):
+            return answer
+        if job_id_of(answer) is not None:
+            await wait_for_change(ids, answer)
+    except JobStillRunning as running:
+        return still_running(running, RUN_GOES_ON)
+    except ToolError as failed:
         if change != RUN:
-            note = CHANGE_NOTES[change]
-            return await report(client, ids, export_id, StepFields.CHANGED, note, before)
-        return await report_run(client, ids, export_id, before)
+            raise
+        note = f"{RUN_FAILED_NOTE} Mammoth said: {failed}"
+        run = await run_since(ids, export_id, before)
+        return await report(ids, export_id, StepFields.RUN_FAILED, note, run)
+    if change != RUN:
+        note = CHANGE_NOTES[change]
+        return await report(ids, export_id, StepFields.CHANGED, note, before)
+    return await report_run(ids, export_id, before)
 
 
 CHANGE_NOTES = {REPLACE: REPLACED_NOTE, SUSPEND: SUSPENDED_NOTE, RESTORE: RESTORED_NOTE}
@@ -123,25 +142,91 @@ def find_export(exports: list[dict[str, JsonValue]], export_id: int) -> dict[str
     )
 
 
-def export_patch(
-    view_id: int,
+async def export_update(
+    ids: dict[str, int],
     export: dict[str, JsonValue],
     change: str,
     settings: dict[str, JsonValue] | None,
 ) -> dict[str, JsonValue]:
-    """The export route's patch for one change, or why the change cannot be made."""
+    """The `--input` of `view export update` for one change, or why it cannot be made.
+
+    Args:
+        ids: The view's path ids, as `view_ids` names them.
+        export: The export as `view export list` shows it.
+        change: "replace", "suspend", "restore" or "run".
+        settings: The settings that change, for "replace".
+
+    Returns:
+        The input document, naming the dataset the view belongs to.
+
+    Raises:
+        ToolError: If the change does not fit the export, or its settings do not fit the
+            destination.
+    """
     if change != REPLACE:
         if settings is not None:
             raise ToolError(f'Pass `settings` only with "replace", not with "{change}".')
         check_command(export, change)
-        return {StepFields.OP: StepFields.COMMAND, StepFields.PATH: change, StepFields.VALUE: None}
+        patch: dict[str, JsonValue] = {
+            StepFields.OP: StepFields.COMMAND,
+            StepFields.PATH: change,
+            StepFields.VALUE: None,
+        }
+        return {PATCHES: [patch], DATASET_ID: ids["dataset_id"]}
     if not settings:
         raise ToolError('"replace" needs `settings`: the settings that change.')
-    return {
+    export_id = int(str(export.get(ExportFields.ID)))
+    stored = await read_stored_export(ids, export_id)
+    changes: dict[str, JsonValue] = {
+        ExportFields.SETTINGS: replaced_settings(ids["dataview_id"], stored, settings),
+        # Names the export the save replaces.
+        ExportFields.TRIGGER_ID: export_id,
+        **dropped_schedule(stored),
+    }
+    replacing: dict[str, JsonValue] = {
         StepFields.OP: StepFields.REPLACE,
         StepFields.PATH: StepFields.REPLACE_PARAMS,
-        StepFields.VALUE: replaced_export(view_id, export, settings),
+        StepFields.VALUE: changes,
     }
+    return {PATCHES: [replacing], DATASET_ID: ids["dataset_id"]}
+
+
+def dropped_schedule(stored: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    """`schedule: null` for an export that runs with the pipeline but stores a schedule.
+
+    Mammoth refuses a schedule on an export that runs with the pipeline, even one left
+    over in what the export stores, and the CLI sends back whatever schedule is stored.
+
+    Args:
+        stored: The export as Mammoth stores it.
+    """
+    extra = stored.get(ExportFields.EXTRA)
+    left_over = isinstance(extra, dict) and extra.get(ExportFields.SCHEDULE) is not None
+    on_a_schedule = stored.get(ExportFields.WHEN) == ExportFields.ON_A_SCHEDULE
+    return {ExportFields.SCHEDULE: None} if left_over and not on_a_schedule else {}
+
+
+async def read_stored_export(ids: dict[str, int], export_id: int) -> dict[str, JsonValue]:
+    """The export as Mammoth stores it, with credentials masked by Mammoth rather than the CLI.
+
+    The CLI redacts credential-shaped keys in what it shows, so its copy cannot be sent
+    back: Mammoth keeps a stored credential only when it comes back as Mammoth masked it.
+
+    Args:
+        ids: The view's path ids, as `view_ids` names them.
+        export_id: Which export.
+    """
+    async with build_client(ids["workspace_id"], ids["project_id"]) as client:
+        stored = await read_sdk_errors(
+            client.exports.get(
+                ids["dataview_id"],
+                export_id,
+                fields=FULL,
+                dataset_id=ids["dataset_id"],
+                project_id=ids["project_id"],
+            )
+        )
+    return dict(stored)
 
 
 def check_command(export: dict[str, JsonValue], change: str) -> None:
@@ -159,83 +244,32 @@ def check_command(export: dict[str, JsonValue], change: str) -> None:
         )
 
 
-def replaced_export(
-    view_id: int, export: dict[str, JsonValue], settings: dict[str, JsonValue]
+def replaced_settings(
+    view_id: int, stored: dict[str, JsonValue], settings: dict[str, JsonValue]
 ) -> dict[str, JsonValue]:
-    """The whole export the route takes: the stored one, with the settings changed.
+    """The export's settings with the caller's changes made, checked against its destination.
 
-    The settings are checked against the destination's own contract, as when
-    the export was added. Everything else keeps what the export had: when it
-    runs, where it sits in the pipeline, and the condition on its rows.
+    The CLI keeps everything else the export had: when it runs, where it sits in the
+    pipeline, its schedule and the condition on its rows.
+
+    Args:
+        view_id: The view the export belongs to.
+        stored: The export as Mammoth stores it.
+        settings: The settings that change; null drops one.
+
+    Returns:
+        The settings `view export update` takes as `target_properties`.
 
     Raises:
         ToolError: If the changed settings do not fit the destination.
     """
-    stored = export.get(ExportFields.SETTINGS)
+    current = stored.get(ExportFields.SETTINGS)
     # Only a setting the caller sets to null is dropped; a stored null stays.
     dropped = {name for name, value in settings.items() if value is None}
-    merged = {**(stored if isinstance(stored, dict) else {}), **settings}
+    merged = {**(current if isinstance(current, dict) else {}), **settings}
     kept: dict[str, JsonValue] = {
         name: value for name, value in merged.items() if name not in dropped
     }
-    spec = build_export(str(export.get(ExportFields.DESTINATION)), kept, view_id, run_now=False)
-    stays = {
-        name: export[name] for name in ExportFields.KEPT_ON_REPLACE if export.get(name) is not None
-    }
-    return {
-        **spec.model_dump(mode="json", exclude_none=True),
-        **stays,
-        **place_of(export),
-        ExportFields.TRIGGER_ID: export.get(ExportFields.ID),
-        **schedule_of(export),
-    }
-
-
-def place_of(export: dict[str, JsonValue]) -> dict[str, JsonValue]:
-    """Where the export runs: at the end of the pipeline, or after a step.
-
-    A save that names a sequence pins the export after that step, so an
-    export at the end is saved without one, as the web app saves it, and
-    stays at the end when steps are added later.
-    """
-    if export.get(ExportFields.AT_THE_END) is False:
-        return {
-            ExportFields.AT_THE_END: False,
-            ExportFields.SEQUENCE: export.get(ExportFields.SEQUENCE),
-        }
-    return {ExportFields.AT_THE_END: True, ExportFields.SEQUENCE: None}
-
-
-def schedule_of(export: dict[str, JsonValue]) -> dict[str, JsonValue]:
-    """The schedule a scheduled export must be saved with again, or nothing.
-
-    Mammoth rebuilds the stored schedule from the one the save sends, and
-    refuses a scheduled export saved without one.
-    """
-    if export.get(ExportFields.WHEN) != ExportFields.ON_A_SCHEDULE:
-        return {}
-    extra = export.get(ExportFields.EXTRA)
-    schedule = extra.get(ExportFields.SCHEDULE) if isinstance(extra, dict) else None
-    return {ExportFields.SCHEDULE: schedule} if schedule is not None else {}
-
-
-async def send_export_change(
-    client: MammothClient, ids: dict[str, int], export_id: int, patch: dict[str, JsonValue]
-) -> None:
-    """Send one change to an export, and wait for the job it starts.
-
-    Raises:
-        JobStillRunning: If the job outlasts the tool call.
-        ToolError: If Mammoth refused the change, or its job failed.
-    """
-    answer = await read_sdk_errors(
-        client.exports.update(
-            ids["dataview_id"],
-            export_id,
-            [patch],
-            dataset_id=ids["dataset_id"],
-            project_id=ids["project_id"],
-        )
-    )
-    if job_id_of(answer) is not None:
-        await wait_for_job(ids["workspace_id"], answer)
+    spec = build_export(str(stored.get(ExportFields.DESTINATION)), kept, view_id, run_now=False)
+    properties = spec.model_dump(mode="json", exclude_none=True)[ExportFields.SETTINGS]
+    return dict(properties)

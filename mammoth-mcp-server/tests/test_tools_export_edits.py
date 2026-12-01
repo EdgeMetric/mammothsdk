@@ -72,8 +72,12 @@ def a_view(
 ) -> None:
     """A view whose exports list as each listing in turn, the last from then on.
 
-    Its runs list as `runs`, and as `later_runs` from the second read on.
+    Its runs list as `runs`, and as `later_runs` from the second read on. The export
+    reads as the first listing has it: the CLI reads it back after a change, and a
+    "replace" starts from it.
     """
+    stored = next(export for export in listings[0] if export["id"] == EXPORT_ID)
+    api.answer("GET", EXPORT, deepcopy(stored))
     for exports in listings:
         api.answer("GET", EXPORTS, {"limit": 10, "offset": 0, "next": "", "exports": exports})
     api.answer("GET", RUNS, {"export_id": EXPORT_ID, "runs": list(runs)})
@@ -220,7 +224,8 @@ class TestReplacingSettings:
                 **IDS,
             )
 
-        assert "schedule" not in the_patch(api)["value"]
+        # The CLI sends a stored schedule back, so the tool says it is gone.
+        assert the_patch(api)["value"]["schedule"] is None
 
     def test_a_setting_the_destination_does_not_take_is_refused(self) -> None:
         with a_fake_api() as api, as_caller():

@@ -73,16 +73,22 @@ TOOL_COMMANDS: dict[str, tuple[str, ...]] = {
     "create_folder": ("folder.list", "folder.create"),
     #
     # exports, automations
-    "add_export": ("view.export.create",),
+    "add_export": (
+        "view.export.create",
+        "view.export.list",
+        "view.export.runs",
+        "dataset.list",
+        "job.get",
+    ),
     "list_exports": ("view.export.list",),
-    "get_export": ("view.export.get",),
-    "edit_export": ("view.export.update",),
-    "delete_export": ("view.export.delete",),
+    "get_export": ("view.export.get", "view.export.runs"),
+    "edit_export": ("view.export.update", "view.export.list", "view.export.runs", "job.get"),
+    "delete_export": ("view.export.delete", "view.export.list", "job.get"),
     "create_automation": ("automation.create",),
     "list_automations": ("automation.list",),
     "get_automation": ("automation.get",),
-    "update_automation": ("automation.update",),
-    "delete_automation": ("automation.trash",),
+    "update_automation": ("automation.update", "automation.get"),
+    "delete_automation": ("automation.trash", "automation.list"),
     #
     # dashboards
     "list_dashboards": ("dashboard.list",),
