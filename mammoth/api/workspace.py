@@ -83,8 +83,11 @@ class WorkspaceAPI:
             Dict with workspace details.
         """
         ws = workspace_id or self._ws()
-        params = {"fields": fields} if fields is not None else None
-        return await self._client._request_json("GET", f"/workspaces/{ws}", params=params)
+        if fields is None:
+            return await self._client._request_json("GET", f"/workspaces/{ws}")
+        return await self._client._request_json(
+            "GET", f"/workspaces/{ws}", params={"fields": fields}
+        )
 
     async def update(
         self,
