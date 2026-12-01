@@ -20,6 +20,7 @@ changes join its unsaved changes (`propose_workflow_changes`), and `save_workflo
 builds them, undoes the last Save, or cancels a step of a running one.
 """
 
+import asyncio
 import json
 import re
 import typing
@@ -114,21 +115,15 @@ async def find_workflow_template(
         tables fit it: `tables` (input key to dataset id) and `sure` (false
         when a match is a guess).
     """
-    fit_args = ["workflow", "template", "fits"]
-    if dataset_ids:
-        fit_args += _input({"dataset_ids": typing.cast(JsonValue, dataset_ids)})
-    listed, fitted = await run_batch(
-        [["workflow", "template", "list"], fit_args],
-        workspace_id=workspace_id,
-        project_id=project_id,
-    )
-    fits = {
-        str(fit["key"]): fit for fit in typing.cast(list[dict[str, typing.Any]], fitted["fits"])
-    }
+    async with build_client(workspace_id, project_id) as client:
+        listed, fitted = await asyncio.gather(
+            read_sdk_errors(client.workflow_templates.list()),
+            read_sdk_errors(client.workflow_templates.fits(dataset_ids)),
+        )
+    fits = {str(fit["key"]): fit for fit in fitted["fits"]}
     asked = _words(words)
     scored = []
-    cards = typing.cast(list[dict[str, JsonValue]], listed["templates"])
-    for order, card in enumerate(cards):
+    for order, card in enumerate(listed["templates"]):
         fit = fits.get(str(card.get("key")))
         hits = len(asked & _card_words(card))
         if asked and not hits:
@@ -201,54 +196,32 @@ async def draft_workflow(
     by_words = description is not None or draft is not None
     if by_template == by_words or (by_template and not inputs):
         raise ToolError(ERR_ONE_WAY)
-    if template_key is not None and inputs is not None:
-        return await _draft_from_template(
-            workspace_id, project_id, template_key, inputs, matches, settings
-        )
-    if draft is None:
-        assert description is not None
-        document: dict[str, JsonValue] = {"text": description}
-        if dataset_ids is not None:
-            document["dataset_ids"] = typing.cast(JsonValue, dataset_ids)
-        if answers is not None:
-            document["answers"] = typing.cast(JsonValue, answers)
-        started = await run_command(
-            ["workflow", "describe", "start", *_input(document)],
-            workspace_id=workspace_id,
-            project_id=project_id,
-        )
-        draft = str(started["draft"])
-    return await run_command(
-        ["workflow", "describe", "wait", draft, *_input({"timeout": _wait_seconds()})],
-        workspace_id=workspace_id,
-        project_id=project_id,
-    )
+    async with build_client(workspace_id, project_id) as client:
+        if template_key is not None and inputs is not None:
+            return await _draft_from_template(client, template_key, inputs, matches, settings)
+        describe = client.workflow_describe
+        if draft is None:
+            assert description is not None
+            started = await read_sdk_errors(
+                describe.start(description, dataset_ids=dataset_ids, answers=answers)
+            )
+            draft = str(started["draft"])
+        return await read_sdk_errors(describe.wait(draft, timeout=_wait_seconds()))
 
 
 async def _draft_from_template(
-    workspace_id: int,
-    project_id: int,
+    client: MammothClient,
     key: str,
     inputs: dict[str, int],
     matches: dict[str, dict[str, dict[str, JsonValue]]] | None,
     settings: dict[str, JsonValue] | None,
 ) -> dict[str, JsonValue]:
-    """Fit a template to the tables when no matches are given, then preview it."""
+    templates = client.workflow_templates
     questions: list[JsonValue] = []
     if matches is None:
-        fitted = await run_command(
-            [
-                "workflow",
-                "template",
-                "fit",
-                key,
-                *_input({"inputs": typing.cast(JsonValue, inputs)}),
-            ],
-            workspace_id=workspace_id,
-            project_id=project_id,
-        )
+        fitted = await read_sdk_errors(templates.fit(key, inputs))
         matches = {}
-        for table in typing.cast(list[dict[str, typing.Any]], fitted.get("inputs", [])):
+        for table in fitted.get("inputs", []):
             roles = matches.setdefault(str(table["key"]), {})
             for role in table.get("roles", []):
                 if role.get("mapping"):
@@ -263,16 +236,8 @@ async def _draft_from_template(
                             "candidates": role.get("candidates"),
                         }
                     )
-    document: dict[str, JsonValue] = {
-        "inputs": typing.cast(JsonValue, inputs),
-        "matches": typing.cast(JsonValue, matches),
-    }
-    if settings is not None:
-        document["settings"] = settings
-    preview = await run_command(
-        ["workflow", "template", "preview", key, *_input(document)],
-        workspace_id=workspace_id,
-        project_id=project_id,
+    preview = await read_sdk_errors(
+        templates.preview(key, inputs, typing.cast(typing.Any, matches), settings)
     )
     return {
         "template_key": key,
@@ -471,54 +436,31 @@ async def set_workflow_trigger(
         raise ToolError(ERR_TRIGGER_FIELDS.format(kind=kind, field="frequency"))
     if kind == "after" and source_workflow_id is None:
         raise ToolError(ERR_TRIGGER_FIELDS.format(kind=kind, field="source_workflow_id"))
-    id_arg = str(workflow_id)
-
-    async def run(args: list[str]) -> dict[str, JsonValue]:
-        return await run_command(args, workspace_id=workspace_id, project_id=project_id)
-
-    if kind == "schedule":
-        clock: dict[str, JsonValue] = {
-            "frequency": frequency,
-            "interval": interval,
-            "start_now": start_now,
-        }
-        for field, value in (
-            ("by_week_day", by_week_day),
-            ("by_month_day", by_month_day),
-            ("start_at", start_at),
-            ("until", until),
-        ):
-            if value is not None:
-                clock[field] = typing.cast(JsonValue, value)
-        return await run(["workflow", "schedule", "set", id_arg, *_input(clock)])
-    if kind == "after":
-        assert source_workflow_id is not None
-        return await run(
-            [
-                "workflow",
-                "after",
-                "set",
-                id_arg,
-                str(source_workflow_id),
-                *_input({"only_when_ok": only_when_ok}),
-            ]
-        )
-    if kind == "link":
-        link = await run(["workflow", "link", "create", id_arg])
-        return _with_link_secret(link)
-    await run(["workflow", "link", "remove", id_arg, "--yes"])
-    return {"unlinked": True}
-
-
-def _with_link_secret(link: dict[str, JsonValue]) -> dict[str, JsonValue]:
-    """The new link with its `secret` shown, which the CLI masks.
-
-    The link's `path` ends in the secret, and says it as plainly as the API does.
-    """
-    path = link.get("path")
-    if isinstance(path, str) and path:
-        return {**link, "secret": path.rstrip("/").rsplit("/", 1)[-1]}
-    return link
+    async with build_client(workspace_id, project_id) as client:
+        triggers = client.workflow_triggers
+        if kind == "schedule":
+            assert frequency is not None
+            return await read_sdk_errors(
+                triggers.schedule_set(
+                    workflow_id,
+                    frequency,
+                    interval=interval,
+                    by_week_day=typing.cast(list[str] | None, by_week_day),
+                    by_month_day=by_month_day,
+                    start_at=start_at,
+                    start_now=start_now,
+                    until=until,
+                )
+            )
+        if kind == "after":
+            assert source_workflow_id is not None
+            return await read_sdk_errors(
+                triggers.after_set(workflow_id, source_workflow_id, only_when_ok=only_when_ok)
+            )
+        if kind == "link":
+            return await read_sdk_errors(triggers.link_create(workflow_id))
+        await read_sdk_errors(triggers.link_remove(workflow_id))
+        return {"unlinked": True}
 
 
 @mcp_server.tool(title="List workflows", annotations=READS)
@@ -555,16 +497,15 @@ async def get_workflow(
         file, after, called), `result` (running, success, failure), times,
         `rows_out` and `reason`.
     """
-    workflow, runs = await run_batch(
-        [["workflow", "get", str(workflow_id)], ["workflow", "run", "list", str(workflow_id)]],
-        workspace_id=workspace_id,
-        project_id=project_id,
-    )
-    shown = typing.cast(list[JsonValue], runs.get("runs") or [])
+    async with build_client(workspace_id, project_id) as client:
+        workflow, runs = await asyncio.gather(
+            read_sdk_errors(client.workflows.get(workflow_id)),
+            read_sdk_errors(client.workflow_triggers.runs(workflow_id)),
+        )
     return {
         "workflow": workflow,
         "saved": _save_status(workflow),
-        "runs": shown[:RUNS_SHOWN],
+        "runs": runs["runs"][:RUNS_SHOWN],
     }
 
 
@@ -629,7 +570,7 @@ async def create_workflow(
             str(copy_of_workflow_id),
             *_input({"name": name, "dataset_ids": typing.cast(JsonValue, dataset_ids)}),
             "--job-timeout",
-            str(_wait_seconds()),
+            str(max(1.0, _wait_seconds())),
         ],
         workspace_id=workspace_id,
         project_id=project_id,

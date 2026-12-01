@@ -19,7 +19,7 @@ from typing import Literal, TypedDict
 from mcp.server.mcpserver.exceptions import ToolError
 
 from ..appends import NOT_AN_APPEND, NOT_IN_A_FOLDER, Mode, append_file, finish_append
-from ..cli_bridge import run_batch, run_command
+from ..cli_bridge import run_command
 from ..consts import (
     DISCARD_READS,
     LIST_LIMIT_DEFAULT,
@@ -42,7 +42,7 @@ from ..consts import (
     UploadFields,
 )
 from ..deadline import seconds_left
-from ..jobs import JobStillRunning, find_job_id, still_running
+from ..jobs import JobStillRunning, find_job_id, still_running, wait_for_job
 from ..model_watch import model_gave_up, model_is_polling, model_state, model_was_told
 from ..sdk import JsonValue, ListLimit, build_client, request_api
 from ..server import mcp_server
@@ -73,6 +73,9 @@ SHEETS_GO_ON = (
 REREAD_GOES_ON = (
     "The new settings are saved and Mammoth is still rereading the file. Do not change"
     " them again: read the job with get_job."
+)
+DELETE_GOES_ON = (
+    "The file is still being deleted. Do not delete it again: read the job with get_job."
 )
 ADD_GOES_ON = (
     "The file is still going into the dataset. Do not upload it again: read the job"
@@ -370,7 +373,7 @@ async def unlock_file(
         **where,
     )
     if started.get(JobFields.STATUS) == JobFields.PROCESSING:
-        return started
+        raise JobStillRunning({JobFields.ID: started[JobFields.JOB_ID]}, seconds_left())
     found = await run_command(
         ["file", "get", target, *_input({ApiFields.FIELDS: ApiFields.STANDARD})], **where
     )
@@ -874,12 +877,13 @@ async def get_file(workspace_id: int, project_id: int, file_id: int) -> dict[str
     Returns:
         The file, under the key `file`.
     """
-    found = await run_command(
-        ["file", "get", str(file_id), *_input({ApiFields.FIELDS: ApiFields.STANDARD})],
-        workspace_id=workspace_id,
-        project_id=project_id,
-    )
-    return {DeletedFileFields.FILE: found}
+    async with build_client(workspace_id, project_id) as client:
+        return await request_api(
+            client,
+            "GET",
+            ApiPaths.FILE.format(workspace_id=workspace_id, project_id=project_id, file_id=file_id),
+            query={ApiFields.FIELDS: ApiFields.STANDARD},
+        )
 
 
 @mcp_server.tool(title="Delete file", annotations=DESTRUCTIVE)
@@ -898,19 +902,15 @@ async def delete_file(workspace_id: int, project_id: int, file_id: int) -> dict[
     Returns:
         `deleted_file`, and `dataset_kept`: the dataset made from it, when it made one.
     """
-    target = str(file_id)
-    found, _ = await run_batch(
-        [
-            ["file", "get", target, *_input({ApiFields.FIELDS: ApiFields.STANDARD})],
-            ["file", "delete", target, "--yes"],
-        ],
-        workspace_id=workspace_id,
-        project_id=project_id,
-    )
-    return {
-        DeletedFileFields.DELETED_FILE: file_id,
-        **_dataset_kept({DeletedFileFields.FILE: found}),
-    }
+    path = ApiPaths.FILE.format(workspace_id=workspace_id, project_id=project_id, file_id=file_id)
+    async with build_client(workspace_id, project_id) as client:
+        found = await request_api(client, "GET", path, query={ApiFields.FIELDS: ApiFields.STANDARD})
+        started = await request_api(client, "DELETE", path)
+    try:
+        await wait_for_job(workspace_id, started)
+    except JobStillRunning as running:
+        return still_running(running, DELETE_GOES_ON)
+    return {DeletedFileFields.DELETED_FILE: file_id, **_dataset_kept(found)}
 
 
 def _dataset_kept(found: dict[str, JsonValue]) -> dict[str, JsonValue]:

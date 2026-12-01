@@ -279,16 +279,11 @@ class TestSetWorkflowTrigger:
 
     def test_a_link_is_made_and_turned_off(self) -> None:
         with a_fake_api() as api, as_caller():
-            api.answer(
-                "POST",
-                f"{WORKFLOW}/link",
-                {"automation_id": 7, "path": "/workflow-runs/41/s", "secret": "s"},
-            )
+            api.answer("POST", f"{WORKFLOW}/link", {"automation_id": 7, "secret": "s"})
             api.answer("DELETE", f"{WORKFLOW}/link", {}, 200)
             made = _call("set_workflow_trigger", workflow_id=41, kind="link")
             gone = _call("set_workflow_trigger", workflow_id=41, kind="unlink")
 
-        # The CLI masks the answer's `secret`: the tool shows it again, from the link's path.
         assert made["secret"] == "s"
         assert gone == {"unlinked": True}
 

@@ -36,6 +36,7 @@ PICK_A_SCHEMA = (
     " the data is plainly in, and call `list_tables` again with `schema`."
 )
 NOT_A_SCHEMA = "This connection has no schema {schema!r}. Its schemas: {schemas}."
+NOT_A_CONNECTOR_KEY = '`connector_key` is a source\'s `name_key`, such as "postgres".'
 REFUSED = "The database refused the connection: {reason}"
 ADDED = (
     "Mammoth is bringing the data in. Call `find_new_datasets` with `since`"
@@ -61,6 +62,8 @@ async def list_connections(
         which says what it connects to, such as the host and the database.
         Mammoth leaves the passwords out.
     """
+    if connector_key.startswith("-"):
+        raise ToolError(NOT_A_CONNECTOR_KEY)
     listed = await run_command(
         ["connector", "connection", "list", connector_key],
         workspace_id=workspace_id,
