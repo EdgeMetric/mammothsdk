@@ -6,7 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Added (next mammoth-cli)
+## mammoth-io 0.8.63, mammoth-cli 2.5.4, mammoth-mcp-server 0.3.0 (2026-12-01)
+
+### Added (mammoth-cli 2.5.4)
 
 - `mammoth_cli.embed`: an embedding host can name its own API address with
   `ExplicitLogin(base_url=..., api_root=...)` (an in-cluster or loopback URL) instead of a
@@ -19,22 +21,22 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   write's own result.
 - `mammoth workspace get` takes `--input '{"fields": "__min"}'`, as `workspace list` does.
 
-### Fixed (next mammoth-cli)
+### Fixed (mammoth-cli 2.5.4)
 
 - After a view write, the wait for the pipeline to settle stops at `--pipeline-timeout`
   when that is shorter than its own 60 seconds; before, `--pipeline-timeout 5` still waited
   up to a minute.
 
-### Added (next mammoth-io)
+### Added (mammoth-io 0.8.63)
 
 - `WorkspaceAPI.get(fields=...)` asks for only the fields named, e.g. `"__min"`.
 
-### Fixed (next mammoth-io)
+### Fixed (mammoth-io 0.8.63)
 
 - A failed job whose reason sits at `response.message` (a failed SQL or connector
   read) now raises `MammothJobFailedError` with that reason instead of "Job failed".
 
-### Changed (next mammoth-mcp-server)
+### Changed (mammoth-mcp-server 0.3.0)
 
 - The MCP tools now run `mammoth` CLI commands (through `mammoth_cli.embed`) instead of
   building API payloads themselves, so the server and the CLI share one implementation of
