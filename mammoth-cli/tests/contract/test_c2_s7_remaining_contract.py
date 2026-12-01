@@ -56,6 +56,7 @@ S7_ROUTE_INVENTORY = frozenset(
         "agent.run.stop",
         "agent.run.units.list",
         "agent.run.units.set",
+        "agent.session.credentials",
         "agent.session.delete",
         "agent.session.list",
         "agent.session.messages",
@@ -308,10 +309,10 @@ def fake_family_service(monkeypatch: pytest.MonkeyPatch) -> FakeMammothService:
 def test_s7_inventory_and_ledger_are_exact() -> None:
     ledger = json.loads(LEDGER.read_text(encoding="utf-8"))
     assert S7_COMMANDS == S7_ROUTE_INVENTORY
-    assert ledger["route_count"] == 228
+    assert ledger["route_count"] == 229
     assert ledger["families"] == {
         "activity": 2,
-        "agent": 45,
+        "agent": 46,
         "ai": 4,
         "automation": 13,
         "billing": 27,
