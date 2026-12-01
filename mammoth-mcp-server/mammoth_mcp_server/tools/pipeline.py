@@ -360,7 +360,7 @@ async def run_pipeline(
 
     Returns:
         The pipeline's state after the run, as `get_pipeline` reports it. When
-        the run outlasts the call: the view's `view_id` and what to do next.
+        the run outlasts the call: the run's `job_id` and what to do next.
     """
     ids = view_ids(workspace_id, project_id, dataset_id, view_id)
     answer = await run_view_command(ids, "view.pipeline.run", view_id, still_going=RUN_GOES_ON)

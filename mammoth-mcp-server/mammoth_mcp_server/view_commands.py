@@ -7,6 +7,8 @@ from .consts import JobFields
 from .sdk import JsonValue
 
 # What the CLI answers a command with when its run outlasted the call.
+#: How the CLI marks a run it stopped waiting for (`mammoth_cli` view settle).
+UNFINISHED = "unfinished"
 _RUNNING_HANDLE = frozenset({JobFields.JOB_ID, "view_id", JobFields.STATUS, JobFields.NOTE})
 
 
@@ -55,8 +57,26 @@ def outlasted(answer: dict[str, JsonValue], note: str | None = None) -> dict[str
         answer: What `run_view_command` returned.
         note: What the model should do now, in place of the CLI's note.
     """
-    if answer.get(JobFields.STATUS) != JobFields.PROCESSING or not set(answer) <= _RUNNING_HANDLE:
+    unfinished = _unfinished_run(answer)
+    if unfinished is not None:
+        answer = unfinished
+    elif answer.get(JobFields.STATUS) != JobFields.PROCESSING or not set(answer) <= _RUNNING_HANDLE:
         return None
     if note is None:
         return answer
     return {**answer, JobFields.NOTE: note}
+
+
+def _unfinished_run(answer: dict[str, JsonValue]) -> dict[str, JsonValue] | None:
+    """The handle of a write whose run the CLI stopped waiting for, or None.
+
+    The CLI answers such a write normally, with `pipeline_error` marked unfinished;
+    the run's job, when the write started one, is in the write's own `job`.
+    """
+    error = answer.get("pipeline_error")
+    if not isinstance(error, dict) or error.get("execution_state") != UNFINISHED:
+        return None
+    job = answer.get("job")
+    job_id = job.get(JobFields.ID) if isinstance(job, dict) else None
+    named = {JobFields.JOB_ID: job_id} if job_id is not None else {}
+    return {**named, JobFields.STATUS: JobFields.PROCESSING, JobFields.NOTE: STILL_GOING}

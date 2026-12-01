@@ -73,8 +73,7 @@ class TestARunThatOutlastsTheToolCall:
             a_view_whose_run_never_ends(api)
             answer = call_tool("run_pipeline", **IDS)
 
-        # The CLI waits on the view's pipeline, so the handle names the view.
-        assert answer["view_id"] == VIEW
+        assert answer[JobFields.JOB_ID] == 11
         assert answer[JobFields.STATUS] == JobFields.PROCESSING
         assert "Do not run it again" in answer[JobFields.NOTE]
 
