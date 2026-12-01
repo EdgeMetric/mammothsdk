@@ -76,21 +76,6 @@ def _input(document: dict[str, JsonValue]) -> list[str]:
     return ["--input", json.dumps(document)]
 
 
-def _without_read_back(data: dict[str, JsonValue]) -> dict[str, JsonValue]:
-    """The command's answer without the `state` read-back block the CLI adds to a write.
-
-    Args:
-        data: What the command answered.
-
-    Returns:
-        The same answer, as the API gave it.
-    """
-    state = data.get("state")
-    if isinstance(state, dict) and "read_by" in state:
-        return {key: value for key, value in data.items() if key != "state"}
-    return data
-
-
 def _items(data: dict[str, JsonValue]) -> JsonValue:
     """The rows of a command that answers with a list (the bridge wraps it as `items`)."""
     return data.get("items", [])
@@ -575,7 +560,7 @@ async def create_workflow(
             workspace_id=workspace_id,
             project_id=project_id,
         )
-        return {"workflow": _without_read_back(made)}
+        return {"workflow": made}
     if not dataset_ids:
         raise ToolError(ERR_COPY_NEEDS_TABLES)
     copy = await run_command(
@@ -594,7 +579,7 @@ async def create_workflow(
     if copy.get(JobFields.STATUS) == JobFields.PROCESSING:
         return {"job_id": job_id, "status": RUNNING}
     if JobFields.STATUS not in copy:
-        return {"copy": _without_read_back(copy)}
+        return {"copy": copy}
     return {"job_id": job_id, "status": "done", "workflow_id": copy.get("workflow_id")}
 
 

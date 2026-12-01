@@ -300,7 +300,33 @@ def tool_result(
         return _still_running(data, still_going)
     if not isinstance(data, dict):
         return {"items": data}
-    return data
+    return without_read_back(data)
+
+
+def without_read_back(data: dict[str, Any]) -> dict[str, JsonValue]:
+    """A command's answer as Mammoth gave it, without the CLI's write read-backs.
+
+    The CLI adds `verify` (and `state`, a fresh read of what a write made) to a
+    write's answer, and may put its own verdict in `status`; a tool answers in its
+    own shape and checks what it needs itself.
+
+    Args:
+        data: The command's `data`.
+
+    Returns:
+        The same answer, with Mammoth's own `status` and no read-back blocks.
+    """
+    verify = data.get("verify")
+    state = data.get("state")
+    kept = {
+        key: value
+        for key, value in data.items()
+        if key != "verify"
+        and not (key == "state" and isinstance(state, dict) and "read_by" in state)
+    }
+    if isinstance(verify, dict) and "reported_status" in verify:
+        kept["status"] = verify["reported_status"]
+    return kept
 
 
 def tool_error(error: dict[str, Any]) -> ToolError:
