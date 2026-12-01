@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -168,6 +169,16 @@ def test_server_prefix_and_headers_reach_the_sdk_session() -> None:
     assert service._client.session.headers["Cookie"] == "session=jwt-9"
     assert auth.workspace_id == 9
     assert "X-WORKSPACE-ID" not in service._client.session.headers
+
+    # A host that names its own address (in-cluster, or a loopback test server) is used as is.
+    hosted = replace(_login(9, token="jwt-9"), base_url="http://127.0.0.1:1", api_root=None)
+    token = embedded.enter(embedded.EmbeddedCall(login=hosted))
+    try:
+        auth = resolve_auth(Invocation(command_id="project.list", output="json"))
+    finally:
+        embedded.leave(token)
+
+    assert SdkMammothService(auth)._client.base_url == "http://127.0.0.1:1"
 
 
 def test_update_check_and_run_log_are_off_when_embedded() -> None:

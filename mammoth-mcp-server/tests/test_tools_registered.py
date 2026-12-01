@@ -1,8 +1,10 @@
 """Which tools a client is offered."""
 
 import pytest
+from mammoth_cli.commands.registry import HANDLERS
 from mcp.server.mcpserver.exceptions import ToolError
 
+from mammoth_mcp_server.cli_bridge import TOOL_COMMANDS
 from mammoth_mcp_server.server import mcp_server, register_tools
 
 from .helpers import WORKSPACE, a_fake_api, as_caller, call_tool, run
@@ -89,6 +91,10 @@ def test_the_server_offers_exactly_these_tools() -> None:
     register_tools()
 
     assert {tool.name for tool in run(mcp_server.list_tools())} == TOOLS
+    # Each tool names the CLI commands it runs (none for an MCP-only tool), and the CLI has them.
+    assert set(TOOL_COMMANDS) == TOOLS
+    missing = {c for commands in TOOL_COMMANDS.values() for c in commands} - set(HANDLERS)
+    assert missing == set()
 
 
 def test_a_tool_that_builds_a_client_without_a_workspace_still_acts_as_the_caller() -> None:

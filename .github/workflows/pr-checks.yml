@@ -53,6 +53,7 @@ jobs:
               - '.github/workflows/pr-checks.yml'
             mcp:
               - 'mammoth-mcp-server/**'
+              - 'mammoth-cli/**'
               - 'mammoth/**'
               - 'pyproject.toml'
               - '.github/workflows/pr-checks.yml'
@@ -179,11 +180,12 @@ jobs:
           enable-cache: true
           cache-dependency-glob: |
             pyproject.toml
+            mammoth-cli/pyproject.toml
             mammoth-mcp-server/pyproject.toml
 
-      # The in-repo SDK first, so the server is tested against this checkout.
-      - name: Install the in-repo SDK, the server, and dev tools
-        run: uv pip install --system -e .. -e . --group dev
+      # The in-repo SDK and CLI first, so the server is tested against this checkout.
+      - name: Install the in-repo SDK and CLI, the server, and dev tools
+        run: uv pip install --system -e .. -e ../mammoth-cli -e . --group dev
 
       - name: Ruff
         run: ruff check .

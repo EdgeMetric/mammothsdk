@@ -258,6 +258,10 @@ class SdkMammothService:
             # Forwarded headers (Cookie) replace the credential headers; they live on this
             # client's own requests, never on a pool other clients may share.
             shared["default_headers"] = extra_headers
+        if auth.host_endpoint:
+            # An embedding host's own address (in-cluster, or a loopback test server).
+            shared["api_root"] = auth.api_root
+            shared["allow_insecure_loopback_http"] = True
         self._client = MammothClient(
             **credential,
             base_url=auth.base_url,

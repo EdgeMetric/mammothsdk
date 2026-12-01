@@ -1,0 +1,280 @@
+"""Run a `mammoth` CLI command as the caller of the MCP request being served.
+
+The CLI owns how Mammoth is driven: payloads, draft staging, plan limits, read-back
+checks and error wording. A tool says which command it needs and reshapes what the
+command returns into the result it has always given. What only an MCP server knows
+stays here, in front of the CLI: the caller's token, which workspace and projects it
+is fenced to, and how long the tool call may still take.
+
+Every call runs in a worker thread (the CLI is synchronous) on one shared
+:class:`~mammoth_cli.embed.EmbedRuntime`, so connections and ETag'd reads are reused
+across calls and callers.
+"""
+
+import asyncio
+from collections.abc import Sequence
+from typing import Any
+
+from mammoth_cli.context.resolver import ExplicitLogin
+from mammoth_cli.embed import invoke, invoke_many
+from mammoth_cli.runtime.embed_pool import close_shared_pool, shared_pool
+from mcp.server.mcpserver.exceptions import ToolError
+
+from .consts import JobFields
+from .deadline import seconds_left
+from .sdk import (
+    API_ERROR_PREFIX,
+    UNREADABLE_API_ERROR,
+    JsonValue,
+    api_root,
+    api_url,
+    checked_caller,
+)
+
+#: The CLI envelope version this server reads.
+ENVELOPE_VERSION = 1
+
+#: What a tool says by default when its work outlasts the call.
+STILL_GOING = (
+    "Mammoth is still running it. Do not start the same work again: call get_job"
+    " in a while, and tell the user it is taking a while."
+)
+
+#: Each MCP tool and the CLI commands it runs, by command id. An empty tuple is a
+#: tool only an MCP server can serve (upload tickets, connection watch, chat apps,
+#: its own help and undo). One block per tool family.
+TOOL_COMMANDS: dict[str, tuple[str, ...]] = {
+    # discovery, data, jobs
+    "list_workspaces": ("workspace.list",),
+    "list_projects": ("project.list",),
+    "list_datasets": ("dataset.list",),
+    "get_dataset": ("dataset.get",),
+    "list_views": ("view.list",),
+    "get_view": ("view.get",),
+    "get_data": ("view.data.query",),
+    "aggregate_data": ("view.data.aggregate",),
+    "get_job": ("job.get",),
+    "get_schema": ("schema.get",),
+    #
+    # pipeline
+    "get_pipeline": ("view.pipeline.get", "view.task.list"),
+    "add_transformations": ("view.transform.batch",),
+    "edit_transformation_step": ("view.task.update",),
+    "delete_transformation_step": ("view.task.delete",),
+    "preview_transformation": ("view.task.preview",),
+    "manage_draft": ("view.draft.status", "view.draft.submit", "view.draft.discard"),
+    "run_pipeline": ("view.pipeline.run",),
+    #
+    # views, projects, folders
+    "create_view": ("view.create",),
+    "delete_views": ("view.impact", "view.delete"),
+    "create_project": ("project.create",),
+    "rename": ("project.update", "dataset.rename", "view.update"),
+    "create_folder": ("folder.list", "folder.create"),
+    #
+    # exports, automations
+    "add_export": ("view.export.create",),
+    "list_exports": ("view.export.list",),
+    "get_export": ("view.export.get",),
+    "edit_export": ("view.export.update",),
+    "delete_export": ("view.export.delete",),
+    "create_automation": ("automation.create",),
+    "list_automations": ("automation.list",),
+    "get_automation": ("automation.get",),
+    "update_automation": ("automation.update",),
+    "delete_automation": ("automation.trash",),
+    #
+    # dashboards
+    "list_dashboards": ("dashboard.list",),
+    "create_dashboard": ("dashboard.create-blank",),
+    "generate_dashboard": ("dashboard.generate",),
+    "get_dashboard": ("dashboard.get",),
+    "edit_dashboard": ("dashboard.update",),
+    "delete_dashboard": ("dashboard.trash",),
+    "publish_dashboard": ("dashboard.share",),
+    #
+    # workflows, files, connections, sources
+    "find_workflow_template": ("workflow.template.fits", "workflow.template.list"),
+    "build_workflow": ("workflow.template.build",),
+    "run_workflow": ("workflow.run.start",),
+    "list_workflows": ("workflow.list",),
+    "get_workflow": ("workflow.get",),
+    "delete_workflow": ("workflow.delete",),
+    "propose_workflow_changes": ("workflow.canvas",),
+    "draft_workflow": ("workflow.describe.build",),
+    "create_workflow": ("workflow.create",),
+    "save_workflow": ("workflow.save",),
+    "set_workflow_trigger": ("workflow.schedule.set", "workflow.after.set", "workflow.link.create"),
+    "list_files": ("file.list",),
+    "get_file": ("file.get",),
+    "delete_file": ("file.delete",),
+    "extract_sheets": ("file.extract-sheets",),
+    "unlock_file": ("file.set-password",),
+    "interpret_file": ("dataset.interpretation.preview", "dataset.interpretation.confirm"),
+    "review_unreadable_rows": ("dataset.broken-rows.list", "dataset.broken-rows.resolve"),
+    "set_file_settings": ("dataset.file-settings.update",),
+    "list_connections": ("connector.connection.list",),
+    "list_tables": ("connector.connection.tables",),
+    "add_dataset_from_connection": ("dataset.create",),
+    "list_connectors": ("connector.list",),
+    "find_new_datasets": ("dataset.list",),
+    "preview_query": ("connector.connection.query",),
+    #
+    # MCP-only
+    "upload_file": (),
+    "request_upload": (),
+    "connect_source": (),
+    "check_upload": (),
+    "find_new_connection": (),
+    "get_help": (),
+    "list_trash": (),
+    "undo": (),
+}
+
+
+async def run_command(
+    args: Sequence[str],
+    *,
+    workspace_id: int | None,
+    project_id: int | None = None,
+    still_going: str = STILL_GOING,
+) -> dict[str, JsonValue]:
+    """Run one CLI command as the caller and return what it found or did.
+
+    Args:
+        args: The command line after `mammoth`, for example `["view", "get", "12"]`.
+        workspace_id: The workspace the tool call acts in; None before one is known.
+        project_id: The project it acts in, or None.
+        still_going: What to tell the model when the command's job outlasts the call.
+
+    Returns:
+        The command's `data`. A job or pipeline still running when the call's time
+        runs out comes back as `job_id` (or `view_id`), `status` and `note`.
+
+    Raises:
+        ToolError: If the call is outside the caller's scope, or the command failed.
+    """
+    login, project_id = _login(workspace_id, project_id)
+    envelope = await asyncio.to_thread(
+        invoke,
+        list(args),
+        login=login,
+        project_id=project_id,
+        job_timeout=max(1.0, seconds_left()),
+        pipeline_timeout=max(1.0, seconds_left()),
+        return_running=True,
+        hide_pending=True,
+        runtime=shared_pool(),
+        schema_version=ENVELOPE_VERSION,
+    )
+    return tool_result(envelope, still_going)
+
+
+async def run_batch(
+    commands: Sequence[Sequence[str]],
+    *,
+    workspace_id: int | None,
+    project_id: int | None = None,
+    still_going: str = STILL_GOING,
+) -> list[dict[str, JsonValue]]:
+    """Run several CLI commands as the caller, in order, stopping at the first failure.
+
+    Args:
+        commands: Each command line after `mammoth`.
+        workspace_id: The workspace the tool call acts in.
+        project_id: The project it acts in, or None.
+        still_going: What to tell the model when a command's job outlasts the call.
+
+    Returns:
+        Each command's `data`, in order.
+
+    Raises:
+        ToolError: If the call is outside the caller's scope, or a command failed.
+    """
+    login, project_id = _login(workspace_id, project_id)
+    envelopes = await asyncio.to_thread(
+        invoke_many,
+        [list(args) for args in commands],
+        login=login,
+        project_id=project_id,
+        job_timeout=max(1.0, seconds_left()),
+        pipeline_timeout=max(1.0, seconds_left()),
+        return_running=True,
+        hide_pending=True,
+        runtime=shared_pool(),
+    )
+    return [tool_result(envelope, still_going) for envelope in envelopes]
+
+
+def tool_result(envelope: dict[str, Any], still_going: str = STILL_GOING) -> dict[str, JsonValue]:
+    """The `data` of a CLI envelope, or the error a model can act on.
+
+    Args:
+        envelope: One envelope `mammoth_cli.embed` returned.
+        still_going: What to tell the model when the command's job is still running.
+
+    Returns:
+        The command's `data`, or the still-running handle.
+
+    Raises:
+        ToolError: Carrying the CLI's message and hint, when the command failed.
+    """
+    error = envelope.get("error")
+    if isinstance(error, dict):
+        raise tool_error(error)
+    data = envelope.get("data")
+    meta = envelope.get("meta") or {}
+    if isinstance(meta, dict) and meta.get("exit"):
+        raise ToolError(f"{API_ERROR_PREFIX}: the change did not take effect: {data}")
+    if isinstance(data, dict) and data.get("status") == "running":
+        return _still_running(data, still_going)
+    if not isinstance(data, dict):
+        return {"items": data}
+    return data
+
+
+def tool_error(error: dict[str, Any]) -> ToolError:
+    """A CLI error envelope's `error` as the ToolError the model reads.
+
+    Args:
+        error: The envelope's `error` object.
+    """
+    said = str(error.get("message") or "").strip() or UNREADABLE_API_ERROR
+    hint = str(error.get("hint") or "").strip()
+    if hint and hint not in said:
+        said = f"{said.rstrip('.')}. {hint}"
+    return ToolError(f"{API_ERROR_PREFIX}: {said}")
+
+
+def close_runtime() -> None:
+    """Close the shared CLI runtime, when the server shuts down."""
+    close_shared_pool()
+
+
+def _login(workspace_id: int | None, project_id: int | None) -> tuple[ExplicitLogin, int | None]:
+    """The CLI login for this tool call, once the call is in the caller's scope."""
+    bearer, own_workspace = checked_caller(workspace_id, project_id)
+    login = ExplicitLogin(
+        api_key=None,
+        api_secret=None,
+        api_token=bearer,
+        workspace_id=own_workspace,
+        base_url=api_url(),
+        api_root=api_root(),
+    )
+    return login, project_id
+
+
+def _still_running(data: dict[str, Any], note: str) -> dict[str, JsonValue]:
+    """A CLI still-running handle in the shape every tool has given it."""
+    if "job_id" in data:
+        return {
+            JobFields.JOB_ID: data["job_id"],
+            JobFields.STATUS: JobFields.PROCESSING,
+            JobFields.NOTE: note,
+        }
+    return {
+        "view_id": data.get("dataview_id"),
+        JobFields.STATUS: JobFields.PROCESSING,
+        JobFields.NOTE: "The view's pipeline is still running. Read it with get_view in a while.",
+    }

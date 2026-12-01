@@ -12,6 +12,7 @@ import pytest
 from mammoth.exceptions import MammothAPIError, MammothError
 from mcp.server.mcpserver.exceptions import ToolError
 
+from mammoth_mcp_server.cli_bridge import run_command
 from mammoth_mcp_server.consts import BrowseFields, ListFields, UploadFields
 from mammoth_mcp_server.sdk import check_project, only_project, own_projects
 from mammoth_mcp_server.tools.discovery import list_projects
@@ -60,6 +61,14 @@ class TestTheCallersOwnProject:
         with as_caller(project_id=PINNED), pytest.raises(ToolError) as refused:
             check_project(OTHER)
         assert str(PINNED) in str(refused.value)
+        # A tool that runs a CLI command is held to the same fence, and so is a
+        # workspace the token is not for: the CLI is never reached.
+        with a_fake_api() as api, as_caller(project_id=PINNED):
+            with pytest.raises(ToolError):
+                run(run_command(["view", "list"], workspace_id=WORKSPACE, project_id=OTHER))
+            with pytest.raises(ToolError, match=f"workspace {WORKSPACE}"):
+                run(run_command(["view", "list"], workspace_id=WORKSPACE + 1))
+        assert api.requests == []
 
     def test_the_pinned_project_itself_is_allowed(self) -> None:
         with as_caller(project_id=PINNED):
