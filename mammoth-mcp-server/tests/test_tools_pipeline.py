@@ -7,8 +7,12 @@ import pytest
 from mcp.server.mcpserver.exceptions import ToolError
 
 from mammoth_mcp_server.consts import JobFields
-from mammoth_mcp_server.jobs import JobStillRunning
-from mammoth_mcp_server.tools.pipeline import run_in_one_draft, tidy_up, view_ids
+from mammoth_mcp_server.tools.pipeline import (
+    STAGING_OUTLASTED,
+    run_in_one_draft,
+    tidy_up,
+    view_ids,
+)
 
 from .helpers import WORKSPACE, a_fake_api, as_caller, call_tool, run
 
@@ -35,6 +39,10 @@ def a_view_whose_run_never_ends(api: object, draft_mode: str = "off") -> None:
     api.answer("POST", DRAFT, {"draft_mode": "dirty", "job": {"id": 11}})  # type: ignore[attr-defined]
     api.answer("PATCH", PIPELINE, {"job": {"id": 11}})  # type: ignore[attr-defined]
     api.answer("GET", JOB, RUNNING)  # type: ignore[attr-defined]
+    # What the CLI reads around a write: the view, its tasks and its end-of-pipeline exports.
+    api.answer("GET", VIEW_PATH, {"id": VIEW, "row_count": 1, "metadata": []})  # type: ignore[attr-defined]
+    api.answer("GET", f"{PIPELINE}/tasks", {"tasks": []})  # type: ignore[attr-defined]
+    api.answer("GET", f"{PIPELINE}/exports", {"exports": []})  # type: ignore[attr-defined]
 
 
 class TestARunThatOutlastsTheToolCall:
@@ -42,9 +50,10 @@ class TestARunThatOutlastsTheToolCall:
         # Leaving draft mode now would land under the run.
         with a_fake_api() as api, as_caller(), SHORT_CALL:
             a_view_whose_run_never_ends(api)
-            with pytest.raises(JobStillRunning):
-                run(run_in_one_draft(view_ids(WORKSPACE, PROJECT, DATASET, VIEW), []))
+            running = run(run_in_one_draft(view_ids(WORKSPACE, PROJECT, DATASET, VIEW), []))
 
+        assert running is not None
+        assert running[JobFields.JOB_ID] == 11
         assert draft_operations(api) == ["enter", "submit"]
 
     def test_adding_steps_answers_that_they_are_added_and_still_running(self) -> None:
@@ -70,6 +79,8 @@ class TestARunThatOutlastsTheToolCall:
         with a_fake_api() as api, as_caller(), SHORT_CALL:
             api.answer("POST", DRAFT, {"draft_mode": "dirty", "job": {"id": 11}})
             api.answer("GET", JOB, RUNNING)
+            api.answer("GET", PIPELINE, {"draft_mode": "dirty"})
+            api.answer("GET", f"{PIPELINE}/tasks", {"tasks": []})
             answer = call_tool("manage_draft", action="run", **IDS)
 
         assert answer[JobFields.JOB_ID] == 11
@@ -79,7 +90,7 @@ class TestARunThatOutlastsTheToolCall:
 
 class TestStagingThatOutlastsTheToolCall:
     def test_it_drops_the_draft_and_does_not_say_the_steps_were_added(self) -> None:
-        stuck = AsyncMock(side_effect=JobStillRunning({"id": 11}, 1))
+        stuck = AsyncMock(side_effect=ToolError(STAGING_OUTLASTED))
         with a_fake_api() as api, as_caller(), patch(STAGE, stuck):
             a_view_whose_run_never_ends(api)
             with pytest.raises(ToolError, match="not run"):
@@ -88,7 +99,7 @@ class TestStagingThatOutlastsTheToolCall:
         assert draft_operations(api) == ["enter", "discard", "exit"]
 
     def test_the_tool_reports_an_error_and_no_job_to_wait_on(self) -> None:
-        stuck = AsyncMock(side_effect=JobStillRunning({"id": 11}, 1))
+        stuck = AsyncMock(side_effect=ToolError(STAGING_OUTLASTED))
         with a_fake_api() as api, as_caller(), patch(STAGE, stuck):
             a_view_whose_run_never_ends(api)
             with pytest.raises(ToolError, match="not run"):
