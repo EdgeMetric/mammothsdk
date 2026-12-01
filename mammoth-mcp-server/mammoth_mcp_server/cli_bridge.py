@@ -25,11 +25,15 @@ from .deadline import seconds_left
 from .sdk import (
     API_ERROR_PREFIX,
     UNREADABLE_API_ERROR,
+    USER_AGENT,
     JsonValue,
     api_root,
     api_url,
     checked_caller,
 )
+
+#: The CLI's error code for a 404, which a tool may answer in its own words.
+NOT_FOUND_CODE = "resource_not_found"
 
 #: The CLI envelope version this server reads.
 ENVELOPE_VERSION = 1
@@ -195,6 +199,7 @@ async def run_command(
     workspace_id: int | None,
     project_id: int | None = None,
     still_going: str = STILL_GOING,
+    not_found: str | None = None,
 ) -> dict[str, JsonValue]:
     """Run one CLI command as the caller and return what it found or did.
 
@@ -203,6 +208,7 @@ async def run_command(
         workspace_id: The workspace the tool call acts in; None before one is known.
         project_id: The project it acts in, or None.
         still_going: What to tell the model when the command's job outlasts the call.
+        not_found: What to say when Mammoth answers 404, in place of the CLI's words.
 
     Returns:
         The command's `data`. A job or pipeline still running when the call's time
@@ -224,7 +230,7 @@ async def run_command(
         runtime=shared_pool(),
         schema_version=ENVELOPE_VERSION,
     )
-    return tool_result(envelope, still_going)
+    return tool_result(envelope, still_going, not_found)
 
 
 async def run_batch(
@@ -233,6 +239,7 @@ async def run_batch(
     workspace_id: int | None,
     project_id: int | None = None,
     still_going: str = STILL_GOING,
+    not_found: str | None = None,
 ) -> list[dict[str, JsonValue]]:
     """Run several CLI commands as the caller, in order, stopping at the first failure.
 
@@ -241,6 +248,7 @@ async def run_batch(
         workspace_id: The workspace the tool call acts in.
         project_id: The project it acts in, or None.
         still_going: What to tell the model when a command's job outlasts the call.
+        not_found: What to say when Mammoth answers 404, in place of the CLI's words.
 
     Returns:
         Each command's `data`, in order.
@@ -260,15 +268,18 @@ async def run_batch(
         hide_pending=True,
         runtime=shared_pool(),
     )
-    return [tool_result(envelope, still_going) for envelope in envelopes]
+    return [tool_result(envelope, still_going, not_found) for envelope in envelopes]
 
 
-def tool_result(envelope: dict[str, Any], still_going: str = STILL_GOING) -> dict[str, JsonValue]:
+def tool_result(
+    envelope: dict[str, Any], still_going: str = STILL_GOING, not_found: str | None = None
+) -> dict[str, JsonValue]:
     """The `data` of a CLI envelope, or the error a model can act on.
 
     Args:
         envelope: One envelope `mammoth_cli.embed` returned.
         still_going: What to tell the model when the command's job is still running.
+        not_found: What to say when Mammoth answered 404, or None for the CLI's words.
 
     Returns:
         The command's `data`, or the still-running handle.
@@ -278,6 +289,8 @@ def tool_result(envelope: dict[str, Any], still_going: str = STILL_GOING) -> dic
     """
     error = envelope.get("error")
     if isinstance(error, dict):
+        if not_found is not None and error.get("code") == NOT_FOUND_CODE:
+            raise ToolError(f"{API_ERROR_PREFIX}: {not_found}")
         raise tool_error(error)
     data = envelope.get("data")
     meta = envelope.get("meta") or {}
@@ -303,6 +316,23 @@ def tool_error(error: dict[str, Any]) -> ToolError:
     return ToolError(f"{API_ERROR_PREFIX}: {said}")
 
 
+def positional(value: str) -> str:
+    """A caller's text as a command's positional argument, never as an option.
+
+    Args:
+        value: A name or key the model passed, to go on the command line as is.
+
+    Returns:
+        The value, unchanged.
+
+    Raises:
+        ToolError: If it starts with `-`, which the CLI would read as an option.
+    """
+    if value.startswith("-"):
+        raise ToolError(f"{value!r} cannot start with '-'.")
+    return value
+
+
 def close_runtime() -> None:
     """Close the shared CLI runtime, when the server shuts down."""
     close_shared_pool()
@@ -318,6 +348,7 @@ def _login(workspace_id: int | None, project_id: int | None) -> tuple[ExplicitLo
         workspace_id=own_workspace,
         base_url=api_url(),
         api_root=api_root(),
+        headers={"User-Agent": USER_AGENT},
     )
     return login, project_id
 

@@ -192,7 +192,10 @@ async def get_dataset(
         will remove it (only a batch an upload through this server added under "add").
     """
     found = await run_command(
-        ["dataset", "get", str(dataset_id)], workspace_id=workspace_id, project_id=project_id
+        ["dataset", "get", str(dataset_id)],
+        workspace_id=workspace_id,
+        project_id=project_id,
+        not_found=not_found_message(workspace_id, project_id, dataset_id),
     )
     read = {key: value for key, value in found.items() if key not in COMMAND_ADDITIONS}
     link = {ListFields.MAMMOTH_URL: dataset_url(workspace_id, project_id, dataset_id)}
@@ -268,6 +271,7 @@ async def get_view(
         ["view", "get", str(view_id), str(dataset_id), "--input", json.dumps(VIEW_FIELDS)],
         workspace_id=workspace_id,
         project_id=project_id,
+        not_found=not_found_message(workspace_id, project_id, dataset_id, view_id),
     )
     return {
         **slim_view(view),
