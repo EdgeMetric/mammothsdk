@@ -150,7 +150,7 @@ async def generate_dashboard(
             "--input",
             json.dumps(brief),
             "--job-timeout",
-            str(min(BUILD_WAIT_SECONDS, seconds_left())),
+            str(max(1.0, min(BUILD_WAIT_SECONDS, seconds_left()))),
         ],
         workspace_id=workspace_id,
     )
