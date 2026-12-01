@@ -512,6 +512,78 @@ def open_credential_card(messages: Any) -> str | None:
     return None
 
 
+def credential_card_input(invocation: Invocation, *, action: str) -> dict[str, Any]:
+    """Read and check the input that answers a credential card, then ask for --yes.
+
+    Credentials come from an ``--input`` file or stdin only, so a key never lands in shell
+    history.
+
+    Args:
+        invocation: The parsed command.
+        action: What the confirmation says the command will do.
+
+    Returns:
+        The input document, with a non-empty ``credentials`` object.
+
+    Raises:
+        CliError: On inline credentials, a missing or empty ``credentials``, or no --yes.
+    """
+    refuse_inline_secrets(invocation.input_file)
+    document = invocation.load_input() or {}
+    credentials = _require_field(document, "credentials")
+    if not isinstance(credentials, dict) or not credentials:
+        raise CliError(
+            code=CODE_INVALID_ARGUMENT,
+            message="'credentials' must be a non-empty object of the card's fields.",
+            exit_status=EXIT_USAGE,
+        )
+    enforce_confirmation(invocation, policy=POLICY_YES_ALWAYS, action=action)
+    return document
+
+
+def answer_credential_card(
+    invocation: Invocation,
+    service: Any,
+    session_id: str,
+    document: dict[str, Any],
+    *,
+    chat: str,
+) -> tuple[str, Any]:
+    """Test and connect the credentials of one chat's credential card.
+
+    Args:
+        invocation: The parsed command.
+        service: The open SDK service.
+        session_id: The chat that shows the card.
+        document: The checked input (``credentials``, optional ``widget_id``).
+        chat: How the error names the chat, e.g. "Agent chat abc".
+
+    Returns:
+        The card's widget id and the server's outcome.
+
+    Raises:
+        CliError: When no widget_id is given and the chat shows no open card.
+    """
+    widget_id = document.get("widget_id") or open_credential_card(
+        service.call(_SESSION_MESSAGES_SYMBOL, session_id=session_id)
+    )
+    if not widget_id:
+        raise CliError(
+            code=CODE_INVALID_ARGUMENT,
+            message=f"{chat} shows no open key card.",
+            exit_status=EXIT_USAGE,
+            hint=f"Read the chat with mammoth agent session messages {session_id}; "
+            "ask the agent to connect the source to get a card.",
+        )
+    outcome = service.call(
+        _symbol(invocation),
+        session_id=session_id,
+        widget_id=str(widget_id),
+        credentials=document["credentials"],
+    )
+    return str(widget_id), outcome
+
+
 def connector_draft_credentials(invocation: Invocation) -> HandlerResult:
     """Answer a connector draft's open key card: test the key and connect.
 
@@ -536,19 +608,8 @@ def connector_draft_credentials(invocation: Invocation) -> HandlerResult:
             message=f"Draft id must be a number, got {draft_id!r}.",
             exit_status=EXIT_USAGE,
         )
-    refuse_inline_secrets(invocation.input_file)
-    document = invocation.load_input() or {}
-    credentials = _require_field(document, "credentials")
-    if not isinstance(credentials, dict) or not credentials:
-        raise CliError(
-            code=CODE_INVALID_ARGUMENT,
-            message="'credentials' must be a non-empty object of the card's fields.",
-            exit_status=EXIT_USAGE,
-        )
-    enforce_confirmation(
-        invocation,
-        policy=POLICY_YES_ALWAYS,
-        action=f"test and connect the key card of connector draft {draft_id}",
+    document = credential_card_input(
+        invocation, action=f"test and connect the key card of connector draft {draft_id}"
     )
     with open_service(invocation) as (service, auth):
         draft = service.call(_DRAFT_GET_SYMBOL, draft_id=int(draft_id))
@@ -560,22 +621,12 @@ def connector_draft_credentials(invocation: Invocation) -> HandlerResult:
                 exit_status=EXIT_USAGE,
                 hint=f"Open its chat first: mammoth connector draft get {draft_id}.",
             )
-        widget_id = document.get("widget_id") or open_credential_card(
-            service.call(_SESSION_MESSAGES_SYMBOL, session_id=session_id)
-        )
-        if not widget_id:
-            raise CliError(
-                code=CODE_INVALID_ARGUMENT,
-                message=f"The chat of connector draft {draft_id} shows no open key card.",
-                exit_status=EXIT_USAGE,
-                hint=f"Read the chat with mammoth agent session messages {session_id}; "
-                "ask the agent to connect the source to get a card.",
-            )
-        outcome = service.call(
-            _symbol(invocation),
-            session_id=session_id,
-            widget_id=widget_id,
-            credentials=credentials,
+        widget_id, outcome = answer_credential_card(
+            invocation,
+            service,
+            session_id,
+            document,
+            chat=f"The chat of connector draft {draft_id}",
         )
     data = {"draft_id": int(draft_id), "session_id": session_id, "widget_id": widget_id}
     data["outcome"] = outcome

@@ -15,6 +15,7 @@ from mammoth_cli.services.testing import FakeMammothService
 from mammoth_cli.testing import login_default_profile
 
 _CHAT = "mammoth.api.agents.AgentsAPI.chat"
+_CREDENTIAL_TEST = "mammoth.api.agents.AgentsAPI.session_credential_test"
 _SESSION_DELETE = "mammoth.api.agents.AgentsAPI.session_delete"
 _SESSION_LIST = "mammoth.api.agents.AgentsAPI.session_list"
 _SESSION_MESSAGES = "mammoth.api.agents.AgentsAPI.session_messages"
@@ -290,3 +291,76 @@ def test_run_command_example_shows_the_session_flag(verb: str) -> None:
     assert f"mammoth agent run {verb} resource-123 --session session-123" in (
         record["agent_example"]
     )
+
+
+# --- session credentials (#508) ------------------------------------------------------------
+
+
+def test_session_credentials_answers_a_card_in_an_ordinary_chat(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    # mammothsdk#508: an SFTP card in a normal chat has no connector draft to name.
+    fake_service.responses[_SESSION_MESSAGES] = {
+        "messages": [
+            {"widget": {"id": "w1", "kind": "CONNECTOR_CREDENTIAL"}},
+            {"text": "Fill in the SFTP details."},
+        ]
+    }
+    fake_service.responses[_CREDENTIAL_TEST] = {"outcome": "connected"}
+    doc = _write(tmp_path, {"credentials": {"host": "h", "password": "p"}})
+    data, _meta = agent_cmd.agent_session_credentials(
+        _inv("agent.session.credentials", extra_args=["s9"], input_file=doc, yes=True)
+    )
+    assert fake_service.call_log == [
+        (_SESSION_MESSAGES, {"session_id": "s9"}),
+        (
+            _CREDENTIAL_TEST,
+            {"session_id": "s9", "widget_id": "w1", "credentials": {"host": "h", "password": "p"}},
+        ),
+    ]
+    assert data == {"session_id": "s9", "widget_id": "w1", "outcome": {"outcome": "connected"}}
+
+
+def test_session_credentials_takes_a_given_widget_without_reading_the_chat(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    fake_service.responses[_CREDENTIAL_TEST] = {"outcome": "connected"}
+    doc = _write(tmp_path, {"widget_id": "w7", "credentials": {"key": "k"}})
+    agent_cmd.agent_session_credentials(
+        _inv("agent.session.credentials", extra_args=["s9"], input_file=doc, yes=True)
+    )
+    assert [name for name, _kw in fake_service.call_log] == [_CREDENTIAL_TEST]
+
+
+def test_session_credentials_says_when_the_chat_has_no_open_card(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    fake_service.responses[_SESSION_MESSAGES] = {"messages": [{"text": "hi"}]}
+    doc = _write(tmp_path, {"credentials": {"key": "k"}})
+    with pytest.raises(CliError) as excinfo:
+        agent_cmd.agent_session_credentials(
+            _inv("agent.session.credentials", extra_args=["s9"], input_file=doc, yes=True)
+        )
+    assert excinfo.value.message == "Agent chat s9 shows no open key card."
+    assert "agent session messages s9" in (excinfo.value.hint or "")
+
+
+def test_session_credentials_refuses_inline_json_and_needs_yes(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    with pytest.raises(CliError) as inline:
+        agent_cmd.agent_session_credentials(
+            _inv(
+                "agent.session.credentials",
+                extra_args=["s9"],
+                input_file='{"credentials": {"key": "k"}}',
+                yes=True,
+            )
+        )
+    assert inline.value.code == "invalid_argument"
+    doc = _write(tmp_path, {"credentials": {"key": "k"}})
+    with pytest.raises(CliError):
+        agent_cmd.agent_session_credentials(
+            _inv("agent.session.credentials", extra_args=["s9"], input_file=doc)
+        )
+    assert fake_service.call_log == []

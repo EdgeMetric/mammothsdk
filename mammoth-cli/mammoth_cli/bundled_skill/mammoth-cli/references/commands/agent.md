@@ -382,6 +382,18 @@ Result: `AgentRunUnitsSetResult`; mutation `benign_mutation`, confirmation `none
 
 Status on release: untried; no live run recorded.
 
+### `agent.session.credentials`
+
+Run: `mammoth agent session credentials`. Exact input fields: `mammoth schema get agent.session.credentials`.
+
+Example: `mammoth agent session credentials abc123 --input /private/path/request.json --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Secret fields: pass the body as `--input FILE` (mode 0600); never inline.
+
+Result: `AgentSessionCredentialsResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `agent.session.delete`
 
 Run: `mammoth agent session delete`. Exact input fields: `mammoth schema get agent.session.delete`.
