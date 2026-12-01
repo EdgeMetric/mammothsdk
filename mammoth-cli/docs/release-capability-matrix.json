@@ -8893,6 +8893,7 @@
       "schema_id": "dashboard.v3.generate",
       "sdk_symbol": "mammoth.api.dashboards.DashboardsAPI.v3_generate",
       "bound_commands": [
+        "dashboard.generate",
         "dashboard.v3.generate"
       ],
       "mapping_state": "cli_and_sdk_mapped",
