@@ -57,6 +57,6 @@ def outlasted(answer: dict[str, JsonValue], note: str | None = None) -> dict[str
     """
     if answer.get(JobFields.STATUS) != JobFields.PROCESSING or not set(answer) <= _RUNNING_HANDLE:
         return None
-    if note is None or JobFields.JOB_ID not in answer:
+    if note is None:
         return answer
     return {**answer, JobFields.NOTE: note}

@@ -93,11 +93,14 @@ async def count_unmatched(ids: dict[str, int], added: list[str]) -> int:
         ids,
         "view.data.aggregate",
         ids["dataview_id"],
-        document={"aggregations": [{"function": "COUNT"}], "condition": {"and": empty}},
+        document={
+            "aggregations": [{"function": "COUNT", "as_name": JoinCheckFields.COUNT}],
+            "condition": {"and": empty},
+        },
     )
     rows = answer.get("data")
     first = rows[0] if isinstance(rows, list) and rows and isinstance(rows[0], dict) else {}
-    # The CLI may name the one count after its function rather than by position.
+    # The CLI labels the count with the `as_name` asked for; a lone value is read as it.
     count = first.get(
         JoinCheckFields.COUNT, next(iter(first.values())) if len(first) == 1 else None
     )

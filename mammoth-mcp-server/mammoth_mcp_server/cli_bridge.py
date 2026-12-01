@@ -93,11 +93,15 @@ TOOL_COMMANDS: dict[str, tuple[str, ...]] = {
         "view.transform.unnest",
         "view.transform.window",
     ),
-    "edit_transformation_step": (),
+    "edit_transformation_step": ("view.pipeline.get", "view.task.list"),
     "delete_transformation_step": ("view.task.delete",),
     "preview_transformation": (),
-    "manage_draft": ("view.draft.command",),
-    "run_pipeline": ("view.pipeline.run",),
+    "manage_draft": (
+        "view.draft.command",
+        "view.pipeline.get",
+        "view.task.list",
+    ),
+    "run_pipeline": ("view.pipeline.run", "view.pipeline.get"),
     #
     # views, projects, folders
     "create_view": ("view.create",),

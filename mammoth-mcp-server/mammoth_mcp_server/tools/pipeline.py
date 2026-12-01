@@ -244,10 +244,23 @@ async def manage_draft(
         what to do next.
     """
     ids = view_ids(workspace_id, project_id, dataset_id, view_id)
-    answer = await change_draft(ids, DRAFT_ACTIONS[action])
     if action != RUN_THE_DRAFT:
+        await change_draft(ids, DRAFT_ACTIONS[action])
         return await read_pipeline(ids)
     # Only the submit starts a run; the other three answer for themselves.
+    try:
+        answer = await change_draft(ids, DRAFT_ACTIONS[action])
+    except ToolError:
+        # The CLI waits for the run inside the submit, so a failed run is raised: report the
+        # steps in error as a run that ended would, and raise the CLI's words when none is.
+        failed = problems_of(await read_steps(ids))
+        if not failed:
+            raise
+        return {
+            **await read_pipeline(ids),
+            StepFields.PROBLEMS: list[JsonValue](failed),
+            StepFields.NEXT_STEP: FIX_A_FAILED_STEP,
+        }
     running = outlasted(answer, RUN_GOES_ON)
     if running is not None:
         return running
@@ -350,9 +363,7 @@ async def run_pipeline(
         the run outlasts the call: the run's `job_id` and what to do next.
     """
     ids = view_ids(workspace_id, project_id, dataset_id, view_id)
-    answer = await run_view_command(
-        ids, "view.pipeline.run", view_id, confirmed=True, still_going=RUN_GOES_ON
-    )
+    answer = await run_view_command(ids, "view.pipeline.run", view_id, still_going=RUN_GOES_ON)
     running = outlasted(answer, RUN_GOES_ON)
     if running is not None:
         return running
@@ -438,10 +449,22 @@ async def run_in_one_draft(
     await change_draft(ids, PipelineFields.DRAFT_ON)
     try:
         await stage_steps(ids, steps)
+    except asyncio.CancelledError:
+        start_tidying(ids, PipelineFields.DRAFT_DISCARD, PipelineFields.DRAFT_OFF)
+        raise
+    except Exception:
+        await tidy_up(ids, PipelineFields.DRAFT_DISCARD, PipelineFields.DRAFT_OFF)
+        raise
+    try:
         submitted = await change_draft(ids, PipelineFields.DRAFT_SUBMIT)
     except asyncio.CancelledError:
         start_tidying(ids, PipelineFields.DRAFT_DISCARD, PipelineFields.DRAFT_OFF)
         raise
+    except ToolError as failed:
+        # The CLI waits for the run inside the submit, so a run that failed lands here. A
+        # spent draft cannot be discarded (that is logged and passed over); it is left.
+        await tidy_up(ids, PipelineFields.DRAFT_DISCARD, PipelineFields.DRAFT_OFF)
+        raise ToolError(f"{failed} {FIX_A_FAILED_STEP}") from failed
     except Exception:
         await tidy_up(ids, PipelineFields.DRAFT_DISCARD, PipelineFields.DRAFT_OFF)
         raise

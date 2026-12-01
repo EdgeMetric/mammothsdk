@@ -39,6 +39,10 @@ def a_view_whose_run_never_ends(api: object, draft_mode: str = "off") -> None:
     api.answer("POST", DRAFT, {"draft_mode": "dirty", "job": {"id": 11}})  # type: ignore[attr-defined]
     api.answer("PATCH", PIPELINE, {"job": {"id": 11}})  # type: ignore[attr-defined]
     api.answer("GET", JOB, RUNNING)  # type: ignore[attr-defined]
+    # What the CLI reads around a write: the view, its tasks and its end-of-pipeline exports.
+    api.answer("GET", VIEW_PATH, {"id": VIEW, "row_count": 1, "metadata": []})  # type: ignore[attr-defined]
+    api.answer("GET", f"{PIPELINE}/tasks", {"tasks": []})  # type: ignore[attr-defined]
+    api.answer("GET", f"{PIPELINE}/exports", {"exports": []})  # type: ignore[attr-defined]
 
 
 class TestARunThatOutlastsTheToolCall:
@@ -75,6 +79,8 @@ class TestARunThatOutlastsTheToolCall:
         with a_fake_api() as api, as_caller(), SHORT_CALL:
             api.answer("POST", DRAFT, {"draft_mode": "dirty", "job": {"id": 11}})
             api.answer("GET", JOB, RUNNING)
+            api.answer("GET", PIPELINE, {"draft_mode": "dirty"})
+            api.answer("GET", f"{PIPELINE}/tasks", {"tasks": []})
             answer = call_tool("manage_draft", action="run", **IDS)
 
         assert answer[JobFields.JOB_ID] == 11
