@@ -41,7 +41,8 @@ def _failure_message(job: dict[str, Any]) -> str:
     """The failure text of a failed job record.
 
     It may sit at ``response.error``, at ``response.response.detail`` /
-    ``.error``, or at ``response.reason`` (where failed futures carry it).
+    ``.error``, at ``response.reason`` (where failed futures carry it), or at
+    ``response.message`` / ``.name`` (a failed SQL or connector read).
     """
     resp = job.get("response")
     if not isinstance(resp, dict):
@@ -50,7 +51,7 @@ def _failure_message(job: dict[str, Any]) -> str:
     if not message and isinstance(resp.get("response"), dict):
         inner = resp["response"]
         message = inner.get("detail") or inner.get("error")
-    message = message or resp.get("reason")
+    message = message or resp.get("reason") or resp.get("message") or resp.get("name")
     return str(message) if message else "Job failed"
 
 

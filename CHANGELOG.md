@@ -12,6 +12,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `ExplicitLogin(base_url=..., api_root=...)` (an in-cluster or loopback URL) instead of a
   server prefix.
 
+### Fixed (next mammoth-io)
+
+- A failed job whose reason sits at `response.message` (a failed SQL or connector
+  read) now raises `MammothJobFailedError` with that reason instead of "Job failed".
+
 ### Changed (next mammoth-mcp-server)
 
 - The MCP tools now run `mammoth` CLI commands (through `mammoth_cli.embed`) instead of
