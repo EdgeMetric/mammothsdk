@@ -8,6 +8,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from starlette.applications import Starlette
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from .cli_bridge import close_runtime
 from .config import HOST, MCP_PATH, PORT
 from .cors import McpCors
 from .sdk import close_http_client
@@ -90,6 +91,7 @@ def create_app() -> Starlette:
                 yield
         finally:
             await close_http_client()
+            close_runtime()
 
     app.router.lifespan_context = lifespan
     return app

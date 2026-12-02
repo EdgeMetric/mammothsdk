@@ -16,7 +16,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth automation create`. Exact input fields: `mammoth schema get automation.create`.
 
-Example: `mammoth automation create 'Revenue report' --input '{"description": "Quarterly revenue summary", "tasks": [{"task_type": "run_data_retrieval", "details": {"ds_details": [{"ds_id": 42}]}}]}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth automation create 'Revenue report' --input '{"tasks": [{"task_type": "run_data_retrieval", "details": {"ds_details": [{"ds_id": 42}]}}], "description": "Quarterly revenue summary"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `AutomationCreateResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -89,6 +89,16 @@ Run: `mammoth automation route preview`. Exact input fields: `mammoth schema get
 Example: `mammoth automation route preview 123 --input '{"names": ["sales_2026-10.csv"]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AutomationRoutePreviewResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `automation.run`
+
+Run: `mammoth automation run`. Exact input fields: `mammoth schema get automation.run`.
+
+Example: `mammoth automation run 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `AutomationRunResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `always_wait`.
 
 Status on release: untried; no live run recorded.
 

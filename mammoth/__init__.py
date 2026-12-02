@@ -97,6 +97,7 @@ if TYPE_CHECKING:
         DashboardPatchItem,
         DashboardPatchOp,
         DashboardPatchPath,
+        DashboardPublishRooms,
         DashboardShareRole,
         DashboardShareUser,
     )
@@ -155,7 +156,7 @@ if TYPE_CHECKING:
         WindowFunction,
         WindowRange,
     )
-    from mammoth.models.webhooks import WebhookMode
+    from mammoth.models.webhooks import WebhookAddEvery, WebhookMode
     from mammoth.models.workspaces import (
         BillingCycle,
         UserRolePatchOp,
@@ -220,6 +221,7 @@ _LAZY: dict[str, tuple[str, str]] = {
     "DashboardPatchItem": ("mammoth.models.dashboards", "DashboardPatchItem"),
     "DashboardPatchOp": ("mammoth.models.dashboards", "DashboardPatchOp"),
     "DashboardPatchPath": ("mammoth.models.dashboards", "DashboardPatchPath"),
+    "DashboardPublishRooms": ("mammoth.models.dashboards", "DashboardPublishRooms"),
     "DashboardShareRole": ("mammoth.models.dashboards", "DashboardShareRole"),
     "DashboardShareUser": ("mammoth.models.dashboards", "DashboardShareUser"),
     "BigQueryExportType": ("mammoth.models.exports", "BigQueryExportType"),
@@ -274,6 +276,7 @@ _LAZY: dict[str, tuple[str, str]] = {
     "RepeatBoundKind": ("mammoth.models.pipeline", "RepeatBoundKind"),
     "RepeatOrder": ("mammoth.models.pipeline", "RepeatOrder"),
     "RepeatSeries": ("mammoth.models.pipeline", "RepeatSeries"),
+    "WebhookAddEvery": ("mammoth.models.webhooks", "WebhookAddEvery"),
     "WebhookMode": ("mammoth.models.webhooks", "WebhookMode"),
     "BillingCycle": ("mammoth.models.workspaces", "BillingCycle"),
     "UserRolePatchOp": ("mammoth.models.workspaces", "UserRolePatchOp"),
@@ -302,7 +305,7 @@ def __dir__() -> list[str]:
     return sorted({*globals(), *_LAZY})
 
 
-__version__ = "0.8.59"
+__version__ = "0.8.63"
 __all__ = [
     # Client
     "MammothClient",
@@ -375,6 +378,7 @@ __all__ = [
     "DashboardPatchItem",
     "DashboardPatchOp",
     "DashboardPatchPath",
+    "DashboardPublishRooms",
     "DashboardShareRole",
     "DashboardShareUser",
     # Automation enums / models
@@ -431,6 +435,7 @@ __all__ = [
     "MammothValidationError",
     "MammothExportError",
     # Webhooks
+    "WebhookAddEvery",
     "WebhookMode",
     # Workflow run callbacks
     "verify_callback",

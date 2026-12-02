@@ -314,38 +314,31 @@ class TestADatasetWithMoreViewsThanAPage:
     def test_a_view_whose_impact_cannot_be_read_stops_the_delete_and_the_other_reads(
         self,
     ) -> None:
-        # The other reads are held until the failing one answers: they must be cancelled,
-        # not left running after the tool's client is closed.
-        failing = f"{VIEWS}/{self.MANY[1]}/impact"
-        held: list[str] = []
-        cancelled: list[str] = []
-        both_held = asyncio.Event()
-        with a_fake_api() as api, as_caller():
+        # One read at a time, so which reads started is certain: the read after the
+        # failing one is never sent, and nothing is trashed.
+        first, failing, third = (f"{VIEWS}/{view}/impact" for view in self.MANY[:3])
+        started: list[str] = []
+        with (
+            a_fake_api() as api,
+            as_caller(),
+            patch("mammoth_mcp_server.tools.views.IMPACT_READS_AT_ONCE", 1),
+        ):
             self.many_views(api)
-            api.answers[("GET", failing)] = [(502, {"message": "Bad gateway"})]
+            # A 400, not a 5xx: the CLI retries a read the server failed.
+            api.answers[("GET", failing)] = [(400, {"message": "Impact unreadable"})]
             answer = api.handle
 
-            async def holding(request: httpx.Request) -> httpx.Response:
-                path = request.url.path
-                if path == failing:
-                    await asyncio.wait_for(both_held.wait(), 1)
-                elif path.endswith("/impact"):
-                    held.append(path)
-                    if len(held) == 2:
-                        both_held.set()
-                    try:
-                        await asyncio.sleep(5)
-                    except asyncio.CancelledError:
-                        cancelled.append(path)
-                        raise
+            async def counting(request: httpx.Request) -> httpx.Response:
+                if request.url.path.endswith("/impact"):
+                    started.append(request.url.path)
                 return answer(request)
 
-            api.handle = holding  # type: ignore[method-assign]
-            with pytest.raises(ToolError, match="Bad gateway"):
+            api.handle = counting  # type: ignore[method-assign]
+            with pytest.raises(ToolError, match="Impact unreadable"):
                 call_tool("delete_views", dataset_id=DATASET, view_ids=list(self.MANY[:3]), **IDS)
 
-        assert sorted(cancelled) == sorted(held)
-        assert len(cancelled) == 2
+        assert first in started and failing in started
+        assert third not in started
         assert not [r for r in api.requests if r.method == "POST"]
 
 

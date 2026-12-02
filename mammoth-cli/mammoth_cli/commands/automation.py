@@ -367,13 +367,49 @@ def automation_update(invocation: Invocation) -> HandlerResult:
     if automation_schedule.wants_schedule_change(raw):
         return _automation_update_schedule(invocation, automation_id, raw)
     document = _bound_document(invocation)
-    patch = _require_field(document, "patch")
+    if "patch" not in document:
+        raise CliError(
+            code=CODE_MISSING_FIELD,
+            message=(
+                "Nothing to change was given: pass 'patch', "
+                "'add_datasets'/'remove_datasets', or 'schedule'."
+            ),
+            exit_status=EXIT_USAGE,
+            hint="Pass one via --input, for example: --input '{\"add_datasets\": [42]}'.",
+        )
+    patch = document["patch"]
     automation_schedule.reject_conditions_without_tasks(patch)
     enforce_confirmation(
         invocation,
         policy=POLICY_YES_ALWAYS,
         action=f"update automation {automation_id}",
     )
+    with open_service(invocation) as (service, auth):
+        data = service.call(_symbol(invocation), automation_id=automation_id, patch=patch)
+    return data, _meta(invocation, auth.workspace_id, resolved_project(invocation))
+
+
+def automation_run(invocation: Invocation) -> HandlerResult:
+    """Run one automation now, outside its schedule. Automation id is positional.
+
+    Sends the ``run`` command patch. A retention-policy automation answers with a job,
+    which the shared service waits for; any other answers with the automation. Prompt
+    or ``--yes`` required, because a run does real work (a retention policy may delete
+    rows once approved).
+
+    Args:
+        invocation: The ``automation run AUTOMATION_ID`` call.
+
+    Returns:
+        The finished job or the automation, with the envelope meta.
+    """
+    automation_id = _require_int_positional(invocation, "automation id")
+    enforce_confirmation(
+        invocation,
+        policy=POLICY_PROMPT_OR_YES,
+        action=f"run automation {automation_id} now",
+    )
+    patch = [{"op": "command", "path": "run", "value": {}}]
     with open_service(invocation) as (service, auth):
         data = service.call(_symbol(invocation), automation_id=automation_id, patch=patch)
     return data, _meta(invocation, auth.workspace_id, resolved_project(invocation))

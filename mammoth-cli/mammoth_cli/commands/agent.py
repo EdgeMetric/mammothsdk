@@ -199,14 +199,15 @@ def agent_session_delete(invocation: Invocation) -> HandlerResult:
 def agent_session_list(invocation: Invocation) -> HandlerResult:
     """List agent sessions. All fields are optional and come from ``--input``.
 
-    ``workspace_id`` is never forwarded even if present in the input document:
-    the authenticated client already scopes every call to its own workspace.
+    The profile's workspace is always sent as ``workspace_id``, so the list holds only that
+    workspace's chats (the server lists every workspace's chats when it is absent). A
+    ``workspace_id`` in the input document is rejected: switch workspaces with ``--profile``.
     """
     document = _bound_document(invocation)
     kwargs: dict[str, Any] = {}
     _forward_optional(document, kwargs, ("agent_key", "limit", "offset", "include_shared"))
     with open_service(invocation) as (service, auth):
-        data = service.call(_symbol(invocation), **kwargs)
+        data = service.call(_symbol(invocation), workspace_id=auth.workspace_id, **kwargs)
     return data, _meta(invocation, auth.workspace_id, resolved_project(invocation))
 
 

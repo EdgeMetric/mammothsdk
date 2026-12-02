@@ -5,11 +5,11 @@ done. The model is told how many rows matched, so it can tell the user, or
 compare the key columns, before it builds on the result.
 """
 
-from mammoth.client import MammothClient
 from mcp.server.mcpserver.exceptions import ToolError
 
-from .consts import ApiFields, ColumnFields, JoinCheckFields, ViewShape
-from .sdk import JsonValue, build_client, read_sdk_errors
+from .consts import ColumnFields, JoinCheckFields, ViewShape
+from .sdk import JsonValue
+from .view_commands import run_view_command
 
 # The operations that bring in columns from another view by key.
 MATCHING_OPERATIONS = frozenset({"join", "lookup"})
@@ -73,37 +73,37 @@ def join_check(
     return check
 
 
-async def read_view(client: MammothClient, ids: dict[str, int]) -> dict[str, JsonValue]:
+async def read_view(ids: dict[str, int]) -> dict[str, JsonValue]:
     """The view's row count and columns, as the pipeline left them."""
-    return await read_sdk_errors(
-        client.dataviews.get(
-            ids["dataset_id"],
-            ids["dataview_id"],
-            project_id=ids["project_id"],
-            fields=ApiFields.STANDARD,
-        )
-    )
+    return await run_view_command(ids, "view.get", ids["dataview_id"])
 
 
-async def count_unmatched(client: MammothClient, ids: dict[str, int], added: list[str]) -> int:
+async def count_unmatched(ids: dict[str, int], added: list[str]) -> int:
     """Rows of the whole view in which every one of `added` is empty.
+
+    Args:
+        ids: The view's path ids.
+        added: The display names of the columns the step added.
 
     Raises:
         ToolError: If Mammoth's answer holds no count. Zero would read as a full match.
     """
-    condition: dict[str, JsonValue] = {"AND": [{name: {"IS_EMPTY": True}} for name in added]}
-    answer = await read_sdk_errors(
-        client.dataviews.aggregate(
-            ids["dataset_id"],
-            ids["dataview_id"],
-            aggregations=[{"function": "COUNT"}],
-            condition=condition,
-            project_id=ids["project_id"],
-        )
+    empty: list[JsonValue] = [{"column": name, "operator": "IS_EMPTY"} for name in added]
+    answer = await run_view_command(
+        ids,
+        "view.data.aggregate",
+        ids["dataview_id"],
+        document={
+            "aggregations": [{"function": "COUNT", "as_name": JoinCheckFields.COUNT}],
+            "condition": {"and": empty},
+        },
     )
     rows = answer.get("data")
     first = rows[0] if isinstance(rows, list) and rows and isinstance(rows[0], dict) else {}
-    count = first.get(JoinCheckFields.COUNT)
+    # The CLI labels the count with the `as_name` asked for; a lone value is read as it.
+    count = first.get(
+        JoinCheckFields.COUNT, next(iter(first.values())) if len(first) == 1 else None
+    )
     if isinstance(count, int | float | str):
         try:
             return int(float(count))
@@ -114,8 +114,7 @@ async def count_unmatched(client: MammothClient, ids: dict[str, int], added: lis
 
 async def read_before(ids: dict[str, int]) -> dict[str, JsonValue]:
     """The view before a join or a lookup runs on it."""
-    async with build_client(ids["workspace_id"], ids["project_id"]) as client:
-        return await read_view(client, ids)
+    return await read_view(ids)
 
 
 async def measure(ids: dict[str, int], before: dict[str, JsonValue]) -> dict[str, JsonValue]:
@@ -123,16 +122,15 @@ async def measure(ids: dict[str, int], before: dict[str, JsonValue]) -> dict[str
 
     A read that fails here is reported in the check, never raised: the step has run.
     """
-    async with build_client(ids["workspace_id"], ids["project_id"]) as client:
-        try:
-            after = await read_view(client, ids)
-        except ToolError as why:
-            return not_measured(before, str(why))
-        added = list(added_columns(before, after))
-        try:
-            unmatched = await count_unmatched(client, ids, added) if added else None
-        except ToolError as why:
-            return join_check(before, after, None, not_counted=str(why))
+    try:
+        after = await read_view(ids)
+    except ToolError as why:
+        return not_measured(before, str(why))
+    added = added_columns(before, after)
+    try:
+        unmatched = await count_unmatched(ids, list(added.values())) if added else None
+    except ToolError as why:
+        return join_check(before, after, None, not_counted=str(why))
     return join_check(before, after, unmatched)
 
 

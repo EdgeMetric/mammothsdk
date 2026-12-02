@@ -388,7 +388,6 @@ class ApiPaths:
     """The routes a tool calls that the SDK has no method for yet."""
 
     WORKSPACES = "/workspaces"
-    WORKSPACE = WORKSPACES + "/{workspace_id}"
     FILES = "/workspaces/{workspace_id}/projects/{project_id}/files"
     FILE = FILES + "/{file_id}"
     FILE_SETTINGS = (
@@ -1094,11 +1093,6 @@ class ExportFields:
     WHEN = "trigger_type"
     ON_A_SCHEDULE = "schedule"
     SCHEDULE = "schedule"
-    # What an edit keeps of the stored export, besides its settings.
-    KEPT_ON_REPLACE = ("trigger_type", "additional_properties", "condition")
-    # Where the export runs: at the end of the pipeline, or after step `sequence`.
-    AT_THE_END = "end_of_pipeline"
-    SEQUENCE = "sequence"
     # Names the export a save replaces.
     TRIGGER_ID = "TRIGGER_ID"
     # One run, as the export's run history lists it.

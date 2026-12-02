@@ -64,6 +64,36 @@ Result: `WorkspaceDeleteResult`; mutation `high_impact`, confirmation `confirm_t
 
 Status on release: untried; no live run recorded.
 
+### `workspace.email-settings.get`
+
+Run: `mammoth workspace email-settings get`. Exact input fields: `mammoth schema get workspace.email-settings.get`.
+
+Example: `mammoth workspace email-settings get`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceEmailSettingsGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.email-settings.kind.set`
+
+Run: `mammoth workspace email-settings kind set`. Exact input fields: `mammoth schema get workspace.email-settings.kind.set`.
+
+Example: `mammoth workspace email-settings kind set pipeline_failed --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `WorkspaceEmailSettingsKindSetResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.email-settings.setup.set`
+
+Run: `mammoth workspace email-settings setup set`. Exact input fields: `mammoth schema get workspace.email-settings.setup.set`.
+
+Example: `mammoth workspace email-settings setup set digest 12 --input '{"enabled": true}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `WorkspaceEmailSettingsSetupSetResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `workspace.export-hosts.get`
 
 Run: `mammoth workspace export-hosts get`. Exact input fields: `mammoth schema get workspace.export-hosts.get`.

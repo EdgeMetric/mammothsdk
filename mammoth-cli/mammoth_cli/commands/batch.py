@@ -319,9 +319,18 @@ def _checked_batch_mapping(
             typed.append(item)
             continue
         _reject_type_change(item, dest_col, dataset_id)
-        item.setdefault("expected_destination_c_type", dest_col.get("c_type"))
+        # The route takes TEXT, NUMERIC or DATE only; some servers report c_type in
+        # lower case (vega, 2026-11-30), so the destination's type is upper-cased.
+        if dest_col.get("c_type"):
+            item.setdefault("expected_destination_c_type", str(dest_col["c_type"]).upper())
+        if item.get("expected_destination_c_type") is not None:
+            item["expected_destination_c_type"] = str(item["expected_destination_c_type"]).upper()
         typed.append(item)
-        if src_col and src_col.get("c_type") and src_col["c_type"] != dest_col.get("c_type"):
+        if (
+            src_col
+            and src_col.get("c_type")
+            and str(src_col["c_type"]).upper() != str(dest_col.get("c_type") or "").upper()
+        ):
             warnings.append(
                 f"mapped column {src_col['c_name']!r} is {str(src_col['c_type']).lower()} but "
                 f"destination column {dest_col['c_name']!r} is {str(dest_col['c_type']).lower()}"
@@ -357,7 +366,7 @@ def batch_create(invocation: Invocation) -> HandlerResult:
     _forward_optional(
         document,
         kwargs,
-        ("new_ds_params", "is_validation_required", "delete_source_ds"),
+        ("new_ds_params", "is_validation_required", "delete_source_ds", "replace"),
     )
     notes = [CHANGE_MAP_IGNORED] if "change_map" in document else []
     # Deleting the source dataset is destructive, so gate it behind a
@@ -367,6 +376,12 @@ def batch_create(invocation: Invocation) -> HandlerResult:
             invocation,
             policy=POLICY_PROMPT_OR_YES,
             action=f"create a batch on dataset {dataset_id} and DELETE the source dataset",
+        )
+    if kwargs.get("replace") is True:
+        enforce_confirmation(
+            invocation,
+            policy=POLICY_PROMPT_OR_YES,
+            action=f"REPLACE every existing row of dataset {dataset_id} with source {source_id}",
         )
     with open_service(invocation) as (service, auth):
         kwargs["mapping"], warnings = _checked_batch_mapping(
@@ -415,6 +430,12 @@ def batch_create_spec(invocation: Invocation) -> HandlerResult:
             policy=POLICY_CONFIRM_TARGET,
             target=str(source_id),
             action=f"create a batch and delete source dataset {source_id}",
+        )
+    if document.get("replace") is True and not document.get("delete_source_ds"):
+        enforce_confirmation(
+            invocation,
+            policy=POLICY_PROMPT_OR_YES,
+            action=f"REPLACE every existing row of dataset {dataset_id}",
         )
     with open_service(invocation) as (service, auth):
         data = service.call(

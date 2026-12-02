@@ -6,7 +6,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Annotated, Any, Literal
 
-from pydantic import ConfigDict, Field
+from pydantic import ConfigDict, Field, model_validator
 
 # ── Read/response models (existing, kept as-is) ──────────────────────────────
 from ._base import MammothModel
@@ -281,6 +281,9 @@ class TaskDetailsSpec(MammothModel):
     destination_dataset_ids: list[int] | None = None
     source_folder_resource_id: int | None = None
     source_dataset_id: int | None = None
+    # True watches files uploaded at the project's top level, outside any folder; it
+    # replaces source_folder_resource_id and source_dataset_id (the route refuses both).
+    source_top_level: bool | None = None
     include_nested_folders: bool | None = None
 
     # pull_cloud_files
@@ -348,6 +351,37 @@ class TaskDetailsSpec(MammothModel):
     id: int | None = Field(default=None, gt=0)
 
 
+#: Fields ``automation get`` adds to a task's details that a create or patch never sends.
+_GET_ONLY_TASK_FIELDS = frozenset(
+    {"id", "status", "last_run", "last_run_result", "recurrence_ids", "then_sends"}
+)
+
+
+def _one_task_details(data: dict[str, Any]) -> dict[str, Any]:
+    """Unwrap the one-item ``details`` list ``automation get`` returns for a task.
+
+    The read-only fields ``get`` adds, and the ``None`` fields of its shared schema, are
+    dropped, so an ``append_data`` (or any other) task read from ``get`` can be written
+    back unchanged (mammothsdk#366).
+
+    Args:
+        data: The raw task, whose ``details`` is a list.
+
+    Returns:
+        The task with ``details`` as one object, or ``data`` unchanged when the list does
+        not hold exactly one object (validation then names the field).
+    """
+    items = data["details"]
+    if len(items) != 1 or not isinstance(items[0], dict):
+        return data
+    details = {
+        key: value
+        for key, value in items[0].items()
+        if key not in _GET_ONLY_TASK_FIELDS and value is not None
+    }
+    return {**data, "details": details}
+
+
 class AutomationTaskSpec(MammothModel):
     """A single task in an automation.
 
@@ -360,6 +394,44 @@ class AutomationTaskSpec(MammothModel):
     task_type: AutomationTaskType
     details: TaskDetailsSpec | None = None
     conditions: list[dict[str, Any]] | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _read_the_list_get_returns(cls, data: Any) -> Any:
+        """Take a task as ``automation get`` shows it.
+
+        ``get`` returns every task's ``details`` as a list (``TaskSchema.details``). Any
+        other task type has one item, the details object plus read-only fields; it is
+        unwrapped by :func:`_one_task_details`.
+        ``get`` lists a ``run_data_retrieval`` task's ``details`` as one item per dataset,
+        ``[{"ds_details": {"ds_id": N}, "last_run": ...}]``; a create or patch sends
+        ``{"ds_details": [{"ds_id": N}]}``. The list is folded into the object so a task
+        read from ``get`` can be written back (mammothsdk#366).
+
+        Args:
+            data: The raw task, before validation.
+
+        Returns:
+            The task with a ``get``-shaped ``details`` list folded into ``ds_details``; any
+            other input unchanged.
+        """
+        if not isinstance(data, dict) or not isinstance(data.get("details"), list):
+            return data
+        if data.get("task_type") != AutomationTaskType.RUN_DATA_RETRIEVAL:
+            return _one_task_details(data)
+        refreshed: list[Any] = []
+        for item in data["details"]:
+            ds_details = item.get("ds_details") if isinstance(item, dict) else None
+            if isinstance(ds_details, dict):
+                ds_details = [ds_details]
+            if not isinstance(ds_details, list):
+                return data
+            refreshed.extend(
+                {"ds_id": entry["ds_id"]}
+                for entry in ds_details
+                if isinstance(entry, dict) and "ds_id" in entry
+            )
+        return {**data, "details": {"ds_details": refreshed}}
 
 
 class UniqueSequenceColumn(MammothModel):

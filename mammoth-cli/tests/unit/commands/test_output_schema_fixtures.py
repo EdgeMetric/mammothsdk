@@ -76,6 +76,10 @@ _UNSAMPLABLE = frozenset(
         "workflow.schedule.set",
         "workflow.swap.fit",
         "workflow.values",
+        # Settings > Emails routes are in the SDK catalog, not in the pinned prod spec yet.
+        "workspace.email-settings.get",
+        "workspace.email-settings.kind.set",
+        "workspace.email-settings.setup.set",
     }
 )
 
@@ -96,6 +100,9 @@ _EXEMPT: dict[str, str] = {
     "connector.draft.credentials": (
         "reads the credentials from a private file the sample run does not have"
     ),
+    "view.share.settings.set": (
+        "needs a view that already has a public link; the sample server has none"
+    ),
 }
 
 #: Commands left out of the dry-run check: they wait on a background job the sample never ends,
@@ -106,6 +113,7 @@ _AGENT_SCOPE = '{"scope": {"type": "workspace", "workspace_id": 4}}'
 
 #: Replacement examples for commands whose own example cannot run against a sampled response.
 _EXAMPLES: dict[str, str] = {
+    "room.update": 'mammoth room update 123 --input \'{"name": "Revenue report"}\'',
     "agent.access.grant.update": (
         'mammoth agent access grant update 123 --input \'{"level": "ask"}\''
     ),
@@ -878,6 +886,7 @@ _EXEMPT_RESULTS: dict[str, dict[str, Any]] = {
         "outcome": "saved",
     },
     "dataset.download": {"output_path": "orders.csv"},
+    "view.share.settings.set": {"exists": True, "live": True, "downloads": False, "columns": None},
     "dataset.update": {"verify": _VERIFY},
     "dataset.update-method.set": {"mode": "replace", "previous_mode": "add", "verify": _VERIFY},
     "schedule.create": {"id": 3, "verify": _VERIFY},

@@ -228,6 +228,25 @@ def _outcome(data: dict[str, Any], verify: dict[str, Any]) -> str:
     return OUTCOME_FAILED
 
 
+def _partial_reason(data: dict[str, Any]) -> str:
+    """Why a write is partial: the first note of what was swapped, dropped or declined.
+
+    Args:
+        data: The write's result, whose ``substitution_check.notes`` names each part.
+
+    Returns:
+        A sentence with the first note (and how many more there are), or the generic
+        sentence when the result carries no note.
+    """
+    check = data.get("substitution_check")
+    notes = check.get("notes") if isinstance(check, dict) else None
+    notes = [n for n in notes or [] if isinstance(n, str) and n]
+    if not notes:
+        return "part of the request was swapped or dropped; see warnings"
+    more = f" (and {len(notes) - 1} more in warnings)" if len(notes) > 1 else ""
+    return f"part of the request was swapped or dropped: {notes[0]}{more}"
+
+
 def _removed_nothing(check: dict[str, Any] | None, before: Any, after: Any) -> bool:
     """A write meant to remove rows whose row count did not move."""
     return (
@@ -360,7 +379,9 @@ def _verify_and_reason(
     A failure never sets ``needs_user`` -- see :func:`_needs_user`, which
     covers only the outcomes serious enough to interrupt the caller.
     """
-    if data.get("changed") is False:
+    # ``status: no_change`` is a write the CLI found already in place: the state asked for
+    # holds, so it settles; any other ``changed: false`` is a write that did not take.
+    if data.get("changed") is False and data.get("status") != _NO_CHANGE_STATUS:
         message = data.get("message")
         text = message if isinstance(message, str) else ""
         return False, f"nothing changed: {text[:200]}"
@@ -384,7 +405,7 @@ def _verify_and_reason(
     if data.get("synthetic_data") is True:
         return False, "the imported data is synthetic, not the source's own; see warnings"
     if data.get("partial") is True:
-        return False, "part of the request was swapped or dropped; see warnings"
+        return False, _partial_reason(data)
     if row_count_attempted:
         # An attempted row count that never came back readable is never
         # reported as a known, verified count -- even when nothing else

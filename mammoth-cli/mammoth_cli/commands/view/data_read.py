@@ -40,6 +40,61 @@ from mammoth_cli.services.conditions import CONDITION_KWARG
 from mammoth_cli.services.paging import paging_block
 from mammoth_cli.services.read_queries import ReadContext
 
+#: The hidden column Edit cells and Delete rows steps key a row on.
+_ROW_ID_COLUMN = "hash"
+
+_NO_ROW_IDS_NOTE = (
+    "with_row_ids: the data route returned no hash for these rows, so no row id can be shown. "
+    "Only a view of a dataset with cell editing on is known to carry one."
+)
+
+
+def _row_ids_of(data: Any, document: dict[str, Any]) -> list[Any] | None:
+    """The hidden row ids of a page, read before the CLI drops them, when asked for.
+
+    Args:
+        data: The data route's answer, as it came back.
+        document: The ``--input`` document.
+
+    Returns:
+        One ``hash`` value (or None) per row when ``with_row_ids`` is true, else None.
+    """
+    if document.get("with_row_ids") is not True or not isinstance(data, dict):
+        return None
+    rows = data.get(_ROWS_KEY)
+    if not isinstance(rows, list):
+        return None
+    return [row.get(_ROW_ID_COLUMN) if isinstance(row, dict) else None for row in rows]
+
+
+def _with_row_ids(data: Any, ids: list[Any] | None) -> Any:
+    """Put each row's ``hash`` back on the rows of a page, or say the route sent none.
+
+    Rows keep their order from the read, so the ids line up with the first rows kept.
+
+    Args:
+        data: The page, relabelled and trimmed.
+        ids: What :func:`_row_ids_of` read; None leaves the page as it is.
+
+    Returns:
+        The page with a ``hash`` key on every row that had one, or a ``row_ids_note`` when
+        no row had.
+    """
+    if ids is None or not isinstance(data, dict) or not isinstance(data.get(_ROWS_KEY), list):
+        return data
+    rows = data[_ROWS_KEY]
+    if not rows:
+        return data
+    if not any(row_id is not None for row_id in ids):
+        return {**data, "row_ids_note": _NO_ROW_IDS_NOTE}
+    return {
+        **data,
+        _ROWS_KEY: DataRows(
+            {**row, _ROW_ID_COLUMN: row_id} if isinstance(row, dict) else row
+            for row, row_id in zip(rows, ids, strict=False)
+        ),
+    }
+
 
 def view_data_get(invocation: Invocation) -> HandlerResult:
     """Fetch a dataview's data, waiting for the backing job to complete.
@@ -50,7 +105,8 @@ def view_data_get(invocation: Invocation) -> HandlerResult:
     ``next_command`` and ``previous_command`` (null when there is no such page).
     The result carries ``column_warnings`` when the
     rows show a text column of numbers or dates, or blanks. ``raw: true`` returns DATE
-    values with their time.
+    values with their time. ``with_row_ids: true`` keeps each row's hidden id as ``hash``,
+    the key an Edit cells or Delete rows step matches a row on.
     """
     project_id = require_project(invocation)
     view_id = _require_int_positional_at(invocation, 0, "view id")
@@ -82,6 +138,7 @@ def view_data_get(invocation: Invocation) -> HandlerResult:
             _forward_optional(document, kwargs, ("timeout", "poll_interval", "sequence", "raw"))
             data = service.call(_symbol(invocation), **kwargs)
         whole_view = _read_covers_view(data, meta, document)
+        row_ids = _row_ids_of(data, document)
         data = _relabel_and_check(
             service,
             dataset_id,
@@ -95,6 +152,7 @@ def view_data_get(invocation: Invocation) -> HandlerResult:
     page_size = _DATA_PAGE_ROWS if document.get("offset") is None else kwargs["limit"]
     data = _trim_rows(data, limit, page_size)
     data = keep_columns(data, document.get("columns"))
+    data = _with_row_ids(data, row_ids)
     if document.get("sequence") is None:
         # The view's row count is its latest step's; a read at an earlier step differs.
         data = _with_paging_total(data, meta)
@@ -263,7 +321,8 @@ def view_data_query(invocation: Invocation) -> HandlerResult:
     """Query a dataview's data with optional filtering, sorting, and paging.
 
     The dataset is resolved from the view unless given as a trailing positional
-    or a ``dataset_id`` --input field. ``raw: true`` returns DATE values with their time.
+    or a ``dataset_id`` --input field. ``raw: true`` returns DATE values with their time;
+    ``with_row_ids: true`` keeps each row's hidden id as ``hash``.
     The view is read once (with its dataset, side by side) and that record serves the
     metadata, the filter compile and the relabelling (mammothsdk#400).
     """
@@ -300,6 +359,7 @@ def view_data_query(invocation: Invocation) -> HandlerResult:
             service, dataset_id, view_id, project_id, document, kwargs, reads, info
         )
         data = service.call(_symbol(invocation), **kwargs)
+        row_ids = _row_ids_of(data, document)
         data = _relabel_and_check(
             service,
             dataset_id,
@@ -309,6 +369,7 @@ def view_data_query(invocation: Invocation) -> HandlerResult:
             mapping or profile or None,
             types or profile_types or None,
         )
+        data = _with_row_ids(data, row_ids)
         columns = read_queries.condition_columns(document.get(CONDITION_KWARG))
         data = read_queries.with_observed_range(reads, data, columns)
         data = read_queries.with_assumptions(reads, data)

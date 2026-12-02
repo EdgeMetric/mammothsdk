@@ -50,6 +50,7 @@ _SUBMODULES = (
     "export_dataset",
     "settle",
     "upload",
+    "share",
 )
 
 

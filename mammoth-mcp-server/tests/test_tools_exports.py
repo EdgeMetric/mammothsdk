@@ -273,3 +273,21 @@ class TestACsvFile:
         from mammoth_mcp_server.tools.exports import DESTINATIONS
 
         assert "csv_file" not in DESTINATIONS
+
+
+class TestListingAndDeleting:
+    def test_the_list_keeps_its_shape(self) -> None:
+        with a_fake_api() as api, as_caller():
+            api.answer("GET", EXPORTS, {"limit": 50, "offset": 0, "next": "", "exports": [OLD]})
+            answer = call_tool("list_exports", **IDS)
+
+        assert (answer["limit"], answer["offset"], answer["next"]) == (50, 0, "")
+        assert [export["id"] for export in answer["exports"]] == [OLD_ID]
+
+    def test_a_delete_answers_with_the_exports_left(self) -> None:
+        with a_fake_api() as api, as_caller():
+            api.answer("DELETE", f"{EXPORTS}/{OLD_ID}", {})
+            api.answer("GET", EXPORTS, {"limit": 50, "offset": 0, "next": "", "exports": []})
+            answer = call_tool("delete_export", export_id=OLD_ID, **IDS)
+
+        assert answer["exports"] == []

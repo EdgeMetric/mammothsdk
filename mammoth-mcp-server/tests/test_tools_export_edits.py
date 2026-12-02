@@ -5,6 +5,7 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
+from mammoth_cli.output.normalize import REDACTED
 from mcp.server.mcpserver.exceptions import ToolError
 
 from .helpers import WORKSPACE, FakeApi, a_fake_api, as_caller, call_tool
@@ -72,8 +73,12 @@ def a_view(
 ) -> None:
     """A view whose exports list as each listing in turn, the last from then on.
 
-    Its runs list as `runs`, and as `later_runs` from the second read on.
+    Its runs list as `runs`, and as `later_runs` from the second read on. The export
+    reads as the first listing has it: the CLI reads it back after a change, and a
+    "replace" starts from it.
     """
+    stored = next(export for export in listings[0] if export["id"] == EXPORT_ID)
+    api.answer("GET", EXPORT, deepcopy(stored))
     for exports in listings:
         api.answer("GET", EXPORTS, {"limit": 10, "offset": 0, "next": "", "exports": exports})
     api.answer("GET", RUNS, {"export_id": EXPORT_ID, "runs": list(runs)})
@@ -220,7 +225,8 @@ class TestReplacingSettings:
                 **IDS,
             )
 
-        assert "schedule" not in the_patch(api)["value"]
+        # The CLI sends a stored schedule back, so the tool says it is gone.
+        assert the_patch(api)["value"]["schedule"] is None
 
     def test_a_setting_the_destination_does_not_take_is_refused(self) -> None:
         with a_fake_api() as api, as_caller():
@@ -341,7 +347,8 @@ class TestRunningNow:
             api.answers[("PATCH", EXPORT)] = [(200, {"job_id": 41})]
             answer = call_tool("edit_export", export_id=EXPORT_ID, change="run", **IDS)
 
-        assert len(api.sent("GET", JOB)) == 1
+        # The CLI settles a bare job reference itself, so the job is read at least once.
+        assert api.sent("GET", JOB)
         assert answer["outcome"] == "ran"
 
     def test_a_failed_run_says_why_and_how_to_fix_it(self) -> None:
@@ -389,7 +396,8 @@ class TestRunningNow:
             api.answers[("PATCH", EXPORT)] = [(200, {"id": 41, "status": "processing"})]
             answer = call_tool("edit_export", export_id=EXPORT_ID, change="run", **IDS)
 
-        assert len(api.sent("GET", JOB)) == 1
+        # The CLI settles a bare job reference itself, so the job is read at least once.
+        assert api.sent("GET", JOB)
         assert answer["outcome"] == "ran"
 
 
@@ -404,6 +412,37 @@ class TestReadingAnExport:
         assert asked.url.params["limit"] == "5"
         assert [run["status"] for run in answer["recent_runs"]] == ["failed", "success"]
         assert answer["recent_runs"][0]["error_message"] == "Authentication failed"
+
+
+class TestACredentialRoundTrip:
+    """A credential the CLI shows as REDACTED is never read out, nor written back over the real one."""
+
+    def test_a_read_shows_the_credential_redacted(self) -> None:
+        stored = deepcopy(TO_SFTP)
+        stored["target_properties"]["password"] = "hunter2"
+        with a_fake_api() as api, as_caller():
+            api.answer("GET", EXPORT, stored)
+            api.answer("GET", RUNS, {"export_id": EXPORT_ID, "runs": []})
+            answer = call_tool("get_export", export_id=EXPORT_ID, **IDS)
+
+        assert "hunter2" not in str(answer)
+        assert REDACTED in str(answer)
+
+    def test_sending_the_redacted_credential_back_keeps_the_stored_one(self) -> None:
+        with a_fake_api() as api, as_caller():
+            a_view(api, [TO_SFTP])
+            call_tool(
+                "edit_export",
+                export_id=EXPORT_ID,
+                change="replace",
+                settings={"directory": "/out", "password": REDACTED},
+                **IDS,
+            )
+
+        settings = the_patch(api)["value"]["target_properties"]
+        # The mask Mammoth stored goes back, which Mammoth reads as "keep the password".
+        assert settings["password"] == "******"
+        assert settings["directory"] == "/out"
 
 
 class TestDeletingAnExport:

@@ -488,6 +488,25 @@ def _append(
         raise refusal from failure
 
 
+def _mismatch_commands(target: int, appended: dict[str, Any]) -> str:
+    """The two commands that map a held schema-mismatch file onto its target.
+
+    Args:
+        target: The dataset the files were added to.
+        appended: The append report; ``kept_dataset_ids`` names the held dataset.
+
+    Returns:
+        A sentence with the schema-diff and batch-create commands, using the held id.
+    """
+    kept = appended.get("kept_dataset_ids") or []
+    held = kept[0] if kept else "HELD_ID"
+    return (
+        f"Compare the columns: mammoth dataset schema-diff {target} {held}. Then append the "
+        f"held rows with the mapping it proposes: mammoth batch create {target} {held} "
+        "--input '{\"mapping\": [...]}'."
+    )
+
+
 def _append_failed_error(target: int, status: Any, appended: dict[str, Any]) -> CliError:
     """The error for an append whose dataset ended in a failed status.
 
@@ -504,7 +523,7 @@ def _append_failed_error(target: int, status: Any, appended: dict[str, Any]) -> 
             code=CODE_SCHEMA_MISMATCH,
             message=str(appended["reason"]),
             exit_status=EXIT_API,
-            hint=str(appended["next_step"]),
+            hint=f"{appended['next_step']} {_mismatch_commands(target, appended)}",
             details={
                 "appended_to": target,
                 "rows_added": 0,

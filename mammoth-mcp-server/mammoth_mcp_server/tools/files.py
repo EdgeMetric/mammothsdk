@@ -9,15 +9,17 @@ link, and the browser sends it, so the bytes never enter the conversation.
 """
 
 import asyncio
+import json
 import time
+import typing
 from datetime import UTC, datetime
 from pathlib import PurePosixPath
-from typing import Literal
+from typing import Literal, TypedDict
 
-from mammoth.client import MammothClient
 from mcp.server.mcpserver.exceptions import ToolError
 
 from ..appends import NOT_AN_APPEND, NOT_IN_A_FOLDER, Mode, append_file, finish_append
+from ..cli_bridge import run_command
 from ..consts import (
     DISCARD_READS,
     LIST_LIMIT_DEFAULT,
@@ -30,7 +32,6 @@ from ..consts import (
     ApiPaths,
     ColumnFields,
     DeletedFileFields,
-    FilePatchFields,
     FileSettingsFields,
     FolderFields,
     InterpretationFields,
@@ -43,7 +44,7 @@ from ..consts import (
 from ..deadline import seconds_left
 from ..jobs import JobStillRunning, find_job_id, still_running, wait_for_job
 from ..model_watch import model_gave_up, model_is_polling, model_state, model_was_told
-from ..sdk import JsonValue, ListLimit, build_client, read_sdk_errors, request_api
+from ..sdk import JsonValue, ListLimit, build_client, request_api
 from ..server import mcp_server
 from ..store import Record
 from ..tool_kinds import CHANGES, DESTRUCTIVE, READS
@@ -80,6 +81,19 @@ ADD_GOES_ON = (
     "The file is still going into the dataset. Do not upload it again: read the job"
     " with get_job, then read_append_history for what it added."
 )
+
+
+def _input(document: dict[str, JsonValue]) -> list[str]:
+    """The `--input` option for a command, with the document as inline JSON."""
+    return ["--input", json.dumps(document)]
+
+
+class Where(TypedDict):
+    """The workspace and project a command runs in."""
+
+    workspace_id: int
+    project_id: int
+
 
 type DateFormat = Literal["US", "UK"]
 type Delimiter = Literal[",", "\t", "|", ";"]
@@ -310,17 +324,13 @@ async def extract_sheets(
         file_id: The workbook, as `check_upload` reported it.
         sheets: The names of the sheets to bring in.
     """
-    named: list[JsonValue] = list(sheets)
-    try:
-        return await patch_file(
-            FilePatchFields.EXTRACT_SHEETS,
-            {FilePatchFields.SHEETS: named},
-            workspace_id=workspace_id,
-            project_id=project_id,
-            file_id=file_id,
-        )
-    except JobStillRunning as running:
-        return still_running(running, SHEETS_GO_ON)
+    sheets_to_bring: list[JsonValue] = list(sheets)
+    return await run_command(
+        ["file", "extract-sheets", str(file_id), *_input({"sheets": sheets_to_bring})],
+        workspace_id=workspace_id,
+        project_id=project_id,
+        still_going=SHEETS_GO_ON,
+    )
 
 
 @mcp_server.tool(title="Unlock file", annotations=CHANGES)
@@ -348,50 +358,26 @@ async def unlock_file(
         "processed" when its datasets are made, "action_needed" when it still
         waits on a step (a PDF needs its tables extracted in the Mammoth app).
     """
-    await patch_file(
-        FilePatchFields.PASSWORD,
-        password,
-        workspace_id=workspace_id,
-        project_id=project_id,
-        file_id=file_id,
+    target = str(file_id)
+    where = Where(workspace_id=workspace_id, project_id=project_id)
+    started = await run_command(
+        [
+            "file",
+            "set-password",
+            target,
+            *_input({"password": password}),
+            "--yes",
+            "--confirm",
+            target,
+        ],
+        **where,
     )
-    path = ApiPaths.FILE.format(workspace_id=workspace_id, project_id=project_id, file_id=file_id)
-    async with build_client(workspace_id, project_id) as client:
-        found = await request_api(client, "GET", path)
-    file = found.get(DeletedFileFields.FILE)
-    status = file.get(UnlockedFileFields.STATUS) if isinstance(file, dict) else None
-    return {UnlockedFileFields.FILE_ID: file_id, UnlockedFileFields.STATUS: status}
-
-
-async def patch_file(
-    path: str,
-    value: JsonValue,
-    *,
-    workspace_id: int,
-    project_id: int,
-    file_id: int,
-) -> dict[str, JsonValue]:
-    """Change one thing about an uploaded file, and wait for Mammoth to reread it.
-
-    Every one of these settles something the file stopped on, so each starts a
-    job and the answer is that job's — never the patch's.
-    """
-    async with build_client(workspace_id, project_id) as client:
-        started = await request_api(
-            client,
-            "PATCH",
-            ApiPaths.FILE.format(workspace_id=workspace_id, project_id=project_id, file_id=file_id),
-            body={
-                FilePatchFields.PATCH: [
-                    {
-                        FilePatchFields.OP: FilePatchFields.REPLACE,
-                        FilePatchFields.PATH: path,
-                        FilePatchFields.VALUE: value,
-                    }
-                ]
-            },
-        )
-    return await wait_for_job(workspace_id, started)
+    if started.get(JobFields.STATUS) == JobFields.PROCESSING:
+        raise JobStillRunning({JobFields.ID: started[JobFields.JOB_ID]}, seconds_left())
+    found = await run_command(
+        ["file", "get", target, *_input({ApiFields.FIELDS: ApiFields.STANDARD})], **where
+    )
+    return {UnlockedFileFields.FILE_ID: file_id, UnlockedFileFields.STATUS: found.get("status")}
 
 
 @mcp_server.tool(title="Interpret file", annotations=CHANGES)
@@ -435,19 +421,31 @@ async def interpret_file(
         ToolError: If Mammoth will not read the file that way, with its reason.
             Put that to the user and ask them to say it another way.
     """
-    ids = {
-        "workspace_id": workspace_id,
-        "project_id": project_id,
-        "dataset_id": dataset_id,
-    }
+    where = Where(workspace_id=workspace_id, project_id=project_id)
     if apply:
-        # A new preview would save a new answer over the one the user approved.
-        await apply_interpretation(ids, instruction)
-        return {InterpretationFields.APPLIED: True}
-    async with build_client(workspace_id) as client:
-        preview = await read_sdk_errors(
-            client.datasets.preview_interpretation(dataset_id, instruction, project_id=project_id)
+        # A new preview would save a new answer over the one the user approved. The empty
+        # plan tells the route to re-read the plan the preview saved.
+        await run_command(
+            [
+                "dataset",
+                "interpretation",
+                "confirm",
+                str(dataset_id),
+                *_input({"user_instruction": instruction, "structure_map": {}}),
+            ],
+            **where,
         )
+        return {InterpretationFields.APPLIED: True}
+    preview = await run_command(
+        [
+            "dataset",
+            "interpretation",
+            "preview",
+            str(dataset_id),
+            *_input({"user_instruction": instruction}),
+        ],
+        **where,
+    )
     return read_preview(preview)
 
 
@@ -478,22 +476,6 @@ def read_preview(preview: dict[str, JsonValue]) -> dict[str, JsonValue]:
         InterpretationFields.TOTAL_ROWS: preview.get(InterpretationFields.TOTAL_ROWS),
         InterpretationFields.APPLIED: False,
     }
-
-
-async def apply_interpretation(ids: dict[str, int], instruction: str) -> None:
-    """Read the whole file the way the preview just read its first rows.
-
-    The plan itself is not sent back. The route never trusts a client's copy of
-    one — it carries SQL, which would then run unchecked — so it re-reads the
-    plan the preview saved, and only this field's presence chooses that over
-    working the instruction out again, which would not answer identically.
-    """
-    async with build_client(ids["workspace_id"]) as client:
-        await read_sdk_errors(
-            client.datasets.confirm_interpretation(
-                ids["dataset_id"], instruction, project_id=ids["project_id"]
-            )
-        )
 
 
 @mcp_server.tool(title="Review unreadable rows", annotations=DESTRUCTIVE)
@@ -532,39 +514,52 @@ async def review_unreadable_rows(
         how many there are in all — more than the rows returned, when the file
         set many aside. With `discard`: `rows_deleted`.
     """
-    async with build_client(workspace_id) as client:
-        if discard:
-            return await discard_unreadable_rows(client, project_id, dataset_id)
-        return read_unreadable_rows(
-            await read_sdk_errors(
-                client.datasets.get_unstructured_rows(dataset_id, project_id=project_id)
-            )
-        )
+    where = Where(workspace_id=workspace_id, project_id=project_id)
+    if discard:
+        return await discard_unreadable_rows(where, dataset_id)
+    found = await run_command(["dataset", "broken-rows", "list", str(dataset_id)], **where)
+    return read_unreadable_rows(found)
 
 
-async def discard_unreadable_rows(
-    client: MammothClient, project_id: int, dataset_id: int
-) -> dict[str, JsonValue]:
+async def discard_unreadable_rows(where: Where, dataset_id: int) -> dict[str, JsonValue]:
     """Discard every set-aside line, and say how many went.
 
     A read returns the first lines only, and the API discards the lines it is
     given, so this reads and discards until a read brings nothing new.
+
+    Args:
+        where: The workspace and project the dataset is in.
+        dataset_id: The dataset the lines were set aside from.
+
+    Returns:
+        How many lines went, and that they were discarded.
     """
+    target = str(dataset_id)
     gone: set[tuple[int, int]] = set()
     for _ in range(DISCARD_READS):
-        found = await read_sdk_errors(
-            client.datasets.get_unstructured_rows(dataset_id, project_id=project_id)
-        )
+        found = await run_command(["dataset", "broken-rows", "list", target], **where)
         waiting = group_lines_by_batch(found.get(UnstructuredFields.ROWS), gone)
         if not waiting:
             break
         for batch_id, lines in waiting.items():
-            started = await read_sdk_errors(
-                client.datasets.resolve_unstructured_rows(
-                    dataset_id, "remove", batch_id, lines, project_id=project_id
-                )
+            started = await run_command(
+                [
+                    "dataset",
+                    "broken-rows",
+                    "resolve",
+                    target,
+                    *_input(
+                        {
+                            "op": "remove",
+                            "batch_id": batch_id,
+                            "rows": typing.cast(JsonValue, lines),
+                        }
+                    ),
+                    "--yes",
+                ],
+                **where,
             )
-            await read_sdk_errors(client.jobs.wait_for_job(find_job_id(started)))
+            await run_command(["job", "wait", str(find_job_id(started))], **where)
             gone.update(
                 (batch_id, int(str(line[UnstructuredFields.LINE_NUMBER]))) for line in lines
             )
@@ -664,29 +659,23 @@ async def set_file_settings(
         With nothing to change, `settings`, `date_columns` and `applied` false.
         Otherwise the reread dataset, and `applied` true.
     """
-    path = ApiPaths.FILE_SETTINGS.format(
-        workspace_id=workspace_id, project_id=project_id, dataset_id=dataset_id
+    return await change_file_settings(
+        Where(workspace_id=workspace_id, project_id=project_id),
+        dataset_id,
+        date_format=date_format,
+        columns=columns,
+        for_the_whole_project=for_the_whole_project,
+        reading={
+            FileSettingsFields.DELIMITER: delimiter,
+            FileSettingsFields.HAS_HEADER: has_header,
+            FileSettingsFields.SKIP_COUNT: skip_rows,
+            FileSettingsFields.QUOTE_CHAR: quote_char,
+        },
     )
-    async with build_client(workspace_id, project_id) as client:
-        return await change_file_settings(
-            client,
-            path,
-            dataset_id,
-            date_format=date_format,
-            columns=columns,
-            for_the_whole_project=for_the_whole_project,
-            reading={
-                FileSettingsFields.DELIMITER: delimiter,
-                FileSettingsFields.HAS_HEADER: has_header,
-                FileSettingsFields.SKIP_COUNT: skip_rows,
-                FileSettingsFields.QUOTE_CHAR: quote_char,
-            },
-        )
 
 
 async def change_file_settings(
-    client: MammothClient,
-    path: str,
+    where: Where,
     dataset_id: int,
     *,
     date_format: DateFormat | None,
@@ -697,10 +686,18 @@ async def change_file_settings(
     """Report how the file is read, or change what was given and reread the file.
 
     Args:
+        where: The workspace and project the dataset is in.
+        dataset_id: The dataset made from the file.
+        date_format: One format for every date column, or None to leave it.
+        columns: A format for single columns, by display name.
+        for_the_whole_project: Also make the format the project's default.
         reading: The route's own settings to change, by its names; None for
             one left as it is.
+
+    Returns:
+        How the file is read now, or the reread dataset with `applied` true.
     """
-    settings = await read_file_settings(client, path, dataset_id)
+    settings = await read_file_settings(where, dataset_id)
     date_columns = find_date_columns(settings)
     changed = {key: value for key, value in reading.items() if value is not None}
     if date_format is None and not columns and not changed:
@@ -709,18 +706,21 @@ async def change_file_settings(
         **already_set(settings),
         **name_the_columns(columns, date_columns),
     }
-    body: dict[str, JsonValue] = {key: settings.get(key) for key in FileSettingsFields.KEPT}
+    body: dict[str, JsonValue] = {
+        key: settings.get(key) for key in FileSettingsFields.KEPT if settings.get(key) is not None
+    }
     body.update(changed)
-    body[FileSettingsFields.DATE_FORMAT] = date_format or settings.get(
-        FileSettingsFields.DATE_FORMAT
-    )
-    body[FileSettingsFields.DATE_FORMATS] = per_column or None
+    chosen = date_format or settings.get(FileSettingsFields.DATE_FORMAT)
+    if chosen is not None:
+        body[FileSettingsFields.DATE_FORMAT] = chosen
+    if per_column:
+        body[FileSettingsFields.DATE_FORMATS] = per_column
     body[FileSettingsFields.PROJECT_DEFAULT] = for_the_whole_project
-    started = await request_api(client, "POST", path, body=body)
-    try:
-        reread = await wait_for_job(client.workspace_id, started)
-    except JobStillRunning as running:
-        return still_running(running, REREAD_GOES_ON)
+    reread = await run_command(
+        ["dataset", "file-settings", "update", str(dataset_id), *_input(body)],
+        still_going=REREAD_GOES_ON,
+        **where,
+    )
     return {**reread, FileSettingsFields.APPLIED: True}
 
 
@@ -739,16 +739,18 @@ def report_file_settings(
     }
 
 
-async def read_file_settings(
-    client: MammothClient, path: str, dataset_id: int
-) -> dict[str, JsonValue]:
+async def read_file_settings(where: Where, dataset_id: int) -> dict[str, JsonValue]:
     """How Mammoth read this dataset's file, as it must be sent back to change it.
+
+    Args:
+        where: The workspace and project the dataset is in.
+        dataset_id: The dataset made from the file.
 
     Raises:
         ToolError: If the dataset was not made from a file, so there is nothing
             to read it differently.
     """
-    read = await request_api(client, "GET", path)
+    read = await run_command(["dataset", "file-settings", "get", str(dataset_id)], **where)
     settings = read.get(FileSettingsFields.INFO)
     if not isinstance(settings, dict):
         raise ToolError(f"Mammoth has no file settings for dataset {dataset_id}.")

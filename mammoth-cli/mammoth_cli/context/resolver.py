@@ -53,6 +53,12 @@ class ExplicitLogin:
         headers: Extra request headers sent on every API call, after the
             credential headers so they override them. Set only by an
             embedding host that forwards its caller's session.
+        base_url: The full API base url, instead of the one ``server_prefix``
+            names. Set only by an embedding host that reaches the API at an
+            address of its own (an in-cluster service, a loopback test server).
+        api_root: The path the API is served under at ``base_url``; None for a
+            server that mounts its routes at their own paths. Read only with
+            ``base_url``.
     """
 
     api_key: str | None
@@ -61,6 +67,8 @@ class ExplicitLogin:
     server_prefix: str | None = None
     api_token: str | None = None
     headers: Mapping[str, str] | None = None
+    base_url: str | None = None
+    api_root: str | None = "/api/v2"
 
 
 @dataclass(frozen=True)
@@ -76,6 +84,9 @@ class ResolvedAuth:
         headers: Extra request headers from an embedding host, or None.
         token_provider: Returns the current access token of a browser login
             (refreshing it when due); set instead of ``api_token``.
+        api_root: The path the API is served under at ``base_url``.
+        host_endpoint: The embedding host named ``base_url`` itself, so plain
+            HTTP to a loopback address is allowed (the SDK refuses it elsewhere).
     """
 
     api_key: str | None
@@ -85,6 +96,8 @@ class ResolvedAuth:
     api_token: str | None = None
     headers: Mapping[str, str] | None = None
     token_provider: Callable[[], str] | None = None
+    api_root: str | None = "/api/v2"
+    host_endpoint: bool = False
 
 
 def not_authenticated_error(profile: str | None = None) -> CliError:
@@ -275,7 +288,8 @@ def _resolve_auth(
         explicit_login = _env_token_login()
         from_env = explicit_login is not None
     if explicit_login is not None:
-        base_url = _endpoint(explicit_login.server_prefix)
+        host_endpoint = explicit_login.base_url is not None
+        base_url = explicit_login.base_url or _endpoint(explicit_login.server_prefix)
         if from_env:
             print(f"Using {API_TOKEN_ENV} for {base_url}", file=sys.stderr)
         return ResolvedAuth(
@@ -285,6 +299,8 @@ def _resolve_auth(
             base_url=base_url,
             api_token=explicit_login.api_token,
             headers=explicit_login.headers,
+            api_root=explicit_login.api_root if host_endpoint else "/api/v2",
+            host_endpoint=host_endpoint,
         )
 
     profile_name = invocation.profile or profiles.get_selected()

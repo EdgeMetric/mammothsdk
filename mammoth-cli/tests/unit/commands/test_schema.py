@@ -1108,3 +1108,30 @@ def test_schema_get_returns_no_dry_run_report_for_a_read() -> None:
     read = get_schema("project.list")
     assert read is not None
     assert read["dry_run_output_schema"] is None
+
+
+@pytest.mark.parametrize(
+    ("command_id", "expected"),
+    [
+        ("dashboard.bi-export", True),
+        ("view.explore-panel.export-image", True),
+        ("view.export.csv", True),
+        ("view.export.sftp", True),
+        ("dataset.download", True),
+        ("dataset.download-plan", False),
+        ("view.data.get", False),
+        ("view.export.list", False),
+        ("dataset.rename", False),
+    ],
+)
+def test_schema_get_says_whether_a_command_takes_data_out(command_id: str, expected: bool) -> None:
+    full = get_schema(command_id)
+    assert full is not None
+    assert full["data_out"] is expected
+    assert brief_schema(full)["data_out"] is expected
+
+
+def test_data_out_is_separate_from_mutation_class() -> None:
+    export = get_schema("dashboard.bi-export")
+    assert export is not None
+    assert (export["mutation_class"], export["data_out"]) == ("read", True)

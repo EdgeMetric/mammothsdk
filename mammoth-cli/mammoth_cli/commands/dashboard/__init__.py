@@ -396,7 +396,14 @@ def dashboard_update(invocation: Invocation) -> HandlerResult:
     dashboard_id = _require_int_positional(invocation, "dashboard id")
     document = _bound_document(invocation)
     style = pop_style_choice(document)
-    patch = document.get("patch") if style else _require_field(document, "patch")
+    patch = document.get("patch")
+    if patch is None and not style:
+        raise CliError(
+            code=CODE_MISSING_FIELD,
+            message="Nothing to change was given: pass 'patch', style_id or mode.",
+            exit_status=EXIT_USAGE,
+            hint='Pass one via --input, for example: --input \'{"style_id": "stone"}\'.',
+        )
     with open_service(invocation) as (service, auth):
         data: Any = {"dashboard_id": dashboard_id}
         if patch is not None:
@@ -413,6 +420,85 @@ def dashboard_update(invocation: Invocation) -> HandlerResult:
     return data, _meta(invocation, auth.workspace_id)
 
 
+#: The ``params_*`` fields of ``dashboard action``, each sent on to the SDK when given.
+_ACTION_PARAMS = (
+    "params_enabled",
+    "params_view_id",
+    "params_sequence",
+    "params_filter_column",
+    "params_rooms",
+)
+#: The server's refusals of a publish that would hide the board in an Ask room.
+_HIDES_IN_ROOMS_CODE = "4DASH030"
+_CANT_ADD_IN_ROOMS_CODE = "4DASH031"
+#: Each refusal by code and by name (a body may carry either as ``code``).
+_ROOMS_REFUSALS = {
+    _HIDES_IN_ROOMS_CODE: _HIDES_IN_ROOMS_CODE,
+    "DASHBOARD_PUBLISH_HIDES_IN_ROOMS": _HIDES_IN_ROOMS_CODE,
+    _CANT_ADD_IN_ROOMS_CODE: _CANT_ADD_IN_ROOMS_CODE,
+    "DASHBOARD_PUBLISH_CANT_ADD_IN_ROOMS": _CANT_ADD_IN_ROOMS_CODE,
+}
+
+
+def _rooms_hint(dashboard_id: Any, code: str) -> str:
+    """What to do after a publish the server refused over the Ask rooms holding the board.
+
+    Args:
+        dashboard_id: The board being published.
+        code: ``4DASH030`` (the version would hide the board) or ``4DASH031`` (its tables
+            can't be added to every room).
+
+    Returns:
+        The recovery step, naming ``params_rooms``.
+    """
+    again = (
+        f"mammoth dashboard action {dashboard_id} --input "
+        '\'{"action": "publish-presentation", "params_rooms": "%s"}\' --yes'
+    )
+    if code == _CANT_ADD_IN_ROOMS_CODE:
+        return (
+            "Nothing was published. details.rooms says why each room can't take the tables. "
+            "Ask the person whether to publish and keep the board hidden there, then run "
+            + again % "hide"
+            + ", or have the room's owner add the tables first."
+        )
+    return (
+        "Nothing was published. The rooms in details.rooms don't use a table this version "
+        "reads. Ask the person: add the tables to those rooms (" + again % "add" + "), or "
+        "publish and keep the board hidden there (" + again % "hide" + ")."
+    )
+
+
+def _call_action(service: Any, symbol: str, kwargs: dict[str, Any]) -> Any:
+    """Send one dashboard action; a publish refused over Ask rooms names ``params_rooms``.
+
+    Args:
+        service: The session service.
+        symbol: The SDK symbol of the action.
+        kwargs: Its keyword arguments.
+
+    Returns:
+        The action's response.
+
+    Raises:
+        CliError: The refusal, with the ``params_rooms`` step as its hint for 4DASH030
+            and 4DASH031.
+    """
+    try:
+        return service.call(symbol, **kwargs)
+    except CliError as error:
+        details = error.details if isinstance(error.details, dict) else {}
+        refusal = _ROOMS_REFUSALS.get(str(details.get("backend_code")))
+        if refusal is not None:
+            body = details.get("response_body")
+            server = body.get("details") if isinstance(body, dict) else None
+            rooms = server.get("rooms") if isinstance(server, dict) else None
+            if rooms is not None:
+                error.details = {**details, "rooms": rooms}
+            error.hint = _rooms_hint(kwargs["dashboard_id"], refusal)
+        raise
+
+
 def dashboard_action(invocation: Invocation) -> HandlerResult:
     """Apply a lifecycle action to a dashboard. Always requires ``--yes``."""
     dashboard_id = _require_int_positional(invocation, "dashboard id")
@@ -420,7 +506,7 @@ def dashboard_action(invocation: Invocation) -> HandlerResult:
     action = _require_field(document, "action")
     kwargs: dict[str, Any] = {"dashboard_id": dashboard_id, "action": action}
     assert document is not None
-    _forward_optional(document, kwargs, ("params_enabled", "params_view_id"))
+    _forward_optional(document, kwargs, _ACTION_PARAMS)
     with open_service(invocation) as (service, auth):
         published = _was_published(service, dashboard_id)
         enforce_confirmation(
@@ -432,7 +518,7 @@ def dashboard_action(invocation: Invocation) -> HandlerResult:
         first_publish = action == "publish-data" and not published
         if first_publish:
             kwargs["action"] = "publish-presentation"
-        data = service.call(_symbol(invocation), **kwargs)
+        data = _call_action(service, _symbol(invocation), kwargs)
     if first_publish:
         data = {
             "action": "publish-presentation",
@@ -764,6 +850,19 @@ def _land_intent_figure(
     return {**result, "saved": True, **landed}
 
 
+def _names_another_table(canvas: Any, dataview_id: Any) -> bool:
+    """Whether the figure reads a table other than the board's own.
+
+    The board's profile only knows the board's table, so its columns are no test of
+    such a figure: the server checks it against the table it names (and says how to
+    add a page on that table). Checked here, a page on a second table was refused
+    with "the dashboard has no such column" (ILG board, 25 Nov).
+    """
+    board = canvas.get("dataset") if isinstance(canvas, dict) else None
+    own = board.get("dataview_id") if isinstance(board, dict) else None
+    return dataview_id is not None and own is not None and str(dataview_id) != str(own)
+
+
 def _refuse_bad_figure(service: Any, dashboard_id: int, kwargs: dict[str, Any]) -> None:
     """Fail before the call when the figure names a missing column or sums text.
 
@@ -777,8 +876,10 @@ def _refuse_bad_figure(service: Any, dashboard_id: int, kwargs: dict[str, Any]) 
         canvas_doc = _dump_model(service.call(CANVAS_GET, dashboard_id=dashboard_id))
     except Exception:  # noqa: BLE001 -- the check is advice; the server still validates
         return
-    profiles = _review_profiles(canvas_doc) if isinstance(canvas_doc, dict) else []
     canvas = canvas_doc.get("canvas") if isinstance(canvas_doc, dict) else None
+    if _names_another_table(canvas, kwargs.get("dataview_id")):
+        return
+    profiles = _review_profiles(canvas_doc) if isinstance(canvas_doc, dict) else []
     derived = [
         str(d.get("id"))
         for d in (canvas.get("derived") or [] if isinstance(canvas, dict) else [])
@@ -808,6 +909,29 @@ def dashboard_cancel_generation(invocation: Invocation) -> HandlerResult:
     dashboard_id = _require_int_positional(invocation, "dashboard id")
     with open_service(invocation) as (service, auth):
         data = service.call(_symbol(invocation), dashboard_id=dashboard_id)
+    return data, _meta(invocation, auth.workspace_id)
+
+
+def dashboard_generate(invocation: Invocation) -> HandlerResult:
+    """For embedding hosts: lean twin of dashboard v3 generate, no checks, no numbers.
+
+    The lean twin of ``dashboard v3 generate``: it sends the same brief (``params`` with
+    ``dataview_id``, ``intent``, ``format``, ``title``) through the SDK's ``generate_v3`` and
+    returns the build job's result, with none of that command's canvas read, deliverable check or
+    evaluated numbers. A build that outlasts ``--job-timeout`` comes back as a running handle
+    under ``--return-running``.
+
+    Args:
+        invocation: The parsed call; ``--input`` carries ``params``.
+
+    Returns:
+        The finished build's result (``id``, ``title``, ``message``, ``tags``, ``url``, ...) and
+        the call's metadata.
+    """
+    kwargs = _bound_document(invocation)
+    with open_service(invocation) as (service, auth):
+        data = service.call(_symbol(invocation), **kwargs)
+        data = _resolve_job(service, invocation, data)
     return data, _meta(invocation, auth.workspace_id)
 
 

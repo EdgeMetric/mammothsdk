@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from mammoth_cli.commands import how as how_cmd
+from mammoth_cli.commands.schema.find import find_schemas
 from mammoth_cli.manifest.loader import load_commands
 from mammoth_cli.runtime.invocation import Invocation
 from mammoth_cli.testing import make_runner
@@ -172,3 +173,67 @@ def test_a_verb_form_reaches_its_recipe_word() -> None:
     result = _how("join orders and customers on customer id")
     assert result["matched"] is True
     assert result["recipe"]["id"] == "blend-by-key"
+
+
+_ISSUE_498_GOAL = (
+    "create a project, upload a csv, add a filter and a formula column to its view, "
+    "run a pipeline, export to csv"
+)
+
+
+def _clause_recipe_ids(goal: str) -> dict[str, str]:
+    """Each clause of ``goal`` with the recipe ``how`` composed for it."""
+    return {
+        clause: str(recipe["id"]) for clause, recipe in how_cmd._compose(goal)[0]  # noqa: SLF001
+    }
+
+
+def test_upload_a_csv_is_never_the_export_recipe() -> None:
+    """mammothsdk#498: a clause is met by its own words, not by an "export" in another."""
+    composed = _clause_recipe_ids(_ISSUE_498_GOAL)
+    assert "upload a csv" not in composed or composed["upload a csv"] != "export-csv"
+    assert composed.get("export to csv") == "export-csv"
+    assert "upload a csv" not in composed
+
+
+@pytest.mark.parametrize("goal", ["upload a csv", "upload a csv file", "upload sales.csv"])
+def test_a_plain_upload_matches_no_export_recipe(goal: str) -> None:
+    result = _how(goal)
+    ids = {
+        str(recipe["id"])
+        for recipe in [result.get("recipe") or {}, *(result.get("alternatives") or [])]  # type: ignore[attr-defined]
+        if recipe
+    }
+    assert not {"export-csv", "filter-export-csv", "export-xlsx"} & ids
+
+
+def test_the_export_clause_of_the_issue_goal_still_composes() -> None:
+    ids = [recipe["id"] for recipe in _how(_ISSUE_498_GOAL).get("recipes", [])]  # type: ignore[attr-defined]
+    assert "export-csv" in ids
+
+
+@pytest.mark.parametrize(
+    ("goal", "command"),
+    [
+        ("run an automation now", "mammoth automation run"),
+        ("run a retention policy now", "mammoth automation run"),
+        ("run the whole pipeline", "mammoth view pipeline run"),
+    ],
+)
+def test_how_names_the_run_now_commands(goal: str, command: str) -> None:
+    """mammothsdk#486 and #410: the run commands are found by plain words."""
+    steps = _how(goal)["steps"]
+    assert steps[0]["command"] == command  # type: ignore[index]
+
+
+@pytest.mark.parametrize(
+    ("query", "command_id"),
+    [
+        ("run automation now", "automation.run"),
+        ("run an existing automation", "automation.run"),
+        ("run a whole pipeline", "view.pipeline.run"),
+    ],
+)
+def test_schema_find_returns_the_run_commands_first(query: str, command_id: str) -> None:
+    matches = find_schemas(query)["matches"]
+    assert matches[0]["command_id"] == command_id

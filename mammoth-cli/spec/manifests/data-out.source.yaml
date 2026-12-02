@@ -1,0 +1,44 @@
+# Source of truth for the per-command data_out manifest field.
+# A command listed here hands data out of Mammoth: as a file the caller keeps (download,
+# export file, BI bundle, PDF, video, image), as a link to it, or as a write to a system
+# outside Mammoth (database, bucket, SFTP, REST, email). Every other command is emitted with
+# data_out: false. This is separate from mutation_class: a read can still take data out.
+# Read by build_manifests.py; the backend reads the field from the compiled manifest.
+data_out_commands:
+- collection.email-updates.test
+- dashboard.bi-export
+- dashboard.email-updates.test
+- dashboard.pdf-artifact
+- dashboard.pdf.export
+- dashboard.published.pdf-artifact
+- dashboard.published.pdf.export
+- dashboard.published.video-artifact
+- dashboard.published.video.export
+- dashboard.video.export
+- dataset.download
+- view.explore-panel.export-image
+- view.export.azure-blob
+- view.export.bigquery
+- view.export.create
+- view.export.csv
+- view.export.download
+- view.export.elasticsearch
+- view.export.email
+- view.export.ftp
+- view.export.live-link
+- view.export.managed-s3
+- view.export.mssql
+- view.export.mysql
+- view.export.onedrive
+- view.export.postgres
+- view.export.powerbi
+- view.export.publish-db
+- view.export.publish-db-update
+- view.export.redshift
+- view.export.rest
+- view.export.rest-fill
+- view.export.sftp
+- view.export.sharepoint
+- view.export.tableau
+- view.share
+- view.share.settings.set

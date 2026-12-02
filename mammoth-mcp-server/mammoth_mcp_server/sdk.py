@@ -139,6 +139,31 @@ async def build_client(
         ToolError: If the call names a workspace or a project the caller's
             token is not for.
     """
+    bearer, own_workspace = checked_caller(workspace_id, project_id)
+    client = client_with(bearer, job_timeout=max(1.0, seconds_left()))
+    # Named here, the client does not spend a request asking the API which
+    # workspace its bearer is for.
+    client.set_workspace_id(own_workspace)
+    if project_id is not None:
+        client.set_project_id(project_id)
+    async with client:
+        yield client
+
+
+def checked_caller(workspace_id: int | None, project_id: int | None) -> tuple[str, int]:
+    """The caller's token and workspace, once the call is in their scope; starts its clock.
+
+    Args:
+        workspace_id: The workspace the tool call acts in, or None before one is known.
+        project_id: The project it acts in, or None.
+
+    Returns:
+        The caller's bearer token and the one workspace it is for.
+
+    Raises:
+        RuntimeError: If called outside an authenticated MCP request.
+        ToolError: If the call names a workspace or a project the token is not for.
+    """
     access_token = get_access_token()
     if access_token is None:
         raise RuntimeError("no authenticated MCP caller for this tool call")
@@ -152,14 +177,7 @@ async def build_client(
             " Use that workspace, or connect again and choose the other."
         )
     start_the_clock()
-    client = client_with(access_token.token, job_timeout=max(1.0, seconds_left()))
-    # Named here, the client does not spend a request asking the API which
-    # workspace its bearer is for.
-    client.set_workspace_id(own_workspace)
-    if project_id is not None:
-        client.set_project_id(project_id)
-    async with client:
-        yield client
+    return access_token.token, own_workspace
 
 
 def own_workspace() -> int:

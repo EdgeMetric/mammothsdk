@@ -216,8 +216,11 @@ commands:
     strategy: manual
     command: workspace.user.remove
   confirmation: yes_always
+  known_restrictions: Sends invites, which stay pending until accepted; a pending invite is not a workspace
+    user, so read them back with workspace invite list. Invites as many addresses as the workspace has
+    free seats; a failure on the rest does not undo the ones already sent.
   readback:
-    command: workspace.user.list
+    command: workspace.invite.list
     ids: {}
     kind: object
 - command_id: workspace.user.get
@@ -273,6 +276,44 @@ commands:
     command: workspace.home
     ids: {}
     kind: object
+- command_id: workspace.email-settings.get
+  output_schema:
+    type: object
+    required: [is_admin, kinds, setups]
+  known_restrictions: 'Shows each kind of Mammoth email (kinds) and each email someone set up (setups,
+    with source and key for setup set). Input {"show": "everyone"} lists every set-up email in the
+    workspace and needs a workspace admin.'
+  agent_example: mammoth workspace email-settings get
+- command_id: workspace.email-settings.kind.set
+  output_schema:
+    type: object
+    required: [is_admin, kinds, setups]
+  confirmation: prompt_or_yes
+  readback:
+    command: workspace.email-settings.get
+    ids: {}
+    kind: object
+  live_test: null
+  live_exemption_reason: Changes who is emailed for real; contract and unit tests cover it.
+  known_restrictions: 'Input: {enabled?, audience? (creator|editors|everyone), frequency? (every|daily),
+    for_workspace?}. audience and frequency only apply to pipeline_failed and export_failed and need
+    a workspace admin. for_workspace: true changes the default for everyone, needs an admin and always
+    needs --yes. Required kinds (billing, deletion_warning) cannot be switched off. Kind keys are in
+    workspace email-settings get.'
+- command_id: workspace.email-settings.setup.set
+  output_schema:
+    type: object
+    required: [is_admin, kinds, setups]
+  confirmation: prompt_or_yes
+  readback:
+    command: workspace.email-settings.get
+    ids: {}
+    kind: object
+  live_test: null
+  live_exemption_reason: Changes who is emailed for real; contract and unit tests cover it.
+  known_restrictions: 'Input: {enabled: true|false}. SOURCE (digest, alert, email_update, automation,
+    retention) and KEY come from workspace email-settings get. Only the email''s owner or a workspace
+    admin can switch it.'
 - command_id: workspace.export-hosts.get
   output_schema: openapi
 - command_id: workspace.export-hosts.set

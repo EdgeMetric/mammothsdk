@@ -242,6 +242,12 @@ def _post_token(base_url: str, form: dict[str, str]) -> tuple[int, dict[str, obj
             message="Could not reach Mammoth's sign-in service.",
             exit_status=EXIT_AUTH,
             hint="Check your connection and try again.",
+            details={
+                "endpoint": f"{base_url}/oauth/token",
+                "exception_type": type(exc).__name__,
+                "error": str(exc),
+            },
+            retryable=True,
         ) from exc
     return status, body if isinstance(body, dict) else {}
 
@@ -294,9 +300,75 @@ def exchange_code(
 
 
 def grant_id_from_refresh_token(refresh_token: str) -> int | None:
-    """The server connection id: the leading segment of ``<id>.<random>.<mac>``."""
+    """Return the server connection id, the leading segment of the refresh token.
+
+    Tokens are ``<connection>.<session>.<random>.<mac>``; older servers issued
+    ``<connection>.<random>.<mac>``. Every login of one user and client shares the
+    connection segment, so it names the app connection, not one login.
+
+    Args:
+        refresh_token: The refresh token the server issued.
+
+    Returns:
+        The connection id, or None when the token has no numeric leading segment.
+    """
     head = refresh_token.split(".", 1)[0]
     return int(head) if head.isdigit() else None
+
+
+def login_id_from_refresh_token(refresh_token: str) -> int | None:
+    """Return the per-login session id of a ``<connection>.<session>.<random>.<mac>`` token.
+
+    Args:
+        refresh_token: The refresh token the server issued.
+
+    Returns:
+        The session id, or None for an older three-part token that has no session.
+    """
+    parts = refresh_token.split(".")
+    if len(parts) != 4 or not (parts[1].isascii() and parts[1].isdecimal()):
+        return None
+    return int(parts[1])
+
+
+#: Logins the server keeps per user and app connection; a new one past this ends the
+#: least recently used (mvc-service ``api/oauth_grants/sessions.py`` MAX_SESSIONS_PER_APP).
+MAX_LOGINS_PER_CONNECTION = 10
+
+
+def logins_over_cap_note(
+    new_base_url: str,
+    new_session: OAuthSession,
+    others: dict[str, tuple[str, OAuthSession | None]],
+) -> str | None:
+    """Warn when this login may have made the server end another profile's login.
+
+    Args:
+        new_base_url: The server the new login is for.
+        new_session: The session the new login stored.
+        others: Profile name to (base_url, session) for every other profile.
+
+    Returns:
+        The warning when other profiles here already hold the server's limit of logins on
+        the same connection, else None.
+    """
+    if new_session.grant_id is None or login_id_from_refresh_token(new_session.refresh) is None:
+        return None
+    same = sorted(
+        name
+        for name, (base_url, session) in others.items()
+        if base_url == new_base_url
+        and session is not None
+        and session.grant_id == new_session.grant_id
+    )
+    if len(same) < MAX_LOGINS_PER_CONNECTION:
+        return None
+    return (
+        f"Mammoth keeps {MAX_LOGINS_PER_CONNECTION} logins per user for this app and ends the "
+        f"least recently used one past that; {len(same)} other profiles here share this "
+        f"connection ({', '.join(same)}), so one of them may now be signed out. Remove "
+        "profiles you no longer use with mammoth auth logout --profile NAME."
+    )
 
 
 def session_from_grant(grant: TokenGrant, client_id: str, now: float | None = None) -> OAuthSession:
@@ -451,21 +523,73 @@ def device_login(
     say("Waiting for approval ...")
     deadline = time.monotonic() + challenge.expires_in
     interval = challenge.interval
+    last_transport_error: CliError | None = None
+    polls = 0
     while time.monotonic() < deadline:
         time.sleep(interval + POLL_MARGIN_SECONDS)
-        status, body = _post_token(
-            base_url,
-            {
-                "grant_type": DEVICE_GRANT_TYPE,
-                "device_code": challenge.device_code,
-                "client_id": client_id,
-            },
-        )
+        polls += 1
+        try:
+            status, body = _post_token(
+                base_url,
+                {
+                    "grant_type": DEVICE_GRANT_TYPE,
+                    "device_code": challenge.device_code,
+                    "client_id": client_id,
+                },
+            )
+        except CliError as exc:
+            if exc.code != "network_error":
+                raise
+            # One dropped connection must not lose a code the person may have approved.
+            last_transport_error = exc
+            _log_device_poll(profile, polls, None, "transport_error", exc.details)
+            continue
+        last_transport_error = None
+        outcome = str(body.get("error") or ("approved" if status == 200 else status))
+        _log_device_poll(profile, polls, status, outcome, {})
         step = read_poll(status, body, interval, profile)
         if isinstance(step, TokenGrant):
             return session_from_grant(step, client_id)
         interval = step
+    if last_transport_error is not None:
+        # The last poll before the deadline never reached the server: say so, not "expired".
+        raise last_transport_error
     raise device_login_expired_error(profile)
+
+
+def _log_device_poll(
+    profile: str | None,
+    poll: int,
+    status: int | None,
+    outcome: str,
+    details: dict[str, object],
+) -> None:
+    """One ``oauth.device_poll`` run-log record per token poll. No code or token is logged.
+
+    Args:
+        profile: The profile being signed in.
+        poll: The 1-based poll number.
+        status: The HTTP status, or None when the request never got an answer.
+        outcome: ``approved``, an RFC 8628 error name, ``transport_error`` or the status.
+        details: For a transport error, its ``endpoint`` and ``exception_type``.
+    """
+    _LOG.info(
+        "oauth.device_poll %s poll=%d status=%s outcome=%s",
+        profile,
+        poll,
+        status,
+        outcome,
+        extra={
+            "mammoth": {
+                "event": "oauth.device_poll",
+                "profile": profile,
+                "poll": poll,
+                "http_status": status,
+                "outcome": outcome,
+                **{k: v for k, v in details.items() if k in ("endpoint", "exception_type")},
+            }
+        },
+    )
 
 
 # --- username and password (RFC 6749 section 4.3) --------------------------------------
@@ -765,12 +889,28 @@ def signed_out_profiles(
     new_session: OAuthSession,
     others: dict[str, tuple[str, OAuthSession | None]],
 ) -> list[str]:
-    """Names of other profiles on the same server that share the new session's grant.
+    """Return the other profiles on the same server that the new login signed out.
 
-    The server keeps one connection per user and client, so a new login rotates the
-    tokens those profiles hold. ``others`` maps profile name to (base_url, session).
+    A server that issues per-login tokens (``<connection>.<session>.<random>.<mac>``)
+    gives each login its own session, so a new login does not replace another profile's
+    tokens, even one of the same user (mammothsdk#444): the answer is empty. The server
+    still keeps at most :data:`MAX_LOGINS_PER_CONNECTION` logins per connection and ends
+    the least recently used one past that; :func:`logins_over_cap_note` warns about that
+    case, since which login goes is the server's choice. Only an older server, whose
+    three-part tokens carry no session, rotated the one token family every same-user
+    profile shared, and that case is what this names.
+
+    Args:
+        new_base_url: The server the new login is for.
+        new_session: The session the new login stored.
+        others: Profile name to (base_url, session) for every other profile.
+
+    Returns:
+        The sorted names of profiles whose tokens the new login replaced.
     """
     if new_session.grant_id is None:
+        return []
+    if login_id_from_refresh_token(new_session.refresh) is not None:
         return []
     return sorted(
         name

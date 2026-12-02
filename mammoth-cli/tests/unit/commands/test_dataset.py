@@ -474,8 +474,36 @@ def test_refresh_sends_the_dataset_and_waits_for_the_job(
 
     assert fake_service.call_log[-1] == (_REFRESH, {"dataset_id": 7, "project_id": 180})
     assert "wait_if_job" in fake_service.calls
-    assert result == {"dataset_id": 7, "refreshed": True, "source": "weburl"}
+    # No source is listed, so the CLI does not claim a kind; the server decides.
+    assert result == {"dataset_id": 7, "refreshed": True, "source": "unknown"}
     assert meta["project_id"] == 180
+
+
+def test_refresh_names_a_dataset_made_from_a_link_as_weburl(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_GET] = {
+        "id": 7,
+        "sources": [{"type": "append", "details": {"url": "https://x.test/a.csv"}}],
+    }
+    fake_service.responses[_REFRESH] = {"job_id": 88}
+    result, _ = dataset_cmd.dataset_refresh(
+        _inv("dataset.refresh", project=180, extra_args=["7"], yes=True)
+    )
+    assert fake_service.call_log[-1] == (_REFRESH, {"dataset_id": 7, "project_id": 180})
+    assert result["source"] == "weburl"
+
+
+def test_refresh_never_sends_the_url_patch_to_a_connector_dataset(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_GET] = {"id": 7, "source_type": "cloud", "sources": []}
+    fake_service.responses[_REFRESH_SOURCE] = {"job_id": 9}
+    result, _ = dataset_cmd.dataset_refresh(
+        _inv("dataset.refresh", project=180, extra_args=["7"], yes=True)
+    )
+    assert all(call[0] != _REFRESH for call in fake_service.call_log)
+    assert result["source"] == "cloud"
 
 
 def test_refresh_shows_the_servers_reason_for_a_dataset_not_made_from_a_url(
@@ -519,6 +547,80 @@ def test_refresh_pulls_a_webhook_or_connector_dataset_from_its_source(
         {"dataset_id": 7, "source_type": kind, "source_id": source_id, "project_id": 180},
     )
     assert result["source"] == kind
+
+
+# -- columns ----------------------------------------------------------------
+
+
+def test_columns_reshapes_the_schema_into_the_keys_view_data_uses(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_GET] = {
+        "dataset": {
+            "data_schema": [
+                {"c_name": "Region", "c_id": "column_ab12", "c_type": "text"},
+                {"c_name": "Sales", "c_id": "column_cd34", "c_type": "NUMERIC"},
+            ]
+        }
+    }
+    result, meta = dataset_cmd.dataset_columns(
+        _inv("dataset.columns", project=180, extra_args=["7"])
+    )
+    assert result == [
+        {"name": "Region", "internal_name": "column_ab12", "type": "TEXT"},
+        {"name": "Sales", "internal_name": "column_cd34", "type": "NUMERIC"},
+    ]
+    assert fake_service.call_log == [(_GET, {"dataset_id": 7, "project_id": 180})]
+    assert meta["project_id"] == 180
+
+
+def test_columns_without_a_schema_is_an_error_not_an_empty_list(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_GET] = {"dataset": {"id": 7}}
+    with pytest.raises(CliError) as excinfo:
+        dataset_cmd.dataset_columns(_inv("dataset.columns", project=180, extra_args=["7"]))
+    assert excinfo.value.code == "schema_unreadable"
+
+
+def test_schema_diff_next_is_a_runnable_batch_create_with_the_real_mapping(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_GET] = {
+        "dataset": {"data_schema": [{"c_name": "id", "c_id": "c1", "c_type": "NUMERIC"}]}
+    }
+    result, _meta = dataset_cmd.dataset_schema_diff(
+        _inv("dataset.schema-diff", project=180, extra_args=["7", "8"])
+    )
+    assert "<mapping>" not in result["next"]
+    mapping = json.dumps({"mapping": [{"source_c_name": "id", "destination_c_name": "id"}]})
+    assert result["next"] == (
+        "mammoth batch create 7 8 --input "
+        f"'{json.dumps(json.loads(mapping), separators=(',', ':'))}'"
+    )
+
+
+def test_schema_diff_next_stays_runnable_when_a_source_column_is_unmapped(
+    fake_service: FakeMammothService,
+) -> None:
+    # Live check on vega, 2026-11-30: prose appended to `next` broke it as pasted.
+    schemas = {
+        7: [{"c_name": "id", "c_id": "c1", "c_type": "NUMERIC"}],
+        8: [
+            {"c_name": "id", "c_id": "c1", "c_type": "NUMERIC"},
+            {"c_name": "extra", "c_id": "c2", "c_type": "TEXT"},
+        ],
+    }
+    fake_service.responses[_GET] = lambda log: {
+        "dataset": {"data_schema": schemas[log[-1][1]["dataset_id"]]}
+    }
+    result, _meta = dataset_cmd.dataset_schema_diff(
+        _inv("dataset.schema-diff", project=180, extra_args=["7", "8"])
+    )
+    assert result["next"].startswith("mammoth batch create 7 8 --input '")
+    assert result["next"].endswith("'")
+    assert " -- " not in result["next"]
+    assert "extra" in result["next_note"]
 
 
 # -- list -----------------------------------------------------------------
@@ -1758,3 +1860,71 @@ def test_a_cloud_import_says_it_got_another_name(
     assert data["name"] == "LLM calls 2"
     assert data["requested_name"] == "LLM calls"
     assert "was taken" in data["note"]
+
+
+# -- update method set to the mode the dataset already has (#499) -------------
+
+_SET_METHOD = "mammoth.api.datasets.DatasetsAPI.set_update_method"
+
+
+def _method_set(previous: str) -> dict[str, Any]:
+    return {
+        "dataset_id": 7,
+        "data_addition_mode": "replace",
+        "previous_data_addition_mode": previous,
+        "schema_settings": {"data_addition_mode": "replace"},
+    }
+
+
+def test_setting_the_mode_a_dataset_already_has_is_done_not_failed(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """mammothsdk#499: the replace-data recipe stopped on a dataset already in replace."""
+    fake_service.responses[_SET_METHOD] = _method_set("replace")
+    result = make_runner().invoke(
+        [
+            *("dataset", "update-method", "set", "7"),
+            *("--input", _write(tmp_path, {"mode": "replace"})),
+            *("--project", "180", "--output", "json"),
+        ]
+    )
+    assert result.exit_code == 0, result.output
+    data = json.loads(result.output)["data"]
+    assert (data["mode"], data["changed"], data["status"]) == ("replace", False, "no_change")
+    assert "already 'replace'" in data["note"]
+    assert data["verify"]["outcome"] == "settled"
+
+
+def test_a_mode_change_is_not_reported_as_no_change(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    fake_service.responses[_SET_METHOD] = _method_set("combine")
+    data, _ = dataset_cmd.dataset_update_method_set(
+        _inv(
+            "dataset.update-method.set",
+            project=180,
+            extra_args=["7"],
+            input_file=_write(tmp_path, {"mode": "replace"}),
+        )
+    )
+    assert data["changed"] is True
+    assert "status" not in data
+
+
+def test_a_new_schema_mapping_on_the_same_mode_is_a_settled_write(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """The mapping was written though the mode stayed, so the write is not 'nothing changed'."""
+    fake_service.responses[_SET_METHOD] = _method_set("replace")
+    document = {"mode": "replace", "schema_mapping": {"Amount": ["amount"]}}
+    result = make_runner().invoke(
+        [
+            *("dataset", "update-method", "set", "7"),
+            *("--input", _write(tmp_path, document)),
+            *("--project", "180", "--output", "json"),
+        ]
+    )
+    assert result.exit_code == 0, result.output
+    data = json.loads(result.output)["data"]
+    assert "status" not in data and "changed" not in data
+    assert data["verify"]["outcome"] == "settled"

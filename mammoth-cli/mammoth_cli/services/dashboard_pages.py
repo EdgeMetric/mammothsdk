@@ -158,6 +158,56 @@ def refused_asks(asks: Any) -> list[dict[str, Any]]:
     ]
 
 
+#: The id of a board's first page: the canvas itself, listed in no ``pages`` entry.
+FIRST_PAGE_ID = "p1"
+
+
+def resolve_page_ref(canvas_doc: Any, reference: Any, dashboard_id: Any) -> str:
+    """Turn a page id or title into the page id the server's chat edit expects.
+
+    Args:
+        canvas_doc: The ``canvas get`` payload.
+        reference: A page id (``p1``, ``p2`` ...) or a page title, any case.
+        dashboard_id: The board, named in the error's next command.
+
+    Returns:
+        The page id.
+
+    Raises:
+        CliError: ``invalid_argument`` when no page, or more than one page, matches;
+            ``details.pages`` lists the board's pages.
+    """
+    canvas = canvas_doc.get("canvas") if isinstance(canvas_doc, Mapping) else None
+    pages: list[tuple[str, str | None]] = [(FIRST_PAGE_ID, None)]
+    for page in (canvas.get("pages") if isinstance(canvas, Mapping) else None) or []:
+        if isinstance(page, Mapping) and isinstance(page.get("id"), str):
+            title = page.get("title")
+            pages.append((page["id"], title if isinstance(title, str) else None))
+    text = str(reference).strip()
+    if any(page_id == text for page_id, _title in pages):
+        return text
+    wanted = text.casefold()
+    matches = [page_id for page_id, title in pages if title and title.casefold() == wanted]
+    if len(matches) == 1:
+        return matches[0]
+    listed = [{"id": page_id, "title": title} for page_id, title in pages]
+    raise CliError(
+        code=CODE_INVALID_ARGUMENT,
+        message=(
+            f"{len(matches)} pages of dashboard {dashboard_id} are titled '{text}'."
+            if matches
+            else f"Dashboard {dashboard_id} has no page with the id or title '{text}'."
+        ),
+        exit_status=EXIT_USAGE,
+        hint=(
+            "Pass one of the ids in details.pages, or read them: "
+            f"mammoth dashboard canvas get {dashboard_id}"
+        ),
+        details={"page": text, "pages": listed},
+        recovery_commands=[f"mammoth dashboard canvas get {dashboard_id}"],
+    )
+
+
 def other_source_step(dashboard_id: Any, dataview_id: Any) -> str:
     """How a board shows a view it is not built on: a page of its own."""
     return (

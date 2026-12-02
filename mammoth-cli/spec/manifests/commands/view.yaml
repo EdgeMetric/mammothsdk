@@ -277,9 +277,15 @@ commands:
 - command_id: view.data.get
   output_schema:
     ref: OpenObject
+  known_restrictions: 'Rows are keyed by display name; the hidden row id (hash) is dropped. Input
+    with_row_ids true keeps it as a hash key on each row: the key an Edit cells or Delete rows step
+    matches a row on ({"hash": {"EQ": {"VALUE": H}}}). When the route sent no hash, row_ids_note says so.
+    offset counts rows to skip (0 reads the first page).'
 - command_id: view.data.query
   output_schema:
     ref: OpenObject
+  known_restrictions: 'B11 QUERY_OFFSET_SEMANTICS: one-indexed (offset=1) with no proven continuation;
+    --all is blocked. with_row_ids true keeps each row''s hidden id as a hash key (see view data get).'
 - command_id: view.data.aggregate
   output_schema:
     ref: OpenObject
@@ -1034,6 +1040,55 @@ commands:
     effect is visible. --dry-run returns the same exports_fired without running. An internal_dataset export
     that appends or replaces into an existing dataset also carries blank_columns: the sorted destination
     column names the write would leave NULL ([] when none).'
+- command_id: view.pipeline.run
+  output_schema:
+    ref: WriteResult
+  command_path: view pipeline run
+  disposition: command
+  alias_of: null
+  operation_ids:
+  - EditPipeline
+  positionals:
+  - name: dataview_id
+    type: int
+    required: true
+    metavar: DATAVIEW_ID
+    falls_back_to_field: null
+    help: ID of the dataview.
+  options: []
+  sdk_symbol: mammoth.api.pipeline.PipelineAPI.edit_pipeline
+  sdk_conversion: Call mammoth.api.pipeline.PipelineAPI.edit_pipeline with the one patch {"op":"command","path":"run","value":null}.
+  request_model: ViewPipelineRunRequest
+  result_model: ViewPipelineRunResult
+  mutation_class: benign_mutation
+  edits_target: true
+  undo:
+    strategy: manual
+    command: view.version.apply
+  confirmation: none
+  wait_policy: always_wait
+  pagination_policy: none
+  acceptance_evidence: contract_only_no_disposable_fixture
+  readback:
+    command: view.data.get
+    ids:
+      view_id: positional.0
+    kind: data
+  live_test: null
+  live_exemption_reason: Runs a whole pipeline; checked once against a dev server.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth view pipeline run DATAVIEW_ID --help
+  agent_example: mammoth view pipeline run 123
+  unit_tests:
+  - UT-VIEW-PIPELINE-RUN
+  contract_tests:
+  - CT-VIEW-PIPELINE-RUN-HUMAN
+  draft_test: null
+  undo_test: null
+  known_restrictions: 'Runs the whole pipeline (the "run" command patch), a full data-change run; "view pipeline rerun" instead starts a parameter-value-change run from a sequence. Like a rerun it fires every end-of-pipeline export of the view again; the result lists them in exports_fired and --dry-run reports them without running.'
+  reviewed_by: primary
 - command_id: view.pipeline.wait
   output_schema:
     ref: OpenObject
@@ -1945,3 +2000,33 @@ commands:
 - command_id: view.task.preview-cancel
   output_schema: {ref: WriteResult}
   no_readback: stops a preview job and answers empty; nothing persisted to read back
+- command_id: view.share
+  output_schema: {ref: OpenObject}
+  confirmation: prompt_or_yes
+  agent_example: 'mammoth view share 123 --yes'
+  undo:
+    strategy: irreversible
+    reason: The link is public as soon as it is live; this CLI cannot turn it off. Turn it off in the web app (Share on the view).
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: Makes a view public; needs a disposable view on a non-sample dataset.
+  no_readback: returns the link itself, with its full address in share_url
+  known_restrictions: 'Makes the view readable by anyone holding the link: they can open and explore its rows. Returns the existing link at once (no prompt) when the view already has a live one; otherwise asks first, or needs --yes. Input (all optional): "title" names the link''s board, "columns" is a list of display names readers may see (a new link only; default every column except those the server holds back as personal), "dataset_id". The result carries "share_url" (the address to send), "url" (the viewer token), "type_of_auth" (public for a new link), "downloads" and "columns" (null means all). Refused on a view that reads sample data and past 100 links per workspace. Waits up to 30 seconds for the link to go live; if "ready" is still false, run the command again. A password or email-only sharing is not set here: use dashboard share with the result''s dashboard_id.'
+- command_id: view.share.settings.get
+  output_schema: {ref: OpenObject}
+  agent_example: 'mammoth view share settings get 123'
+  live_test: null
+  live_exemption_reason: Needs a view that already has a public link; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  known_restrictions: 'Read-only. Returns the link of the view: exists, live, downloads, columns (null means every column), type_of_auth, views_30d, ask_columns and never_columns (columns the server asks about or never shows), and "share_url" when it has one. A view with no link answers exists false; make one with view share.'
+- command_id: view.share.settings.set
+  output_schema: {ref: OpenObject}
+  confirmation: prompt_or_yes
+  undo:
+    strategy: irreversible
+    reason: The earlier link settings are not kept; read them with view share settings get before the change, then set them back with this command.
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: Changes what a public link shows; needs a disposable view with a link.
+  no_readback: returns the link after the change
+  known_restrictions: 'Changes what readers of the view''s public link get. Input, at least one of: "columns" (display names readers may see), "all_columns" true (show every column again), "downloads" (true or false), "up_to_date" (follow the view''s refreshes, or hold). A column or download change re-bakes the link and goes live by itself; "settled" false in the result means it is still baking, and view share (no change) waits for it. Always asks, or needs --yes. The view must already have a link (view share). Password and who-may-open are not settings of the link: use dashboard share with its dashboard_id.'

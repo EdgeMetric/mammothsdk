@@ -3,8 +3,10 @@
 `add_transformations` in `pipeline.py` is the tool that adds them; everything
 it needs to read, validate, build and run one step lives here.
 
-The operations and their argument shapes are in `transform_operations.py`; the
-code that turns one into a pipeline task is in `task_params.py`.
+The operations and their argument shapes are in `transform_operations.py`. The
+`mammoth` CLI turns one into a pipeline task: `cli_input` says which command and
+what input. `task_params.py` still builds the task of a step that is previewed or
+edited, which have no CLI command that takes an operation.
 
 All shapes together are far too large to send with every request, so
 `add_transformations` takes each operation as an object and
@@ -12,18 +14,24 @@ All shapes together are far too large to send with every request, so
 """
 
 import typing
-from typing import cast
+from collections.abc import Callable
+from typing import Any, TypedDict, cast
 
 from mammoth.client import MammothClient
 from mammoth.exceptions import MammothColumnError, MammothValidationError
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
-from ..consts import TOOL_CALL_SECONDS, JobFields, StepFields, TaskFields
-from ..jobs import wait_for_job
-from ..sdk import JsonValue, build_client, read_sdk_errors
+from ..consts import StepFields, TaskFields
+from ..sdk import JsonValue, read_sdk_errors
 from ..task_params import StepPlace, build_task_param
-from ..transform_operations import TransformOperation
+from ..transform_operations import (
+    ComparisonCondition,
+    ConditionInput,
+    GroupCondition,
+    OrderBySpec,
+    TransformOperation,
+)
 
 _OPERATION_ADAPTER: TypeAdapter[TransformOperation] = TypeAdapter(TransformOperation)
 _OPERATIONS: dict[str, type[BaseModel]] = {
@@ -59,22 +67,6 @@ def read_operation(operation: dict[str, JsonValue]) -> TransformOperation:
         raise ToolError(f"Invalid operation: {error}") from error
 
 
-async def add_step(ids: dict[str, int], operation: TransformOperation) -> dict[str, JsonValue]:
-    """Add one step to a view, and wait for the change.
-
-    Args:
-        ids: The view's path ids: `workspace_id`, `project_id`, `dataset_id`
-            and `dataview_id`.
-        operation: The validated transformation.
-    """
-    async with build_client(ids["workspace_id"], ids["project_id"]) as client:
-        param = await build_param(client, operation, ids)
-        answer = await read_sdk_errors(
-            client.pipeline.add_task(ids["dataview_id"], param, dataset_id=ids["dataset_id"])
-        )
-    return await wait_for_change(ids["workspace_id"], answer)
-
-
 async def build_param(
     client: MammothClient,
     operation: TransformOperation,
@@ -107,25 +99,6 @@ async def explain_build_errors(
         )
     except (MammothColumnError, MammothValidationError) as error:
         raise ToolError(error.message) from error
-
-
-async def wait_for_change(workspace_id: int, answer: dict[str, JsonValue]) -> dict[str, JsonValue]:
-    """Wait for a pipeline change and the run it started, and return the change.
-
-    In draft mode the change is staged and starts no run. Staging may use the
-    whole call rather than a job's usual wait: a draft cannot be left half staged,
-    so a step that outlasts the wait costs the draft and every step before it.
-    """
-    if TaskFields.STATUS not in answer:
-        answer = await wait_for_job(workspace_id, answer, TOOL_CALL_SECONDS)
-    change = check_change(answer)
-    run_id = change.get(TaskFields.RUN_ID)
-    if run_id is None:
-        return change
-    run = await wait_for_job(workspace_id, {JobFields.JOB_ID: run_id})
-    check_run(run, "The transformation was added but the pipeline")
-    # The change was reported while its run was still going; the run is over.
-    return {**change, TaskFields.STATUS: TaskFields.DONE}
 
 
 def check_change(
@@ -219,3 +192,293 @@ def operation_of(step: dict[str, JsonValue]) -> JsonValue:
     """Which operation a step is, as Mammoth names it, e.g. "MATH"."""
     params = step.get(StepFields.PARAMS)
     return params.get(StepFields.TASK_KEY) if isinstance(params, dict) else None
+
+
+# What each operation is called as a `mammoth view transform` command. An operation not
+# listed here is a CLI command of the same name.
+_CLI_COMMANDS: dict[str, str] = {
+    "add_column": "add-column",
+    "bulk_replace": "bulk-replace",
+    "combine": "combine-columns",
+    "convert": "convert-type",
+    "copy": "copy-columns",
+    "date_diff": "date-diff",
+    "delete": "delete-columns",
+    "discard_duplicates": "discard-duplicates",
+    "extract_date": "extract-date",
+    "fill": "fill-missing",
+    "fill_null": "set-values",
+    "gen_ai": "ai",
+    "group_aggregate": "pivot",
+    "increment_date": "increment-date",
+    "json_extract": "json-extract",
+    "limit": "limit-rows",
+    "select": "filter",
+    "set": "set-values",
+    "small_large": "small-large",
+    "sql": "generate-sql",
+    "text_transform": "text",
+}
+SQL_OPERATION = "sql"
+ADD_SQL = "add-sql"
+
+
+class CliStep(TypedDict):
+    """One `mammoth view transform` command: its name after `view.transform.`, and its input."""
+
+    op: str
+    input: dict[str, JsonValue]
+
+
+def cli_input(operation: TransformOperation) -> CliStep:
+    """Turn one MCP operation into the `mammoth view transform` step that runs it.
+
+    Args:
+        operation: The validated transformation.
+
+    Returns:
+        `op`: the CLI transform command (`view.transform.<op>`) and `input`: its
+        input document, with columns named as the user sees them. `dataset_id` is
+        not in it. For `sql` it is `generate-sql`; the query it writes is applied
+        with `add-sql`.
+    """
+    document = _kept(_TRANSLATORS[operation.op](operation))
+    return {"op": _CLI_COMMANDS.get(operation.op, operation.op), "input": document}
+
+
+def _kept(fields: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    """The fields that have a value: the CLI takes an absent field, not a null one."""
+    return {key: value for key, value in fields.items() if value is not None}
+
+
+def cli_condition(condition: ConditionInput) -> dict[str, JsonValue]:
+    """A row condition as the CLI reads it: a leaf, `and`/`or` or `not`.
+
+    Args:
+        condition: The MCP condition tree.
+    """
+    if isinstance(condition, ComparisonCondition):
+        return _kept(
+            {
+                "column": condition.column,
+                "operator": condition.operator.value,
+                "value": cast(JsonValue, condition.value),
+                "case_sensitive": condition.case_sensitive,
+            }
+        )
+    if isinstance(condition, GroupCondition):
+        return {condition.logic: [cli_condition(child) for child in condition.conditions]}
+    return {"not": cli_condition(condition.condition)}
+
+
+def _condition(condition: ConditionInput | None) -> dict[str, JsonValue] | None:
+    """The CLI form of an optional condition."""
+    return cli_condition(condition) if condition is not None else None
+
+
+def _order_by(order_by: list[OrderBySpec]) -> list[JsonValue] | None:
+    """Sort criteria as the CLI reads them: `[column, direction]` pairs, or None."""
+    return [[spec.column, spec.direction.value] for spec in order_by] or None
+
+
+def _json(model: BaseModel, **renames: str) -> dict[str, JsonValue]:
+    """A nested model as plain JSON, without its unset fields, under the CLI's names.
+
+    Args:
+        model: The nested part of an operation.
+        **renames: The CLI's name for each field it names differently, by the model's name.
+    """
+    fields = cast(dict[str, JsonValue], model.model_dump(mode="json", exclude_none=True))
+    return {renames.get(name, name): value for name, value in fields.items()}
+
+
+def _fill_null(op: Any) -> dict[str, JsonValue]:
+    """A literal fill: write the value into the column's empty cells."""
+    empty: dict[str, JsonValue] = {"column": op.column, "operator": "IS_EMPTY"}
+    return {
+        "values": [{"value": op.value, "condition": empty}],
+        "existing_column": op.column,
+    }
+
+
+def _set_values(op: Any) -> dict[str, JsonValue]:
+    """Write literal values, each under its own condition, into a new or an existing column."""
+    return {
+        "values": [
+            _kept({"value": spec.value, "condition": _condition(spec.condition)})
+            for spec in op.values
+        ],
+        "new_column": op.new_column,
+        "existing_column": op.existing_column,
+        "column_type": op.column_type.value,
+        "condition": _condition(op.condition),
+    }
+
+
+# Each operation's fields under the CLI command's names. A value of None is left out.
+_TRANSLATORS: dict[str, Callable[[Any], dict[str, JsonValue]]] = {
+    "add_column": lambda op: {"name": op.name, "column_type": op.column_type.value},
+    "bulk_replace": lambda op: {
+        "columns": op.columns,
+        "mapping": [_json(mapping) for mapping in op.mapping],
+        "match_case": op.match_case,
+        "match_words": op.match_words,
+        "condition": _condition(op.condition),
+    },
+    "combine": lambda op: {
+        "sources": op.columns,
+        "new_column": op.new_column,
+        "column_type": op.column_type.value,
+        "separator": op.separator,
+    },
+    "convert": lambda op: {
+        "conversions": [
+            _json(conversion, to_type="to", date_format="format") for conversion in op.conversions
+        ]
+    },
+    "copy": lambda op: {
+        "copies": [
+            _kept(
+                {
+                    "source": copy.source,
+                    "as_name": copy.new_name,
+                    "type": copy.column_type.value,
+                    "condition": _condition(copy.condition),
+                }
+            )
+            for copy in op.copies
+        ]
+    },
+    "date_diff": lambda op: {
+        "component": op.unit.value,
+        "start": op.start,
+        "end": op.end,
+        "new_column": op.new_column,
+        "existing_column": op.existing_column,
+    },
+    "delete": lambda op: {"columns": op.columns},
+    "discard_duplicates": lambda op: {"ignore_columns": op.ignore_columns or None},
+    "extract_date": lambda op: {
+        "column": op.column,
+        "component": op.component.value,
+        "new_column": op.new_column,
+        "existing_column": op.existing_column,
+    },
+    "fill": lambda op: {
+        "column": op.column,
+        "direction": op.direction.value,
+        "partition_by": op.partition_by,
+        "order_by": _order_by(op.order_by),
+    },
+    "fill_null": _fill_null,
+    "gen_ai": lambda op: {
+        "prompt": op.prompt,
+        "context_columns": op.context_columns,
+        "new_column": op.new_column,
+    },
+    "group_aggregate": lambda op: {
+        "group_by": op.group_by,
+        "aggregations": [_json(aggregation) for aggregation in op.aggregations],
+        "condition": _condition(op.condition),
+    },
+    "increment_date": lambda op: {
+        "column": op.column,
+        "delta": _json(op.delta),
+        "new_column": op.new_column,
+        "existing_column": op.existing_column,
+        "condition": _condition(op.condition),
+    },
+    "join": lambda op: {
+        "foreign_view": op.foreign_view_id,
+        "join_type": op.join_type.value,
+        "on": [_json(key) for key in op.on],
+        "select": [_json(select) for select in op.select],
+        "column_prefix": op.column_prefix,
+    },
+    "json_extract": lambda op: {
+        "column": op.column,
+        "json_type": op.json_type.value,
+        "keys": op.keys,
+        "extractions": (
+            [_json(extraction, column_type="type") for extraction in op.extractions]
+            if op.extractions is not None
+            else None
+        ),
+        "keep_source": op.keep_source,
+    },
+    "limit": lambda op: {
+        "n": op.n,
+        "bottom": op.bottom,
+        "order_by": _order_by(op.order_by),
+    },
+    "lookup": lambda op: {
+        "source": op.source,
+        "lookup_view_id": op.foreign_view_id,
+        "key": op.key,
+        "value": op.value,
+        "new_column": op.new_column,
+        "existing_column": op.existing_column,
+    },
+    "math": lambda op: {
+        "expression": op.expression,
+        "new_column": op.new_column,
+        "column_type": op.column_type.value,
+    },
+    "replace": lambda op: {
+        "columns": op.columns,
+        "find": op.find,
+        "replace": op.replace,
+        "match_case": op.match_case,
+        "match_words": op.match_words,
+    },
+    "select": lambda op: {
+        "condition": cli_condition(op.condition),
+        "filter_type": "SHOW" if op.keep_matching else "REMOVE",
+    },
+    "set": _set_values,
+    "small_large": lambda op: {
+        "function": op.function.value,
+        "columns": op.columns,
+        "index": op.index,
+        "constants": op.constants or None,
+        "new_column": op.new_column,
+        "existing_column": op.existing_column,
+    },
+    "split": lambda op: {
+        "column": op.column,
+        "delimiter": op.delimiter,
+        "new_columns": [_json(new, column_type="type") for new in op.new_columns],
+    },
+    "sql": lambda op: {"intent": op.intent},
+    "substring": lambda op: {
+        "column": op.column,
+        "direction": op.direction.value if op.direction is not None else None,
+        "num_char": op.num_char,
+        "char_position": op.char_position,
+        "regex_pattern": op.regex_pattern,
+        "regex_invert": op.regex_invert,
+        "new_column": op.new_column,
+        "existing_column": op.existing_column,
+        "condition": _condition(op.condition),
+    },
+    "text_transform": lambda op: {
+        "columns": op.columns,
+        "case": op.case.value if op.case is not None else None,
+        "trim": op.trim,
+    },
+    "unnest": lambda op: {
+        "columns": op.columns,
+        "label_column": op.label_column,
+        "value_column": op.value_column,
+    },
+    "window": lambda op: {
+        "function": op.function.value,
+        "column": op.column,
+        "new_column": op.new_column,
+        "existing_column": op.existing_column,
+        "column_type": op.column_type.value,
+        "partition_by": op.partition_by or None,
+        "order_by": _order_by(op.order_by),
+        "range_type": op.range_type.value,
+    },
+}

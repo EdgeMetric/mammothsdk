@@ -218,29 +218,43 @@ def webhook_create(invocation: Invocation) -> HandlerResult:
     kwargs: dict[str, Any] = {}
     if name:
         kwargs["name"] = name
-    _forward_optional(document, kwargs, ("mode", "folder_resource_id", "origins", "is_secure"))
+    _forward_optional(
+        document, kwargs, ("mode", "folder_resource_id", "origins", "is_secure", "add_every")
+    )
     with open_service(invocation) as (service, auth):
         data = service.call(_symbol(invocation), **kwargs)
     data = _with_secret(invocation, data)
     return data, _meta(invocation, auth.workspace_id, resolved_project(invocation))
 
 
+#: The fields ``webhook update`` can change, in the order the hint names them.
+_UPDATE_FIELDS = ("mode", "origins", "is_secure", "add_every", "json_columns")
+
+
 def webhook_update(invocation: Invocation) -> HandlerResult:
     """Update a webhook. The webhook id is positional; other fields optional."""
     webhook_id = _require_int_positional(invocation, "webhook id")
     document = invocation.load_input() or {}
-    if not any(field in document for field in ("mode", "origins", "is_secure")):
+    if not any(field in document for field in _UPDATE_FIELDS):
         raise CliError(
             code=CODE_MISSING_FIELD,
             message="This command requires at least one webhook update field.",
             exit_status=EXIT_USAGE,
-            hint="Pass one or more of: mode, origins, is_secure via --input.",
+            hint=f"Pass one or more of: {', '.join(_UPDATE_FIELDS)} via --input.",
         )
     kwargs: dict[str, Any] = {"webhook_id": webhook_id}
-    _forward_optional(document, kwargs, ("mode", "origins", "is_secure"))
+    _forward_optional(document, kwargs, _UPDATE_FIELDS)
     with open_service(invocation) as (service, auth):
         data = service.call(_symbol(invocation), **kwargs)
     data = _with_secret(invocation, data)
+    return data, _meta(invocation, auth.workspace_id, resolved_project(invocation))
+
+
+def webhook_deliveries(invocation: Invocation) -> HandlerResult:
+    """Read what reached a webhook: today's counts and the last pushes taken or turned away."""
+    webhook_id = _require_int_positional(invocation, "webhook id")
+    with open_service(invocation) as (service, auth):
+        data = service.call(_symbol(invocation), webhook_id=webhook_id)
     return data, _meta(invocation, auth.workspace_id, resolved_project(invocation))
 
 

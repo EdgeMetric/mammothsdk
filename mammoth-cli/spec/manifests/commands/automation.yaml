@@ -51,6 +51,55 @@ commands:
     ids:
       automation_id: positional.0
     kind: object
+- command_id: automation.run
+  output_schema:
+    ref: WriteResult
+  command_path: automation run
+  disposition: command
+  alias_of: null
+  operation_ids:
+  - UpdateAutomation
+  positionals:
+  - name: automation_id
+    type: int
+    required: true
+    metavar: AUTOMATION_ID
+    falls_back_to_field: null
+    help: ID of the automation.
+  options: []
+  sdk_symbol: mammoth.api.automations.AutomationsAPI.update
+  sdk_conversion: Call mammoth.api.automations.AutomationsAPI.update with the one patch {"op":"command","path":"run"}.
+  request_model: AutomationRunRequest
+  result_model: AutomationRunResult
+  mutation_class: benign_mutation
+  edits_target: true
+  undo:
+    strategy: irreversible
+    reason: A run does its work now; a retention policy asks for approval before it deletes rows.
+  confirmation: prompt_or_yes
+  wait_policy: always_wait
+  pagination_policy: none
+  acceptance_evidence: contract_only_no_disposable_fixture
+  readback:
+    command: automation.get
+    ids:
+      automation_id: positional.0
+    kind: object
+  live_test: null
+  live_exemption_reason: Starts real work; checked once against a dev server.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth automation run AUTOMATION_ID --help
+  agent_example: mammoth automation run 123 --yes
+  unit_tests:
+  - UT-AUTOMATION-RUN
+  contract_tests:
+  - CT-AUTOMATION-RUN-HUMAN
+  draft_test: null
+  undo_test: null
+  known_restrictions: 'Runs the automation now, outside its schedule (the web app''s "Run Policy" button). A retention-policy automation answers with a job that is waited for; with require_approval it then holds a pending approval to read back with automation get.'
+  reviewed_by: primary
 - command_id: automation.trash
   output_schema:
     ref: WriteResult

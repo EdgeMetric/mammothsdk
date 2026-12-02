@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from mammoth.api.webhooks import WebhooksAPI
-from mammoth.models.webhooks import WebhookCreate, WebhookInfo, WebhookMode
+from mammoth.models.webhooks import WebhookAddEvery, WebhookCreate, WebhookInfo, WebhookMode
 
 # ---------------------------------------------------------------------------
 # WebhookMode enum
@@ -203,6 +203,38 @@ class TestWebhooksAPIUpdate:
         await api.update(5)
         call_json = mock_client._request_json.call_args[1]["json"]
         assert call_json == {"patch": []}
+
+
+class TestWebhooksAPIAddEveryJsonColumnsDeliveries:
+    async def test_update_add_every_and_json_columns(self):
+        api, mock_client = _make_api()
+        mock_client._request_json = AsyncMock(return_value={"webhook": {"id": 5}})
+        await api.update(5, add_every=WebhookAddEvery.HOURLY, json_columns=False)
+        mock_client._request_json.assert_called_once_with(
+            "PATCH",
+            "/workspaces/2/projects/100/webhooks/5",
+            json={
+                "patch": [
+                    {"op": "replace", "path": "add_every", "value": "hourly"},
+                    {"op": "replace", "path": "json_columns", "value": False},
+                ]
+            },
+        )
+
+    async def test_create_with_add_every(self):
+        api, mock_client = _make_api()
+        mock_client._request_json = AsyncMock(return_value={"id": 2})
+        await api.create(add_every="by_hand")
+        assert mock_client._request_json.call_args[1]["json"]["add_every"] == "by_hand"
+
+    async def test_deliveries_reads_the_log_route(self):
+        api, mock_client = _make_api()
+        log = {"last_received_at": None, "today": {"accepted": 0, "rejected": 1}, "recent": []}
+        mock_client._request_json = AsyncMock(return_value=log)
+        assert await api.deliveries(5) == log
+        mock_client._request_json.assert_called_once_with(
+            "GET", "/workspaces/2/projects/100/webhooks/5/deliveries"
+        )
 
 
 class TestWebhooksAPISendData:

@@ -51,6 +51,7 @@ from mammoth_cli.services.positionals import positionals_for  # noqa: E402
 
 REVIEWER = "primary"
 EDITS_TARGET_SOURCE = MANIFESTS / "edits-target.source.yaml"
+DATA_OUT_SOURCE = MANIFESTS / "data-out.source.yaml"
 GENERATED_COMMANDS = "commands.generated.yaml"
 
 
@@ -59,6 +60,31 @@ def _load_edits_target_commands() -> set[str]:
 
     data = yaml.safe_load(EDITS_TARGET_SOURCE.read_text(encoding="utf-8"))
     return set(data["edits_target_commands"])
+
+
+def _load_data_out_commands() -> set[str]:
+    import yaml
+
+    data = yaml.safe_load(DATA_OUT_SOURCE.read_text(encoding="utf-8"))
+    return set(data["data_out_commands"])
+
+
+def _with_data_out(record: dict[str, Any], data_out: set[str]) -> dict[str, Any]:
+    """Return the record with ``data_out`` placed right after ``mutation_class``.
+
+    Args:
+        record: A generated command record.
+        data_out: The command ids that hand data out of Mammoth.
+
+    Returns:
+        The record with ``data_out`` true for a listed command, false for the rest.
+    """
+    out: dict[str, Any] = {}
+    for key, value in record.items():
+        out[key] = value
+        if key == "mutation_class":
+            out["data_out"] = record["command_id"] in data_out
+    return out
 
 
 def _with_edits_target(record: dict[str, Any], edits: set[str]) -> dict[str, Any]:
@@ -664,9 +690,14 @@ def build() -> dict[str, int]:
         )
 
     known_ids = set(commands) | set(on_disk)
+    data_out = _load_data_out_commands()
+    if unknown_out := sorted(data_out - known_ids):
+        raise SystemExit(f"data-out.source.yaml lists unknown commands: {unknown_out}")
     generated = [
         _with_undo(
-            _with_edits_target(commands[command_id], edits), on_disk.get(command_id), known_ids
+            _with_edits_target(_with_data_out(commands[command_id], data_out), edits),
+            on_disk.get(command_id),
+            known_ids,
         )
         for command_id in sorted(commands)
     ]

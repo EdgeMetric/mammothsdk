@@ -181,7 +181,6 @@ class TestWhoMayCallTheMcpEndpoint:
         [request] = api.sent("GET", f"/workspaces/{WORKSPACE}")
         assert called.json()["result"]["structuredContent"] == {"workspaces": [{"id": WORKSPACE}]}
         assert request.headers["authorization"] == f"Bearer {GOOD_TOKEN}"
-        assert request.headers["x-workspace-id"] == str(WORKSPACE)
 
     def test_a_read_only_connection_is_told_why_a_write_was_refused(
         self, server: TestClient

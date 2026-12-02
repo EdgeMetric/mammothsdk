@@ -67,6 +67,7 @@ def invoke(
     runtime: EmbedRuntime | None = None,
     schema_version: int | None = None,
     no_retry: bool = False,
+    read_back: bool = True,
 ) -> dict[str, Any]:
     """Run ``mammoth <args>`` as ``login`` and return its envelope.
 
@@ -103,6 +104,9 @@ def invoke(
             know is a ``ValueError``. Omitted, the current version.
         no_retry: Send every request once: the SDK does not retry a read that got a
             429/502/503/504, so a gateway error comes back as itself (mammothsdk#431).
+        read_back: Read a write's target back after it and add the ``state`` block
+            the manifest declares. False skips those reads (``verify`` is still added),
+            for a host that answers with the write's own result.
 
     Returns:
         The success envelope (``data`` + ``meta``) or the error envelope
@@ -121,7 +125,14 @@ def invoke(
         job_timeout=job_timeout,
         return_running=return_running,
     )
-    return _invoke_one(argv, login, hide_pending=hide_pending, runtime=runtime, no_retry=no_retry)
+    return _invoke_one(
+        argv,
+        login,
+        hide_pending=hide_pending,
+        runtime=runtime,
+        no_retry=no_retry,
+        read_back=read_back,
+    )
 
 
 #: Envelope versions this CLI can return, newest last.
@@ -228,6 +239,7 @@ def invoke_step(argv: Sequence[str]) -> dict[str, Any]:
         hide_pending=call.hide_pending,
         runtime=call.runtime,
         no_retry=call.no_retry,
+        read_back=call.read_back,
     )
 
 
@@ -238,11 +250,16 @@ def _invoke_one(
     hide_pending: bool = False,
     runtime: EmbedRuntime | None = None,
     no_retry: bool = False,
+    read_back: bool = True,
 ) -> dict[str, Any]:
     """Run ``argv`` as ``login`` in its own embedded call; its envelope, with its wall time."""
     started = time.perf_counter()
     call = embedded.EmbeddedCall(
-        login=login, hide_pending=hide_pending, runtime=runtime, no_retry=no_retry
+        login=login,
+        hide_pending=hide_pending,
+        runtime=runtime,
+        no_retry=no_retry,
+        read_back=read_back,
     )
     embedded.install_stream_guards()
     token = embedded.enter(call)

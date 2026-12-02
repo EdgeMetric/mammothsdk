@@ -62,6 +62,16 @@ Result: `DatasetColumnStatsResult`; mutation `read`, confirmation `none`, wait p
 
 Status on release: untried; no live run recorded.
 
+### `dataset.columns`
+
+Run: `mammoth dataset columns`. Exact input fields: `mammoth schema get dataset.columns`.
+
+Example: `mammoth dataset columns 10`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DatasetColumnsResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `dataset.create`
 
 Run: `mammoth dataset create`. Exact input fields: `mammoth schema get dataset.create`.

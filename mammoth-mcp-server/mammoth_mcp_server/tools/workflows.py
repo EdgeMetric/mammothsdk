@@ -21,15 +21,17 @@ builds them, undoes the last Save, or cancels a step of a running one.
 """
 
 import asyncio
+import json
 import re
 import typing
 from typing import Literal
 
 from mammoth.api.workflows import save_run
 from mammoth.client import MammothClient
-from mammoth.exceptions import MammothJobTimeoutError
 from mcp.server.mcpserver.exceptions import ToolError
 
+from ..cli_bridge import run_batch, run_command
+from ..consts import JobFields
 from ..deadline import seconds_left
 from ..sdk import JsonValue, build_client, read_sdk_errors
 from ..server import mcp_server
@@ -67,6 +69,16 @@ def _words(text: str) -> set[str]:
 
 def _card_words(card: dict[str, JsonValue]) -> set[str]:
     return _words(" ".join(str(card.get(field) or "") for field in _CARD_TEXT))
+
+
+def _input(document: dict[str, JsonValue]) -> list[str]:
+    """The `--input` option for a command, with the document as inline JSON."""
+    return ["--input", json.dumps(document)]
+
+
+def _items(data: dict[str, JsonValue]) -> JsonValue:
+    """The rows of a command that answers with a list (the bridge wraps it as `items`)."""
+    return data.get("items", [])
 
 
 def _wait_seconds() -> float:
@@ -355,13 +367,20 @@ async def run_workflow(
         `run_id`, `already_running`, `run` (its Recent runs row, once it shows)
         and `result`: running, success or failure.
     """
-    async with build_client(workspace_id, project_id) as client:
-        triggers = client.workflow_triggers
-        started = await read_sdk_errors(triggers.run(workflow_id))
-        row = await read_sdk_errors(
-            triggers.wait_for_run(workflow_id, str(started["run_id"]), timeout=_wait_seconds())
-        )
-    return {**started, "run": row, "result": row["result"] if row else RUNNING}
+    ran = await run_command(
+        [
+            "workflow",
+            "run",
+            "start",
+            str(workflow_id),
+            *_input({"wait": True, "timeout": _wait_seconds()}),
+        ],
+        workspace_id=workspace_id,
+        project_id=project_id,
+    )
+    row = ran.get("run")
+    row_result = row.get("result") if isinstance(row, dict) else None
+    return {**ran, "result": ran.get("result") or row_result or RUNNING}
 
 
 @mcp_server.tool(
@@ -455,9 +474,10 @@ async def list_workflows(workspace_id: int, project_id: int) -> dict[str, JsonVa
     Returns:
         `workflows`: each with `id`, `name` and what it is for.
     """
-    async with build_client(workspace_id, project_id) as client:
-        workflows = await read_sdk_errors(client.workflows.list())
-    return {"workflows": typing.cast(JsonValue, workflows)}
+    listed = await run_command(
+        ["workflow", "list"], workspace_id=workspace_id, project_id=project_id
+    )
+    return {"workflows": _items(listed)}
 
 
 @mcp_server.tool(title="Get workflow", annotations=READS)
@@ -530,33 +550,37 @@ async def create_workflow(
     if copy_of_workflow_id is None:
         if dataset_ids:
             raise ToolError(ERR_TABLES_ONLY_FOR_COPY)
-        async with build_client(workspace_id, project_id) as client:
-            made = await read_sdk_errors(
-                client.workflows.create(name, purpose=purpose, seed_datasource_id=seed_dataset_id)
-            )
+        document: dict[str, JsonValue] = {"name": name}
+        if purpose is not None:
+            document["purpose"] = purpose
+        if seed_dataset_id is not None:
+            document["seed_datasource_id"] = seed_dataset_id
+        made = await run_command(
+            ["workflow", "create", *_input(document)],
+            workspace_id=workspace_id,
+            project_id=project_id,
+        )
         return {"workflow": made}
     if not dataset_ids:
         raise ToolError(ERR_COPY_NEEDS_TABLES)
-    async with build_client(workspace_id, project_id) as client:
-        queued = await read_sdk_errors(
-            client.workflows.duplicate(
-                name, dataset_ids, source_workflow_id=copy_of_workflow_id, wait=False
-            )
-        )
-        job_id = queued.get("job_id")
-        if job_id is None:
-            return {"copy": queued}
-        try:
-            job = await read_sdk_errors(
-                client.jobs.wait_for_job(int(job_id), timeout=_wait_seconds())
-            )
-        except ToolError as error:
-            if isinstance(error.__cause__, MammothJobTimeoutError):
-                return {"job_id": job_id, "status": RUNNING}
-            raise
-    response = job.get("response")
-    copied = response.get("workflow_id") if isinstance(response, dict) else None
-    return {"job_id": job_id, "status": "done", "workflow_id": copied}
+    copy = await run_command(
+        [
+            "workflow",
+            "duplicate",
+            str(copy_of_workflow_id),
+            *_input({"name": name, "dataset_ids": typing.cast(JsonValue, dataset_ids)}),
+            "--job-timeout",
+            str(max(1.0, _wait_seconds())),
+        ],
+        workspace_id=workspace_id,
+        project_id=project_id,
+    )
+    job_id = copy.get(JobFields.JOB_ID, copy.get("id"))
+    if copy.get(JobFields.STATUS) == JobFields.PROCESSING:
+        return {"job_id": job_id, "status": RUNNING}
+    if JobFields.STATUS not in copy:
+        return {"copy": copy}
+    return {"job_id": job_id, "status": "done", "workflow_id": copy.get("workflow_id")}
 
 
 @mcp_server.tool(
@@ -580,8 +604,12 @@ async def delete_workflow(
     Returns:
         `deleted`: the workflow id.
     """
-    async with build_client(workspace_id, project_id) as client:
-        await read_sdk_errors(client.workflows.delete(workflow_id))
+    # An empty `trash` list: only the workflow goes, its tables and views stay.
+    await run_command(
+        ["workflow", "delete", str(workflow_id), *_input({"trash": []}), "--yes"],
+        workspace_id=workspace_id,
+        project_id=project_id,
+    )
     return {"deleted": workflow_id}
 
 
@@ -625,13 +653,20 @@ async def propose_workflow_changes(
     """
     if not changes:
         raise ToolError(ERR_NO_CHANGES)
-    async with build_client(workspace_id, project_id) as client:
-        before = _pending_by_key(await read_sdk_errors(client.workflows.get(workflow_id)))
-        workflow = await read_sdk_errors(
-            client.workflows.canvas(
-                workflow_id, {"proposed_changes": typing.cast(typing.Any, changes)}
-            )
-        )
+    current, workflow = await run_batch(
+        [
+            ["workflow", "get", str(workflow_id)],
+            [
+                "workflow",
+                "canvas",
+                str(workflow_id),
+                *_input({"canvas_state": {"proposed_changes": typing.cast(JsonValue, changes)}}),
+            ],
+        ],
+        workspace_id=workspace_id,
+        project_id=project_id,
+    )
+    before = _pending_by_key(current)
     after = _pending_by_key(workflow)
     state = workflow.get("canvas_state")
     state = state if isinstance(state, dict) else {}

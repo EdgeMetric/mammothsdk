@@ -7,6 +7,8 @@ from typing import Any
 from mammoth_cli.services.positionals import resolve_positionals
 
 _HANDLER_OWNED_FIELDS: dict[str, frozenset[str]] = {
+    # The handler turns ``parent_resource_id`` (the id ``folder list`` shows) into this.
+    "folder.create": frozenset({"parent_folder_id"}),
     # The chat session comes from the global ``--session`` option.
     **{
         f"agent.{command}": frozenset({"session_id"})
@@ -80,6 +82,9 @@ _HANDLER_OWNED_FIELDS: dict[str, frozenset[str]] = {
     "view.data.aggregate": frozenset({"sort"}),
     # ``view update`` offers only the typed rename; the handler builds the patch.
     "view.update": frozenset({"patch_data"}),
+    # These run one fixed ``run`` command patch; the handler builds it.
+    "view.pipeline.run": frozenset({"patches"}),
+    "automation.run": frozenset({"patch"}),
     # The endpoint names the target page as ``page``; the handler maps it onto these two.
     "dashboard.figure.add": frozenset({"page_id", "page_new_title"}),
     # The password comes from ``password_file``, never from the command line.
@@ -194,6 +199,8 @@ _EXAMPLE_INPUT_HINTS: dict[str, dict[str, Any]] = {
         "description": "Quarterly revenue summary",
         "tasks": [{"task_type": "run_data_retrieval", "details": {"ds_details": [{"ds_id": 42}]}}],
     },
+    # ``patches`` is optional beside the fields to change, so the signature alone names no input.
+    "view.export.update": {"save_as_mode": "APPEND_TO_DS"},
     # The body and secret fields are optional or generic in the signature; a check needs both.
     "workflow.verify-callback": {
         "body_file": "./callback.json",
@@ -423,6 +430,7 @@ _EXAMPLE_INPUT_HINTS: dict[str, dict[str, Any]] = {
     # Blank dashboard creation requires a typed params envelope. Keep the
     # generated destructive example runnable with the explicit approval flag.
     "dashboard.create-blank": {"params": {"dataview_id": 1}},
+    "dashboard.generate": {"params": {"intent": "Weekly sales by region", "dataview_id": 1}},
     # The generator builds the dashboard from the intent: an example without one makes
     # a dashboard about nothing in particular.
     "dashboard.v3.generate": {

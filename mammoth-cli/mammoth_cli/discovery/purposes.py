@@ -95,10 +95,17 @@ COMMAND_DISCOVERY_PURPOSES = {
         "run execute rerun re-run refresh recompute apply pipeline tasks "
         "from a point in the task sequence"
     ),
+    "view.pipeline.run": (
+        "run execute start the whole entire full pipeline all tasks now again recompute"
+    ),
     "view.draft.submit": "apply submit run execute a pending draft changes",
     "webhook.update": "webhook http endpoint api update",
     "webhook.get": "webhook http endpoint api get",
     "webhook.list": "webhook http endpoint api list",
+    "webhook.deliveries": (
+        "webhook deliveries log pushes received rejected wrong secret origin not arriving "
+        "why no data sender"
+    ),
     "webhook.delete": "webhook http endpoint api delete",
     "webhook.send": "webhook http endpoint api push send",
     "webhook.send-get": "webhook http endpoint api pull send get",
@@ -389,7 +396,10 @@ COMMAND_DISCOVERY_PURPOSES = {
     "view.list": "list all views",
     "view.task.delete": "undo remove the last step task from the pipeline revert a transformation",
     "view.data.query": "query rows with a filter condition sort columns and get rows back",
-    "batch.create": "append add new data to an existing dataset",
+    "batch.create": (
+        "append new data to an existing dataset resolve schema mismatch needs_input "
+        "flagged pending append map the held file batch"
+    ),
     "auth.login": "log in sign in login authenticate token workspace",
     "auth.status": "who am i signed in logged in as current user session status check",
     "doctor": "check my setup health diagnose environment install doctor",
@@ -460,9 +470,14 @@ COMMAND_DISCOVERY_PURPOSES = {
         "resolve name what is this dataset view project called named which kind "
         "ambiguous same name another project lookup identify"
     ),
+    "dataset.columns": (
+        "list a dataset's columns names internal names types schema column list c_name c_id "
+        "c_type which columns does the table have"
+    ),
     "dataset.schema-diff": (
         "compare two datasets columns added removed renamed before append batch mapping "
-        "schema difference same columns different names"
+        "schema difference same columns different names schema mismatch needs_input "
+        "append held pending batch fix mapping"
     ),
     "dataset.broken-rows.list": (
         "unstructured skipped ragged rows lines unparsed mismatched columns monitor "
@@ -565,6 +580,18 @@ COMMAND_DISCOVERY_PURPOSES = {
     "view.summary": (
         "summary of what a dataview has had done to it and where it goes: pipeline steps "
         "actions exports dashboards dependencies downstream, row and column counts"
+    ),
+    "workspace.email-settings.get": (
+        "which notifications does Mammoth send me, workspace notification settings, "
+        "failure emails digests alerts email updates who gets them"
+    ),
+    "workspace.email-settings.kind.set": (
+        "turn a Mammoth notification on or off, stop pipeline failed or export failed "
+        "notices, change who gets failure notices and how often, workspace default"
+    ),
+    "workspace.email-settings.setup.set": (
+        "turn a set-up notification on or off, pause or resume a digest, alert, email "
+        "update or scheduled notice"
     ),
     "workspace.export-hosts.get": "hosts exports may send data to allowed export hosts policy",
     "workspace.export-hosts.set": "restrict or allow the hosts exports may send data to",
@@ -755,6 +782,9 @@ COMMAND_DISCOVERY_PURPOSES = {
         "create build make new generate dashboard board report from a view description "
         "intent sentence ai combined showing"
     ),
+    # The lean twin for embedding hosts: it shares no goal words with the terminal's
+    # dashboard.v3.generate, so a user's phrasing for a new dashboard ranks that one first.
+    "dashboard.generate": "embedding host lean twin of dashboard v3 generate without checks",
     "dashboard.chat.edit": (
         "add change edit update chart charts kpi to an existing dashboard board "
         "by description sentence ai show instead"
@@ -803,6 +833,10 @@ COMMAND_DISCOVERY_PURPOSES = {
     "automation.capabilities": (
         "automation automations support supports supported pdf csv format formats file types "
         "can do what trigger triggers action actions task tasks option options capabilities"
+    ),
+    "automation.run": (
+        "run execute start trigger an existing automation now immediately manually on demand "
+        "retention policy run policy approval"
     ),
     "automation.create": (
         "schedule scheduled recurring repeat refresh rerun run every day daily week weekly "

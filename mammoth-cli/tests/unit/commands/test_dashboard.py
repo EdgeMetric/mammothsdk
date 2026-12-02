@@ -25,6 +25,7 @@ _ANALYTICS = "mammoth.api.dashboards.DashboardsAPI.get_analytics"
 _CANCEL_GENERATION = "mammoth.api.dashboards.DashboardsAPI.cancel_generation"
 _CREATE_BLANK = "mammoth.api.dashboards.DashboardsAPI.create_blank"
 _DATA_DRAFT = "mammoth.api.dashboards.DashboardsAPI.get_draft_data"
+_GENERATE = "mammoth.api.dashboards.DashboardsAPI.generate_v3"
 _DATA_PUBLISHED = "mammoth.api.dashboards.DashboardsAPI.get_publish_data"
 _GET = "mammoth.api.dashboards.DashboardsAPI.get"
 _GET_BY_URL = "mammoth.api.dashboards.DashboardsAPI.get_by_url"
@@ -511,6 +512,29 @@ def test_create_blank_is_an_ordinary_create_and_needs_no_confirmation(
     ]
 
 
+def test_generate_sends_the_brief_and_waits_for_the_build(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    # The lean twin of ``dashboard v3 generate``: the SDK's generate_v3 with the brief as given,
+    # then the build job's result, with no canvas read and no evaluated numbers.
+    brief = {
+        "params": {
+            "dataview_id": 42,
+            "intent": "Revenue by region",
+            "format": "presentation",
+            "title": "Revenue",
+        }
+    }
+    fake_service.responses[_GENERATE] = {"job": {"id": 41}}
+    fake_service.job_result = {"id": 9, "title": "Revenue", "message": "Built it."}
+    data, _meta = dashboard_cmd.dashboard_generate(
+        _inv("dashboard.generate", input_file=_write_doc(tmp_path, brief))
+    )
+    assert fake_service.call_log == [(_GENERATE, brief)]
+    assert fake_service.wait_log == [{"job": {"id": 41}}]
+    assert data == {"id": 9, "title": "Revenue", "message": "Built it."}
+
+
 def test_create_blank_checks_the_view_itself_when_the_canvas_has_no_profile(
     fake_service: FakeMammothService, tmp_path: Path
 ) -> None:
@@ -599,6 +623,66 @@ def test_action_proceeds_with_yes_and_forwards_optional_params(
             "params_view_id": 3,
         },
     )
+
+
+def test_action_forwards_every_params_field_it_accepts(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """mammothsdk#499: params_rooms was missing; params_sequence/filter_column were dropped."""
+    fake_service.responses[_GET] = {"id": 7, "was_published": True}
+    doc = _write_doc(
+        tmp_path,
+        {
+            "action": "publish-presentation",
+            "params_rooms": "add",
+            "params_sequence": 4,
+            "params_filter_column": "region",
+        },
+    )
+    dashboard_cmd.dashboard_action(
+        _inv("dashboard.action", extra_args=["7"], input_file=doc, yes=True)
+    )
+    assert fake_service.call_log[-1] == (
+        _ACTION,
+        {
+            "dashboard_id": 7,
+            "action": "publish-presentation",
+            "params_rooms": "add",
+            "params_sequence": 4,
+            "params_filter_column": "region",
+        },
+    )
+
+
+@pytest.mark.parametrize(
+    ("code", "named"),
+    [
+        ("4DASH030", ['"params_rooms": "add"', '"params_rooms": "hide"']),
+        ("DASHBOARD_PUBLISH_HIDES_IN_ROOMS", ['"params_rooms": "add"']),
+        ("4DASH031", ['"hide"']),
+    ],
+)
+def test_a_publish_refused_over_ask_rooms_names_params_rooms(
+    fake_service: FakeMammothService, tmp_path: Path, code: str, named: list[str]
+) -> None:
+    rooms = [{"room_id": 12, "name": "Sales"}]
+    fake_service.responses[_GET] = {"id": 7, "was_published": True}
+    fake_service.responses[_ACTION] = CliError(
+        code="api_error",
+        message="Publishing this version would hide the dashboard in an Ask room.",
+        exit_status=1,
+        details={"backend_code": code, "response_body": {"details": {"rooms": rooms}}},
+    )
+    doc = _write_doc(tmp_path, {"action": "publish-presentation"})
+    with pytest.raises(CliError) as excinfo:
+        dashboard_cmd.dashboard_action(
+            _inv("dashboard.action", extra_args=["7"], input_file=doc, yes=True)
+        )
+    hint = excinfo.value.hint or ""
+    assert "Ask the person" in hint and "mammoth dashboard action 7" in hint
+    for text in named:
+        assert text in hint
+    assert excinfo.value.details["rooms"] == rooms
 
 
 # --- dashboard share ------------------------------------------------------------

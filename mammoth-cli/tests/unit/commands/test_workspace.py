@@ -19,6 +19,7 @@ _CHECK_EXPRESSION = "mammoth.api.workspaces.WorkspacesAPI.check_expression"
 _CREATE = "mammoth.api.workspaces.WorkspacesAPI.create"
 _DELETE = "mammoth.api.workspace.WorkspaceAPI.delete"
 _GET = "mammoth.api.workspace.WorkspaceAPI.get"
+_INVITE_LIST = "mammoth.api.workspaces.WorkspacesAPI.invite_list"
 _LIST = "mammoth.api.workspace.WorkspaceAPI.list"
 _LLM_TASK = "mammoth.api.workspaces.WorkspacesAPI.llm_task"
 _REACTIVATE = "mammoth.api.workspace.WorkspaceAPI.reactivate"
@@ -338,6 +339,35 @@ def test_user_add_forwards_projects(fake_service: FakeMammothService, tmp_path: 
     ]
 
 
+def test_user_add_conflict_reads_back_the_pending_invites(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    doc = _write(tmp_path, {"email_ids": ["a@x.com", "B@x.com", "c@x.com"]})
+    fake_service.responses[_USER_ADD] = CliError(code="conflict", message="HTTP 409 4SUBS112")
+    fake_service.responses[_INVITE_LIST] = {
+        "invites": [{"id": 1, "email": "a@x.com"}, {"id": 2, "email": "b@x.com"}]
+    }
+    with pytest.raises(CliError) as excinfo:
+        workspace_cmd.workspace_user_add(_inv("workspace.user.add", input_file=doc, yes=True))
+    error = excinfo.value
+    assert error.code == "conflict"
+    assert error.details["invited_pending"] == ["a@x.com", "B@x.com"]
+    assert error.details["not_invited"] == ["c@x.com"]
+    assert "2 of 3 invites are pending" in error.message
+    assert error.recovery_commands == ["mammoth workspace invite list"]
+
+
+def test_user_add_conflict_keeps_the_error_when_the_invites_cannot_be_read(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    doc = _write(tmp_path, {"email_ids": ["a@x.com"]})
+    fake_service.responses[_USER_ADD] = CliError(code="conflict", message="HTTP 409")
+    fake_service.responses[_INVITE_LIST] = CliError(code="network_error", message="down")
+    with pytest.raises(CliError) as excinfo:
+        workspace_cmd.workspace_user_add(_inv("workspace.user.add", input_file=doc, yes=True))
+    assert excinfo.value.message == "HTTP 409"
+
+
 # --- user get/list ---------------------------------------------------------------
 
 
@@ -507,3 +537,96 @@ def test_user_update_batch_forwards_patches(
     assert fake_service.call_log == [
         (_USER_UPDATE_BATCH, {"patches": [{"op": "replace", "path": "role", "value": "x"}]})
     ]
+
+
+# --- email settings -------------------------------------------------------------
+
+_EMAIL_GET = "mammoth.api.workspaces.WorkspacesAPI.email_settings_get"
+_EMAIL_KIND_SET = "mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set"
+_EMAIL_SETUP_SET = "mammoth.api.workspaces.WorkspacesAPI.email_settings_setup_set"
+
+
+def test_email_settings_get_forwards_show(fake_service: FakeMammothService, tmp_path: Path) -> None:
+    workspace_cmd.workspace_email_settings_get(_inv("workspace.email-settings.get"))
+    doc = _write(tmp_path, {"show": "everyone"})
+    workspace_cmd.workspace_email_settings_get(_inv("workspace.email-settings.get", input_file=doc))
+    assert fake_service.call_log == [(_EMAIL_GET, {}), (_EMAIL_GET, {"show": "everyone"})]
+
+
+def test_email_kind_set_sends_the_kind_and_fields(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    doc = _write(tmp_path, {"enabled": False})
+    workspace_cmd.workspace_email_settings_kind_set(
+        _inv(
+            "workspace.email-settings.kind.set",
+            extra_args=["pipeline_failed"],
+            input_file=doc,
+            yes=True,
+        )
+    )
+    assert fake_service.call_log == [
+        (_EMAIL_KIND_SET, {"kind": "pipeline_failed", "enabled": False})
+    ]
+
+
+def test_email_kind_set_for_the_workspace_always_needs_yes(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    doc = _write(tmp_path, {"enabled": False, "for_workspace": True})
+    with pytest.raises(CliError) as excinfo:
+        workspace_cmd.workspace_email_settings_kind_set(
+            _inv(
+                "workspace.email-settings.kind.set", extra_args=["pipeline_failed"], input_file=doc
+            )
+        )
+    assert excinfo.value.code == "confirmation_required"
+    assert fake_service.call_log == []
+
+
+def test_email_kind_set_requires_the_kind(fake_service: FakeMammothService, tmp_path: Path) -> None:
+    doc = _write(tmp_path, {"enabled": False})
+    with pytest.raises(CliError) as excinfo:
+        workspace_cmd.workspace_email_settings_kind_set(
+            _inv("workspace.email-settings.kind.set", input_file=doc, yes=True)
+        )
+    assert excinfo.value.code == "missing_argument"
+
+
+def test_email_setup_set_sends_source_key_and_enabled(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    doc = _write(tmp_path, {"enabled": False})
+    workspace_cmd.workspace_email_settings_setup_set(
+        _inv(
+            "workspace.email-settings.setup.set",
+            extra_args=["digest", "12"],
+            input_file=doc,
+            yes=True,
+        )
+    )
+    assert fake_service.call_log == [
+        (_EMAIL_SETUP_SET, {"source": "digest", "key": "12", "enabled": False})
+    ]
+
+
+def test_email_setup_set_needs_source_and_key_and_enabled(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    with pytest.raises(CliError) as excinfo:
+        workspace_cmd.workspace_email_settings_setup_set(
+            _inv("workspace.email-settings.setup.set", extra_args=["digest"], yes=True)
+        )
+    assert excinfo.value.code == "missing_argument"
+    doc = _write(tmp_path, {})
+    with pytest.raises(CliError) as excinfo:
+        workspace_cmd.workspace_email_settings_setup_set(
+            _inv(
+                "workspace.email-settings.setup.set",
+                extra_args=["digest", "12"],
+                input_file=doc,
+                yes=True,
+            )
+        )
+    assert excinfo.value.code == "missing_field"
+    assert fake_service.call_log == []

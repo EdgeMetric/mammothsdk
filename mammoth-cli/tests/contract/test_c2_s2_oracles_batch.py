@@ -157,6 +157,13 @@ def test_cli_binding_reaches_real_sdk_transport(
         api.on(
             "GET", r"/projects/41/folders$", body={"folders": [{"id": 811, "resource_id": 1811}]}
         )
+    if case["route"] == "dashboard.chat.edit":
+        # The edit checks its page against the board's own pages first: the board has this one.
+        api.on(
+            "GET",
+            r"/dashboards/923/canvas$",
+            body={"canvas": {"pages": [{"id": "page-C2-S2", "title": "Page C2 S2"}]}},
+        )
     api.on(expected[0], re.escape("/api/v2" + expected[1]) + r"$", body=response)
 
     result = make_runner().invoke(_cli_argv(case))

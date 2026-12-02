@@ -6,22 +6,142 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Added (next mammoth-io)
+### Fixed (mammoth-cli)
+
+- `numbers_stored_as_text` no longer suggests converting a column of codes with leading zeros (`00123`, `0042`) to NUMERIC, which would drop the zeros. Only a digits-only value starting with `0` counts as a code; dates, times, amounts and percentages that start with `0` still warn (PRD-3721).
+
+## mammoth-io 0.8.63, mammoth-cli 2.5.4, mammoth-mcp-server 0.3.0 (2026-12-01)
+
+### Added (mammoth-cli 2.5.4)
+
+- `mammoth_cli.embed`: an embedding host can name its own API address with
+  `ExplicitLogin(base_url=..., api_root=...)` (an in-cluster or loopback URL) instead of a
+  server prefix.
+- `mammoth dashboard generate`: generates a dashboard from a view and an intent and
+  answers with the dashboard alone, without the checks and numbers `dashboard v3 generate`
+  adds. It is meant for embedding hosts such as the MCP server.
+- `mammoth_cli.embed.invoke(read_back=False)` skips the read of a write's target that
+  adds the `state` block; `verify` is still added. For a host that answers with the
+  write's own result.
+- `mammoth workspace get` takes `--input '{"fields": "__min"}'`, as `workspace list` does.
+
+### Fixed (mammoth-cli 2.5.4)
+
+- After a view write, the wait for the pipeline to settle stops at `--pipeline-timeout`
+  when that is shorter than its own 60 seconds; before, `--pipeline-timeout 5` still waited
+  up to a minute.
+
+### Added (mammoth-io 0.8.63)
+
+- `WorkspaceAPI.get(fields=...)` asks for only the fields named, e.g. `"__min"`.
+
+### Fixed (mammoth-io 0.8.63)
+
+- A failed job whose reason sits at `response.message` (a failed SQL or connector
+  read) now raises `MammothJobFailedError` with that reason instead of "Job failed".
+
+### Changed (mammoth-mcp-server 0.3.0)
+
+- The MCP tools now run `mammoth` CLI commands (through `mammoth_cli.embed`) instead of
+  building API payloads themselves, so the server and the CLI share one implementation of
+  payloads, draft staging, limits and error wording. Tool names, inputs and results are
+  unchanged. The server now depends on `mammoth-cli`. (#308)
+- `add_transformations` refuses a step that would change nothing (a convert to the type
+  a column already has) instead of reporting it added, and adds none of the steps.
+- `create_automation` documents that an `apply_retention_policy` task waits for
+  approval: `require_approval` left out is set to true, and false with the delete action
+  is refused.
+
+## mammoth-io 0.8.62, mammoth-cli 2.5.3 (2026-11-30)
+### Added (mammoth-io 0.8.62, mammoth-cli 2.5.3)
+- `batch create` and `batch create-spec` take `replace`: `true` replaces every older row of the destination with the appended rows (the web app's "Replace the older data"), and asks first or takes `--yes`. Leave it out to use the dataset's saved mode. SDK: `BatchesAPI.create(replace=...)` and `BatchesPostRequest.replace`. Servers before mvc-service PRD-3774 ignore it (#401).
+- `mammoth room` commands for Ask rooms (the API calls them presets): `list`, `get`, `create`, `update`, `delete`, `test`, `retest`, `publish`, `unpublish`, `tables`, `boards`, `try-block` and `suggested-blocks`. `room update` reads the room first and changes only the fields you give. `publish` always needs `--yes`, because it emails the room's people. SDK: `AgentsAPI.room_*` (#416, #397, #489).
+- `agent access grant give` takes `room_id` to invite people into a room, and `room_name` to name the room it makes. `agent access today` takes `room_id` to read a room's Today page. SDK: `access_grant_give(room_id=, room_name=)` and `access_today(room_id=)` (#449, #446).
+- `workspace email-settings get`, `workspace email-settings kind set KIND` and `workspace email-settings setup set SOURCE KEY` read and switch the workspace's automatic emails. SDK: `WorkspacesAPI.email_settings_get`, `email_settings_kind_set` and `email_settings_setup_set`. The routes are on the server's release branch, not yet on prod (#461).
+- `automation run AUTOMATION_ID` runs an existing automation now and waits for the job it starts (#486).
+- `view pipeline run VIEW_ID` runs a whole view pipeline and waits for it. It lists the exports that fire again, and `--dry-run` lists them without running (#410).
+- `dashboard chat edit` takes `"page"` (a page id or title) in `--input`, to edit a page other than the first (#447).
+- `webhook deliveries WEBHOOK_ID` shows a webhook's delivery log. `webhook update` takes `add_every` and `json_columns`. SDK: `WebhooksAPI.update(add_every=, json_columns=)`, `create(add_every=)`, `deliveries()` and `WebhookAddEvery` (#375).
+- `dataset columns DATASET_ID` lists `{name, internal_name, type}` for each column, with the same keys `view data` uses (#421).
+- `view data get` and `view data query` take `with_row_ids: true`, which keeps each row's `hash` (the id that Edit cells and Delete rows steps use) (#463).
+- `append_data` automation tasks accept `source_top_level` to watch the whole project (#478).
+- `auth status` shows the profile's saved project (`project_id`), and `--check` adds its name (#445).
+- `view share VIEW_ID` makes a view's public link, or returns the one it already has, with the full address in `share_url`. It asks first or takes `--yes`. A view on sample data, or a workspace past 100 links, is refused with a plain message. `view share settings get|set VIEW_ID` reads and changes which columns readers see, whether they may download, and whether the link follows the view. SDK: `DashboardsAPI.view_link_get`, `view_link_create` and `view_link_settings_set` (#474).
+- Command records have a `data_out` flag, true on commands that take data out of Mammoth as a file, a link or a write to an outside system (downloads, exports, BI, PDF, video and image export, public view links). It shows in `schema get` and `schema list` and is separate from `mutation_class` (#495).
+
+### Changed (mammoth-io 0.8.62, mammoth-cli 2.5.3)
+
+- `dashboard chat edit` now tells a refusal, a question and a failed edit apart. When the assistant refuses because the edit needs a join or another data source, the command exits 2 with `dashboard_chat_join_refused` or `dashboard_chat_swap_data_refused` and the command to run instead. A question exits 0 with its `options`. A failed edit's "NOT APPLIED" message shows the server's "Couldn't do" notes (#480).
+- An exit 3 (partial) now quotes the first part of the request that was declined, swapped or dropped. The skill's recovery table lists exit 3 (#479).
+- `agent session list` lists only the profile's workspace's chats (#448).
+- `workspace user add`: after a conflict or an unknown outcome, the error says how many invites are pending (they were sent, not rolled back), and `details` has `invited_pending` and `not_invited`. The generic `conflict` message no longer claims nothing was changed (#497).
+- `workflow swap apply`, `swap cancel`, `swap undo` and `attach-dataset` are classed as pipeline edits with an undo, so callers ask before running them (#496).
+- A failed append explains that the file is held as a pending batch, deleted together with its target dataset, and gives the `dataset schema-diff` and `batch create` commands that resolve it (#489, #258).
+- `dataset schema-diff` prints a runnable `batch create` command with the proposed mapping, and names any added columns the mapping still lacks (#398).
+- A lookup on a view whose dataset the CLI doesn't know yet names the view and the fix (#354).
+
+### Fixed (mammoth-io 0.8.62, mammoth-cli 2.5.3)
+- `auth login` warns when 10 or more other profiles here share the new login's app connection: the server keeps 10 logins per user and app and ends the least recently used one past that (#444).
+- `dataset schema-diff`: `next` is only the `batch create` command, so it runs as pasted; the note about unmapped source columns moved to `next_note`. `batch create` sends the destination's column type in upper case, as the route requires, when the server reports it in lower case (#398).
+- `automation update` takes an `append_data` (or any other) task exactly as `automation get` returns it: the one-item `details` list is unwrapped and its read-only fields dropped (#366).
+- `auth login` no longer warns that every other profile of the same user is "now signed out". Each login has its own session on the server, so a new login ends no other one; the warning now shows only for an older server whose tokens carry no session (#444).
+
+- `auth login --device` keeps polling through network errors until the code expires. `network_error` names the endpoint and the exception type, and each poll goes to the run log (#456).
+- A stalled `GET /jobs/N` no longer uses up the whole wait. Each poll has its own timeout, and a wait that ends on a failed poll reports the last state read (for example `running`) instead of `outcome_unknown` (#455).
+- `dataset refresh` no longer reports source "weburl" for a connector dataset, and never sends a connector dataset the URL-refresh call (#465).
+- A data-refresh automation's `details`, as `automation get` returns them, can be sent back to `automation update`. The empty-details error names the field (#366).
+- `view pipeline edit` accepts `{"op": "command", "path": "run"}` (and `submit-changes`, `reset`, `discard-changes`) without `"value": null` (#410).
+- `mammoth how` no longer maps "upload a csv" to the export-csv recipe when another part of the goal says "export" (#498).
+- `dataset update --help` points to `dataset rename` (#489).
+- A date-only end on a date-time column (an `IN_RANGE` end, or `LTE`) now means the end of that day, not midnight, so the last day is no longer dropped. This applies to `view data aggregate`, `view data query`, `view data explore` and `view transform filter`. The result names the column and the bound used under `date_bounds` and `warnings`. Start bounds, explicit times and date-only columns are unchanged (#466).
+- `workflow delete` no longer reports a bare success when views stay. It names each view that stayed and why, warns that the server may record them as new workflows, and gives the `mammoth view delete ...` commands (#471).
+
+## mammoth-io 0.8.61, mammoth-cli 2.5.2 (2026-11-30)
+
+### Added (mammoth-io 0.8.61, mammoth-cli 2.5.2)
+
+- `DashboardsAPI.action(..., params_rooms=DashboardPublishRooms.ADD | HIDE)` and `dashboard action --input '{"action": "publish-presentation", "params_rooms": "add"}'` answer a publish the server refused because the new version would hide the board in an Ask room (409 4DASH030). `add` adds the tables to those rooms; `hide` publishes and leaves the board hidden there. The 4DASH030 and 4DASH031 errors from `dashboard action` now say to ask the person and give both commands, with the rooms in `details.rooms` (#499).
+
+### Fixed (mammoth-cli 2.5.2)
+
+- `dashboard action` sends `params_sequence` and `params_filter_column`. It accepted both and then dropped them.
+- `dataset update-method set` to the mode the dataset already has reports `status: no_change` and succeeds. It exited 1 ("nothing changed"), which stopped the `replace-data` recipe on a dataset already in replace mode. `recipe run` takes an integer input given as a string of digits (`"dataset_id": "7"`), as an id typed over the quoted `"<dataset_id>"` placeholder from `mammoth how` comes back (#499).
+- `dashboard update` help and `schema get dashboard.update` no longer list `patch` as required. `style_id` and/or `mode` alone restyle the board, as the help says; `patch` is needed only without them (#501).
+
+## mammoth-io 0.8.60, mammoth-cli 2.5.1, mammoth-mcp-server 0.2.17 (2026-11-26)
+
+### Added (mammoth-io 0.8.60)
 
 - SDK: the Workflows API. `workflows.list_runnable`, `workflows.run_status` and `workflows.run_result`; `workflow_triggers.run(callback_url=...)` has Mammoth POST a signed JSON when the run ends and returns its `callback_secret` once. `mammoth.verify_callback(secret, header, body, tolerance=300)` checks the callback's `X-Mammoth-Signature`.
 
-### Added (next mammoth-cli)
+### Added (mammoth-cli 2.5.1)
 
 - `workflow runnable` lists the workflows you can run, each with its latest run. `workflow run status` and `workflow run result WORKFLOW_ID RUN_ID` read one run. `workflow run start` takes `callback_url`, with `--reveal` (the `callback_secret` is shown only once). `workflow verify-callback --input '{"header", "body_file", "secret_file"}'` checks a saved callback's signature locally.
 
-### Fixed (next mammoth-io, mammoth-cli, mammoth-mcp-server)
+### Fixed (mammoth-io 0.8.60, mammoth-cli 2.5.1, mammoth-mcp-server 0.2.17)
 
+- An export to a new dataset (`View.export.to_dataset`, `view export dataset`) reports the dataset that run wrote. A second export under the same name, which the server names "Sales 2", used to report the first run's dataset. A read that fails after the export was accepted (a timeout, say) now comes back as a pending export that says not to export again (`export_pending`, with the failed read in `readback_error`); it used to read as a read to retry that changed nothing, and the retry made a second dataset (#488).
 - Pivot sends `COUNT_DISTINCT` as `DISTINCT_COUNT`, the name the server takes; it was refused with 400 5GENR010. `VARIANCE`, `MEDIAN`, `FIRST` and `LAST`, which the server's pivot does not run, are refused before the call with the list of supported functions.
 
-### Fixed (next mammoth-cli)
+### Changed (mammoth-io 0.8.60)
 
-- `numbers_stored_as_text` no longer suggests converting a column of codes with leading zeros (`00123`, `0042`) to NUMERIC, which would drop the zeros. Only a digits-only value starting with `0` counts as a code; dates, times, amounts and percentages that start with `0` still warn (PRD-3721).
+- **Breaking:** `FoldersAPI.create` takes `parent_folder_id` (the parent's `id`) instead of `parent_resource_id`, and everything after `name` by keyword. The server never read `parent_resource_id`, so every folder was made at the root.
+
+### Changed (mammoth-mcp-server 0.2.17)
+
+- Requires mammoth-io 0.8.60 or later (`FoldersAPI.create` takes `parent_folder_id` by keyword). mammoth-mcp-server 0.2.16 with mammoth-io 0.8.60 fails on every `create_folder`, so upgrade both together.
+
+### Fixed (mammoth-cli 2.5.1, mammoth-mcp-server 0.2.17)
+
+- `folder create` and the MCP `create_folder` make the folder inside the parent they are given; it was always made at the root. The CLI's `parent_resource_id` is a folder id as `folder list` shows it, or `root`.
+
+### Fixed (mammoth-cli 2.5.1)
+
+- `dashboard figure add` with a `dataview_id` other than the board's own table is no longer refused before the call with "the dashboard has no such column": the board's columns are no test of another table's figure, so the server checks it (and says how to add a page on that table). A page on a second table could not be added from the CLI.
 - `view task update` and `view task delete` exit 1 with the server's error when the server refuses the change (`status: error`, e.g. error 7010: steps or derivatives still read this step's columns; they are named, with where to change them). Before, a refusal while the pipeline was still busy read `outcome: pending` and exited 0.
+- `automation update` no longer lists `patch` as required, nor `view export update` `patches`: other inputs can carry the change, and an empty input is answered with every choice. So are `view conditional-format create` and `replace`.
+- `dashboard figure add` no longer lists `dataview_id` and `figure` as required (`intent` stands in for them), nor `automation create` `description`.
+- The schema marks as required the fields `ai suggestion list`, `batch`/`dataset`/`folder bulk-delete`, `project user add`, `view conditional-format delete-all` and `view task update` refuse to run without.
 - `workflow delete` says when an item could not be moved to the Trash: it is listed under `failed` with the server's reason in `warnings`, left out of `trashed`, and the delete is partial (exit 3). It was reported as done.
 - `workflow delete` with kept steps warns that they show as their own workflow afterwards, and names them.
 

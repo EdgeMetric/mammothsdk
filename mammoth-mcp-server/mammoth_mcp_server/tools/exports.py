@@ -16,25 +16,32 @@ from mammoth.builders import (
     build_export_spec,
     export_contract,
 )
-from mammoth.client import MammothClient
 from mammoth.exceptions import MammothValidationError
 from mammoth.models.exports import AddExportSpec, HandlerType, TriggerType
 from mammoth.models.pipeline import SaveAsDatasetMode
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import ValidationError
 
-from ..consts import (
-    ApiFields,
-    DatasetExportFields,
-    ExportFields,
-    JobFields,
-    ListFields,
-    PageFields,
-    StepFields,
+from ..consts import DatasetExportFields, ExportFields, JobFields, ListFields, StepFields
+from ..export_runs import (
+    DATASET_ID,
+    LIMIT,
+    YES,
+    is_still_going,
+    outcome,
+    read_exports,
+    read_view_exports,
+    rows_of,
+    run_all_in_view,
+    run_in_view,
+    runs_command,
+    runs_of,
+    wait_for_change,
+    wait_for_first_run,
+    with_input,
 )
-from ..export_runs import outcome, read_view_exports, wait_for_first_run
-from ..jobs import JobStillRunning, still_running, wait_for_job
-from ..sdk import JsonValue, build_client, read_sdk_errors
+from ..jobs import JobStillRunning, still_running
+from ..sdk import JsonValue
 from ..server import mcp_server
 from ..shape import dataset_url
 from ..tool_kinds import DESTRUCTIVE, DESTRUCTIVE_OUTSIDE, READS
@@ -60,6 +67,8 @@ STILL_DELETING = (
 )
 # How many datasets one read of a project lists, when looking one up by name.
 DATASETS_PER_READ = 100
+# What `view export create` takes its export as.
+EXPORT_SPEC = "export_spec"
 ADDING_GOES_ON = (
     "Mammoth is still adding the export. Do not add it again: call list_exports later" " to see it."
 )
@@ -129,37 +138,42 @@ async def add_export(
     """
     ids = view_ids(workspace_id, project_id, dataset_id, view_id)
     handler = read_destination(destination)
-    async with build_client(workspace_id, project_id) as client:
-        if handler is HandlerType.INTERNAL_DATASET:
-            check_dataset_settings(settings)
-            target = None
-            if settings.get(DatasetExportFields.DATASET_NAME) is None:
-                matches = await target_datasets(client, ids, settings)
-                if len(matches) > 1:
-                    return which_dataset(ids, matches)
-                target = matches[0]
-            settings = dataset_target(settings, target)
-        before = {export.get(ExportFields.ID) for export in await read_view_exports(client, ids)}
-        started = await read_sdk_errors(
-            client.exports.create(
-                view_id,
-                build_export(destination, settings, view_id, run_now),
-                dataset_id=dataset_id,
-                project_id=project_id,
-            )
-        )
-        try:
-            await wait_for_job(workspace_id, started.model_dump(mode="json"))
-        except JobStillRunning as running:
-            return still_running(running, ADDING_GOES_ON)
-        return await first_run(client, ids, before, run_now)
+    if handler is HandlerType.INTERNAL_DATASET:
+        check_dataset_settings(settings)
+        target = None
+        if settings.get(DatasetExportFields.DATASET_NAME) is None:
+            matches = await target_datasets(ids, settings)
+            if len(matches) > 1:
+                return which_dataset(ids, matches)
+            target = matches[0]
+        settings = dataset_target(settings, target)
+    spec = build_export(destination, settings, view_id, run_now)
+    before = {export.get(ExportFields.ID) for export in await read_view_exports(ids)}
+    started = await run_in_view(
+        ids,
+        [
+            *with_input(
+                ["view", "export", "create", str(view_id)],
+                {EXPORT_SPEC: spec.model_dump(mode="json"), DATASET_ID: dataset_id},
+            ),
+            YES,
+        ],
+        ADDING_GOES_ON,
+    )
+    if is_still_going(started, ADDING_GOES_ON):
+        return started
+    try:
+        await wait_for_change(ids, started)
+    except JobStillRunning as running:
+        return still_running(running, ADDING_GOES_ON)
+    return await first_run(ids, before, run_now)
 
 
 async def first_run(
-    client: MammothClient, ids: dict[str, int], before: set[JsonValue], run_now: bool
+    ids: dict[str, int], before: set[JsonValue], run_now: bool
 ) -> dict[str, JsonValue]:
     """What came of adding an export: the new export, and its first run when it runs now."""
-    exports = await read_view_exports(client, ids)
+    exports = await read_view_exports(ids)
     new = [export for export in exports if export.get(ExportFields.ID) not in before]
     if not new:
         if not run_now:
@@ -168,11 +182,11 @@ async def first_run(
     export = max(new, key=lambda added: int(str(added.get(ExportFields.ID))))
     if not run_now:
         return outcome(ids, StepFields.ADDED, ADDED_NOTE, export, None)
-    return await wait_for_first_run(client, ids, int(str(export.get(ExportFields.ID))))
+    return await wait_for_first_run(ids, int(str(export.get(ExportFields.ID))))
 
 
 async def target_datasets(
-    client: MammothClient, ids: dict[str, int], settings: dict[str, JsonValue]
+    ids: dict[str, int], settings: dict[str, JsonValue]
 ) -> list[dict[str, JsonValue]]:
     """The project's datasets the settings name: by `target_ds_id`, or by
     `target_dataset_name`, ignoring case.
@@ -182,7 +196,7 @@ async def target_datasets(
     """
     named = settings.get(DatasetExportFields.TARGET_NAME)
     target_id = settings.get(DatasetExportFields.TARGET_ID)
-    datasets = await read_datasets(client, ids)
+    datasets = await read_datasets(ids)
     if named is None:
         found = [row for row in datasets if str(row.get(ListFields.ID)) == str(target_id)]
         missing = f"No dataset {target_id} is in project {ids['project_id']}."
@@ -197,23 +211,20 @@ async def target_datasets(
     return found
 
 
-async def read_datasets(client: MammothClient, ids: dict[str, int]) -> list[dict[str, JsonValue]]:
-    """Every dataset in the view's project, by `id` and `name`."""
+async def read_datasets(ids: dict[str, int]) -> list[dict[str, JsonValue]]:
+    """Every dataset in the view's project, by `id` and `name`, as `dataset list` lists them."""
     found: list[dict[str, JsonValue]] = []
     offset = 0
     while True:
-        page = await read_sdk_errors(
-            client.browse.datasets(
-                project_id=ids["project_id"],
-                workspace_id=ids["workspace_id"],
-                fields=ApiFields.MINIMAL,
-                limit=DATASETS_PER_READ,
-                offset=offset,
-            )
+        page = await run_in_view(
+            ids,
+            with_input(
+                ["dataset", "list"], {"full": True, LIMIT: DATASETS_PER_READ, "offset": offset}
+            ),
         )
-        rows = [row for row in page.get(ListFields.DATASETS) or [] if isinstance(row, dict)]
+        rows = rows_of(page, ListFields.DATASETS)
         found += rows
-        if not page.get(PageFields.NEXT) or len(rows) < DATASETS_PER_READ:
+        if len(rows) < DATASETS_PER_READ:
             return found
         offset += DATASETS_PER_READ
 
@@ -349,9 +360,7 @@ async def list_exports(
         `exports`: each export's `id`, `handler_type`, `sequence`, `status` and
         the `target_properties` it was set up with.
     """
-    ids = view_ids(workspace_id, project_id, dataset_id, view_id)
-    async with build_client(workspace_id, project_id) as client:
-        return await read_exports(client, ids)
+    return await read_exports(view_ids(workspace_id, project_id, dataset_id, view_id))
 
 
 @mcp_server.tool(title="Get export", annotations=READS)
@@ -373,21 +382,17 @@ async def get_export(
         started it. A failed run is what to tell the user about, and
         `edit_export` is how to fix it.
     """
-    async with build_client(workspace_id, project_id) as client:
-        export = await read_sdk_errors(
-            client.exports.get(view_id, export_id, dataset_id=dataset_id, project_id=project_id)
-        )
-        runs = await read_sdk_errors(
-            client.exports.runs(
-                view_id,
-                export_id,
-                limit=RECENT_RUNS,
-                dataset_id=dataset_id,
-                project_id=project_id,
-            )
-        )
-    recent: list[JsonValue] = [run.model_dump(mode="json") for run in runs.runs]
-    return {**export, ExportFields.RECENT_RUNS: recent}
+    ids = view_ids(workspace_id, project_id, dataset_id, view_id)
+    export, runs = await run_all_in_view(
+        ids,
+        [
+            with_input(
+                ["view", "export", "get", str(view_id), str(export_id)], {DATASET_ID: dataset_id}
+            ),
+            runs_command(ids, export_id, RECENT_RUNS),
+        ],
+    )
+    return {**export, ExportFields.RECENT_RUNS: runs_of(runs)}
 
 
 @mcp_server.tool(title="Delete export", annotations=DESTRUCTIVE)
@@ -409,18 +414,27 @@ async def delete_export(
         `note` saying not to delete the export again.
     """
     ids = view_ids(workspace_id, project_id, dataset_id, view_id)
-    async with build_client(workspace_id, project_id) as client:
-        answer = await read_sdk_errors(
-            client.exports.delete(view_id, export_id, dataset_id=dataset_id, project_id=project_id)
-        )
-        # The delete answers with the export when it is dropped outright, and
-        # with a job when the pipeline has to run again without it.
-        if JobFields.JOB in answer:
-            try:
-                await wait_for_job(workspace_id, answer)
-            except JobStillRunning as running:
-                return still_running(running, STILL_DELETING)
-        return await read_exports(client, ids)
+    answer = await run_in_view(
+        ids,
+        [
+            *with_input(
+                ["view", "export", "delete", str(view_id), str(export_id)],
+                {DATASET_ID: dataset_id},
+            ),
+            YES,
+        ],
+        STILL_DELETING,
+    )
+    if is_still_going(answer, STILL_DELETING):
+        return answer
+    # The delete answers with the export when it is dropped outright, and
+    # with a job when the pipeline has to run again without it.
+    if JobFields.JOB in answer:
+        try:
+            await wait_for_change(ids, answer)
+        except JobStillRunning as running:
+            return still_running(running, STILL_DELETING)
+    return await read_exports(ids)
 
 
 def read_destination(destination: str) -> HandlerType:
@@ -463,16 +477,3 @@ def build_export(
         )
     except (MammothValidationError, ValidationError) as wrong_settings:
         raise ToolError(str(wrong_settings)) from wrong_settings
-
-
-async def read_exports(client: MammothClient, ids: dict[str, int]) -> dict[str, JsonValue]:
-    """Read a view's exports, through the client the caller already has.
-
-    Args:
-        client: The caller's SDK client, in the view's own project.
-        ids: The view's path ids, as `view_ids` names them.
-    """
-    paged = await read_sdk_errors(
-        client.exports.list(ids["dataview_id"], dataset_id=ids["dataset_id"])
-    )
-    return dict(paged.model_dump(mode="json"))

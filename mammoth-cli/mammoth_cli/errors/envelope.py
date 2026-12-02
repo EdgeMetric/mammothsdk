@@ -121,7 +121,8 @@ ERROR_SUMMARIES: dict[str, str] = {
     "delete_not_applied": "The delete was accepted but the item is still there.",
     "delete_unverified": "The delete was accepted, but it could not be checked as gone.",
     "column_type_mismatch": "A column has the wrong type for this step, so nothing was changed.",
-    "conflict": "This conflicts with the current state of your data, so nothing was changed.",
+    "conflict": "This conflicts with the current state of your data; check the message.",
+    "schema_unreadable": "The columns of the dataset couldn't be read.",
     "device_login_expired": "The sign-in code expired before it was approved.",
     "dry_run_targets_unresolvable": (
         "It wasn't clear exactly which items this would change, so nothing was changed."
@@ -184,6 +185,12 @@ ERROR_SUMMARIES: dict[str, str] = {
     "invalid_credentials": "The sign-in details weren't accepted.",
     "invalid_input_document": _S_BAD_INPUT,
     "invalid_input": _S_BAD_INPUT,
+    "dashboard_chat_join_refused": (
+        "The dashboard chat does not join tables; the join runs on the view the board reads."
+    ),
+    "dashboard_chat_swap_data_refused": (
+        "The dashboard chat does not change a board's data source; use dashboard swap-data."
+    ),
     "dashboard_not_published": "The dashboard has to be published before viewers can be invited.",
     "invalid_input_encoding": _S_BAD_INPUT,
     "invalid_input_field_type": _S_BAD_INPUT,
