@@ -352,6 +352,27 @@ POSITIONAL_OVERRIDES: dict[str, tuple[PositionalSpec, ...]] = {
         ),
         PositionalSpec(name="version", type=int, required=True, help="The version number, from 1."),
     ),
+    "connector.version.list": (
+        PositionalSpec(
+            name="connector_slug",
+            type=str,
+            required=True,
+            help="The connector's slug, as 'connector draft spec get' shows it.",
+            example_value="isams_ab12cd34",
+        ),
+    ),
+    "connector.version.delete": (
+        PositionalSpec(
+            name="connector_slug",
+            type=str,
+            required=True,
+            help="The connector's slug, as 'connector draft spec get' shows it.",
+            example_value="isams_ab12cd34",
+        ),
+        PositionalSpec(
+            name="version", type=int, required=True, help="The version number to delete."
+        ),
+    ),
     "dashboard.chat.attachment.upload": (
         PositionalSpec(name="dashboard_id", type=int, required=True, help="ID of the dashboard."),
         PositionalSpec(

@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.4.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 958.
+Total commands: 966.
 
 ## activity
 
@@ -1882,7 +1882,7 @@ Total commands: 958.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.connector_drafts.ConnectorDraftsAPI.save`
-- Agent example: `mammoth connector draft save 123 --input '{"refresh": "daily", "dataset_name": "HubSpot deals"}'`
+- Agent example: `mammoth connector draft save 123 --input '{"tables": [{"source_id": "s3", "dataset_name": "Pokemon"}]}'`
 
 ### `mammoth connector draft source join-candidates`
 
@@ -2057,6 +2057,40 @@ Total commands: 958.
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ai.AIAPI.status`
 - Agent example: `mammoth connector query status postgres prod-warehouse`
+
+### `mammoth connector version by-code`
+
+**Arguments**
+
+- `CODE_ID` (int, required) — ID of the code.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.connector_drafts.ConnectorDraftsAPI.version_by_code`
+- Agent example: `mammoth connector version by-code 42`
+
+### `mammoth connector version delete`
+
+**Arguments**
+
+- `CONNECTOR_SLUG` (str, required) — The connector's slug, as 'connector draft spec get' shows it.
+- `VERSION` (int, required) — The version number to delete.
+
+- Mutation class: `destructive`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.connector_drafts.ConnectorDraftsAPI.version_delete`
+- Agent example: `mammoth connector version delete isams_ab12cd34 2 --yes`
+
+### `mammoth connector version list`
+
+**Arguments**
+
+- `CONNECTOR_SLUG` (str, required) — The connector's slug, as 'connector draft spec get' shows it.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.connector_drafts.ConnectorDraftsAPI.version_list`
+- Agent example: `mammoth connector version list isams_ab12cd34`
 
 ### `mammoth connector version spec get`
 
@@ -7667,6 +7701,41 @@ Total commands: 958.
 - Backing SDK: `mammoth.view.ViewExport.to_bigquery`
 - Agent example: `mammoth view export bigquery 123 456 --input '{"selected_profile": {}, "selected_identity": {}, "table": "exports"}' --yes`
 
+### `mammoth view export branch-view`
+
+**Arguments**
+
+- `DATAVIEW_ID` (int, required) — ID of the dataview.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.exports.ExportsAPI.to_view`
+- Agent example: `mammoth view export branch-view 101 --input '{"target_dataview_id": 202, "selected_columns": ["column_ab12", "column_cd34"]}' --yes`
+
+### `mammoth view export branch-view-preview`
+
+**Arguments**
+
+- `DATAVIEW_ID` (int, required) — ID of the dataview.
+- `TARGET_DATAVIEW_ID` (int, required) — ID of the target dataview.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.exports.ExportsAPI.branch_view_preview`
+- Agent example: `mammoth view export branch-view-preview 101 202 --input '{"selected_columns": ["column_ab12"]}'`
+
+### `mammoth view export branch-view-update`
+
+**Arguments**
+
+- `DATAVIEW_ID` (int, required) — ID of the dataview.
+- `EXPORT_ID` (int, required) — ID of the export.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.exports.ExportsAPI.to_view_update`
+- Agent example: `mammoth view export branch-view-update 101 55 --input '{"selected_columns": ["column_ab12"]}' --yes`
+
 ### `mammoth view export create`
 
 **Arguments**
@@ -8204,6 +8273,28 @@ Total commands: 958.
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.view_link_settings_set`
 - Agent example: `mammoth view share settings set 123 --yes`
+
+### `mammoth view source get`
+
+**Arguments**
+
+- `DATAVIEW_ID` (int, required) — ID of the dataview.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.exports.ExportsAPI.view_source`
+- Agent example: `mammoth view source get 202`
+
+### `mammoth view source unlink`
+
+**Arguments**
+
+- `DATAVIEW_ID` (int, required) — ID of the dataview.
+
+- Mutation class: `destructive`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.exports.ExportsAPI.view_source_unlink`
+- Agent example: `mammoth view source unlink 202 --yes`
 
 ### `mammoth view summary`
 

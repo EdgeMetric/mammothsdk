@@ -200,6 +200,29 @@ SUBS: dict[str, tuple[Sub, ...]] = {
     "connector.draft.discard": (
         Sub("connector draft", "draft_id", source="connector.draft.get", label_paths=("title",)),
     ),
+    # mammothsdk#452: the link is named by the source view it reads from.
+    "view.source.unlink": (
+        Sub(
+            "branch out link",
+            "dataview_id",
+            source="view.source.get",
+            forward=("dataview_id",),
+            label_paths=("source.dataview_name",),
+        ),
+    ),
+    # mammothsdk#464: a version is matched by its number in the connector's list.
+    "connector.version.delete": (
+        Sub(
+            "connector version",
+            "version",
+            source="connector.version.list",
+            forward=("connector_slug",),
+            container="versions",
+            id_field="version",
+            label_paths=("version", "status"),
+            label_fmt="{} ({})",
+        ),
+    ),
     "dashboard.chart-type.delete": (
         Sub(
             "chart type",

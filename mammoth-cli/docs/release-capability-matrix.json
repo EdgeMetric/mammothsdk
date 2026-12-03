@@ -372,6 +372,78 @@
     },
     {
       "method": "GET",
+      "path": "/workspaces/{}/projects/{}/connector-drafts/versions/by-code/{}",
+      "state": "pending_server_release",
+      "pending_in": "origin/release",
+      "sdk_symbols": [
+        "mammoth.api.connector_drafts.ConnectorDraftsAPI.version_by_code"
+      ],
+      "commands": [
+        "connector.version.by-code"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workspaces/{}/projects/{}/connector-drafts/versions/{}",
+      "state": "pending_server_release",
+      "pending_in": "origin/release",
+      "sdk_symbols": [
+        "mammoth.api.connector_drafts.ConnectorDraftsAPI.version_list"
+      ],
+      "commands": [
+        "connector.version.list"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/workspaces/{}/projects/{}/connector-drafts/versions/{}/{}",
+      "state": "pending_server_release",
+      "pending_in": "origin/release",
+      "sdk_symbols": [
+        "mammoth.api.connector_drafts.ConnectorDraftsAPI.version_delete"
+      ],
+      "commands": [
+        "connector.version.delete"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/workspaces/{}/projects/{}/datasets/{}/dataviews/{}/pipeline/exports/branch-view-preview",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service#7701",
+      "sdk_symbols": [
+        "mammoth.api.exports.ExportsAPI.branch_view_preview"
+      ],
+      "commands": [
+        "view.export.branch-view-preview"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/workspaces/{}/projects/{}/datasets/{}/dataviews/{}/source",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service#7701",
+      "sdk_symbols": [
+        "mammoth.api.exports.ExportsAPI.view_source_unlink"
+      ],
+      "commands": [
+        "view.source.unlink"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/workspaces/{}/projects/{}/datasets/{}/dataviews/{}/source",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service#7701",
+      "sdk_symbols": [
+        "mammoth.api.exports.ExportsAPI.view_source"
+      ],
+      "commands": [
+        "view.source.get"
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/workspaces/{}/projects/{}/workflows/runnable",
       "state": "pending_server_release",
       "pending_in": "origin/release",
@@ -8109,6 +8181,7 @@
       "schema_id": "view.export.update",
       "sdk_symbol": "mammoth.api.exports.ExportsAPI.update",
       "bound_commands": [
+        "view.export.branch-view-update",
         "view.export.update"
       ],
       "mapping_state": "cli_and_sdk_mapped",
@@ -11907,6 +11980,7 @@
       "bound_commands": [
         "view.export.azure-blob",
         "view.export.bigquery",
+        "view.export.branch-view",
         "view.export.create",
         "view.export.csv",
         "view.export.dataset",

@@ -109,6 +109,14 @@ _LOCAL_COMMAND_ALLOWLIST: dict[str, str] = {
 #: operation id. Each entry goes once the pin carries the route (see
 #: ``PENDING_SERVER_RELEASE`` in ``scripts/_command_map.py``).
 _PENDING_ROUTE_ALLOWLIST: dict[str, str] = {
+    **{
+        command_id: "the branch-out-to-view routes ship with mvc-service #7701, not merged yet"
+        for command_id in ("view.export.branch-view-preview", "view.source.unlink")
+    },
+    "connector.version.delete": (
+        "DELETE .../connector-drafts/versions/{slug}/{version} is on mvc-service release "
+        "(#8250), in no pinned spec yet"
+    ),
     "workflow.run.start": (
         "POST .../workflows/{id}/run ships with mvc-service feat/workflow-run-route"
     ),

@@ -1,5 +1,5 @@
 manifest_schema_version: 1
-method_count: 994
+method_count: 1002
 generator_version: '1'
 methods:
 - sdk_symbol: mammoth._mixins._advanced_ops.AdvancedOpsMixin.add_sql
@@ -3343,7 +3343,8 @@ methods:
 - sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.save
   implementation_origin: mammoth.api.connector_drafts.ConnectorDraftsAPI.save
   signature: 'save(self, draft_id: ''int'', refresh: ''str'' = ''manual'', *, dataset_name: ''str | None''
-    = None, folder_resource_id: ''int | None'' = None) -> ''dict[str, Any]'''
+    = None, folder_resource_id: ''int | None'' = None, tables: ''Sequence[dict[str, str]] | None'' = None)
+    -> ''dict[str, Any]'''
   openapi_operation_ids:
   - StartConnectorDraftSave
   canonical_command: connector.draft.save
@@ -3391,6 +3392,42 @@ methods:
   alias_of: null
   no_command_reason: null
   mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.version_by_code
+  implementation_origin: mammoth.api.connector_drafts.ConnectorDraftsAPI.version_by_code
+  signature: 'version_by_code(self, code_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: connector.version.by-code
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.version_delete
+  implementation_origin: mammoth.api.connector_drafts.ConnectorDraftsAPI.version_delete
+  signature: 'version_delete(self, connector_slug: ''str'', version: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: connector.version.delete
+  alias_of: null
+  no_command_reason: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.version_list
+  implementation_origin: mammoth.api.connector_drafts.ConnectorDraftsAPI.version_list
+  signature: 'version_list(self, connector_slug: ''str'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: connector.version.list
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
   wait_policy: not_async
   pagination_policy: none
   secret_fields: []
@@ -7152,6 +7189,20 @@ methods:
   pagination_policy: null
   secret_fields: []
   reviewed_by: primary
+- sdk_symbol: mammoth.api.exports.ExportsAPI.branch_view_preview
+  implementation_origin: mammoth.api.exports.ExportsAPI.branch_view_preview
+  signature: 'branch_view_preview(self, dataview_id: ''int'', target_dataview_id: ''int'', *, selected_columns:
+    ''_list[str] | None'' = None, sequence: ''int | None'' = None, end_of_pipeline: ''bool'' = True, dataset_id:
+    ''int | None'' = None, project_id: ''int | None'' = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: view.export.branch-view-preview
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
 - sdk_symbol: mammoth.api.exports.ExportsAPI.bulk_download
   implementation_origin: mammoth.api.exports.ExportsAPI.bulk_download
   signature: 'bulk_download(self, resource_ids: ''_list[int]'', name: ''str'', output_path: ''str | Path
@@ -7412,6 +7463,38 @@ methods:
   pagination_policy: none
   secret_fields: []
   reviewed_by: primary
+- sdk_symbol: mammoth.api.exports.ExportsAPI.to_view
+  implementation_origin: mammoth.api.exports.ExportsAPI.to_view
+  signature: 'to_view(self, dataview_id: ''int'', *, target_dataview_id: ''int | None'' = None, new_view_name:
+    ''str | None'' = None, selected_columns: ''_list[str] | None'' = None, sequence: ''int | None'' =
+    None, end_of_pipeline: ''bool'' = True, condition: ''dict[str, Any] | None'' = None, run_immediately:
+    ''bool'' = True, validate_only: ''bool'' = False, dataset_id: ''int | None'' = None, project_id: ''int
+    | None'' = None) -> ''PipelineExportsModificationResp | JobResponse'''
+  openapi_operation_ids:
+  - AddExport
+  canonical_command: view.export.branch-view
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: returns_job
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.exports.ExportsAPI.to_view_update
+  implementation_origin: mammoth.api.exports.ExportsAPI.to_view_update
+  signature: 'to_view_update(self, dataview_id: ''int'', export_id: ''int'', *, selected_columns: ''_list[str]
+    | None'' = None, dataset_id: ''int | None'' = None, project_id: ''int | None'' = None) -> ''dict[str,
+    Any]'''
+  openapi_operation_ids:
+  - EditExport
+  canonical_command: view.export.branch-view-update
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: returns_job
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
 - sdk_symbol: mammoth.api.exports.ExportsAPI.update
   implementation_origin: mammoth.api.exports.ExportsAPI.update
   signature: 'update(self, dataview_id: ''int'', export_id: ''int'', patches: ''_list[dict[str, Any]]'',
@@ -7424,6 +7507,32 @@ methods:
   mutation_class: null
   wait_policy: null
   pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.exports.ExportsAPI.view_source
+  implementation_origin: mammoth.api.exports.ExportsAPI.view_source
+  signature: 'view_source(self, dataview_id: ''int'', dataset_id: ''int | None'' = None, project_id: ''int
+    | None'' = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: view.source.get
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.exports.ExportsAPI.view_source_unlink
+  implementation_origin: mammoth.api.exports.ExportsAPI.view_source_unlink
+  signature: 'view_source_unlink(self, dataview_id: ''int'', dataset_id: ''int | None'' = None, project_id:
+    ''int | None'' = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: view.source.unlink
+  alias_of: null
+  no_command_reason: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
   secret_fields: []
   reviewed_by: primary
 - sdk_symbol: mammoth.api.external_keys.ExternalKeysAPI.create

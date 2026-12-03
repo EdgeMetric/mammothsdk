@@ -148,6 +148,14 @@ PENDING_SERVER_RELEASE: dict[str, str] = {
     "GET /agents/access/presets/{}/topics": "origin/master",
     "GET /agents/access/presets/{}/rules": "origin/master",
     "POST /agents/access/presets/{}/rules/add": "mvc-service#8324 (PRD-3824)",
+    # Branch out to a view (mammothsdk#452): mvc-service #7701 (branchout-to-view), open.
+    "POST /workspaces/{}/projects/{}/datasets/{}/dataviews/{}/pipeline/exports/branch-view-preview": "mvc-service#7701",
+    "GET /workspaces/{}/projects/{}/datasets/{}/dataviews/{}/source": "mvc-service#7701",
+    "DELETE /workspaces/{}/projects/{}/datasets/{}/dataviews/{}/source": "mvc-service#7701",
+    # Connector versions (mammothsdk#464): mvc-service #8250, on release, in no pin yet.
+    "GET /workspaces/{}/projects/{}/connector-drafts/versions/{}": "origin/release",
+    "GET /workspaces/{}/projects/{}/connector-drafts/versions/by-code/{}": "origin/release",
+    "DELETE /workspaces/{}/projects/{}/connector-drafts/versions/{}/{}": "origin/release",
     # A view shared as a link (the data editor's Share): on release, in no pinned snapshot yet.
     "GET /dashboards/v3/view-links/{}": "origin/release",
     "POST /dashboards/v3/view-links/{}": "origin/release",

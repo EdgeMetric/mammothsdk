@@ -261,6 +261,32 @@ CASES: list[tuple[str, Call, str, str, dict[str, str], object]] = [
         None,
     ),
     (
+        "connector-version-list",
+        lambda c: c.connector_drafts.version_list("school_ab12"),
+        "GET",
+        f"{DRAFTS}/versions/school_ab12",
+        {},
+        None,
+    ),
+    (
+        "connector-version-by-code",
+        lambda c: c.connector_drafts.version_by_code(42),
+        "GET",
+        f"{DRAFTS}/versions/by-code/42",
+        {},
+        None,
+    ),
+    (
+        "draft-save-tables",
+        lambda c: c.connector_drafts.save(
+            9, tables=[{"source_id": " s3 ", "dataset_name": "Pokemon"}]
+        ),
+        "POST",
+        f"{DRAFTS}/9/save",
+        {},
+        {"refresh": "manual", "tables": [{"source_id": "s3", "dataset_name": "Pokemon"}]},
+    ),
+    (
         "draft-join-candidates",
         lambda c: c.connector_drafts.join_candidates(9, "s2"),
         "GET",
@@ -336,12 +362,19 @@ async def test_deletes_answer_what_they_removed(
 ) -> None:
     server.answers[f"DELETE {DRAFTS}/9"] = (204, None)
     server.answers["DELETE /dashboards/v3/chart-types/4"] = (204, None)
+    server.answers[f"DELETE {DRAFTS}/versions/school/2"] = (204, None)
 
     assert await client.connector_drafts.discard(9) == {"draft_id": 9, "discarded": True}
     assert await client.dashboards.chart_type_delete("4") == {
         "chart_type_id": "4",
         "deleted": True,
     }
+    assert await client.connector_drafts.version_delete("school", 2) == {
+        "connector_slug": "school",
+        "version": 2,
+        "deleted": True,
+    }
+    assert server.requests[-1]["method"] == "DELETE"
 
 
 @pytest.mark.parametrize(
@@ -355,6 +388,24 @@ async def test_deletes_answer_what_they_removed(
         (lambda c: c.connector_drafts.version_spec(" ", 1), "connector_slug"),
         (lambda c: c.connector_drafts.version_spec("a/b", 1), "without '/'"),
         (lambda c: c.connector_drafts.version_spec("school", 0), "version"),
+        (lambda c: c.connector_drafts.version_list("a/b"), "without '/'"),
+        (lambda c: c.connector_drafts.version_by_code(0), "code_id"),
+        (lambda c: c.connector_drafts.version_delete("school", 0), "version"),
+        (lambda c: c.connector_drafts.version_delete("", 2), "connector_slug"),
+        (
+            lambda c: c.connector_drafts.save(9, tables=[{"source_id": "s3"}]),
+            "dataset_name",
+        ),
+        (
+            lambda c: c.connector_drafts.save(
+                9,
+                tables=[
+                    {"source_id": "s3", "dataset_name": "a"},
+                    {"source_id": "s3", "dataset_name": "b"},
+                ],
+            ),
+            "each source once",
+        ),
         (lambda c: c.connector_drafts.list(status="old"), "status"),
         (lambda c: c.connector_drafts.create(origin="cli"), "origin"),
         (lambda c: c.connector_drafts.create(kind="ftp"), "kind"),

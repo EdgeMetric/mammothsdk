@@ -302,6 +302,16 @@ EXTRA_OP_HINTS: dict[str, dict[str, Any]] = {
     # mvc-service #7302: on origin/release, in no pinned snapshot yet.
     "connector.draft.spec.get": {"operation_ids": [], "method": "GET"},
     "connector.version.spec.get": {"operation_ids": [], "method": "GET"},
+    # Branch out to a view (mammothsdk#452): mvc-service #7701, not merged yet.
+    "view.export.branch-view": {"operation_ids": ["AddExport"], "method": "POST"},
+    "view.export.branch-view-update": {"operation_ids": ["EditExport"], "method": "PATCH"},
+    "view.export.branch-view-preview": {"operation_ids": [], "method": "POST"},
+    "view.source.get": {"operation_ids": [], "method": "GET"},
+    "view.source.unlink": {"operation_ids": [], "method": "DELETE"},
+    # Connector versions (mammothsdk#464, mvc-service #8250): on release, in no pin yet.
+    "connector.version.list": {"operation_ids": [], "method": "GET"},
+    "connector.version.by-code": {"operation_ids": [], "method": "GET"},
+    "connector.version.delete": {"operation_ids": [], "method": "DELETE"},
     # The Today page read: on mvc-service master and release, in no pinned snapshot yet.
     "agent.access.today": {"operation_ids": [], "method": "GET"},
     # Room topics (A1184) and house rules (#514): on mvc-service master, in no pin yet.

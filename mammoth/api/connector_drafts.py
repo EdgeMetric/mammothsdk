@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
@@ -41,12 +42,43 @@ ERR_PREVIEW_LIMIT = "`limit` must be between 1 and 100, got {0}."
 #: (``normalise_slug``); a ``/`` would be read as another path segment, so it is refused here.
 ERR_SPEC_SLUG = "`connector_slug` must be a name without '/', got {0!r}."
 ERR_SPEC_VERSION = "`version` must be a positive integer, got {0}."
+ERR_CODE_ID = "`code_id` must be a positive integer, got {0}."
+ERR_SAVE_TABLES = (
+    "Each of `tables` needs a non-empty `source_id` and `dataset_name`, each source once."
+)
 #: A 404 with no error code is the router saying the route does not exist; a spec or draft
 #: that is missing comes back with a code (``4CDFT004``, ``4CDFT001``).
 ERR_SPEC_NOT_SERVED = (
     "This server does not serve the connector spec read yet. It arrives with the next "
     "server release (mvc-service PR 7302)."
 )
+
+
+def _save_tables(tables: Sequence[dict[str, str]]) -> list[dict[str, str]]:
+    """Return the ``tables`` of a save as sent, each ``{source_id, dataset_name}``.
+
+    Args:
+        tables: The caller's entries.
+
+    Returns:
+        The entries with surrounding blanks taken off.
+
+    Raises:
+        MammothValidationError: An entry lacks either field, or a source is named twice.
+    """
+    sent = [
+        {
+            "source_id": str(t.get("source_id") or "").strip(),
+            "dataset_name": str(t.get("dataset_name") or "").strip(),
+        }
+        for t in tables
+        if isinstance(t, dict)
+    ]
+    ids = [t["source_id"] for t in sent]
+    complete = all(t["source_id"] and t["dataset_name"] for t in sent)
+    if len(sent) != len(tables) or not complete or len(ids) != len(set(ids)):
+        raise MammothValidationError(ERR_SAVE_TABLES)
+    return sent
 
 
 def _choice(field: str, value: str | None, allowed: tuple[str, ...]) -> None:
@@ -285,12 +317,75 @@ class ConnectorDraftsAPI:
             MammothAPIError: 404 when the workspace has no such version, or when the
                 server does not serve the read yet.
         """
-        if not connector_slug.strip() or "/" in connector_slug:
-            raise MammothValidationError(ERR_SPEC_SLUG.format(connector_slug))
+        slug = self._version_slug(connector_slug)
         if version <= 0:
             raise MammothValidationError(ERR_SPEC_VERSION.format(version))
-        slug = quote(connector_slug, safe="")
         return await self._read_spec(f"{self._base()}/versions/{slug}/{version}/spec")
+
+    def _version_slug(self, connector_slug: str) -> str:
+        """Return *connector_slug* quoted for a path, after checking it names one connector."""
+        if not connector_slug.strip() or "/" in connector_slug:
+            raise MammothValidationError(ERR_SPEC_SLUG.format(connector_slug))
+        return quote(connector_slug, safe="")
+
+    async def version_list(self, connector_slug: str) -> dict[str, Any]:
+        """List every stored version of the workspace's AI-built connector, oldest first.
+
+        Args:
+            connector_slug: The connector's slug (the draft spec's ``connector_slug``).
+
+        Returns:
+            Dict with ``connector_slug`` and ``versions``: each ``version``, ``code_id``
+            (what a ds_config pins), ``status``, ``is_active``, ``request_path``,
+            ``created_at``, the ``dataset_ids`` of this project that pin it and
+            ``hidden_dataset_count`` (those of other projects).
+
+        Raises:
+            MammothValidationError: ``connector_slug`` is empty or holds a ``/``.
+        """
+        slug = self._version_slug(connector_slug)
+        return await self._client._request_json("GET", f"{self._base()}/versions/{slug}")
+
+    async def version_by_code(self, code_id: int) -> dict[str, Any]:
+        """Find the connector and version number of a version id (a ds_config's ``code_id``).
+
+        Args:
+            code_id: The version's id.
+
+        Returns:
+            Dict with ``connector_slug`` and ``version``; read the version with
+            :meth:`version_spec`.
+
+        Raises:
+            MammothValidationError: ``code_id`` is below 1.
+        """
+        if isinstance(code_id, bool) or not isinstance(code_id, int) or code_id <= 0:
+            raise MammothValidationError(ERR_CODE_ID.format(code_id))
+        return await self._client._request_json("GET", f"{self._base()}/versions/by-code/{code_id}")
+
+    async def version_delete(self, connector_slug: str, version: int) -> dict[str, Any]:
+        """Delete a stored version of the workspace's AI-built connector.
+
+        Only a workspace admin or the version's creator may (403 otherwise). The server
+        refuses with 409 while a dataset, ds_config or draft uses the version, or while it
+        is the active version; ``details`` names what uses it.
+
+        Args:
+            connector_slug: The connector's slug.
+            version: The version number.
+
+        Returns:
+            ``{"connector_slug", "version", "deleted": True}``.
+
+        Raises:
+            MammothValidationError: ``connector_slug`` is empty or holds a ``/``, or
+                ``version`` is below 1.
+        """
+        slug = self._version_slug(connector_slug)
+        if version <= 0:
+            raise MammothValidationError(ERR_SPEC_VERSION.format(version))
+        await self._client._request_json("DELETE", f"{self._base()}/versions/{slug}/{version}")
+        return {"connector_slug": connector_slug, "version": version, "deleted": True}
 
     async def get(self, draft_id: int) -> dict[str, Any]:
         """Get one draft, with its target columns, sources and thread.
@@ -524,6 +619,7 @@ class ConnectorDraftsAPI:
         *,
         dataset_name: str | None = None,
         folder_resource_id: int | None = None,
+        tables: Sequence[dict[str, str]] | None = None,
     ) -> dict[str, Any]:
         """Start the job that saves a draft.
 
@@ -536,6 +632,13 @@ class ConnectorDraftsAPI:
             refresh: ``daily`` or ``manual``.
             dataset_name: Name of the joined dataset.
             folder_resource_id: Folder to put the datasets in.
+            tables: Sources to save as a dataset of their own, each
+                ``{"source_id": "s3", "dataset_name": "..."}``. A table added to a saved
+                draft gets its dataset this way on the next save (mammothsdk#467).
+
+        Raises:
+            MammothValidationError: A ``tables`` entry lacks ``source_id`` or
+                ``dataset_name``, or names a source twice.
 
         Returns:
             Dict with ``job_id``; follow it with ``client.jobs``.
@@ -546,4 +649,6 @@ class ConnectorDraftsAPI:
             body["dataset_name"] = dataset_name
         if folder_resource_id is not None:
             body["folder_resource_id"] = folder_resource_id
+        if tables is not None:
+            body["tables"] = _save_tables(tables)
         return await self._client._request_json("POST", f"{self._draft(draft_id)}/save", json=body)

@@ -1254,6 +1254,11 @@ _TARGETS: dict[str, str] = {
     "connector.connection.list-all": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "connector.connection.test": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "view.task.preview-cancel": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
+    "view.export.branch-view": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
+    "view.export.branch-view-update": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
+    "view.export.branch-view-preview": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
+    "view.source.get": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
+    "view.source.unlink": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "dataset.tool-claim.get": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "dataset.tool-claim.redeem": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "dashboard.chat.attachment.upload": (
@@ -1292,6 +1297,9 @@ _TARGETS: dict[str, str] = {
     "connector.draft.spec.get": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "connector.draft.credentials": "mammoth_cli.commands.connector:connector_draft_credentials",
     "connector.version.spec.get": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
+    "connector.version.list": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
+    "connector.version.by-code": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
+    "connector.version.delete": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     # From URL: preview a link, follow or copy a link dataset, list the linked datasets.
     "dataset.from-url.preview": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "dataset.from-url.follow": "mammoth_cli.commands.dashboard.generated:generated_dashboard",

@@ -766,6 +766,60 @@ commands:
   known_restrictions: SDK target for view export csv VIEW_ID; uses partial file, fsync, atomic rename,
     and explicit --overwrite; an existing output file is refused with file_exists unless --overwrite is
     given.
+- command_id: view.export.branch-view
+  output_schema: {ref: WriteResult}
+  confirmation: prompt_or_yes
+  agent_example: 'mammoth view export branch-view 101 --input ''{"target_dataview_id": 202, "selected_columns":
+    ["column_ab12", "column_cd34"]}'' --yes'
+  live_test: null
+  live_exemption_reason: Needs mvc-service #7701 on a dev server; live check via the hub.
+  known_restrictions: 'Adds an internal_view action to the source view: the target view takes its rows (at
+    sequence, or after the last step) and refreshes when they change. Give target_dataview_id (a view that
+    does not branch out from another view already) or new_view_name (a new view on the source''s dataset).
+    selected_columns takes internal column names (view get lists them); omit it to send every column.
+    Run view export branch-view-preview first to see the target steps that would lose a column. Needs
+    mvc-service #7701 on the server.'
+  undo:
+    strategy: manual
+    command: view.source.unlink
+    note: Run view source unlink on the target view; the action on the source view is deleted and the target keeps its rows.
+- command_id: view.export.branch-view-update
+  output_schema: {ref: WriteResult}
+  confirmation: prompt_or_yes
+  agent_example: 'mammoth view export branch-view-update 101 55 --input ''{"selected_columns": ["column_ab12"]}''
+    --yes'
+  live_test: null
+  live_exemption_reason: Needs mvc-service #7701 on a dev server; live check via the hub.
+  known_restrictions: Changes the columns a branch out to a view sends (selected_columns, internal names;
+    omit it to send every column). The target view, step, condition and trigger stay; to branch into
+    another view, delete the action and add it again. Needs mvc-service #7701 on the server.
+  undo:
+    strategy: manual
+    command: view.export.branch-view-update
+    note: Run it again with the earlier selected_columns (view export get shows them in target_properties).
+- command_id: view.export.branch-view-preview
+  output_schema: {ref: OpenObject}
+  agent_example: 'mammoth view export branch-view-preview 101 202 --input ''{"selected_columns": ["column_ab12"]}'''
+  known_restrictions: Reads only. Lists the target view's steps that the branch out would leave without a
+    column (steps_with_missing_columns, each task_id, sequence, step_name, missing_columns); an empty list
+    means every step keeps its columns. Needs mvc-service #7701 on the server.
+  no_readback: a preview; nothing is saved
+- command_id: view.source.get
+  output_schema: {ref: OpenObject}
+  agent_example: mammoth view source get 202
+  known_restrictions: 'source is null when the view does not branch out from another view; otherwise its
+    dataview_id, dataview_name, dataset, project_id, export_id (the action on the source view), status
+    (active, source_removed or suspended), last_copied_at and row_count. Needs mvc-service #7701 on the
+    server.'
+- command_id: view.source.unlink
+  output_schema: {ref: WriteResult}
+  agent_example: mammoth view source unlink 202 --yes
+  live_test: null
+  live_exemption_reason: Needs mvc-service #7701 on a dev server; live check via the hub.
+  known_restrictions: Writes. Deletes the branch out action on the source view; this view keeps the rows it
+    has and stops refreshing from the source. Needs change rights on the source view. Prompt or --yes.
+    Needs mvc-service #7701 on the server.
+  no_readback: removes the link; view source get then shows source null
 - command_id: view.export.dataset
   output_schema: {ref: WriteResult}
   readback:

@@ -228,6 +228,12 @@ commands:
 - command_id: connector.draft.save
   output_schema:
     ref: WriteResult
+  agent_example: 'mammoth connector draft save 123 --input ''{"tables": [{"source_id": "s3", "dataset_name":
+    "Pokemon"}]}'''
+  known_restrictions: 'Makes one dataset per source and joins the others onto the main one; `refresh: daily`
+    refreshes each API or table source daily. A table added to a saved draft gets no dataset until a save
+    names it in `tables` (each `{source_id, dataset_name}`, source ids as connector draft source list shows
+    them). The draft''s `result` is set when the job is done.'
   readback:
     command: connector.draft.get
     ids:
@@ -259,6 +265,42 @@ commands:
         type: array
         items:
           type: object
+- command_id: connector.version.list
+  output_schema:
+    type: object
+    required: [connector_slug, versions]
+    properties:
+      connector_slug:
+        type: string
+      versions:
+        type: array
+        items:
+          type: object
+  agent_example: mammoth connector version list isams_ab12cd34
+  known_restrictions: Each version's number, code_id (what a ds_config pins), status, is_active, request_path
+    and created_at, with the dataset_ids of this project that pin it; hidden_dataset_count counts those of
+    other projects.
+- command_id: connector.version.by-code
+  output_schema:
+    type: object
+    required: [connector_slug, version]
+    properties:
+      connector_slug:
+        type: string
+      version:
+        type: integer
+  agent_example: mammoth connector version by-code 42
+  known_restrictions: Turns the code_id on a connector ds-config list row into the slug and version that
+    connector version spec get reads. The rows of an AI-built connector also carry code_id and version.
+- command_id: connector.version.delete
+  output_schema: {ref: WriteResult}
+  agent_example: mammoth connector version delete isams_ab12cd34 2 --yes
+  live_test: null
+  live_exemption_reason: Needs a disposable AI-built connector with an unused version; live check via the hub.
+  known_restrictions: Writes. A workspace admin or the version's creator only. Refused (409) while a dataset,
+    ds_config or draft uses the version, or while it is the active version; the refusal names them. Cannot
+    be restored. Prompt or --yes.
+  no_readback: removes the version; connector version list no longer shows it
 - command_id: connector.version.spec.get
   output_schema:
     type: object

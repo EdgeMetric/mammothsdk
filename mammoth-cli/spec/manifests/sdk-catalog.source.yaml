@@ -3716,6 +3716,45 @@ sdk_methods:
   wait_policy: null
   pagination_policy: null
   openapi_operation_ids: []
+- sdk_symbol: mammoth.api.exports.ExportsAPI.to_view
+  canonical_command: view.export.branch-view
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: returns_job
+  pagination_policy: none
+  openapi_operation_ids: [AddExport]
+  notes: "Branch a view out into another view (an internal_view action), optionally sending only some columns."
+- sdk_symbol: mammoth.api.exports.ExportsAPI.to_view_update
+  canonical_command: view.export.branch-view-update
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: returns_job
+  pagination_policy: none
+  openapi_operation_ids: [EditExport]
+  notes: "Change the columns a branch out to a view sends; the target view stays."
+- sdk_symbol: mammoth.api.exports.ExportsAPI.branch_view_preview
+  canonical_command: view.export.branch-view-preview
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "The target view's steps that a branch out would leave without a column."
+- sdk_symbol: mammoth.api.exports.ExportsAPI.view_source
+  canonical_command: view.source.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "The view this view branches out from, if any, with the link's status."
+- sdk_symbol: mammoth.api.exports.ExportsAPI.view_source_unlink
+  canonical_command: view.source.unlink
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
 - sdk_symbol: mammoth.api.external_keys.ExternalKeysAPI.create
   canonical_command: external-key.create
   alias_of: null
@@ -6864,6 +6903,29 @@ sdk_methods:
   pagination_policy: none
   openapi_operation_ids: []
   notes: "One stored version of the workspace's AI-built connector, by slug and version number."
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.version_list
+  canonical_command: connector.version.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Every stored version of the workspace's AI-built connector, oldest first, with the datasets that pin each."
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.version_by_code
+  canonical_command: connector.version.by-code
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "The connector slug and version number of a version id (a ds_config's code_id)."
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.version_delete
+  canonical_command: connector.version.delete
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
 - sdk_symbol: mammoth.api.workflow_templates.WorkflowTemplatesAPI.fits
   canonical_command: workflow.template.fits
   alias_of: null
