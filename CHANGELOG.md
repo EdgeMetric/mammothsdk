@@ -18,6 +18,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `dashboard canvas save` warns before the save, `--dry-run` included, when the canvas reads more than five tables. The server refuses that with `4GENR001` (A1201).
 - `dashboard canvas save`, `pages add` and `chat edit` on a published board say when readers still see the last published layout, and give the `publish-presentation` command. Auto-publish republishes data refreshes only (A462).
 - `dashboard canvas save` refuses a `polarity` other than `normal` or `inverse` before saving, and names each bad value with the allowed ones. The server's refusal didn't list them (A1201).
+- `dashboard published data` takes figure keys as well as descriptor ids. An entry that is neither is refused with the board's figures and their ids; before, every such call got a bare 404 (A1201).
+- `dashboard create-blank` takes `dataview_id` and `title` at the top level as well as inside `params`, as `dashboard v3 generate` already did (A1201).
 
 ## mammoth-io 0.8.63, mammoth-cli 2.5.4, mammoth-mcp-server 0.3.0 (2026-12-01)
 

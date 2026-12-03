@@ -499,6 +499,10 @@ commands:
 - command_id: dashboard.published.data
   output_schema:
     ref: WriteResult
+  known_restrictions: descriptor_ids are the ids in meta.figures[KEY].descriptors of dashboard published
+    canvas URL. A figure KEY (p1:kpi:total_sales, or its last part when only one figure has it) is turned
+    into its descriptor ids (figure_keys in the result says which); an entry that is neither is refused
+    with the board's figures and their ids, instead of the server's 404.
   no_readback: DescriptorDataByUrl evaluates existing published descriptors and returns their computed
     values; it does not change persisted dashboard state for a read command to show.
 - command_id: dashboard.published.og-card

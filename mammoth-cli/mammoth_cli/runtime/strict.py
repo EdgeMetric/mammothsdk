@@ -441,12 +441,30 @@ _GENERATE_COMMAND = "dashboard.v3.generate"
 _GENERATE_PARAMS = ("intent", "dataview_id", "title", "format")
 
 
+#: ``dashboard create-blank`` wants ``{"params": {...}}``; the params written at the top level.
+_CREATE_BLANK_COMMAND = "dashboard.create-blank"
+_CREATE_BLANK_PARAMS = ("dataview_id", "title")
+
+
 def _nest_generate_params(document: dict[str, Any]) -> None:
     """Move top-level ``intent``/``dataview_id``/``title``/``format`` into ``body.params``."""
     flat = [key for key in _GENERATE_PARAMS if key in document]
     if not flat or "body" in document:
         return
     document["body"] = {"params": {key: document.pop(key) for key in flat}}
+
+
+def _nest_create_blank_params(document: dict[str, Any]) -> None:
+    """Move top-level ``dataview_id``/``title`` into ``params`` (A1201).
+
+    Args:
+        document: The ``dashboard create-blank`` input; changed in place. A document that
+            already has ``params`` is left alone, so the strict check still names a stray key.
+    """
+    flat = [key for key in _CREATE_BLANK_PARAMS if key in document]
+    if not flat or "params" in document:
+        return
+    document["params"] = {key: document.pop(key) for key in flat}
 
 
 def apply_input_aliases(command_id: str, document: dict[str, Any]) -> None:
@@ -468,6 +486,8 @@ def apply_input_aliases(command_id: str, document: dict[str, Any]) -> None:
         document[field] = document.pop(alias)
     if command_id == _GENERATE_COMMAND:
         _nest_generate_params(document)
+    if command_id == _CREATE_BLANK_COMMAND:
+        _nest_create_blank_params(document)
     entries = document.get("order_by")
     if command_id == _SORT_COMMAND and isinstance(entries, str):
         entries = [entries]

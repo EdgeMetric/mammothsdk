@@ -84,6 +84,7 @@ from mammoth_cli.services.draft_report import (
     with_preview_cap,
 )
 from mammoth_cli.services.mapping import map_sdk_exception
+from mammoth_cli.services.published_descriptors import resolve_descriptor_ids
 from mammoth_cli.services.read_memo import forget, remember
 from mammoth_cli.services.unknown_outcome import settle_unknown_outcome
 
@@ -299,6 +300,9 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
             save_notes: list[dict[str, Any]] = []
             if invocation.command_id == "dashboard.canvas.save":
                 kwargs, save_notes = _canvas_save_checks(service, positionals, kwargs)
+            turned: dict[str, list[str]] = {}
+            if invocation.command_id == "dashboard.published.data":
+                kwargs, turned = resolve_descriptor_ids(service, positionals["url"], kwargs)
             try:
                 data = service.call(_symbol(invocation), **kwargs)
             except DryRunStop as stop:
@@ -306,6 +310,8 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
                     stop.record["warnings"] = save_notes
                 raise
             data = _with_warnings(data, save_notes)
+            if turned and isinstance(data, dict):
+                data = {**data, "figure_keys": turned}
         handle = data.model_dump(mode="json") if hasattr(data, "model_dump") else data
         data = _resolve_job(service, invocation, data)
         if style:

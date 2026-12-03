@@ -132,3 +132,48 @@ def test_an_old_polarity_value_is_refused_with_the_allowed_ones(
     assert excinfo.value.details["allowed"] == ["normal", "inverse"]
     assert excinfo.value.details["invalid"] == ["canvas.pages.0.focus.kpis.0.polarity='down'"]
     assert not [name for name, _ in fake_service.call_log if name == _CANVAS_SAVE]
+
+
+_PUBLISHED_CANVAS = _API + "published_canvas"
+_PUBLISHED_DATA = _API + "published_data"
+
+
+def _published_data(tmp_path: Path, ids: list[str]) -> Any:
+    path = tmp_path / "data.json"
+    path.write_text(json.dumps({"body": {"params": {"descriptor_ids": ids}}}), encoding="utf-8")
+    invocation = Invocation(  # type: ignore[arg-type]
+        command_id="dashboard.published.data", extra_args=["abc"], input_file=str(path), yes=True
+    )
+    return dashboard_generated.generated_dashboard(invocation)[0]
+
+
+def _published(fake_service: FakeMammothService) -> None:
+    fake_service.responses[_PUBLISHED_CANVAS] = {
+        "meta": {
+            "figures": {
+                "p1:kpi:total_sales": {"descriptors": {"value": "d-1", "previous": "d-2"}},
+                "p1:tile:by_region": {"descriptors": {"rows": "d-3"}},
+            }
+        }
+    }
+
+
+def test_published_data_takes_a_figure_key(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    _published(fake_service)
+    data = _published_data(tmp_path, ["total_sales", "d-3"])
+    (call,) = [kwargs for name, kwargs in fake_service.call_log if name == _PUBLISHED_DATA]
+    assert call["body"]["params"]["descriptor_ids"] == ["d-1", "d-2", "d-3"]
+    assert data["figure_keys"] == {"total_sales": ["d-1", "d-2"]}
+
+
+def test_published_data_names_the_ids_for_an_unknown_one(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    _published(fake_service)
+    with pytest.raises(CliError) as excinfo:
+        _published_data(tmp_path, ["revenue"])
+    assert excinfo.value.details["unknown"] == ["revenue"]
+    assert excinfo.value.details["figures"]["p1:tile:by_region"] == ["d-3"]
+    assert not [name for name, _ in fake_service.call_log if name == _PUBLISHED_DATA]
