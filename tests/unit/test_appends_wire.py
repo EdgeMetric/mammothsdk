@@ -285,3 +285,50 @@ async def test_finish_reads_the_dataset_again_before_it_settles_a_replace_withou
     assert "append_pending" not in report
     # One read sees the batch listed; a settle needs one more after it.
     assert reads >= 2
+
+
+def _replaced_plan() -> dict[str, Any]:
+    plan = _plan("replace")
+    plan["mode_changed"] = True
+    plan["update_method"]["previous_mode"] = "add"
+    return plan
+
+
+def _mode_writes(server: RecordingServer) -> list[Any]:
+    return [
+        r["body"]["patch"]["value"]["data_addition_mode"]
+        for r in server.requests
+        if r["method"] == "PATCH"
+    ]
+
+
+async def test_a_replace_upload_puts_the_old_mode_back_once_its_rows_land(
+    server: RecordingServer, client: MammothClient  # noqa: F811
+) -> None:
+    # A307: a mode asked for applies to that upload only.
+    _script(server, batches=[OLD_BATCH], pending=[], mode="replace")
+    plan = _replaced_plan()
+    report = await client.appends.put_mode_back(plan, {"update_method": plan["update_method"]})
+    assert _mode_writes(server) == ["combine"]
+    assert report["update_method"]["restored_to"] == "add"
+
+
+async def test_a_pending_upload_keeps_its_mode_and_says_how_to_put_it_back(
+    server: RecordingServer, client: MammothClient  # noqa: F811
+) -> None:
+    plan = _replaced_plan()
+    report = await client.appends.put_mode_back(
+        plan, {"update_method": plan["update_method"], "append_pending": True}
+    )
+    assert _mode_writes(server) == []
+    kept = report["update_method"]["kept"]
+    assert "not landed yet" in kept
+    assert 'dataset update-method set 77 --input \'{"mode": "add"}\' --yes' in kept
+
+
+async def test_an_upload_that_did_not_change_the_mode_writes_nothing(
+    server: RecordingServer, client: MammothClient  # noqa: F811
+) -> None:
+    report = {"update_method": {"mode": "add"}}
+    assert await client.appends.put_mode_back(_plan(), report) is report
+    assert _mode_writes(server) == []

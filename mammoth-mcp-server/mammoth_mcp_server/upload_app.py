@@ -279,9 +279,9 @@ async def request_upload(
     happens to its rows: "add" puts the file's rows under the ones it holds,
     "replace" throws the old rows away and keeps the file's. Without `mode` the
     dataset keeps the method it has (`get_dataset` with `include_batches` reads
-    it). A `mode` is set when the file is sent and stays on the dataset: every
-    later upload and folder automation into it follows it too. Say so to the
-    user, and ask before a "replace", which cannot be taken back. `check_upload`
+    it). A `mode` applies to this upload only: once its rows land the dataset's
+    old method is put back (`check_upload` says so). Ask before a "replace",
+    which cannot be taken back. `check_upload`
     reports the rows added and the batch to remove with `undo`.
 
     The link acts as the user, is good for one upload, and expires in half an
