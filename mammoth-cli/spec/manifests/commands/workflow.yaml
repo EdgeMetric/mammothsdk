@@ -340,7 +340,7 @@ commands:
       automation_id: result.automation_id
     kind: object
   known_restrictions: 'Input: {frequency: hourly|daily|weekly|monthly, interval?: 1-366, by_week_day?:
-    [mo..su], by_month_day?: [1-31], start_at?: ISO 8601 UTC, start_now?: true, until?: ISO 8601}. Replaces
+    [mo..su], by_month_day?: [1-31, or -1..-31 from month end], start_at?: ISO 8601 UTC, start_now?: true, until?: ISO 8601}. Replaces
     the clock the workflow has.'
 - command_id: workflow.after.set
   output_schema:

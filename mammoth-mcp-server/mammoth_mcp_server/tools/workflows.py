@@ -421,7 +421,8 @@ async def set_workflow_trigger(
         frequency: For `schedule`: hourly, daily, weekly or monthly.
         interval: For `schedule`: every how many of `frequency` (1 to 366).
         by_week_day: For a weekly `schedule`: the days it runs.
-        by_month_day: For a monthly `schedule`: the days of the month (1 to 31).
+        by_month_day: For a monthly `schedule`: the days of the month, 1 to 31, or -1 to
+            -31 counted from the month's end (-1 is the last day).
         start_at: For `schedule`: the first run, ISO 8601 in UTC.
         start_now: For `schedule`: run once now as well.
         until: For `schedule`: the last day it runs, ISO 8601.

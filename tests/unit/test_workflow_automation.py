@@ -186,6 +186,13 @@ async def test_schedule_after_and_link_use_their_routes(
     assert after == {"source_workflow_id": 40, "only_when_ok": False}
 
 
+async def test_monthly_schedule_takes_days_counted_from_the_month_end(
+    server: RecordingServer, client: MammothClient  # noqa: F811
+) -> None:
+    await client.workflow_triggers.schedule_set(41, "monthly", by_month_day=[-1, 15])
+    assert server.requests[0]["body"]["by_month_day"] == [-1, 15]
+
+
 async def test_project_id_overrides_the_client_default(
     server: RecordingServer, client: MammothClient  # noqa: F811
 ) -> None:
@@ -205,6 +212,8 @@ async def test_project_id_overrides_the_client_default(
         lambda api: api.schedule_set(41, "daily", interval=367),
         lambda api: api.schedule_set(41, "weekly", by_week_day=["monday"]),
         lambda api: api.schedule_set(41, "monthly", by_month_day=[32]),
+        lambda api: api.schedule_set(41, "monthly", by_month_day=[0]),
+        lambda api: api.schedule_set(41, "monthly", by_month_day=[-32]),
         lambda api: api.after_set(41, 0),
     ],
 )

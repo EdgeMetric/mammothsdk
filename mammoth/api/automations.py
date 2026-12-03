@@ -72,7 +72,10 @@ ERR_TASK_RUN_EXPORTS_FIELDS = (
 ERR_CONDITION_AT_SPECIFIC_TIME = (
     "condition_type='at_specific_time' requires `details.interval` (> 0) " "and `details.start_at`."
 )
-ERR_CONDITION_BY_MONTH_DAY = "All `details.by_month_day` values must be between 1 and 31; got {0}."
+ERR_CONDITION_BY_MONTH_DAY = (
+    "All `details.by_month_day` values must be 1 to 31, or -1 to -31 counted from the"
+    " month's end (-1 is the last day); got {0}."
+)
 ERR_AUTOMATION_ID_POSITIVE = "`automation_id` must be a positive integer, got {0}."
 ERR_AUTOMATION_PATCH_EMPTY = "`patch` must be a non-empty list of patch operations."
 ERR_PATCH_COMMAND_PATH = (
@@ -204,7 +207,7 @@ def _validate_condition(cond: AutomationConditionSpec) -> None:
         raise MammothValidationError(ERR_CONDITION_AT_SPECIFIC_TIME)
     if d.by_month_day:
         for v in d.by_month_day:
-            if not (1 <= v <= 31):
+            if isinstance(v, bool) or not isinstance(v, int) or not 1 <= abs(v) <= 31:
                 raise MammothValidationError(ERR_CONDITION_BY_MONTH_DAY.format(v))
 
 

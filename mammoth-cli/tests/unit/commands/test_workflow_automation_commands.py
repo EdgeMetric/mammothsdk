@@ -52,6 +52,14 @@ _DRY_RUNS: list[tuple[list[str], str, dict[str, Any]]] = [
         {"workflow_id": 41, "frequency": "daily"},
     ),
     (
+        [
+            *("workflow", "schedule", "set", "41", "--input"),
+            '{"frequency": "monthly", "by_month_day": [-1]}',
+        ],
+        f"{_T}.schedule_set",
+        {"workflow_id": 41, "frequency": "monthly", "by_month_day": [-1]},
+    ),
+    (
         ["workflow", "after", "set", "41", "40"],
         f"{_T}.after_set",
         {"workflow_id": 41, "source_workflow_id": 40},
@@ -159,6 +167,10 @@ def test_a_trigger_removal_dry_run_names_the_workflow_it_takes_the_trigger_off(
     "argv",
     [
         ["workflow", "schedule", "set", "41", "--input", '{"frequency": "yearly"}'],
+        [
+            *("workflow", "schedule", "set", "41", "--input"),
+            '{"frequency": "monthly", "by_month_day": [0]}',
+        ],
         ["workflow", "describe", "start", "--input", '{"text": "hi"}'],
         [
             *("workflow", "describe", "build", "--input"),
