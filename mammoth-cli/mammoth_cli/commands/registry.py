@@ -1048,7 +1048,7 @@ _TARGETS: dict[str, str] = {
     "workflow.runnable": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "workflow.run.status": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "workflow.run.result": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
-    "workflow.verify-callback": ("mammoth_cli.commands.workflow_callback:workflow_verify_callback"),
+    "workflow.verify-callback": "mammoth_cli.commands.workflow_callback:workflow_verify_callback",
     "dashboard.email-updates.list": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "dashboard.email-updates.get": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "dashboard.email-updates.set": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
@@ -1255,8 +1255,12 @@ _TARGETS: dict[str, str] = {
     "connector.connection.test": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "view.task.preview-cancel": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "view.export.branch-view": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
-    "view.export.branch-view-update": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
-    "view.export.branch-view-preview": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
+    "view.export.branch-view-update": (
+        "mammoth_cli.commands.dashboard.generated:generated_dashboard"
+    ),
+    "view.export.branch-view-preview": (
+        "mammoth_cli.commands.dashboard.generated:generated_dashboard"
+    ),
     "view.source.get": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "view.source.unlink": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "dataset.tool-claim.get": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
