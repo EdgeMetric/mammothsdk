@@ -47,6 +47,7 @@ from mammoth_cli.services.board_style_write import pop_style_choice, save_board_
 from mammoth_cli.services.board_values import board_values, dashboard_link
 from mammoth_cli.services.canvas_save import (
     LAYOUT_WRITES,
+    check_polarity,
     publish_pending_warning,
     refreshed_note,
     table_count_warning,
@@ -346,6 +347,7 @@ def _canvas_save_checks(
     Returns:
         The arguments to send, and the warnings to report with the result.
     """
+    check_polarity(kwargs)
     notes: list[dict[str, Any]] = []
     too_many = table_count_warning(kwargs)
     if too_many is not None:

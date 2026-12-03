@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from mammoth_cli.commands.dashboard import generated as dashboard_generated
+from mammoth_cli.errors.envelope import CliError
 from mammoth_cli.runtime.dryrun import DryRunStop
 from mammoth_cli.runtime.invocation import Invocation
 from mammoth_cli.services.canvas_save import table_count_warning
@@ -120,3 +121,14 @@ def test_a_board_never_published_gets_no_publish_warning(
     }
     data = _save(tmp_path, {"pages": []})
     assert not [w for w in data.get("warnings") or [] if w["issue"] == "layout_not_published"]
+
+
+def test_an_old_polarity_value_is_refused_with_the_allowed_ones(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    canvas = {"pages": [{"id": "p1", "focus": {"kpis": [{"field": "Cost", "polarity": "down"}]}}]}
+    with pytest.raises(CliError) as excinfo:
+        _save(tmp_path, canvas)
+    assert excinfo.value.details["allowed"] == ["normal", "inverse"]
+    assert excinfo.value.details["invalid"] == ["canvas.pages.0.focus.kpis.0.polarity='down'"]
+    assert not [name for name, _ in fake_service.call_log if name == _CANVAS_SAVE]

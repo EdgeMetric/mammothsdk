@@ -8,6 +8,8 @@ Three things a raw canvas write gets wrong without them:
   column" (A967). :func:`with_fresh_tables` puts the board's current table item ids back.
 * A board reads at most five tables (``4GENR001``), found only when the save fails
   (A1201). :func:`table_count_warning` says so before the save.
+* A KPI or column ``polarity`` takes ``normal`` or ``inverse`` only, and the server's
+  refusal does not list them (A1201). :func:`check_polarity` refuses before the save.
 * Auto-publish republishes data refreshes only: a layout change stays in the draft and
   readers keep seeing the last published layout (A462). :func:`publish_pending_warning`
   says so and names the publish command.
@@ -18,6 +20,8 @@ from __future__ import annotations
 import copy
 from typing import Any
 
+from mammoth_cli.errors.envelope import CODE_INVALID_ARGUMENT, EXIT_USAGE, CliError
+
 CANVAS_GET = "mammoth.api.dashboards.DashboardsAPI.canvas_get"
 DASHBOARD_GET = "mammoth.api.dashboards.DashboardsAPI.get"
 
@@ -26,6 +30,10 @@ MAX_TABLES = 5
 
 #: Layout writes that leave the published board as it was.
 LAYOUT_WRITES = frozenset({"dashboard.canvas.save", "dashboard.pages.add", "dashboard.chat.edit"})
+
+
+#: The values the server's ``Polarity`` takes (``contracts/profile.py``).
+POLARITIES = ("normal", "inverse")
 
 
 def _dump(value: Any) -> Any:
@@ -169,3 +177,43 @@ def publish_pending_warning(service: Any, dashboard_id: int) -> dict[str, Any] |
             f"{command}"
         ),
     }
+
+
+def _bad_polarities(node: Any, path: str) -> list[str]:
+    """Return ``path=value`` for each ``polarity`` under ``node`` the server refuses."""
+    found: list[str] = []
+    if isinstance(node, dict):
+        for key, value in node.items():
+            here = f"{path}.{key}" if path else str(key)
+            if key == "polarity" and value is not None and value not in POLARITIES:
+                found.append(f"{here}={value!r}")
+            else:
+                found.extend(_bad_polarities(value, here))
+    elif isinstance(node, list):
+        for index, item in enumerate(node):
+            found.extend(_bad_polarities(item, f"{path}.{index}"))
+    return found
+
+
+def check_polarity(kwargs: dict[str, Any]) -> None:
+    """Refuse a canvas whose ``polarity`` is not ``normal`` or ``inverse``.
+
+    Args:
+        kwargs: The bound ``canvas_save`` arguments.
+
+    Raises:
+        CliError: ``invalid_argument`` naming each bad value and the allowed ones.
+    """
+    bad = _bad_polarities(_canvas_of(kwargs), "canvas")
+    if not bad:
+        return
+    raise CliError(
+        code=CODE_INVALID_ARGUMENT,
+        message=f"polarity must be one of {', '.join(POLARITIES)}; got {', '.join(bad)}.",
+        exit_status=EXIT_USAGE,
+        hint=(
+            "normal: higher is better (the default). inverse: lower is better (a cost, churn,"
+            " a discount). Nothing was saved."
+        ),
+        details={"allowed": list(POLARITIES), "invalid": bad},
+    )
