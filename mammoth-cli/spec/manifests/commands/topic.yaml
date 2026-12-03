@@ -85,8 +85,9 @@ commands:
 - command_id: topic.add-board
   agent_example: 'mammoth topic add-board 4 9 --input ''{"add_tables": true}'' --yes'
   undo:
-    strategy: inverse
+    strategy: manual
     command: topic.remove-board
+    note: Tables that add_tables put in the topic stay; take each out with topic remove-table.
   output_schema: {ref: WriteResult}
   confirmation: prompt_or_yes
   live_test: null
