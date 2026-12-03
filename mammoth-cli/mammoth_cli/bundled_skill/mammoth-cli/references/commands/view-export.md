@@ -28,7 +28,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth view export branch-view`. Exact input fields: `mammoth schema get view.export.branch-view`.
 
-Example: `mammoth view export branch-view 101 --input '{"target_dataview_id": 202, "selected_columns": ["column_ab12", "column_cd34"]}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth view export branch-view 123 --input '{"target_dataview_id": 456, "selected_columns": ["column_ab12"]}' --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `ViewExportBranchViewResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `returns_job`.
 
@@ -38,7 +38,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth view export branch-view-preview`. Exact input fields: `mammoth schema get view.export.branch-view-preview`.
 
-Example: `mammoth view export branch-view-preview 101 202 --input '{"selected_columns": ["column_ab12"]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth view export branch-view-preview 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `ViewExportBranchViewPreviewResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -48,7 +48,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth view export branch-view-update`. Exact input fields: `mammoth schema get view.export.branch-view-update`.
 
-Example: `mammoth view export branch-view-update 101 55 --input '{"selected_columns": ["column_ab12"]}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth view export branch-view-update 123 456 --input '{"selected_columns": ["column_ab12"]}' --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `ViewExportBranchViewUpdateResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `returns_job`.
 

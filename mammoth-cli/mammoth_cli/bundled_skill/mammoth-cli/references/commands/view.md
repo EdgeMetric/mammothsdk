@@ -698,7 +698,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth view source get`. Exact input fields: `mammoth schema get view.source.get`.
 
-Example: `mammoth view source get 202`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth view source get 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `ViewSourceGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -708,7 +708,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth view source unlink`. Exact input fields: `mammoth schema get view.source.unlink`.
 
-Example: `mammoth view source unlink 202 --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth view source unlink 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `ViewSourceUnlinkResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
 

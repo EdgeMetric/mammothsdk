@@ -206,7 +206,6 @@ SUBS: dict[str, tuple[Sub, ...]] = {
             "branch out link",
             "dataview_id",
             source="view.source.get",
-            forward=("dataview_id",),
             label_paths=("source.dataview_name",),
         ),
     ),

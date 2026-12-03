@@ -9,7 +9,7 @@ commands:
   output_schema: {ref: OpenObject}
   known_restrictions: Workspace owners only.
 - command_id: topic.create
-  agent_example: 'mammoth topic create --input ''{"name": "Sales", "file_ids": [11, 12]}'' --yes'
+  agent_example: 'mammoth topic create --input ''{"name": "Revenue report", "file_ids": [1]}'' --yes'
   output_schema: {ref: WriteResult}
   confirmation: prompt_or_yes
   live_test: null
@@ -19,7 +19,7 @@ commands:
     them with topic tables, then topic confirm before the topic goes in a room. Prompt or --yes.
   no_readback: returns the new topic
 - command_id: topic.update
-  agent_example: 'mammoth topic update 4 --input ''{"name": "Sales EU"}'' --yes'
+  agent_example: 'mammoth topic update 123 --input ''{"name": "Sales EU"}'' --yes'
   output_schema: {ref: WriteResult}
   confirmation: prompt_or_yes
   live_test: null
@@ -41,7 +41,7 @@ commands:
   known_restrictions: Workspace owners only. The tables the topic uses and why the rest are left out, as
     room tables shows a room's.
 - command_id: topic.add-table
-  agent_example: 'mammoth topic add-table 4 11 --yes'
+  agent_example: 'mammoth topic add-table 123 456 --yes'
   undo:
     strategy: inverse
     command: topic.remove-table
@@ -56,7 +56,7 @@ commands:
     ids: {topic_id: positional.0}
     kind: object
 - command_id: topic.remove-table
-  agent_example: 'mammoth topic remove-table 4 11 --input ''{"drop_boards": true}'' --yes'
+  agent_example: 'mammoth topic remove-table 123 456 --yes'
   undo:
     strategy: irreversible
     reason: Stops using the table; topic add-table puts it back, but dashboards dropped with it are not.
@@ -72,6 +72,7 @@ commands:
     ids: {topic_id: positional.0}
     kind: object
 - command_id: topic.confirm
+  agent_example: 'mammoth topic confirm 123 --yes'
   output_schema: {ref: WriteResult}
   confirmation: prompt_or_yes
   live_test: null
@@ -83,7 +84,7 @@ commands:
     ids: {topic_id: positional.0}
     kind: object
 - command_id: topic.add-board
-  agent_example: 'mammoth topic add-board 4 9 --input ''{"add_tables": true}'' --yes'
+  agent_example: 'mammoth topic add-board 123 456 --yes'
   undo:
     strategy: manual
     command: topic.remove-board
@@ -100,6 +101,7 @@ commands:
     ids: {topic_id: positional.0}
     kind: object
 - command_id: topic.remove-board
+  agent_example: 'mammoth topic remove-board 123 456 --yes'
   output_schema: {ref: WriteResult}
   undo:
     strategy: inverse
@@ -114,6 +116,7 @@ commands:
     ids: {topic_id: positional.0}
     kind: object
 - command_id: topic.room.add
+  agent_example: 'mammoth topic room add 123 456 --yes'
   output_schema: {ref: WriteResult}
   undo:
     strategy: inverse
@@ -128,6 +131,7 @@ commands:
     ids: {room_id: positional.1}
     kind: object
 - command_id: topic.room.remove
+  agent_example: 'mammoth topic room remove 123 456 --yes'
   output_schema: {ref: WriteResult}
   undo:
     strategy: inverse

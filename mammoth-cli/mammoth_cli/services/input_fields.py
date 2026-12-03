@@ -169,6 +169,9 @@ _EXAMPLE_INPUT_HINTS: dict[str, dict[str, Any]] = {
     "connector.draft.open": {"ref": "sheet-ref", "name": "Sales 2026"},
     "connector.draft.save": {"refresh": "daily", "dataset_name": "HubSpot deals"},
     "connector.draft.source.preview": {"limit": 20},
+    "topic.update": {"name": "Sales EU"},
+    "view.export.branch-view": {"target_dataview_id": 456, "selected_columns": ["column_ab12"]},
+    "view.export.branch-view-update": {"selected_columns": ["column_ab12"]},
     "agent.access.settings.update": {"enabled": True},
     "agent.plan.edit-proposal": {"plan_id": "resource-123", "action": "rename", "key": "Status"},
     "agent.run.units.set": {

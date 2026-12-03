@@ -28242,7 +28242,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth topic update TOPIC_ID --help
-  agent_example: mammoth topic update 123
+  agent_example: 'mammoth topic update 123 --input ''{"name": "Sales EU"}'''
   unit_tests:
   - UT-TOPIC-UPDATE
   contract_tests:
@@ -30993,7 +30993,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth view export branch-view DATAVIEW_ID --help
-  agent_example: mammoth view export branch-view 123
+  agent_example: 'mammoth view export branch-view 123 --input ''{"target_dataview_id": 456, "selected_columns":
+    ["column_ab12"]}'''
   unit_tests:
   - UT-VIEW-EXPORT-BRANCH-VIEW
   contract_tests:
@@ -31092,7 +31093,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth view export branch-view-update DATAVIEW_ID EXPORT_ID --help
-  agent_example: mammoth view export branch-view-update 123 456
+  agent_example: 'mammoth view export branch-view-update 123 456 --input ''{"selected_columns": ["column_ab12"]}'''
   unit_tests:
   - UT-VIEW-EXPORT-BRANCH-VIEW-UPDATE
   contract_tests:

@@ -1882,7 +1882,7 @@ Total commands: 966.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.connector_drafts.ConnectorDraftsAPI.save`
-- Agent example: `mammoth connector draft save 123 --input '{"tables": [{"source_id": "s3", "dataset_name": "Pokemon"}]}'`
+- Agent example: `mammoth connector draft save 123 --input '{"refresh": "daily", "dataset_name": "HubSpot deals"}'`
 
 ### `mammoth connector draft source join-candidates`
 
@@ -2067,7 +2067,7 @@ Total commands: 966.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.connector_drafts.ConnectorDraftsAPI.version_by_code`
-- Agent example: `mammoth connector version by-code 42`
+- Agent example: `mammoth connector version by-code 123`
 
 ### `mammoth connector version delete`
 
@@ -2079,7 +2079,7 @@ Total commands: 966.
 - Mutation class: `destructive`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.connector_drafts.ConnectorDraftsAPI.version_delete`
-- Agent example: `mammoth connector version delete isams_ab12cd34 2 --yes`
+- Agent example: `mammoth connector version delete isams_ab12cd34 123 --yes`
 
 ### `mammoth connector version list`
 
@@ -5215,7 +5215,7 @@ Total commands: 966.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.room_rule_add`
-- Agent example: `mammoth room rules add 7 --input '{"text": "Show money in EUR."}' --yes`
+- Agent example: `mammoth room rules add 123 --input '{"text": "Quarterly revenue summary"}' --yes`
 
 ### `mammoth room rules list`
 
@@ -6844,7 +6844,7 @@ Total commands: 966.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.topic_add_board`
-- Agent example: `mammoth topic add-board 4 9 --input '{"add_tables": true}' --yes`
+- Agent example: `mammoth topic add-board 123 456 --yes`
 
 ### `mammoth topic add-table`
 
@@ -6856,7 +6856,7 @@ Total commands: 966.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.topic_add_table`
-- Agent example: `mammoth topic add-table 4 11 --yes`
+- Agent example: `mammoth topic add-table 123 456 --yes`
 
 ### `mammoth topic confirm`
 
@@ -6867,14 +6867,14 @@ Total commands: 966.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.topic_confirm`
-- Agent example: `mammoth topic confirm 123`
+- Agent example: `mammoth topic confirm 123 --yes`
 
 ### `mammoth topic create`
 
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.topic_create`
-- Agent example: `mammoth topic create --input '{"name": "Sales", "file_ids": [11, 12]}' --yes`
+- Agent example: `mammoth topic create --input '{"name": "Revenue report", "file_ids": [1]}' --yes`
 
 ### `mammoth topic delete`
 
@@ -6915,7 +6915,7 @@ Total commands: 966.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.topic_remove_board`
-- Agent example: `mammoth topic remove-board 123 456`
+- Agent example: `mammoth topic remove-board 123 456 --yes`
 
 ### `mammoth topic remove-table`
 
@@ -6927,7 +6927,7 @@ Total commands: 966.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.topic_remove_table`
-- Agent example: `mammoth topic remove-table 4 11 --input '{"drop_boards": true}' --yes`
+- Agent example: `mammoth topic remove-table 123 456 --yes`
 
 ### `mammoth topic room add`
 
@@ -6939,7 +6939,7 @@ Total commands: 966.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.topic_room_add`
-- Agent example: `mammoth topic room add 123 456`
+- Agent example: `mammoth topic room add 123 456 --yes`
 
 ### `mammoth topic room list`
 
@@ -6962,7 +6962,7 @@ Total commands: 966.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.topic_room_remove`
-- Agent example: `mammoth topic room remove 123 456`
+- Agent example: `mammoth topic room remove 123 456 --yes`
 
 ### `mammoth topic tables`
 
@@ -6984,7 +6984,7 @@ Total commands: 966.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.topic_update`
-- Agent example: `mammoth topic update 4 --input '{"name": "Sales EU"}' --yes`
+- Agent example: `mammoth topic update 123 --input '{"name": "Sales EU"}' --yes`
 
 ## trash
 
@@ -7710,7 +7710,7 @@ Total commands: 966.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.exports.ExportsAPI.to_view`
-- Agent example: `mammoth view export branch-view 101 --input '{"target_dataview_id": 202, "selected_columns": ["column_ab12", "column_cd34"]}' --yes`
+- Agent example: `mammoth view export branch-view 123 --input '{"target_dataview_id": 456, "selected_columns": ["column_ab12"]}' --yes`
 
 ### `mammoth view export branch-view-preview`
 
@@ -7722,7 +7722,7 @@ Total commands: 966.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.exports.ExportsAPI.branch_view_preview`
-- Agent example: `mammoth view export branch-view-preview 101 202 --input '{"selected_columns": ["column_ab12"]}'`
+- Agent example: `mammoth view export branch-view-preview 123 456`
 
 ### `mammoth view export branch-view-update`
 
@@ -7734,7 +7734,7 @@ Total commands: 966.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.exports.ExportsAPI.to_view_update`
-- Agent example: `mammoth view export branch-view-update 101 55 --input '{"selected_columns": ["column_ab12"]}' --yes`
+- Agent example: `mammoth view export branch-view-update 123 456 --input '{"selected_columns": ["column_ab12"]}' --yes`
 
 ### `mammoth view export create`
 
@@ -8283,7 +8283,7 @@ Total commands: 966.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.exports.ExportsAPI.view_source`
-- Agent example: `mammoth view source get 202`
+- Agent example: `mammoth view source get 123`
 
 ### `mammoth view source unlink`
 
@@ -8294,7 +8294,7 @@ Total commands: 966.
 - Mutation class: `destructive`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.exports.ExportsAPI.view_source_unlink`
-- Agent example: `mammoth view source unlink 202 --yes`
+- Agent example: `mammoth view source unlink 123 --yes`
 
 ### `mammoth view summary`
 

@@ -6,7 +6,7 @@ Every command returns the standard JSON envelope. On nonzero exit, read the erro
 
 Run: `mammoth topic add-board`. Exact input fields: `mammoth schema get topic.add-board`.
 
-Example: `mammoth topic add-board 4 9 --input '{"add_tables": true}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth topic add-board 123 456 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `TopicAddBoardResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
@@ -16,7 +16,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth topic add-table`. Exact input fields: `mammoth schema get topic.add-table`.
 
-Example: `mammoth topic add-table 4 11 --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth topic add-table 123 456 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `TopicAddTableResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
@@ -26,7 +26,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth topic confirm`. Exact input fields: `mammoth schema get topic.confirm`.
 
-Example: `mammoth topic confirm 123`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth topic confirm 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `TopicConfirmResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
@@ -36,7 +36,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth topic create`. Exact input fields: `mammoth schema get topic.create`.
 
-Example: `mammoth topic create --input '{"name": "Sales", "file_ids": [11, 12]}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth topic create --input '{"name": "Revenue report", "file_ids": [1]}' --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `TopicCreateResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
@@ -76,7 +76,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth topic remove-board`. Exact input fields: `mammoth schema get topic.remove-board`.
 
-Example: `mammoth topic remove-board 123 456`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth topic remove-board 123 456 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `TopicRemoveBoardResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
@@ -86,7 +86,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth topic remove-table`. Exact input fields: `mammoth schema get topic.remove-table`.
 
-Example: `mammoth topic remove-table 4 11 --input '{"drop_boards": true}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth topic remove-table 123 456 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `TopicRemoveTableResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
@@ -96,7 +96,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth topic room add`. Exact input fields: `mammoth schema get topic.room.add`.
 
-Example: `mammoth topic room add 123 456`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth topic room add 123 456 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `TopicRoomAddResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
@@ -116,7 +116,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth topic room remove`. Exact input fields: `mammoth schema get topic.room.remove`.
 
-Example: `mammoth topic room remove 123 456`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth topic room remove 123 456 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `TopicRoomRemoveResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
@@ -136,7 +136,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth topic update`. Exact input fields: `mammoth schema get topic.update`.
 
-Example: `mammoth topic update 4 --input '{"name": "Sales EU"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth topic update 123 --input '{"name": "Sales EU"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `TopicUpdateResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
