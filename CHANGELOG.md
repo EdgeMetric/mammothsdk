@@ -6,10 +6,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Added (next mammoth-cli)
+### Added (next mammoth-io, mammoth-cli, mammoth-mcp-server)
 - `agent session credentials SESSION_ID` answers a credential card ("Test and connect") in an ordinary agent chat, such as a built-in SFTP connector the agent opened, which has no connector draft to name. It takes `credentials` from an --input file or stdin, and `widget_id` defaults to the chat's open card. Needs `--yes` (#508).
 - `view data aggregate` adds a `count_note` when a COUNT names a column: the server counts rows, blank cells in that column included. The note gives the `IS_NOT_EMPTY` condition that counts only the rows with a value (A217).
 - `dashboard get --all-rows` returns every row of each tile. Without it a tile still shows its first 10 rows and its `row_count`, and the help says so (A1283).
+- `view transform add-sql` takes an optional `intent`: what the step is for, in plain words. The pipeline card shows it beside the query, as for a SQL step written in the app. SDK: `View.add_sql(query, intent=None)`. The MCP server's `sql` step now keeps the intent it wrote the query from (A1185).
 
 ### Fixed (next mammoth-io, mammoth-cli, mammoth-mcp-server)
 - A monthly schedule takes days counted from the month's end: `by_month_day` accepts -1 (the last day) to -31 as well as 1 to 31, in `automation create`/`update`, `workflow schedule set` and the MCP `set_workflow_trigger`, as the server has since mvc-service#7929. Before, the SDK refused -1 with "must be 1 to 31". SDK: `WorkflowTriggersAPI.schedule_set` and `AutomationsAPI.create` (F-1123-qa7929-1).

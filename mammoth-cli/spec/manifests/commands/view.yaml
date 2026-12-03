@@ -1156,7 +1156,8 @@ commands:
     ids:
       view_id: positional.0
     kind: data
-  known_restrictions: 'Single-view SQL: the only table is "view:VIEW_ID" (the view the task is added to);
+  known_restrictions: 'Optional intent: what the step is for, in plain words; the pipeline card shows
+    it beside the query. Single-view SQL: the only table is "view:VIEW_ID" (the view the task is added to);
     a second view in FROM or JOIN is rejected (5GENR010 "only one table allowed"), use view transform
     join for that. UNION ALL over the same view, CASE, DATE_TRUNC, GROUP BY and COUNT(DISTINCT ...) run
     on release. Result columns must be NUMERIC, TEXT or TIMESTAMPTZ: CAST(x AS DATE) is rejected (5GENR010
