@@ -6,6 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added (next mammoth-cli)
+- `agent session credentials SESSION_ID` answers a credential card ("Test and connect") in an ordinary agent chat, such as a built-in SFTP connector the agent opened, which has no connector draft to name. It takes `credentials` from an --input file or stdin, and `widget_id` defaults to the chat's open card. Needs `--yes` (#508).
+
 ## mammoth-io 0.8.63, mammoth-cli 2.5.4, mammoth-mcp-server 0.3.0 (2026-12-01)
 
 ### Added (mammoth-cli 2.5.4)
