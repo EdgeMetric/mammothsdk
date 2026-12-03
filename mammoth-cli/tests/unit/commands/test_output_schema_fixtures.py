@@ -110,6 +110,9 @@ _EXEMPT: dict[str, str] = {
     "view.share.settings.set": (
         "needs a view that already has a public link; the sample server has none"
     ),
+    "view.export.branch-view-update": (
+        "refuses an export that is not internal_view; the sampled export is another handler"
+    ),
 }
 
 #: Commands left out of the dry-run check: they wait on a background job the sample never ends,
@@ -899,6 +902,7 @@ _EXEMPT_RESULTS: dict[str, dict[str, Any]] = {
     "dataset.update-method.set": {"mode": "replace", "previous_mode": "add", "verify": _VERIFY},
     "schedule.create": {"id": 3, "verify": _VERIFY},
     "view.export.dataset": {"dataset_id": 9, "verify": _VERIFY},
+    "view.export.branch-view-update": {"status": "updated", "verify": _VERIFY},
     "view.draft.auto-run": {"auto_run": True, "verify": _VERIFY},
     "history.undo": {
         "id": "g1",

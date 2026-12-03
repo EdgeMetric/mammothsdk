@@ -85,14 +85,14 @@ COMMAND_DISCOVERY_PURPOSES = {
     ),
     "view.export.publish-db-update": "publish database update refresh live connection",
     "view.export.branch-view": (
-        "branch out to a view feed send rows into another existing view or a new view "
-        "internal view selected columns only some columns"
+        "branch out feed send rows into another existing one or a new one, "
+        "selected columns only some columns"
     ),
     "view.export.branch-view-update": (
-        "change edit the columns a branch out sends to its view selected columns"
+        "change edit the columns a branch out sends, selected columns"
     ),
     "view.export.branch-view-preview": (
-        "preview check a branch out to a view which target steps would lose miss columns"
+        "preview check a branch out, which target steps would lose miss columns"
     ),
     "view.export.redshift": "redshift amazon aws database warehouse",
     "view.export.rest": "webhook http endpoint api push rest",
