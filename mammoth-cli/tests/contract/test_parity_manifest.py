@@ -134,6 +134,22 @@ _PENDING_ROUTE_ALLOWLIST: dict[str, str] = {
             "room.update",
         )
     },
+    **{
+        command_id: "the room topic and house-rule routes are on mvc-service master, not in the pin"
+        for command_id in (
+            "topic.create",
+            "topic.update",
+            "topic.delete",
+            "topic.add-table",
+            "topic.remove-table",
+            "topic.confirm",
+            "topic.add-board",
+            "topic.remove-board",
+            "topic.room.add",
+            "topic.room.remove",
+            "room.rules.add",
+        )
+    },
 }
 
 

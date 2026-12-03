@@ -89,3 +89,20 @@ commands:
     the command reads the room first and sends the rest back unchanged. Changing items or can_download
     changes the access of everyone following the room (moved in the result). Prompt or --yes.
   no_readback: returns the saved room and how many people's access moved
+- command_id: room.rules.list
+  output_schema: {ref: OpenObjectList}
+  known_restrictions: Workspace owners only. The room's house rules in order; agent_only rules are followed
+    by the agent and not shown to the room's people.
+- command_id: room.rules.add
+  agent_example: 'mammoth room rules add 7 --input ''{"text": "Show money in EUR."}'' --yes'
+  output_schema: {ref: WriteResult}
+  confirmation: prompt_or_yes
+  live_test: null
+  live_exemption_reason: Needs an owner session on a disposable workspace; live check via the hub.
+  known_restrictions: Writes. Workspace owners only. Adds one rule (3 characters or more) after the room's
+    own; the others stay as they are. Never rebuild the list from a read and save it back. Prompt or
+    --yes.
+  readback:
+    command: room.rules.list
+    ids: {room_id: positional.0}
+    kind: list

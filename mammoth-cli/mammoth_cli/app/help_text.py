@@ -69,6 +69,10 @@ _GROUP_DESCRIPTIONS = {
         "The API calls a room a preset."
     ),
     "schedule": "Manage scheduled work.",
+    "topic": (
+        "Manage room topics (Build > Topics): a room's data set up once as a named, "
+        "described topic of tables and dashboards that any number of Ask rooms hold."
+    ),
     "schema": "Find concise command input guidance or fetch full schemas.",
     "skill": "Install and manage the Mammoth agent skill.",
     "snippet": "Manage reusable snippets.",
@@ -310,6 +314,7 @@ _ROOT_HELP_PANELS = {
     "collection": "Build and share",
     "report": "Build and share",
     "room": "Manage resources",
+    "topic": "Manage resources",
     "template": "Build and share",
     "snippet": "Build and share",
     "automation": "Automate and integrate",

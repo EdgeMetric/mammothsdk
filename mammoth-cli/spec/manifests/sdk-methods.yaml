@@ -1,10 +1,10 @@
 manifest_schema_version: 1
-method_count: 977
+method_count: 994
 generator_version: '1'
 methods:
 - sdk_symbol: mammoth._mixins._advanced_ops.AdvancedOpsMixin.add_sql
   implementation_origin: mammoth._mixins._advanced_ops.AdvancedOpsMixin.add_sql
-  signature: 'add_sql(self, query: ''str'') -> ''dict[str, Any]'''
+  signature: 'add_sql(self, query: ''str'', intent: ''str | None'' = None) -> ''dict[str, Any]'''
   openapi_operation_ids: []
   canonical_command: view.transform.add-sql
   alias_of: null
@@ -1002,6 +1002,30 @@ methods:
   pagination_policy: none
   secret_fields: []
   reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_rule_add
+  implementation_origin: mammoth.api.agents.AgentsAPI.room_rule_add
+  signature: 'room_rule_add(self, room_id: ''int'', text: ''str'') -> ''list[dict[str, Any]]'''
+  openapi_operation_ids: []
+  canonical_command: room.rules.add
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_rules
+  implementation_origin: mammoth.api.agents.AgentsAPI.room_rules
+  signature: 'room_rules(self, room_id: ''int'') -> ''list[dict[str, Any]]'''
+  openapi_operation_ids: []
+  canonical_command: room.rules.list
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
 - sdk_symbol: mammoth.api.agents.AgentsAPI.room_suggested_blocks
   implementation_origin: mammoth.api.agents.AgentsAPI.room_suggested_blocks
   signature: 'room_suggested_blocks(self, items: ''list[dict[str, Any]]'', name: ''str | None'' = None,
@@ -1290,6 +1314,180 @@ methods:
   mutation_class: null
   wait_policy: null
   pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_add_board
+  implementation_origin: mammoth.api.agents.AgentsAPI.topic_add_board
+  signature: 'topic_add_board(self, topic_id: ''int'', dashboard_id: ''int'', add_tables: ''bool | None''
+    = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: topic.add-board
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_add_table
+  implementation_origin: mammoth.api.agents.AgentsAPI.topic_add_table
+  signature: 'topic_add_table(self, topic_id: ''int'', file_id: ''int'', asked: ''str | None'' = None)
+    -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: topic.add-table
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_confirm
+  implementation_origin: mammoth.api.agents.AgentsAPI.topic_confirm
+  signature: 'topic_confirm(self, topic_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: topic.confirm
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_create
+  implementation_origin: mammoth.api.agents.AgentsAPI.topic_create
+  signature: 'topic_create(self, name: ''str'', file_ids: ''list[int]'', description: ''str | None'' =
+    None, split_column: ''str | None'' = None, room_ids: ''list[int] | None'' = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: topic.create
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_delete
+  implementation_origin: mammoth.api.agents.AgentsAPI.topic_delete
+  signature: 'topic_delete(self, topic_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: topic.delete
+  alias_of: null
+  no_command_reason: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_get
+  implementation_origin: mammoth.api.agents.AgentsAPI.topic_get
+  signature: 'topic_get(self, topic_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: topic.get
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_list
+  implementation_origin: mammoth.api.agents.AgentsAPI.topic_list
+  signature: topic_list(self) -> 'list[dict[str, Any]]'
+  openapi_operation_ids: []
+  canonical_command: topic.list
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_remove_board
+  implementation_origin: mammoth.api.agents.AgentsAPI.topic_remove_board
+  signature: 'topic_remove_board(self, topic_id: ''int'', dashboard_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: topic.remove-board
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_remove_table
+  implementation_origin: mammoth.api.agents.AgentsAPI.topic_remove_table
+  signature: 'topic_remove_table(self, topic_id: ''int'', file_id: ''int'', drop_boards: ''bool | None''
+    = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: topic.remove-table
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_room_add
+  implementation_origin: mammoth.api.agents.AgentsAPI.topic_room_add
+  signature: 'topic_room_add(self, topic_id: ''int'', room_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: topic.room.add
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_room_list
+  implementation_origin: mammoth.api.agents.AgentsAPI.topic_room_list
+  signature: 'topic_room_list(self, room_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: topic.room.list
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_room_remove
+  implementation_origin: mammoth.api.agents.AgentsAPI.topic_room_remove
+  signature: 'topic_room_remove(self, topic_id: ''int'', room_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: topic.room.remove
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_tables
+  implementation_origin: mammoth.api.agents.AgentsAPI.topic_tables
+  signature: 'topic_tables(self, topic_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: topic.tables
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_update
+  implementation_origin: mammoth.api.agents.AgentsAPI.topic_update
+  signature: 'topic_update(self, topic_id: ''int'', name: ''str | None'' = None, description: ''str |
+    None'' = None, split_column: ''str | None'' = None, no_split: ''bool | None'' = None) -> ''dict[str,
+    Any]'''
+  openapi_operation_ids: []
+  canonical_command: topic.update
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
   secret_fields: []
   reviewed_by: primary
 - sdk_symbol: mammoth.api.agents.AgentsAPI.turn_cancel
@@ -1614,6 +1812,19 @@ methods:
   implementation_origin: mammoth.api.appends.AppendsAPI.prepare
   signature: 'prepare(self, dataset_id: ''int'', mode: ''str | None'' = None, project_id: ''int | None''
     = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: null
+  alias_of: null
+  no_command_reason: SDK-only helper; no reviewed CLI command.
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.appends.AppendsAPI.put_mode_back
+  implementation_origin: mammoth.api.appends.AppendsAPI.put_mode_back
+  signature: 'put_mode_back(self, plan: ''dict[str, Any]'', report: ''dict[str, Any]'', project_id: ''int
+    | None'' = None) -> ''dict[str, Any]'''
   openapi_operation_ids: []
   canonical_command: null
   alias_of: null

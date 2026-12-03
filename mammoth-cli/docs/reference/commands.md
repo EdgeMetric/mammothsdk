@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.4.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 941.
+Total commands: 958.
 
 ## activity
 
@@ -5172,6 +5172,28 @@ Total commands: 941.
 - Backing SDK: `mammoth.api.agents.AgentsAPI.room_retest`
 - Agent example: `mammoth room retest 123 --yes`
 
+### `mammoth room rules add`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_rule_add`
+- Agent example: `mammoth room rules add 7 --input '{"text": "Show money in EUR."}' --yes`
+
+### `mammoth room rules list`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_rules`
+- Agent example: `mammoth room rules list 123`
+
 ### `mammoth room suggested-blocks`
 
 - Mutation class: `read`
@@ -6775,6 +6797,160 @@ Total commands: 941.
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.clientapps.ClientAppsAPI.delete`
 - Agent example: `mammoth token revoke web-client --yes`
+
+## topic
+
+### `mammoth topic add-board`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+- `DASHBOARD_ID` (int, required) — ID of the dashboard.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_add_board`
+- Agent example: `mammoth topic add-board 4 9 --input '{"add_tables": true}' --yes`
+
+### `mammoth topic add-table`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+- `FILE_ID` (int, required) — ID of the file.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_add_table`
+- Agent example: `mammoth topic add-table 4 11 --yes`
+
+### `mammoth topic confirm`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_confirm`
+- Agent example: `mammoth topic confirm 123`
+
+### `mammoth topic create`
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_create`
+- Agent example: `mammoth topic create --input '{"name": "Sales", "file_ids": [11, 12]}' --yes`
+
+### `mammoth topic delete`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+
+- Mutation class: `destructive`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_delete`
+- Agent example: `mammoth topic delete 123 --yes`
+
+### `mammoth topic get`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_get`
+- Agent example: `mammoth topic get 123`
+
+### `mammoth topic list`
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_list`
+- Agent example: `mammoth topic list`
+
+### `mammoth topic remove-board`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+- `DASHBOARD_ID` (int, required) — ID of the dashboard.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_remove_board`
+- Agent example: `mammoth topic remove-board 123 456`
+
+### `mammoth topic remove-table`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+- `FILE_ID` (int, required) — ID of the file.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_remove_table`
+- Agent example: `mammoth topic remove-table 4 11 --input '{"drop_boards": true}' --yes`
+
+### `mammoth topic room add`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_room_add`
+- Agent example: `mammoth topic room add 123 456`
+
+### `mammoth topic room list`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_room_list`
+- Agent example: `mammoth topic room list 123`
+
+### `mammoth topic room remove`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_room_remove`
+- Agent example: `mammoth topic room remove 123 456`
+
+### `mammoth topic tables`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_tables`
+- Agent example: `mammoth topic tables 123`
+
+### `mammoth topic update`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_update`
+- Agent example: `mammoth topic update 4 --input '{"name": "Sales EU"}' --yes`
 
 ## trash
 

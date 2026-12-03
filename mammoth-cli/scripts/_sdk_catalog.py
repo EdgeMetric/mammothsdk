@@ -304,6 +304,23 @@ EXTRA_OP_HINTS: dict[str, dict[str, Any]] = {
     "connector.version.spec.get": {"operation_ids": [], "method": "GET"},
     # The Today page read: on mvc-service master and release, in no pinned snapshot yet.
     "agent.access.today": {"operation_ids": [], "method": "GET"},
+    # Room topics (A1184) and house rules (#514): on mvc-service master, in no pin yet.
+    "topic.list": {"operation_ids": [], "method": "GET"},
+    "topic.get": {"operation_ids": [], "method": "GET"},
+    "topic.create": {"operation_ids": [], "method": "POST"},
+    "topic.update": {"operation_ids": [], "method": "PUT"},
+    "topic.delete": {"operation_ids": [], "method": "DELETE"},
+    "topic.tables": {"operation_ids": [], "method": "GET"},
+    "topic.add-table": {"operation_ids": [], "method": "PUT"},
+    "topic.remove-table": {"operation_ids": [], "method": "PUT"},
+    "topic.confirm": {"operation_ids": [], "method": "POST"},
+    "topic.add-board": {"operation_ids": [], "method": "POST"},
+    "topic.remove-board": {"operation_ids": [], "method": "DELETE"},
+    "topic.room.add": {"operation_ids": [], "method": "PUT"},
+    "topic.room.remove": {"operation_ids": [], "method": "DELETE"},
+    "topic.room.list": {"operation_ids": [], "method": "GET"},
+    "room.rules.list": {"operation_ids": [], "method": "GET"},
+    "room.rules.add": {"operation_ids": [], "method": "POST"},
     # mvc-service #7203.
     "dataset.download": {"operation_ids": ["CreateDownload"], "method": "POST"},
     "dataset.download-plan": {"operation_ids": ["PlanDownload"], "method": "POST"},

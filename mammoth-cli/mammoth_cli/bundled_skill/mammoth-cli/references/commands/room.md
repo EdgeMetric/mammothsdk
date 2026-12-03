@@ -72,6 +72,26 @@ Result: `RoomRetestResult`; mutation `benign_mutation`, confirmation `prompt_or_
 
 Status on release: untried; no live run recorded.
 
+### `room.rules.add`
+
+Run: `mammoth room rules add`. Exact input fields: `mammoth schema get room.rules.add`.
+
+Example: `mammoth room rules add 7 --input '{"text": "Show money in EUR."}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `RoomRulesAddResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `room.rules.list`
+
+Run: `mammoth room rules list`. Exact input fields: `mammoth schema get room.rules.list`.
+
+Example: `mammoth room rules list 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `RoomRulesListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `room.suggested-blocks`
 
 Run: `mammoth room suggested-blocks`. Exact input fields: `mammoth schema get room.suggested-blocks`.

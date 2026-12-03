@@ -20917,6 +20917,91 @@ commands:
   undo_test: null
   known_restrictions: null
   reviewed_by: primary
+- command_id: room.rules.add
+  command_path: room rules add
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_rule_add
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_rule_add with validated request fields.
+  request_model: RoomRulesAddRequest
+  result_model: RoomRulesAddResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Adds to the room rules; the journal does not know the id of the added entry, so it cannot
+      take the entry out.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-ROOM-RULES-ADD
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room rules add ROOM_ID --help
+  agent_example: 'mammoth room rules add 123 --input ''{"text": "Quarterly revenue summary"}'''
+  unit_tests:
+  - UT-ROOM-RULES-ADD
+  contract_tests:
+  - CT-ROOM-RULES-ADD-HUMAN
+  - CT-ROOM-RULES-ADD-JSON
+  - CT-ROOM-RULES-ADD-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Adds one house rule after the room's own; never a read-and-save-back of the list.
+  reviewed_by: primary
+- command_id: room.rules.list
+  command_path: room rules list
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_rules
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_rules with validated request fields.
+  request_model: RoomRulesListRequest
+  result_model: RoomRulesListResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-ROOM-RULES-LIST
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room rules list ROOM_ID --help
+  agent_example: mammoth room rules list 123
+  unit_tests:
+  - UT-ROOM-RULES-LIST
+  contract_tests:
+  - CT-ROOM-RULES-LIST-HUMAN
+  - CT-ROOM-RULES-LIST-JSON
+  - CT-ROOM-RULES-LIST-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: A room's house rules, in order.
+  reviewed_by: primary
 - command_id: room.suggested-blocks
   command_path: room suggested-blocks
   disposition: command
@@ -27403,6 +27488,633 @@ commands:
   - CT-TEMPLATE-UPDATE-HUMAN
   - CT-TEMPLATE-UPDATE-JSON
   - CT-TEMPLATE-UPDATE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.add-board
+  command_path: topic add-board
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  - name: dashboard_id
+    type: int
+    required: true
+    metavar: DASHBOARD_ID
+    falls_back_to_field: null
+    help: ID of the dashboard.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_add_board
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_add_board with validated request fields.
+  request_model: TopicAddBoardRequest
+  result_model: TopicAddBoardResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Adds to the topic; the journal does not know the id of the added entry, so it cannot take
+      the entry out.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-ADD-BOARD
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic add-board TOPIC_ID DASHBOARD_ID --help
+  agent_example: mammoth topic add-board 123 456
+  unit_tests:
+  - UT-TOPIC-ADD-BOARD
+  contract_tests:
+  - CT-TOPIC-ADD-BOARD-HUMAN
+  - CT-TOPIC-ADD-BOARD-JSON
+  - CT-TOPIC-ADD-BOARD-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.add-table
+  command_path: topic add-table
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  - name: file_id
+    type: int
+    required: true
+    metavar: FILE_ID
+    falls_back_to_field: null
+    help: ID of the file.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_add_table
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_add_table with validated request fields.
+  request_model: TopicAddTableRequest
+  result_model: TopicAddTableResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Adds to the topic; the journal does not know the id of the added entry, so it cannot take
+      the entry out.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-ADD-TABLE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic add-table TOPIC_ID FILE_ID --help
+  agent_example: mammoth topic add-table 123 456
+  unit_tests:
+  - UT-TOPIC-ADD-TABLE
+  contract_tests:
+  - CT-TOPIC-ADD-TABLE-HUMAN
+  - CT-TOPIC-ADD-TABLE-JSON
+  - CT-TOPIC-ADD-TABLE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.confirm
+  command_path: topic confirm
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_confirm
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_confirm with validated request fields.
+  request_model: TopicConfirmRequest
+  result_model: TopicConfirmResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Moves the topic on (confirm); the earlier state is not recorded and no command moves it back.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-CONFIRM
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic confirm TOPIC_ID --help
+  agent_example: mammoth topic confirm 123
+  unit_tests:
+  - UT-TOPIC-CONFIRM
+  contract_tests:
+  - CT-TOPIC-CONFIRM-HUMAN
+  - CT-TOPIC-CONFIRM-JSON
+  - CT-TOPIC-CONFIRM-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.create
+  command_path: topic create
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals: []
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_create
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_create with validated request fields.
+  request_model: TopicCreateRequest
+  result_model: TopicCreateResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: manual
+    command: topic.delete
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-CREATE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic create --help
+  agent_example: 'mammoth topic create --input ''{"name": "Revenue report", "file_ids": [1]}'''
+  unit_tests:
+  - UT-TOPIC-CREATE
+  contract_tests:
+  - CT-TOPIC-CREATE-HUMAN
+  - CT-TOPIC-CREATE-JSON
+  - CT-TOPIC-CREATE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.delete
+  command_path: topic delete
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_delete
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_delete with validated request fields.
+  request_model: TopicDeleteRequest
+  result_model: TopicDeleteResult
+  mutation_class: destructive
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Deletes the topic permanently; Mammoth keeps no copy to restore.
+  data_out: false
+  confirmation: prompt_or_yes
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-DELETE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic delete TOPIC_ID --help
+  agent_example: mammoth topic delete 123 --yes
+  unit_tests:
+  - UT-TOPIC-DELETE
+  contract_tests:
+  - CT-TOPIC-DELETE-HUMAN
+  - CT-TOPIC-DELETE-JSON
+  - CT-TOPIC-DELETE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.get
+  command_path: topic get
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_get
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_get with validated request fields.
+  request_model: TopicGetRequest
+  result_model: TopicGetResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-TOPIC-GET
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic get TOPIC_ID --help
+  agent_example: mammoth topic get 123
+  unit_tests:
+  - UT-TOPIC-GET
+  contract_tests:
+  - CT-TOPIC-GET-HUMAN
+  - CT-TOPIC-GET-JSON
+  - CT-TOPIC-GET-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.list
+  command_path: topic list
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals: []
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_list
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_list with validated request fields.
+  request_model: TopicListRequest
+  result_model: TopicListResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-TOPIC-LIST
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic list --help
+  agent_example: mammoth topic list
+  unit_tests:
+  - UT-TOPIC-LIST
+  contract_tests:
+  - CT-TOPIC-LIST-HUMAN
+  - CT-TOPIC-LIST-JSON
+  - CT-TOPIC-LIST-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: The workspace's room topics (Build > Topics), each with its rooms, tables and boards.
+  reviewed_by: primary
+- command_id: topic.remove-board
+  command_path: topic remove-board
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  - name: dashboard_id
+    type: int
+    required: true
+    metavar: DASHBOARD_ID
+    falls_back_to_field: null
+    help: ID of the dashboard.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_remove_board
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_remove_board with validated request fields.
+  request_model: TopicRemoveBoardRequest
+  result_model: TopicRemoveBoardResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the topic; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-REMOVE-BOARD
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic remove-board TOPIC_ID DASHBOARD_ID --help
+  agent_example: mammoth topic remove-board 123 456
+  unit_tests:
+  - UT-TOPIC-REMOVE-BOARD
+  contract_tests:
+  - CT-TOPIC-REMOVE-BOARD-HUMAN
+  - CT-TOPIC-REMOVE-BOARD-JSON
+  - CT-TOPIC-REMOVE-BOARD-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.remove-table
+  command_path: topic remove-table
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  - name: file_id
+    type: int
+    required: true
+    metavar: FILE_ID
+    falls_back_to_field: null
+    help: ID of the file.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_remove_table
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_remove_table with validated request fields.
+  request_model: TopicRemoveTableRequest
+  result_model: TopicRemoveTableResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the topic; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-REMOVE-TABLE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic remove-table TOPIC_ID FILE_ID --help
+  agent_example: mammoth topic remove-table 123 456
+  unit_tests:
+  - UT-TOPIC-REMOVE-TABLE
+  contract_tests:
+  - CT-TOPIC-REMOVE-TABLE-HUMAN
+  - CT-TOPIC-REMOVE-TABLE-JSON
+  - CT-TOPIC-REMOVE-TABLE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.room.add
+  command_path: topic room add
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_room_add
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_room_add with validated request fields.
+  request_model: TopicRoomAddRequest
+  result_model: TopicRoomAddResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Adds to the topic room; the journal does not know the id of the added entry, so it cannot
+      take the entry out.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-ROOM-ADD
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic room add TOPIC_ID ROOM_ID --help
+  agent_example: mammoth topic room add 123 456
+  unit_tests:
+  - UT-TOPIC-ROOM-ADD
+  contract_tests:
+  - CT-TOPIC-ROOM-ADD-HUMAN
+  - CT-TOPIC-ROOM-ADD-JSON
+  - CT-TOPIC-ROOM-ADD-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.room.list
+  command_path: topic room list
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_room_list
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_room_list with validated request fields.
+  request_model: TopicRoomListRequest
+  result_model: TopicRoomListResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-TOPIC-ROOM-LIST
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic room list ROOM_ID --help
+  agent_example: mammoth topic room list 123
+  unit_tests:
+  - UT-TOPIC-ROOM-LIST
+  contract_tests:
+  - CT-TOPIC-ROOM-LIST-HUMAN
+  - CT-TOPIC-ROOM-LIST-JSON
+  - CT-TOPIC-ROOM-LIST-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.room.remove
+  command_path: topic room remove
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_room_remove
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_room_remove with validated request fields.
+  request_model: TopicRoomRemoveRequest
+  result_model: TopicRoomRemoveResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Removes the topic room entry; the entry is not kept, so it cannot be put back.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-ROOM-REMOVE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic room remove TOPIC_ID ROOM_ID --help
+  agent_example: mammoth topic room remove 123 456
+  unit_tests:
+  - UT-TOPIC-ROOM-REMOVE
+  contract_tests:
+  - CT-TOPIC-ROOM-REMOVE-HUMAN
+  - CT-TOPIC-ROOM-REMOVE-JSON
+  - CT-TOPIC-ROOM-REMOVE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.tables
+  command_path: topic tables
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_tables
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_tables with validated request fields.
+  request_model: TopicTablesRequest
+  result_model: TopicTablesResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-TOPIC-TABLES
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic tables TOPIC_ID --help
+  agent_example: mammoth topic tables 123
+  unit_tests:
+  - UT-TOPIC-TABLES
+  contract_tests:
+  - CT-TOPIC-TABLES-HUMAN
+  - CT-TOPIC-TABLES-JSON
+  - CT-TOPIC-TABLES-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.update
+  command_path: topic update
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_update
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_update with validated request fields.
+  request_model: TopicUpdateRequest
+  result_model: TopicUpdateResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the topic; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-UPDATE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic update TOPIC_ID --help
+  agent_example: mammoth topic update 123
+  unit_tests:
+  - UT-TOPIC-UPDATE
+  contract_tests:
+  - CT-TOPIC-UPDATE-HUMAN
+  - CT-TOPIC-UPDATE-JSON
+  - CT-TOPIC-UPDATE-ERROR
   draft_test: null
   undo_test: null
   known_restrictions: null

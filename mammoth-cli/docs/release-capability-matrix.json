@@ -60,6 +60,30 @@
     },
     {
       "method": "GET",
+      "path": "/agents/access/presets/{}/rules",
+      "state": "pending_server_release",
+      "pending_in": "origin/master",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.room_rules"
+      ],
+      "commands": [
+        "room.rules.list"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/agents/access/presets/{}/rules/add",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service#8324 (PRD-3824)",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.room_rule_add"
+      ],
+      "commands": [
+        "room.rules.add"
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/agents/access/presets/{}/tables",
       "state": "pending_server_release",
       "pending_in": "origin/release",
@@ -95,6 +119,18 @@
       ]
     },
     {
+      "method": "GET",
+      "path": "/agents/access/presets/{}/topics",
+      "state": "pending_server_release",
+      "pending_in": "origin/master",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.topic_room_list"
+      ],
+      "commands": [
+        "topic.room.list"
+      ]
+    },
+    {
       "method": "POST",
       "path": "/agents/access/presets/{}/unpublish",
       "state": "pending_server_release",
@@ -104,6 +140,152 @@
       ],
       "commands": [
         "room.unpublish"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/agents/access/topics",
+      "state": "pending_server_release",
+      "pending_in": "origin/master",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.topic_list"
+      ],
+      "commands": [
+        "topic.list"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/agents/access/topics",
+      "state": "pending_server_release",
+      "pending_in": "origin/master",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.topic_create"
+      ],
+      "commands": [
+        "topic.create"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/agents/access/topics/{}",
+      "state": "pending_server_release",
+      "pending_in": "origin/master",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.topic_delete"
+      ],
+      "commands": [
+        "topic.delete"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/agents/access/topics/{}",
+      "state": "pending_server_release",
+      "pending_in": "origin/master",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.topic_get"
+      ],
+      "commands": [
+        "topic.get"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/agents/access/topics/{}",
+      "state": "pending_server_release",
+      "pending_in": "origin/master",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.topic_update"
+      ],
+      "commands": [
+        "topic.update"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/agents/access/topics/{}/dashboards",
+      "state": "pending_server_release",
+      "pending_in": "origin/master",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.topic_add_board"
+      ],
+      "commands": [
+        "topic.add-board"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/agents/access/topics/{}/dashboards/{}",
+      "state": "pending_server_release",
+      "pending_in": "origin/master",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.topic_remove_board"
+      ],
+      "commands": [
+        "topic.remove-board"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/agents/access/topics/{}/rooms/{}",
+      "state": "pending_server_release",
+      "pending_in": "origin/master",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.topic_room_remove"
+      ],
+      "commands": [
+        "topic.room.remove"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/agents/access/topics/{}/rooms/{}",
+      "state": "pending_server_release",
+      "pending_in": "origin/master",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.topic_room_add"
+      ],
+      "commands": [
+        "topic.room.add"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/agents/access/topics/{}/tables",
+      "state": "pending_server_release",
+      "pending_in": "origin/master",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.topic_tables"
+      ],
+      "commands": [
+        "topic.tables"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/agents/access/topics/{}/tables",
+      "state": "pending_server_release",
+      "pending_in": "origin/master",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.topic_add_table",
+        "mammoth.api.agents.AgentsAPI.topic_remove_table"
+      ],
+      "commands": [
+        "topic.add-table",
+        "topic.remove-table"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/agents/access/topics/{}/tables/confirm",
+      "state": "pending_server_release",
+      "pending_in": "origin/master",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.topic_confirm"
+      ],
+      "commands": [
+        "topic.confirm"
       ]
     },
     {
