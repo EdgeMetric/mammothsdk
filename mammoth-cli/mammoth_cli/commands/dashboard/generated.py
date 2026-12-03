@@ -316,8 +316,9 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
                     stop.record["warnings"] = save_notes
                 raise
             data = _with_warnings(data, save_notes)
-            if turned and isinstance(data, dict):
-                data = {**data, "figure_keys": turned}
+            if turned:
+                dumped = _dump_model(data)
+                data = {**dumped, "figure_keys": turned} if isinstance(dumped, dict) else data
         handle = data.model_dump(mode="json") if hasattr(data, "model_dump") else data
         data = _resolve_job(service, invocation, data)
         if style:
@@ -376,8 +377,15 @@ def _canvas_save_checks(
 
 
 def _with_warnings(data: Any, notes: list[dict[str, Any]]) -> Any:
-    """Return ``data`` with ``notes`` added to its ``warnings`` list."""
-    if not notes or not isinstance(data, dict):
+    """Return ``data`` with ``notes`` added to its ``warnings`` list.
+
+    A typed SDK response is dumped first: a real ``canvas_save`` returns a model, and
+    the notes would otherwise be dropped.
+    """
+    if not notes:
+        return data
+    data = _dump_model(data)
+    if not isinstance(data, dict):
         return data
     previous = data.get("warnings")
     return {**data, "warnings": [*(previous if isinstance(previous, list) else []), *notes]}
