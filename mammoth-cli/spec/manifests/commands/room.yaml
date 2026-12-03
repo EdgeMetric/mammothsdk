@@ -94,7 +94,7 @@ commands:
   known_restrictions: Workspace owners only. The room's house rules in order; agent_only rules are followed
     by the agent and not shown to the room's people.
 - command_id: room.rules.add
-  agent_example: 'mammoth room rules add 123 --input ''{"text": "Quarterly revenue summary"}'' --yes'
+  agent_example: 'mammoth room rules add 123 --input ''{"text": "Show money in EUR."}'' --yes'
   output_schema: {ref: WriteResult}
   confirmation: prompt_or_yes
   live_test: null
@@ -105,4 +105,4 @@ commands:
   readback:
     command: room.rules.list
     ids: {room_id: positional.0}
-    kind: list
+    kind: object

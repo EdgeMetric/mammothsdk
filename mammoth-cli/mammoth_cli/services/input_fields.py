@@ -170,6 +170,7 @@ _EXAMPLE_INPUT_HINTS: dict[str, dict[str, Any]] = {
     "connector.draft.save": {"refresh": "daily", "dataset_name": "HubSpot deals"},
     "connector.draft.source.preview": {"limit": 20},
     "topic.update": {"name": "Sales EU"},
+    "room.rules.add": {"text": "Show money in EUR."},
     "view.export.branch-view": {"target_dataview_id": 456, "selected_columns": ["column_ab12"]},
     "view.export.branch-view-update": {"selected_columns": ["column_ab12"]},
     "agent.access.settings.update": {"enabled": True},

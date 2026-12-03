@@ -1152,7 +1152,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth room retest` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.room_retest
   example: mammoth room retest 123 --yes
 - `mammoth room rules add` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.room_rule_add
-  example: mammoth room rules add 123 --input '{"text": "Quarterly revenue summary"}' --yes
+  example: mammoth room rules add 123 --input '{"text": "Show money in EUR."}' --yes
 - `mammoth room rules list` [read/none] -> mammoth.api.agents.AgentsAPI.room_rules
   example: mammoth room rules list 123
 - `mammoth room suggested-blocks` [read/none] -> mammoth.api.agents.AgentsAPI.room_suggested_blocks

@@ -5215,7 +5215,7 @@ Total commands: 966.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.room_rule_add`
-- Agent example: `mammoth room rules add 123 --input '{"text": "Quarterly revenue summary"}' --yes`
+- Agent example: `mammoth room rules add 123 --input '{"text": "Show money in EUR."}' --yes`
 
 ### `mammoth room rules list`
 

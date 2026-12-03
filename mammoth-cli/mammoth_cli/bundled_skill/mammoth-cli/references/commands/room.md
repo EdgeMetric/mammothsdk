@@ -76,7 +76,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room rules add`. Exact input fields: `mammoth schema get room.rules.add`.
 
-Example: `mammoth room rules add 123 --input '{"text": "Quarterly revenue summary"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth room rules add 123 --input '{"text": "Show money in EUR."}' --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `RoomRulesAddResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 

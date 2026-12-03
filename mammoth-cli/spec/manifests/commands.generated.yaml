@@ -21085,7 +21085,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth room rules add ROOM_ID --help
-  agent_example: 'mammoth room rules add 123 --input ''{"text": "Quarterly revenue summary"}'''
+  agent_example: 'mammoth room rules add 123 --input ''{"text": "Show money in EUR."}'''
   unit_tests:
   - UT-ROOM-RULES-ADD
   contract_tests:

@@ -782,6 +782,7 @@ commands:
     strategy: manual
     command: view.source.unlink
     note: Run view source unlink on the target view; the action on the source view is deleted and the target keeps its rows.
+  no_readback: the target view's id is the input's or a new view's; view source get TARGET_VIEW_ID shows the link
 - command_id: view.export.branch-view-update
   agent_example: 'mammoth view export branch-view-update 123 456 --input ''{"selected_columns": ["column_ab12"]}'' --yes'
   output_schema: {ref: WriteResult}
@@ -792,9 +793,14 @@ commands:
     omit it to send every column). The target view, step, condition and trigger stay; to branch into
     another view, delete the action and add it again. Needs mvc-service #7701 on the server.
   undo:
-    strategy: manual
-    command: view.export.branch-view-update
-    note: Run it again with the earlier selected_columns (view export get shows them in target_properties).
+    strategy: irreversible
+    reason: The earlier column selection is not kept; to go back, run it again with the earlier selected_columns (view export get shows them in target_properties).
+  readback:
+    command: view.export.get
+    ids:
+      dataview_id: positional.0
+      export_id: positional.1
+    kind: object
 - command_id: view.export.branch-view-preview
   output_schema: {ref: OpenObject}
   known_restrictions: Reads only. Lists the target view's steps that the branch out would leave without a
