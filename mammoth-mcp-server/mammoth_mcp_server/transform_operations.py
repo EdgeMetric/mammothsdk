@@ -130,7 +130,13 @@ class ReplaceOperation(BaseModel):
     find: str = Field(min_length=1, description="The substring to search for.")
     replace: str = Field(description="The replacement text (empty string deletes the match).")
     match_case: bool = Field(default=False, description="Case-sensitive search when True.")
-    match_words: bool = Field(default=False, description="Match whole words only when True.")
+    match_words: bool = Field(
+        default=False,
+        description=(
+            "True matches the whole cell only: a cell changes only when it equals the search"
+            " text. False replaces the text wherever it occurs inside a cell."
+        ),
+    )
 
 
 class FillNullOperation(BaseModel):
@@ -758,7 +764,11 @@ class BulkReplaceOperation(BaseModel):
     )
     match_words: bool = Field(
         default=False,
-        description="Match whole words only when True.",
+        description=(
+            "True matches the whole cell only: a cell changes only when it equals a search"
+            " value, so mapping 'Oak' to 'Oak House' leaves 'Oak House' as it is. False"
+            " replaces each search value wherever it occurs inside a cell."
+        ),
     )
     condition: ConditionInput | None = Field(
         default=None,

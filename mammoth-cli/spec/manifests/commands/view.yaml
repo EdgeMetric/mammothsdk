@@ -1246,7 +1246,9 @@ commands:
     ''Complete bulk-replace command contract''; this appendix does not narrow or replace it. columns must
     be TEXT (metadata[].type from view get): a NUMERIC or DATE column is stored with a type-mismatch reference
     error, the view enters ref_error and the CLI answers pipeline_reference_error with the view task delete
-    that removes the task.'
+    that removes the task. match_words true matches the whole cell only (a cell changes only when it equals a search value); false (the
+    default) replaces the text wherever it occurs inside a cell, so mapping "Oak" to "Oak House" turns "Oak
+    House" into "Oak House House".'
 - command_id: view.transform.combine-columns
   output_schema: {ref: TransformResult}
   readback:
@@ -1549,7 +1551,9 @@ commands:
     kind: data
   known_restrictions: 'columns must be TEXT (metadata[].type from view get): a NUMERIC or DATE column
     is stored with a type-mismatch reference error, the view enters ref_error and the CLI answers pipeline_reference_error
-    with the view task delete that removes the task.'
+    with the view task delete that removes the task. match_words true matches the whole cell only (a cell changes only when it equals a search value); false (the
+    default) replaces the text wherever it occurs inside a cell, so mapping "Oak" to "Oak House" turns "Oak
+    House" into "Oak House House".'
 - command_id: view.transform.set-values
   output_schema: {ref: TransformResult}
   readback:
