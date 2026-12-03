@@ -879,6 +879,19 @@ def test_data_query_rejects_an_unknown_operator(
     assert _without_meta(fake_service.call_log)[-1][0] != _DATA_QUERY
 
 
+def test_data_query_offset_is_one_based_and_zero_is_refused(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    # A1283: offset 0 did not start at the first row.
+    doc = _doc(tmp_path, {"offset": 0})
+    with pytest.raises(CliError) as excinfo:
+        view_cmd.view_data_query(
+            _inv("view.data.query", project=180, extra_args=["7", "9"], input_file=doc)
+        )
+    assert "1-based" in excinfo.value.message
+    assert _without_meta(fake_service.call_log)[-1][0] != _DATA_QUERY
+
+
 def test_data_get_resolves_dataset_from_view_when_omitted(
     fake_service: FakeMammothService,
 ) -> None:

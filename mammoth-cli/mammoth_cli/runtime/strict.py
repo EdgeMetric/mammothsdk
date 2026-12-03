@@ -42,6 +42,7 @@ from mammoth_cli.errors.envelope import EXIT_USAGE, CliError
 from mammoth_cli.runtime.compact import FULL_FLAG, FULL_FLAG_COMMANDS
 from mammoth_cli.runtime.reveal import REVEAL_COMMANDS, REVEAL_FLAG
 from mammoth_cli.services.argspec import FieldSpec
+from mammoth_cli.services.board_values import ALL_ROWS_FLAG
 from mammoth_cli.services.command_contract import (
     resolve_command_contract,
     thaw_contract_metadata,
@@ -66,6 +67,8 @@ COMMAND_FLAGS: dict[str, frozenset[str]] = {
     # The new name may be given as --name VALUE: Click binds VALUE to the second positional and
     # leaves the flag here (mammothsdk#322).
     "dataset.rename": frozenset({"--name"}),
+    # Every row of each tile, not the first ten (A1283).
+    "dashboard.get": frozenset({ALL_ROWS_FLAG}),
     # A once-shown credential is masked unless --reveal asks for it.
     **{command_id: frozenset({REVEAL_FLAG}) for command_id in REVEAL_COMMANDS},
 }

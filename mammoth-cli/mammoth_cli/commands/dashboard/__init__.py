@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import shlex
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 
 from mammoth_cli.commands.dashboard._common import (
@@ -56,6 +57,7 @@ from mammoth_cli.runtime.confirm import (
 from mammoth_cli.runtime.invocation import Invocation
 from mammoth_cli.runtime.session import open_service
 from mammoth_cli.services.board_style_write import pop_style_choice
+from mammoth_cli.services.board_values import ALL_ROWS_FLAG, TILE_ROW_CAP
 from mammoth_cli.services.command_contract import bind_command_inputs
 from mammoth_cli.services.dashboard_figures import (
     figure_problems,
@@ -208,13 +210,18 @@ def dashboard_get(invocation: Invocation) -> HandlerResult:
     the backend withholds it, as it does for a viewer outside the project).
 
     A question about an existing board is answered from what it shows, so the
-    read carries the numbers, not only the definitions (UQA-RT10-02).
+    read carries the numbers, not only the definitions (UQA-RT10-02). A tile shows its
+    first 10 rows and its ``row_count``; ``--all-rows`` returns every row (A1283).
     """
+    row_cap = None if ALL_ROWS_FLAG in invocation.extra_args else TILE_ROW_CAP
+    invocation = replace(
+        invocation, extra_args=[arg for arg in invocation.extra_args if arg != ALL_ROWS_FLAG]
+    )
     dashboard_id = _require_int_positional(invocation, "dashboard id")
     with open_service(invocation) as (service, auth):
         data = service.call(_symbol(invocation), dashboard_id=dashboard_id)
         if not invocation.readback:
-            data = _with_board_values(service, auth, {"dashboard_id": dashboard_id}, data)
+            data = _with_board_values(service, auth, {"dashboard_id": dashboard_id}, data, row_cap)
             data = _with_board_project(data)
             data = _with_source_datasets(service, invocation, auth.workspace_id, data)
     return data, _meta(invocation, auth.workspace_id)

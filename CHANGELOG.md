@@ -9,6 +9,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added (next mammoth-cli)
 - `agent session credentials SESSION_ID` answers a credential card ("Test and connect") in an ordinary agent chat, such as a built-in SFTP connector the agent opened, which has no connector draft to name. It takes `credentials` from an --input file or stdin, and `widget_id` defaults to the chat's open card. Needs `--yes` (#508).
 - `view data aggregate` adds a `count_note` when a COUNT names a column: the server counts rows, blank cells in that column included. The note gives the `IS_NOT_EMPTY` condition that counts only the rows with a value (A217).
+- `dashboard get --all-rows` returns every row of each tile. Without it a tile still shows its first 10 rows and its `row_count`, and the help says so (A1283).
 
 ### Fixed (next mammoth-io, mammoth-cli, mammoth-mcp-server)
 - A monthly schedule takes days counted from the month's end: `by_month_day` accepts -1 (the last day) to -31 as well as 1 to 31, in `automation create`/`update`, `workflow schedule set` and the MCP `set_workflow_trigger`, as the server has since mvc-service#7929. Before, the SDK refused -1 with "must be 1 to 31". SDK: `WorkflowTriggersAPI.schedule_set` and `AutomationsAPI.create` (F-1123-qa7929-1).
@@ -20,6 +21,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `dashboard canvas save` refuses a `polarity` other than `normal` or `inverse` before saving, and names each bad value with the allowed ones. The server's refusal didn't list them (A1201).
 - `dashboard published data` takes figure keys as well as descriptor ids. An entry that is neither is refused with the board's figures and their ids; before, every such call got a bare 404 (A1201).
 - `dashboard create-blank` takes `dataview_id` and `title` at the top level as well as inside `params`, as `dashboard v3 generate` already did (A1201).
+- `view data query` refuses `offset` 0 and its help says the offset is 1-based (1 is the first row). Offset 0 didn't start at the first row, and nothing said so. `view data get`'s offset stays 0-based, rows to skip (A1283).
 
 ## mammoth-io 0.8.63, mammoth-cli 2.5.4, mammoth-mcp-server 0.3.0 (2026-12-01)
 

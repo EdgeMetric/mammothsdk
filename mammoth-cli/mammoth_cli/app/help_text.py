@@ -510,7 +510,13 @@ _HELP_NOTES = {
     "bench": _BENCH_HELP_NOTE,
     "dataset.create": _CLOUD_IMPORT_NOTE,
     "view.data.get": _RAW_NOTE,
-    "view.data.query": _RAW_NOTE,
+    "view.data.query": (
+        _RAW_NOTE + " offset is 1-based here: 1 is the first row (view data get's offset is"
+        " 0-based, rows to skip)."
+    ),
+    "dashboard.get": (
+        "Each tile shows its first 10 rows and its row_count; --all-rows returns every row."
+    ),
     "view.export.dataset": (
         "Omit dataset_name unless the user gave one; the product default 'Result Dataset' is used."
     ),

@@ -44,7 +44,7 @@ from mammoth_cli.runtime.reveal import REVEAL_COMMANDS
 from mammoth_cli.runtime.session import open_service, resolved_project
 from mammoth_cli.services.argspec import arg_spec
 from mammoth_cli.services.board_style_write import pop_style_choice, save_board_style
-from mammoth_cli.services.board_values import board_values, dashboard_link
+from mammoth_cli.services.board_values import TILE_ROW_CAP, board_values, dashboard_link
 from mammoth_cli.services.canvas_save import (
     LAYOUT_WRITES,
     check_polarity,
@@ -510,7 +510,13 @@ DRAFT_GET_SYMBOL = "mammoth.api.connector_drafts.ConnectorDraftsAPI.get"
 _VALUED_COMMANDS = frozenset({"dashboard.v3.generate", "dashboard.chat.edit"})
 
 
-def _with_board_values(service: Any, auth: Any, positionals: dict[str, Any], data: Any) -> Any:
+def _with_board_values(
+    service: Any,
+    auth: Any,
+    positionals: dict[str, Any],
+    data: Any,
+    row_cap: int | None = TILE_ROW_CAP,
+) -> Any:
     """Add ``dashboard_link`` and each KPI card's and tile's evaluated number.
 
     The result of a build/edit is definitions; the agent must see the numbers
@@ -522,7 +528,7 @@ def _with_board_values(service: Any, auth: Any, positionals: dict[str, Any], dat
     dashboard_id = positionals.get("dashboard_id") or data.get("id")
     if not isinstance(dashboard_id, int):
         return {**data, "values": {"unavailable": "the result names no dashboard id"}}
-    values = board_values(service, dashboard_id)
+    values = board_values(service, dashboard_id, row_cap)
     style = values.pop("style", None)
     out = {
         **data,

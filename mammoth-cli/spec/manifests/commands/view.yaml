@@ -284,8 +284,8 @@ commands:
 - command_id: view.data.query
   output_schema:
     ref: OpenObject
-  known_restrictions: 'B11 QUERY_OFFSET_SEMANTICS: one-indexed (offset=1) with no proven continuation;
-    --all is blocked. with_row_ids true keeps each row''s hidden id as a hash key (see view data get).'
+  known_restrictions: 'B11 QUERY_OFFSET_SEMANTICS: offset is 1-based (1 is the first row; 0 is
+    refused) with no proven continuation; --all is blocked. view data get''s offset is 0-based. with_row_ids true keeps each row''s hidden id as a hash key (see view data get).'
 - command_id: view.data.aggregate
   output_schema:
     ref: OpenObject

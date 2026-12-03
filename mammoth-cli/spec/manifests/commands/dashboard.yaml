@@ -423,6 +423,8 @@ commands:
 - command_id: dashboard.get
   output_schema:
     ref: DashboardGet
+  known_restrictions: 'Each tile shows its first 10 rows and its row_count; --all-rows (before
+    or after the id) returns every row.'
 - command_id: dashboard.get-by-url
   output_schema:
     ref: OpenObject

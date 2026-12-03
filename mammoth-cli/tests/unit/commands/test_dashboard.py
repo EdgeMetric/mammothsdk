@@ -291,6 +291,25 @@ def test_get_says_project_id_null_when_the_backend_does_not_name_one(
     assert "project_id" in data and data["project_id"] is None
 
 
+def test_get_all_rows_before_the_id_returns_every_row_of_a_tile(
+    fake_service: FakeMammothService,
+) -> None:
+    # A1283: a tile showed ten sample rows; --all-rows may come before or after the id.
+    fake_service.responses[_GET] = {"id": 7, "title": "Sales"}
+    fake_service.responses[_CANVAS_GET] = {
+        "canvas": {"pages": []},
+        "meta": {"figures": {"p1:add:t1": {"descriptors": {"Sales": "d1"}}}},
+    }
+    rows = [{"Region": f"r{i}", "Sales": i} for i in range(12)]
+    fake_service.responses["mammoth.api.dashboards.DashboardsAPI.descriptor_data"] = {
+        "results": {"d1": {"status": "success", "data": rows}}
+    }
+    data, _ = dashboard_cmd.dashboard_get(_inv("dashboard.get", extra_args=["--all-rows", "7"]))
+    assert fake_service.call_log[0] == (_GET, {"dashboard_id": 7})
+    (tile,) = data["values"]["values"]
+    assert len(tile["series"]["Sales"]["rows"]) == 12
+
+
 # --- dashboard get-by-url --------------------------------------------------
 
 
