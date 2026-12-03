@@ -43,7 +43,11 @@ from mammoth_cli.runtime.invocation import Invocation
 from mammoth_cli.runtime.reveal import REVEAL_COMMANDS
 from mammoth_cli.runtime.session import open_service, resolved_project
 from mammoth_cli.services.argspec import arg_spec
-from mammoth_cli.services.board_style_write import pop_style_choice, save_board_style
+from mammoth_cli.services.board_style_write import (
+    pop_style_choice,
+    save_board_style,
+    sync_canvas_title,
+)
 from mammoth_cli.services.board_values import TILE_ROW_CAP, board_values, dashboard_link
 from mammoth_cli.services.canvas_save import (
     LAYOUT_WRITES,
@@ -425,7 +429,11 @@ def _created_id(data: Any) -> Any:
 
 
 def _with_style_saved(
-    service: Any, data: Any, dashboard_id: Any, choice: dict[str, str]
+    service: Any,
+    data: Any,
+    dashboard_id: Any,
+    choice: dict[str, str],
+    title: str | None = None,
 ) -> dict[str, Any]:
     """Set the board's theme and mode, wait for the bake and say what it now wears.
 
@@ -437,6 +445,7 @@ def _with_style_saved(
         data: The result of the write before it.
         dashboard_id: The board to restyle.
         choice: ``style_id`` and/or ``mode`` from :func:``pop_style_choice``.
+        title: A new board title to set on the canvas in the same save (A1315).
 
     Returns:
         ``data`` with ``style``, the saved ``sequence`` and ``bake`` added.
@@ -447,10 +456,45 @@ def _with_style_saved(
         out["style_error"] = "the result names no dashboard id, so the style was not set."
         return out
     try:
-        saved = save_board_style(service, dashboard_id, choice)
+        saved = save_board_style(service, dashboard_id, choice, title)
     except CliError as error:
         out["style_error"] = error.message
         out["style_fix"] = f"mammoth dashboard update {dashboard_id} --input '{json.dumps(choice)}'"
+        return out
+    baked: dict[str, Any] = _await_bake(service, {**out, **saved})
+    return baked
+
+
+def _with_canvas_title(service: Any, data: Any, dashboard_id: int, title: str) -> dict[str, Any]:
+    """Put a renamed board's new title on its canvas and wait for the bake (A1315).
+
+    The rename already happened, so a canvas that cannot be saved is reported in
+    ``title_error`` with the command that retries it, not raised.
+
+    Args:
+        service: The session service.
+        data: The result of the patch.
+        dashboard_id: The board renamed.
+        title: The new title.
+
+    Returns:
+        ``data`` with ``canvas_title``, the saved ``sequence`` and ``bake`` added, or
+        ``title_error`` and ``title_fix``.
+    """
+    data = _dump_model(data)
+    out: dict[str, Any] = dict(data) if isinstance(data, dict) else {}
+    try:
+        saved = sync_canvas_title(service, dashboard_id, title)
+    except CliError as error:
+        patch = [{"op": "replace", "path": "/title", "value": title}]
+        out["title_error"] = (
+            f"The board was renamed but its canvas still shows the old title: {error.message}"
+        )
+        out["title_fix"] = (
+            f"mammoth dashboard update {dashboard_id} --input '{json.dumps({'patch': patch})}'"
+        )
+        return out
+    if not saved:
         return out
     baked: dict[str, Any] = _await_bake(service, {**out, **saved})
     return baked

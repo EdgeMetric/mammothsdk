@@ -22,6 +22,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `dashboard published data` takes figure keys as well as descriptor ids. An entry that is neither is refused with the board's figures and their ids; before, every such call got a bare 404 (A1201).
 - `dashboard create-blank` takes `dataview_id` and `title` at the top level as well as inside `params`, as `dashboard v3 generate` already did (A1201).
 - `view data query` refuses `offset` 0 and its help says the offset is 1-based (1 is the first row). Offset 0 didn't start at the first row, and nothing said so. `view data get`'s offset stays 0-based, rows to skip (A1283).
+- `dashboard update` with a `title` patch also puts the new title on the board's canvas (`title` and `display_title`), so readers see it. Before, only the library name changed and the board kept its old headline. With `style_id` or `mode` in the same call, one canvas save carries both (A1315).
 
 ## mammoth-io 0.8.63, mammoth-cli 2.5.4, mammoth-mcp-server 0.3.0 (2026-12-01)
 

@@ -911,7 +911,9 @@ commands:
     ids:
       dashboard_id: positional.0
     kind: object
-  known_restrictions: Updates dashboard fields; read the dashboard first (`dashboard get`).
+  known_restrictions: 'Updates dashboard fields; read the dashboard first (`dashboard get`). A
+    `title` patch also sets the canvas title and display_title, the headline readers see (canvas_title
+    in the result).'
 - command_id: dashboard.v3.generate
   output_schema:
     ref: WriteResult

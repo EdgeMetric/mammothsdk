@@ -33,6 +33,7 @@ from mammoth_cli.commands.dashboard.generated import (
     _deliverable_warnings,
     _dump_model,
     _with_board_values,
+    _with_canvas_title,
     _with_style_saved,
 )
 from mammoth_cli.commands.registry import HandlerResult
@@ -56,7 +57,7 @@ from mammoth_cli.runtime.confirm import (
 )
 from mammoth_cli.runtime.invocation import Invocation
 from mammoth_cli.runtime.session import open_service
-from mammoth_cli.services.board_style_write import pop_style_choice
+from mammoth_cli.services.board_style_write import patched_title, pop_style_choice
 from mammoth_cli.services.board_values import ALL_ROWS_FLAG, TILE_ROW_CAP
 from mammoth_cli.services.command_contract import bind_command_inputs
 from mammoth_cli.services.dashboard_figures import (
@@ -398,7 +399,8 @@ def dashboard_update(invocation: Invocation) -> HandlerResult:
 
     Dashboard id is positional. ``--input`` carries a ``patch`` list, ``style_id`` (the theme)
     and/or ``mode`` (``light`` or ``dark``); the style is set on the board's canvas after the
-    patch (mammothsdk#419). At least one is required.
+    patch (mammothsdk#419). At least one is required. A patch of ``/title`` also sets the
+    canvas ``title`` and ``display_title``, the headline readers see (A1315).
     """
     dashboard_id = _require_int_positional(invocation, "dashboard id")
     document = _bound_document(invocation)
@@ -415,8 +417,12 @@ def dashboard_update(invocation: Invocation) -> HandlerResult:
         data: Any = {"dashboard_id": dashboard_id}
         if patch is not None:
             data = service.call(_symbol(invocation), dashboard_id=dashboard_id, patch=patch)
+        title = patched_title(patch)
+        if title is not None and not style:
+            data = _with_canvas_title(service, data, dashboard_id, title)
         if style:
-            data = _with_style_saved(service, data, dashboard_id, style)
+            # One canvas save carries the new title too.
+            data = _with_style_saved(service, data, dashboard_id, style, title)
             if patch is None and "style_error" in data:
                 raise CliError(
                     code=CODE_API_ERROR,

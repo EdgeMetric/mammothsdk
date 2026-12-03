@@ -598,7 +598,39 @@ def test_update_forwards_dashboard_id_and_patch(
     patch = [{"op": "replace", "path": "title", "value": "X"}]
     doc = _write_doc(tmp_path, {"patch": patch})
     dashboard_cmd.dashboard_update(_inv("dashboard.update", extra_args=["7"], input_file=doc))
-    assert fake_service.call_log == [(_UPDATE, {"dashboard_id": 7, "patch": patch})]
+    assert fake_service.call_log[0] == (_UPDATE, {"dashboard_id": 7, "patch": patch})
+
+
+def test_a_renamed_board_shows_the_new_title_on_its_canvas(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    # A1315: the record was renamed and the board still showed the old headline.
+    fake_service.responses[_CANVAS_GET] = {
+        "canvas": {"title": "Old", "display_title": "Old headline", "pages": []},
+        "meta": {"sequence": 4},
+    }
+    patch = [{"op": "replace", "path": "title", "value": "Q3 sales"}]
+    doc = _write_doc(tmp_path, {"patch": patch})
+    data, _ = dashboard_cmd.dashboard_update(
+        _inv("dashboard.update", extra_args=["7"], input_file=doc)
+    )
+    (save,) = [kwargs for name, kwargs in fake_service.call_log if name == _CANVAS_SAVE]
+    params = save["body"]["params"]
+    assert params["canvas"]["title"] == params["canvas"]["display_title"] == "Q3 sales"
+    assert params["base_sequence"] == 4
+    assert data["canvas_title"] == "Q3 sales"
+
+
+def test_a_board_already_showing_the_title_is_not_saved_again(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    fake_service.responses[_CANVAS_GET] = {
+        "canvas": {"title": "Q3 sales", "display_title": "Q3 sales"}
+    }
+    patch = [{"op": "replace", "path": "title", "value": "Q3 sales"}]
+    doc = _write_doc(tmp_path, {"patch": patch})
+    dashboard_cmd.dashboard_update(_inv("dashboard.update", extra_args=["7"], input_file=doc))
+    assert not [name for name, _ in fake_service.call_log if name == _CANVAS_SAVE]
 
 
 # --- dashboard action ----------------------------------------------------------
