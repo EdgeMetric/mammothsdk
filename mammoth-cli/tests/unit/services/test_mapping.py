@@ -297,6 +297,8 @@ def test_cross_workspace_401_is_no_access_not_bad_credentials() -> None:
     assert mapped.authorization_required is True
     assert mapped.recovery_commands == []
     assert "mammoth auth login" not in mapped.recovery_commands
+    # F-1123-ilg-25: the hint says how to act in workspace 7.
+    assert "mammoth auth login --profile ws-7" in (mapped.hint or "")
 
 
 def test_401_without_a_workspace_mismatch_is_still_bad_credentials() -> None:

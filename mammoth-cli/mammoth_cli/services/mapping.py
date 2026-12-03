@@ -304,6 +304,11 @@ def _workspace_mismatch_error(exc: MammothAuthError, workspace_id: int | None) -
     target_workspace_id = int(match.group(1))
     if target_workspace_id == workspace_id:
         return None
+    hint = "Use a profile whose token belongs to that workspace."
+    if not embedded.active():
+        # Named in the hint only: a login line among the recovery commands reads as
+        # "reauthenticate", which is not the fix (T4-L-002).
+        hint = profiles.other_workspace_hint(target_workspace_id)[0]
     return CliError(
         code=CODE_AUTHORIZATION_REQUIRED,
         message=(
@@ -311,7 +316,7 @@ def _workspace_mismatch_error(exc: MammothAuthError, workspace_id: int | None) -
             f"(this sign-in is for workspace {workspace_id})."
         ),
         exit_status=EXIT_AUTH,
-        hint="Use a profile whose token belongs to that workspace.",
+        hint=hint,
         details=_metadata(exc),
         request_id=exc.request_id,
         authorization_required=True,

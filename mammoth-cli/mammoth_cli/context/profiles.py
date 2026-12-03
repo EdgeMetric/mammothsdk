@@ -328,6 +328,37 @@ def login_command(profile: str | None, flags: str = "") -> str:
     return f"mammoth auth login{named}{flags}"
 
 
+def other_workspace_hint(workspace_id: int) -> tuple[str, list[str]]:
+    """Say how to act in a workspace the current sign-in is not for.
+
+    A token (an ``mm_`` token or a browser login) acts in the one workspace it was issued
+    for, so another workspace needs a profile signed in to it.
+
+    Args:
+        workspace_id: The workspace asked for.
+
+    Returns:
+        The hint, and the commands that act there: ``--profile NAME`` for each saved
+        profile signed in to that workspace, else the login that makes one.
+    """
+    names = sorted(r.name for r in list_profiles() if r.workspace_id == workspace_id)
+    if names:
+        flags = [f"--profile {shlex.quote(name)}" for name in names]
+        return (
+            f"A token acts in its own workspace only. Profile signed in to workspace "
+            f"{workspace_id}: {', '.join(flags)}.",
+            [],
+        )
+    login = login_command(f"ws-{workspace_id}")
+    return (
+        f"A token acts in its own workspace only. Sign a profile in to workspace "
+        f"{workspace_id} and use it: {login} (choose workspace {workspace_id} when asked; "
+        f"with --method password add --workspace {workspace_id}), then --profile "
+        f"ws-{workspace_id}.",
+        [login],
+    )
+
+
 def get_selected() -> str:
     """Return the currently selected profile name (default ``"default"``)."""
     document = _load_document()
