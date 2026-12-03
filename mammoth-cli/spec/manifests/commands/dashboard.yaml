@@ -99,7 +99,11 @@ commands:
     Validation errors return the pydantic path (e.g. pages.0.added.2.measure). The response carries bake_job_id:
     job wait it, then dashboard canvas get for meta.figures (figure key -> descriptor id) and dashboard
     descriptor-data to evaluate. This raw route does not pass the LLM unit guard that pages add / chat
-    edit apply.'
+    edit apply. Each view the canvas reads is saved on the board''s current table item (a canvas read
+    before a sync names the old one; warnings[].issue table_refreshed lists the change), a canvas over
+    five tables is warned before the save (too_many_tables, also on --dry-run), and on a published board
+    warnings[].issue layout_not_published says readers still see the last published layout until
+    dashboard action ID publish-presentation.'
 - command_id: dashboard.chat.edit
   output_schema:
     ref: WriteResult

@@ -37,6 +37,7 @@ from mammoth_cli.runtime.confirm import (
     POLICY_NONE,
     enforce_confirmation,
 )
+from mammoth_cli.runtime.dryrun import DryRunStop
 from mammoth_cli.runtime.input_loader import refuse_inline_secrets
 from mammoth_cli.runtime.invocation import Invocation
 from mammoth_cli.runtime.reveal import REVEAL_COMMANDS
@@ -44,6 +45,13 @@ from mammoth_cli.runtime.session import open_service, resolved_project
 from mammoth_cli.services.argspec import arg_spec
 from mammoth_cli.services.board_style_write import pop_style_choice, save_board_style
 from mammoth_cli.services.board_values import board_values, dashboard_link
+from mammoth_cli.services.canvas_save import (
+    LAYOUT_WRITES,
+    publish_pending_warning,
+    refreshed_note,
+    table_count_warning,
+    with_fresh_tables,
+)
 from mammoth_cli.services.command_contract import bind_command_inputs
 from mammoth_cli.services.dashboard_figures import (
     bake_error_problem,
@@ -287,7 +295,16 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
         else:
             if invocation.command_id == "dashboard.chat.edit":
                 kwargs = _with_active_page(service, positionals["dashboard_id"], kwargs)
-            data = service.call(_symbol(invocation), **kwargs)
+            save_notes: list[dict[str, Any]] = []
+            if invocation.command_id == "dashboard.canvas.save":
+                kwargs, save_notes = _canvas_save_checks(service, positionals, kwargs)
+            try:
+                data = service.call(_symbol(invocation), **kwargs)
+            except DryRunStop as stop:
+                if save_notes:
+                    stop.record["warnings"] = save_notes
+                raise
+            data = _with_warnings(data, save_notes)
         handle = data.model_dump(mode="json") if hasattr(data, "model_dump") else data
         data = _resolve_job(service, invocation, data)
         if style:
@@ -307,10 +324,51 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
             data = _with_deliverable_check(invocation, service, auth, positionals, data, kwargs)
         if invocation.command_id in _VALUED_COMMANDS:
             data = _with_board_values(service, auth, positionals, data)
+        if invocation.command_id in LAYOUT_WRITES and _changed_layout(data):
+            pending = publish_pending_warning(service, positionals["dashboard_id"])
+            data = _with_warnings(data, [pending] if pending else [])
         forget(service)
     if invocation.reveal_secrets and invocation.command_id in REVEAL_COMMANDS:
         data = Revealed(normalize(data, redact_secrets=False))
     return data, _meta(invocation, auth.workspace_id)
+
+
+def _canvas_save_checks(
+    service: Any, positionals: dict[str, Any], kwargs: dict[str, Any]
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Refresh the canvas's table item ids and warn about a board over its table cap.
+
+    Args:
+        service: The session service.
+        positionals: The command's positionals (``dashboard_id``).
+        kwargs: The bound ``canvas_save`` arguments.
+
+    Returns:
+        The arguments to send, and the warnings to report with the result.
+    """
+    notes: list[dict[str, Any]] = []
+    too_many = table_count_warning(kwargs)
+    if too_many is not None:
+        notes.append(too_many)
+    kwargs, changed = with_fresh_tables(service, positionals["dashboard_id"], kwargs)
+    if changed:
+        notes.append(
+            {"issue": "table_refreshed", "changed": changed, "detail": refreshed_note(changed)}
+        )
+    return kwargs, notes
+
+
+def _with_warnings(data: Any, notes: list[dict[str, Any]]) -> Any:
+    """Return ``data`` with ``notes`` added to its ``warnings`` list."""
+    if not notes or not isinstance(data, dict):
+        return data
+    previous = data.get("warnings")
+    return {**data, "warnings": [*(previous if isinstance(previous, list) else []), *notes]}
+
+
+def _changed_layout(data: Any) -> bool:
+    """Whether a layout write changed the board (a chat edit can change nothing)."""
+    return isinstance(data, dict) and data.get("changed") is not False
 
 
 def _with_active_page(service: Any, dashboard_id: Any, kwargs: dict[str, Any]) -> dict[str, Any]:
