@@ -61,6 +61,10 @@ _UNSAMPLABLE = frozenset(
         "connector.ds-config.get",
         "connector.draft.spec.get",
         "connector.version.spec.get",
+        # #464: the connector version list and by-code reads are on release (mvc-service
+        # #8250), not in the pinned prod spec yet.
+        "connector.version.list",
+        "connector.version.by-code",
         "agent.access.today",
         # Workflow automation routes on server master, not yet in the pinned prod spec;
         # workflow.run.start's route ships with mvc-service feat/workflow-run-route.

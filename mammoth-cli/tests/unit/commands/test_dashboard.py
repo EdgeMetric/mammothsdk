@@ -141,6 +141,8 @@ def test_pages_add_forwards_exact_body_and_target_confirmation(
         ),
         # deliverable_check: one canvas read after the authoring step
         (_CANVAS_GET, {"dashboard_id": 7}),
+        # A462: is the layout change published?
+        (_GET, {"dashboard_id": 7}),
     ]
 
 
@@ -954,6 +956,7 @@ def test_pages_add_removes_a_new_page_whose_charts_were_all_refused(
         _CANVAS_GET,
         _CANVAS_SAVE,
         _CANVAS_GET,  # deliverable_check
+        _GET,  # A462: is the layout change published?
     ]
     saved = fake_service.call_log[2][1]
     assert saved["dashboard_id"] == 7
@@ -988,7 +991,7 @@ def test_pages_add_without_refusals_makes_no_extra_request(
             confirm="7",
         )
     )
-    assert [symbol for symbol, _ in fake_service.call_log] == [_ADD_PAGES, _CANVAS_GET]
+    assert [symbol for symbol, _ in fake_service.call_log] == [_ADD_PAGES, _CANVAS_GET, _GET]
     assert data["chart_check"] == {"refused": [], "removed_pages": []}
 
 

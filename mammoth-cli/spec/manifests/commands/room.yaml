@@ -95,7 +95,7 @@ commands:
     by the agent and not shown to the room's people.
 - command_id: room.rules.add
   agent_example: 'mammoth room rules add 123 --input ''{"text": "Show money in EUR."}'' --yes'
-  output_schema: {ref: WriteResult}
+  output_schema: {ref: OpenObjectList}
   confirmation: prompt_or_yes
   live_test: null
   live_exemption_reason: Needs an owner session on a disposable workspace; live check via the hub.

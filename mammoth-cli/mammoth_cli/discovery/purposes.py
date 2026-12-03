@@ -84,6 +84,16 @@ COMMAND_DISCOVERY_PURPOSES = {
         "postgres managed mammoth managed write into our sql database"
     ),
     "view.export.publish-db-update": "publish database update refresh live connection",
+    "view.export.branch-view": (
+        "branch out to a view feed send rows into another existing view or a new view "
+        "internal view selected columns only some columns"
+    ),
+    "view.export.branch-view-update": (
+        "change edit the columns a branch out sends to its view selected columns"
+    ),
+    "view.export.branch-view-preview": (
+        "preview check a branch out to a view which target steps would lose miss columns"
+    ),
     "view.export.redshift": "redshift amazon aws database warehouse",
     "view.export.rest": "webhook http endpoint api push rest",
     "view.export.sftp": "sftp secure file transfer server",
@@ -753,6 +763,13 @@ COMMAND_DISCOVERY_PURPOSES = {
         "type page size, records path, request path, data root path, why a save repeats the "
         "same page"
     ),
+    "connector.version.list": (
+        "list the stored versions of an AI custom connector, which version is active in use"
+    ),
+    "connector.version.by-code": (
+        "which connector and version a code id belongs to, find a connector version by code"
+    ),
+    "connector.version.delete": "delete remove an old stored version of an AI custom connector",
     "connector.version.spec.get": (
         "read a stored version of an AI custom connector, its spec paging type page size "
         "records path request path, which version a dataset runs, compare connector versions"
@@ -984,7 +1001,7 @@ COMMAND_DISCOVERY_PURPOSES = {
         "run a workflow now, start a workflow on the server, trigger a workflow run, run it "
         "once, callback webhook url when the run ends"
     ),
-    "workflow.run.wait": ("wait for a workflow run to finish, did the workflow run succeed"),
+    "workflow.run.wait": "wait for a workflow run to finish, did the workflow run succeed",
     "workflow.runnable": (
         "which workflows can I run, list runnable workflows with whether each is running "
         "and its last run status"
@@ -1009,11 +1026,11 @@ COMMAND_DISCOVERY_PURPOSES = {
     "workflow.after.set": (
         "run a workflow after another workflow finishes, chain workflows, trigger on " "completion"
     ),
-    "workflow.after.loops": ("which workflows would make a loop if chained"),
+    "workflow.after.loops": "which workflows would make a loop if chained",
     "workflow.link.create": (
         "run a workflow from another system, webhook url to trigger a workflow, secret run " "link"
     ),
-    "workflow.link.remove": ("turn off a workflow's run link, revoke the webhook url"),
+    "workflow.link.remove": "turn off a workflow's run link, revoke the webhook url",
     "workflow.link.fire": (
         "run a workflow from its secret link, call the webhook url, fire a workflow link"
     ),
@@ -1027,30 +1044,30 @@ COMMAND_DISCOVERY_PURPOSES = {
         "describe a workflow in words, build a workflow from a description, tell mammoth what "
         "to automate, ask build mode"
     ),
-    "workflow.describe.get": ("read a described workflow draft and its read-back"),
-    "workflow.describe.wait": ("wait for the read-back of a described workflow"),
-    "workflow.describe.check": ("check an edited workflow spec on my tables again"),
+    "workflow.describe.get": "read a described workflow draft and its read-back",
+    "workflow.describe.wait": "wait for the read-back of a described workflow",
+    "workflow.describe.check": "check an edited workflow spec on my tables again",
     "workflow.describe.build": (
         "build the described workflow, create the workflow from its read-back and schedule it"
     ),
     "workflow.describe.sample": (
         "keep a receipt or invoice file to try a workflow of files that arrive"
     ),
-    "workflow.describe.fed-by": ("which workflow feeds this board or view"),
+    "workflow.describe.fed-by": "which workflow feeds this board or view",
     "workflow.step-lines": (
         "what does each step of a workflow do in plain words, explain a workflow's steps"
     ),
-    "workflow.repeat-counts": ("which workflows repeat steps, duplicated work in workflows"),
-    "workflow.before-after": ("rows before and after a drafted workflow step, preview a change"),
-    "workflow.values": ("check a filter value exists in a column, near values typo"),
-    "workflow.held.check": ("check the changes a workflow save held back"),
-    "workflow.sentence.read": ("change what a workflow does by editing its sentence"),
-    "workflow.sentence.dismiss-ask": ("dismiss the question about a workflow's sentence"),
-    "workflow.swap.fit": ("which tables could replace the table a workflow reads"),
+    "workflow.repeat-counts": "which workflows repeat steps, duplicated work in workflows",
+    "workflow.before-after": "rows before and after a drafted workflow step, preview a change",
+    "workflow.values": "check a filter value exists in a column, near values typo",
+    "workflow.held.check": "check the changes a workflow save held back",
+    "workflow.sentence.read": "change what a workflow does by editing its sentence",
+    "workflow.sentence.dismiss-ask": "dismiss the question about a workflow's sentence",
+    "workflow.swap.fit": "which tables could replace the table a workflow reads",
     "workflow.swap.apply": (
         "use another table in a workflow, swap the input table, point the workflow at a new "
         "dataset"
     ),
-    "workflow.swap.cancel": ("cancel a held table swap"),
-    "workflow.swap.undo": ("undo the last table swap of a workflow"),
+    "workflow.swap.cancel": "cancel a held table swap",
+    "workflow.swap.undo": "undo the last table swap of a workflow",
 }
