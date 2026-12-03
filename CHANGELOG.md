@@ -11,6 +11,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed (next mammoth-io, mammoth-cli, mammoth-mcp-server)
 - A monthly schedule takes days counted from the month's end: `by_month_day` accepts -1 (the last day) to -31 as well as 1 to 31, in `automation create`/`update`, `workflow schedule set` and the MCP `set_workflow_trigger`, as the server has since mvc-service#7929. Before, the SDK refused -1 with "must be 1 to 31". SDK: `WorkflowTriggersAPI.schedule_set` and `AutomationsAPI.create` (F-1123-qa7929-1).
+- `dataset create-from-pdf` says how to get a PDF's tables: for a newly uploaded PDF, or after its job fails with `pdf_extraction_expired`, extract them with `file update FILE_ID` and the patch path `extract_pdf_tables`, read them from `file get` (`table_info`), then pass `table_list`. A job that fails with `pdf_extraction_expired` names those steps in its hint. The SDK's message no longer suggests `is_preview_needed`, which creates nothing (F-1123-qa7929-1).
 
 ## mammoth-io 0.8.63, mammoth-cli 2.5.4, mammoth-mcp-server 0.3.0 (2026-12-01)
 

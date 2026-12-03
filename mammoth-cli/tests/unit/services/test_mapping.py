@@ -665,6 +665,13 @@ def test_job_failure_without_a_reason_says_so() -> None:
     assert mapped.details["reason"] == "no reason recorded by the job"
 
 
+def test_an_expired_pdf_extraction_names_the_extract_step() -> None:
+    mapped = map_sdk_exception(MammothJobFailedError(44, "pdf_extraction_expired"))
+
+    assert "extract_pdf_tables" in (mapped.hint or "")
+    assert "dataset create-from-pdf" in (mapped.hint or "")
+
+
 def test_job_timeout_details_carry_wait_and_resume() -> None:
     mapped = map_sdk_exception(MammothJobTimeoutError(44, 300))
 

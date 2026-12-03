@@ -92,8 +92,12 @@ commands:
     ids: {}
     kind: object
   known_restrictions: 'Add table_list (table indices to extract) to the input: {"file_name": "report.pdf",
-    "table_list": [0]}. The API refuses a call with no table_list. user_instruction cannot be combined with
-    table_list.'
+    "table_list": [0]}. The API refuses a call with no table_list, and is_preview_needed alone creates nothing.
+    The tables come from the PDF''s extraction: for a newly uploaded PDF, or after the job fails with
+    pdf_extraction_expired, first run mammoth file update FILE_OBJECT_ID --input ''{"patch": [{"op": "replace",
+    "path": "extract_pdf_tables", "value": {"filename": "report.pdf", "extraction_method": "tables_only",
+    "extract_full_document": true}}]}'' (it waits for the extraction), read the tables from mammoth file
+    get FILE_OBJECT_ID (table_info), then run this command. user_instruction cannot be combined with table_list.'
 - command_id: dataset.data
   output_schema: openapi
 - command_id: dataset.delete

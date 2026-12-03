@@ -61,6 +61,17 @@ PINNED_PROJECT_HINT = (
 )
 
 
+#: A PDF job that failed because pdf-to-csv no longer holds the PDF's extraction: the
+#: tables must be extracted again before ``dataset create-from-pdf`` can read them.
+_PDF_EXTRACTION_EXPIRED = "pdf_extraction_expired"
+_PDF_EXTRACTION_EXPIRED_HINT = (
+    "The PDF's extraction has expired. Extract its tables again with mammoth file update "
+    '<file_object_id> --input \'{"patch": [{"op": "replace", "path": '
+    '"extract_pdf_tables", "value": {"filename": "<name>.pdf", '
+    '"extraction_method": "tables_only", "extract_full_document": true}}]}\', '
+    "read the tables from mammoth file get <file_object_id> (table_info), then run "
+    "mammoth dataset create-from-pdf <file_object_id> with table_list."
+)
 #: A client app's key is a credential identifier; an envelope never repeats it.
 _CLIENT_KEY_SEGMENT = re.compile(r"(/clientapps/)[^/?#]+")
 
@@ -733,7 +744,11 @@ def map_sdk_exception(
             code=CODE_JOB_FAILED,
             message=f"The Mammoth job failed: {details['reason']}",
             exit_status=EXIT_API,
-            hint="Inspect the job response for the failure reason.",
+            hint=(
+                _PDF_EXTRACTION_EXPIRED_HINT
+                if _PDF_EXTRACTION_EXPIRED in str(details)
+                else "Inspect the job response for the failure reason."
+            ),
             details=details,
             recovery_commands=(
                 _job_recovery(job_id, profile=profile, project_id=project_id)[:1]

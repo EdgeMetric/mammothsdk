@@ -708,8 +708,9 @@ class _ExportWire:
                     "status": "executed",
                     "target_properties": {
                         **post["target_properties"],
-                        "TARGET_DS_ID": post["target_properties"]["TARGET_DS_ID"]
-                        or _RESOLVED_DS_ID,
+                        "TARGET_DS_ID": (
+                            post["target_properties"]["TARGET_DS_ID"] or _RESOLVED_DS_ID
+                        ),
                     },
                 }
                 for number, post in enumerate(self.posts, start=1)
