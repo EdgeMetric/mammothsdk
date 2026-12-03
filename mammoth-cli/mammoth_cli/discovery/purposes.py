@@ -86,7 +86,7 @@ COMMAND_DISCOVERY_PURPOSES = {
     "view.export.publish-db-update": "publish database update refresh live connection",
     "view.export.branch-view": (
         "branch out feed send rows into another existing one or a new one, "
-        "selected columns only some columns"
+        "selected columns, a subset of the columns"
     ),
     "view.export.branch-view-update": (
         "change edit the columns a branch out sends, selected columns"
