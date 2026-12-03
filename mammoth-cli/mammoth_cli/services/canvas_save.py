@@ -1,11 +1,13 @@
 """Checks around ``dashboard canvas save`` and the other layout writes.
 
-Three things a raw canvas write gets wrong without them:
+What a raw canvas write gets wrong without them:
 
 * A canvas read before a sync names the table the board read then. A sync re-pins the
   board to a new table item for the same view, so a save built from the old read points
   the board back at a table without the new columns, and the bake fails with "unknown
   column" (A967). :func:`with_fresh_tables` puts the board's current table item ids back.
+* A page on a view the board does not read needs a ``table_item_id`` only the server
+  makes (A1045). :func:`unpinned_table_warning` names ``pages add``, which pins it.
 * A board reads at most five tables (``4GENR001``), found only when the save fails
   (A1201). :func:`table_count_warning` says so before the save.
 * A KPI or column ``polarity`` takes ``normal`` or ``inverse`` only, and the server's
@@ -144,6 +146,42 @@ def table_count_warning(kwargs: dict[str, Any]) -> dict[str, Any] | None:
             f"This canvas reads {len(tables)} tables and a board may read {MAX_TABLES} "
             "(a personal Ask canvas 12): the save is refused with 4GENR001. Put fewer "
             "tables on the board's pages, or join or stack them into one view first."
+        ),
+    }
+
+
+def unpinned_table_warning(kwargs: dict[str, Any], dashboard_id: int) -> dict[str, Any] | None:
+    """Warn about a page put on a view the board does not read yet (A1045).
+
+    A dataset ref needs the ``table_item_id`` the server pins for its view, and only the
+    server makes one: :func:`with_fresh_tables` fills it for views the board already reads.
+    ``dashboard pages add`` with ``dataset: {dataview_id}`` pins the table itself.
+
+    Args:
+        kwargs: The bound ``canvas_save`` arguments, after :func:`with_fresh_tables`.
+        dashboard_id: The board being saved.
+
+    Returns:
+        A ``table_not_pinned`` warning naming the views, or None.
+    """
+    canvas = _canvas_of(kwargs)
+    views = [
+        ref["dataview_id"]
+        for ref in (_dataset_refs(canvas) if canvas is not None else [])
+        if ref.get("dataview_id") is not None
+        and ref.get("table_item_id") is None
+        and ref.get("snapshot_id") is None
+    ]
+    if not views:
+        return None
+    return {
+        "issue": "table_not_pinned",
+        "views": list(dict.fromkeys(views)),
+        "detail": (
+            "A page reads a view the board does not read yet, and its dataset has no "
+            "table_item_id, which only the server makes. Add that page with "
+            f"mammoth dashboard pages add {dashboard_id} --confirm {dashboard_id} --yes "
+            '(body.params.pages[].dataset: {"dataview_id": VIEW_ID}), which pins the table.'
         ),
     }
 

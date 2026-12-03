@@ -24,6 +24,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `dashboard create-blank` takes `dataview_id` and `title` at the top level as well as inside `params`, as `dashboard v3 generate` already did (A1201).
 - `view data query` refuses `offset` 0 and its help says the offset is 1-based (1 is the first row). Offset 0 didn't start at the first row, and nothing said so. `view data get`'s offset stays 0-based, rows to skip (A1283).
 - `dashboard update` with a `title` patch also puts the new title on the board's canvas (`title` and `display_title`), so readers see it. Before, only the library name changed and the board kept its old headline. With `style_id` or `mode` in the same call, one canvas save carries both (A1315).
+- The dashboard deliverable check says to sync the board when the view has columns the board hasn't picked up, and gives the `dashboard action ID {"action": "sync"}` command. It used to suggest a new board with `dashboard create-blank`, which the in-product agent may not run. The cause it gives is marked as a guess. In-product, a fix naming a command the agent can't run is replaced by a `fix_hint` that says to ask `dashboard chat edit` (A218, A1045).
+- `dashboard canvas save` warns, `--dry-run` included, when a page reads a view the board doesn't read yet. Such a page needs a `table_item_id` only the server makes; the warning (`table_not_pinned`) names `dashboard pages add`, which pins the table (A1045).
 
 ## mammoth-io 0.8.63, mammoth-cli 2.5.4, mammoth-mcp-server 0.3.0 (2026-12-01)
 

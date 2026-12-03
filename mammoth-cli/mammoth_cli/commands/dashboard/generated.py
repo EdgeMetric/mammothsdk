@@ -39,6 +39,7 @@ from mammoth_cli.runtime.confirm import (
 )
 from mammoth_cli.runtime.dryrun import DryRunStop
 from mammoth_cli.runtime.input_loader import refuse_inline_secrets
+from mammoth_cli.runtime.intent_only import mode_allowed_fixes
 from mammoth_cli.runtime.invocation import Invocation
 from mammoth_cli.runtime.reveal import REVEAL_COMMANDS
 from mammoth_cli.runtime.session import open_service, resolved_project
@@ -55,6 +56,7 @@ from mammoth_cli.services.canvas_save import (
     publish_pending_warning,
     refreshed_note,
     table_count_warning,
+    unpinned_table_warning,
     with_fresh_tables,
 )
 from mammoth_cli.services.command_contract import bind_command_inputs
@@ -367,6 +369,9 @@ def _canvas_save_checks(
         notes.append(
             {"issue": "table_refreshed", "changed": changed, "detail": refreshed_note(changed)}
         )
+    unpinned = unpinned_table_warning(kwargs, positionals["dashboard_id"])
+    if unpinned is not None:
+        notes.append(unpinned)
     return kwargs, notes
 
 
@@ -635,7 +640,9 @@ def _with_deliverable_check(
         # The board's numbers (next step of a build or edit) read the same canvas.
         remember(service, CANVAS_GET, {"dashboard_id": dashboard_id}, canvas)
         canvas_doc = _dump_model(canvas)
-        warnings = _deliverable_warnings(invocation, service, auth, dashboard_id, canvas_doc)
+        warnings = mode_allowed_fixes(
+            _deliverable_warnings(invocation, service, auth, dashboard_id, canvas_doc)
+        )
     except Exception as exc:  # noqa: BLE001 -- advice must never fail the authoring step
         error = f"{type(exc).__name__}: {exc}"
         return {
@@ -647,7 +654,11 @@ def _with_deliverable_check(
         check["note"] = (
             "Fix these before you report the dashboard as done, or say in your "
             "report why not."
-            + (" " + NEW_COLUMN_NOTE if any("fix" in warning for warning in warnings) else "")
+            + (
+                " " + NEW_COLUMN_NOTE.replace("DASHBOARD_ID", str(dashboard_id))
+                if any("fix" in warning for warning in warnings)
+                else ""
+            )
         )
     return {
         **data,
@@ -871,7 +882,7 @@ def _deliverable_warnings(
     scope = reporting_month(canvas_doc, dashboard_id)
     if not has_profiles(canvas_doc):
         return scope + review(canvas_doc, dataset_id, current)
-    stale = columns_not_on_dashboard(canvas_doc, current)
+    stale = columns_not_on_dashboard(canvas_doc, current, dashboard_id)
     return (
         scope
         + stale

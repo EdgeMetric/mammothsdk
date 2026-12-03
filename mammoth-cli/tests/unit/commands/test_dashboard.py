@@ -580,7 +580,7 @@ def test_create_blank_checks_the_view_itself_when_the_canvas_has_no_profile(
     check = data["deliverable_check"]
     assert [w["issue"] for w in check["warnings"]] == ["money_not_shown", "blank_values"]
     assert '"dataset_id": 84' in check["warnings"][0]["fix"]
-    assert "make a new dashboard" in check["note"]
+    assert '{"action": "sync"}' in check["note"]
 
 
 # --- dashboard update ---------------------------------------------------------

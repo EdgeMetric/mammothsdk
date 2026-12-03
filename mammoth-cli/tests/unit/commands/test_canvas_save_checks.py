@@ -79,6 +79,25 @@ def test_a_page_on_its_own_table_is_refreshed_and_a_new_view_is_left_alone(
     assert sent["pages"][0]["dataset"] == {"dataview_id": 43, "table_item_id": 901}
 
 
+def test_a_page_on_a_view_the_board_does_not_read_names_pages_add(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    # A1045: the CLI cannot make the table_item_id such a page needs.
+    fake_service.responses[_CANVAS_GET] = {
+        "canvas": {"dataset": {"dataview_id": 42, "table_item_id": 900}, "pages": []}
+    }
+    canvas = {
+        "dataset": {"dataview_id": 42, "table_item_id": 900},
+        "pages": [{"id": "p2", "dataset": {"dataview_id": 77}}],
+    }
+    with pytest.raises(DryRunStop) as stop:
+        _save(tmp_path, canvas, dry_run=True)
+    (warning,) = stop.value.record["warnings"]
+    assert warning["issue"] == "table_not_pinned"
+    assert warning["views"] == [77]
+    assert "dashboard pages add 7" in warning["detail"]
+
+
 def test_more_than_five_tables_is_warned_on_the_dry_run(
     fake_service: FakeMammothService, tmp_path: Path
 ) -> None:
