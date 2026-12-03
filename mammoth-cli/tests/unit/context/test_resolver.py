@@ -223,7 +223,12 @@ def test_a_token_profile_refuses_another_workspace(isolated_cli_config: Path) ->
     assert err.code == "workspace_mismatch"
     assert "profile g2" in err.message and "workspace 2 only" in err.message
     assert err.details["token_workspace_id"] == 2
-    assert err.recovery_commands == ["mammoth auth login --profile ws-88"]
+    # The password login takes the workspace and needs no browser (#512's N workspaces);
+    # the profile's server goes with it.
+    assert err.recovery_commands == [
+        "mammoth auth login --profile ws-88 --server-prefix release --method password "
+        "--username USER --password-stdin --workspace 88"
+    ]
     assert resolve_auth(_invocation(profile="g2", workspace=2)).workspace_id == 2
 
 
@@ -236,6 +241,17 @@ def test_the_refusal_names_a_profile_signed_in_to_that_workspace(
         resolve_auth(_invocation(profile="g2", workspace=88))
     assert "--profile w88" in str(excinfo.value.hint)
     assert excinfo.value.recovery_commands == []
+
+
+def test_a_profile_on_another_server_is_not_offered(isolated_cli_config: Path) -> None:
+    # Workspace ids repeat across servers.
+    _token_profile("g2", 2)
+    profiles.save_profile(profiles.ProfileRecord(name="prod88", workspace_id=88))
+    credentials.store_credentials("prod88", api_token="mm_prod", storage="file")
+    with pytest.raises(CliError) as excinfo:
+        resolve_auth(_invocation(profile="g2", workspace=88))
+    assert "prod88" not in str(excinfo.value.hint)
+    assert excinfo.value.recovery_commands
 
 
 def test_the_environment_token_refuses_another_workspace(

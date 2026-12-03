@@ -91,6 +91,7 @@ class ResolvedAuth:
         bound_to: The profile (or ``MAMMOTH_API_TOKEN``) whose token acts in
             ``workspace_id`` only, or None when ``--workspace`` may move it (a key and
             secret, an explicit or embedded login).
+        server_prefix: The server prefix of a ``bound_to`` sign-in (None: default).
     """
 
     api_key: str | None
@@ -103,6 +104,7 @@ class ResolvedAuth:
     api_root: str | None = "/api/v2"
     host_endpoint: bool = False
     bound_to: str | None = None
+    server_prefix: str | None = None
 
 
 def not_authenticated_error(profile: str | None = None) -> CliError:
@@ -275,7 +277,7 @@ def _bound_workspace_error(workspace_id: int, auth: ResolvedAuth) -> CliError:
     Returns:
         A ``workspace_mismatch`` error naming the sign-in and how to act there.
     """
-    hint, commands = profiles.other_workspace_hint(workspace_id)
+    hint, commands = profiles.other_workspace_hint(workspace_id, auth.server_prefix)
     return CliError(
         code=CODE_WORKSPACE_MISMATCH,
         message=(
@@ -340,6 +342,7 @@ def _resolve_auth(
             api_root=explicit_login.api_root if host_endpoint else "/api/v2",
             host_endpoint=host_endpoint,
             bound_to=API_TOKEN_ENV if from_env else None,
+            server_prefix=explicit_login.server_prefix,
         )
 
     profile_name = invocation.profile or profiles.get_selected()
@@ -359,6 +362,7 @@ def _resolve_auth(
                     base_url,
                     token_provider=oauth.token_source(profile_name, base_url),
                     bound_to=f"profile {profile_name}",
+                    server_prefix=record.server_prefix,
                 )
             return ResolvedAuth(
                 credential.api_key,
@@ -367,6 +371,7 @@ def _resolve_auth(
                 base_url,
                 api_token=credential.api_token,
                 bound_to=f"profile {profile_name}" if credential.api_token else None,
+                server_prefix=record.server_prefix,
             )
 
     raise not_authenticated_error(profile_name)

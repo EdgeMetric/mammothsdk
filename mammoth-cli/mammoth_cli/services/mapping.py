@@ -287,7 +287,9 @@ _DASHBOARD_WRITE = re.compile(r"/dashboards/(\d+)(?:/|$)")
 _ENDPOINT_WORKSPACE = re.compile(r"/workspaces/(\d+)")
 
 
-def _workspace_mismatch_error(exc: MammothAuthError, workspace_id: int | None) -> CliError | None:
+def _workspace_mismatch_error(
+    exc: MammothAuthError, workspace_id: int | None, profile: str | None = None
+) -> CliError | None:
     """A 401 whose endpoint targets a workspace other than the profile's own
     is a scoping mistake, not invalid credentials, so it must not tell the
     user to reauthenticate (release evidence T4-L-002 — the in-product agent
@@ -308,7 +310,9 @@ def _workspace_mismatch_error(exc: MammothAuthError, workspace_id: int | None) -
     if not embedded.active():
         # Named in the hint only: a login line among the recovery commands reads as
         # "reauthenticate", which is not the fix (T4-L-002).
-        hint = profiles.other_workspace_hint(target_workspace_id)[0]
+        record = profiles.get_profile(profile) if profile else None
+        server = record.server_prefix if record is not None else None
+        hint = profiles.other_workspace_hint(target_workspace_id, server)[0]
     return CliError(
         code=CODE_AUTHORIZATION_REQUIRED,
         message=(
@@ -669,7 +673,7 @@ def map_sdk_exception(
         )
 
     if isinstance(exc, MammothAuthError):
-        mismatch = _workspace_mismatch_error(exc, workspace_id)
+        mismatch = _workspace_mismatch_error(exc, workspace_id, profile)
         if mismatch is not None:
             return mismatch
         in_app = embedded.active()
