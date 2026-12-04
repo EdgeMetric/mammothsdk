@@ -44,7 +44,8 @@ ERR_SPEC_SLUG = "`connector_slug` must be a name without '/', got {0!r}."
 ERR_SPEC_VERSION = "`version` must be a positive integer, got {0}."
 ERR_CODE_ID = "`code_id` must be a positive integer, got {0}."
 ERR_SAVE_TABLES = (
-    "Each of `tables` needs a non-empty `source_id` and `dataset_name`, each source once."
+    "`tables` needs at least one entry, each with a non-empty `source_id` and"
+    " `dataset_name`, each source once; leave it out to save no extra table."
 )
 #: A 404 with no error code is the router saying the route does not exist; a spec or draft
 #: that is missing comes back with a code (``4CDFT004``, ``4CDFT001``).
@@ -64,7 +65,8 @@ def _save_tables(tables: Sequence[dict[str, str]]) -> list[dict[str, str]]:
         The entries with surrounding blanks taken off.
 
     Raises:
-        MammothValidationError: An entry lacks either field, or a source is named twice.
+        MammothValidationError: No entry, an entry lacks either field, or a source is
+            named twice.
     """
     sent = [
         {
@@ -76,7 +78,7 @@ def _save_tables(tables: Sequence[dict[str, str]]) -> list[dict[str, str]]:
     ]
     ids = [t["source_id"] for t in sent]
     complete = all(t["source_id"] and t["dataset_name"] for t in sent)
-    if len(sent) != len(tables) or not complete or len(ids) != len(set(ids)):
+    if not sent or len(sent) != len(tables) or not complete or len(ids) != len(set(ids)):
         raise MammothValidationError(ERR_SAVE_TABLES)
     return sent
 

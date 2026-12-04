@@ -76,8 +76,11 @@ def download_note(requested: bool, granted: bool, room_id: Any) -> str:
         One sentence saying what applied instead.
     """
     if room_id is not None:
-        allows = "allows" if granted else "does not allow"
-        return f"can_download ignored: room {room_id} {allows} downloads; its setting applies"
+        allows = "allowed" if granted else "held back"
+        return (
+            f"can_download ignored: downloads are {allows} for this grant; room {room_id}'s"
+            " setting and the workspace's downloads switch apply, not the request"
+        )
     return (
         f"can_download not kept: asked for {str(requested).lower()}, "
         f"the grant reads back {str(granted).lower()}"
