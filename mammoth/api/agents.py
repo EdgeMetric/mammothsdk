@@ -40,6 +40,7 @@ ERR_ACCESS_NEEDS_ITEMS = "`items` must list at least one project."
 ERR_TOPIC_NAME = "`name` must be a non-empty topic name."
 ERR_TOPIC_NEEDS_TABLES = "`file_ids` must list at least one table."
 ERR_RULE_TEXT = "`text` must be a rule of at least 3 characters."
+ERR_RULES_LIST = "`rules` must be a list of rule texts (strings); an empty list clears them."
 ERR_GRANT_LEVEL_INVALID = '`level` must be "ask" or "explore", got {0!r}.'
 ERR_REQUEST_STATUS_INVALID = (
     '`status` must be "open", "done", "declined" or "dismissed", got {0!r}.'
@@ -970,7 +971,8 @@ class AgentsAPI:
 
         Returns:
             One dict per grant: ``id``, ``user``, ``level``, ``items`` (projects, and the
-            files when not the whole project), ``granted_by`` and ``created_at``.
+            files when not the whole project), ``can_download``, ``granted_by`` and
+            ``created_at``.
         """
         return await self._client._request_list("GET", "/agents/access/grants")
 
@@ -1663,6 +1665,30 @@ class AgentsAPI:
             raise MammothValidationError(ERR_RULE_TEXT)
         return await self._client._request_list(
             "POST", f"/agents/access/presets/{int(room_id)}/rules/add", json={"text": cleaned}
+        )
+
+    async def room_rules_set(self, room_id: int, rules: list[str]) -> list[dict[str, Any]]:
+        """Replace a room's whole list of house rules. Workspace owners only.
+
+        The list sent is the list kept (``PUT .../rules``): a rule left out is deleted, and an
+        empty list clears them all. A rule whose words stay keeps who wrote it. To add one rule
+        and keep the rest use :meth:`room_rule_add`. The server checks each rule (3 to 240
+        characters) and refuses the whole save with the rule's number.
+
+        Args:
+            room_id: ID of the room.
+            rules: The room's rules, in order, as texts.
+
+        Returns:
+            The room's house rules after the save, as in :meth:`room_rules`.
+
+        Raises:
+            MammothValidationError: If *rules* is not a list of strings.
+        """
+        if not isinstance(rules, list) or not all(isinstance(r, str) for r in rules):
+            raise MammothValidationError(ERR_RULES_LIST)
+        return await self._client._request_list(
+            "PUT", f"/agents/access/presets/{int(room_id)}/rules", json={"rules": rules}
         )
 
     # Room topics (Build > Topics): a room's data set up once as a named, described topic

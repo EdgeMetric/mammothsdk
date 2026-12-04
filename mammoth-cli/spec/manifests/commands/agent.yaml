@@ -417,7 +417,9 @@ commands:
     the workspace are invited as free guests. Every invite goes into an Ask room, so pass room_id (a published
     room from `room list`; the API calls it preset_id) to invite them into that room, or leave it out and
     a new room is made from items (name it with room_name). With room_id the room's own data replaces
-    items, but items must still list at least one project. Needs --yes. Read `agent access grant list` afterwards.
+    items, but items must still list at least one project, and the room's download setting replaces can_download (a can_download
+    the new grant does not read back with is a verify.warnings entry). Needs --yes.
+    Read `agent access grant list` afterwards.
   readback:
     command: agent.access.grant.list
     ids: {}

@@ -1,5 +1,5 @@
 manifest_schema_version: 1
-method_count: 1002
+method_count: 1003
 generator_version: '1'
 methods:
 - sdk_symbol: mammoth._mixins._advanced_ops.AdvancedOpsMixin.add_sql
@@ -1022,6 +1022,18 @@ methods:
   alias_of: null
   no_command_reason: null
   mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_rules_set
+  implementation_origin: mammoth.api.agents.AgentsAPI.room_rules_set
+  signature: 'room_rules_set(self, room_id: ''int'', rules: ''list[str]'') -> ''list[dict[str, Any]]'''
+  openapi_operation_ids: []
+  canonical_command: room.rules.set
+  alias_of: null
+  no_command_reason: null
+  mutation_class: high_impact
   wait_policy: not_async
   pagination_policy: none
   secret_fields: []

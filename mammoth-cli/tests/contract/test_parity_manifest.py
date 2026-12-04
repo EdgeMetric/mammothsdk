@@ -156,6 +156,7 @@ _PENDING_ROUTE_ALLOWLIST: dict[str, str] = {
             "topic.room.add",
             "topic.room.remove",
             "room.rules.add",
+            "room.rules.set",
         )
     },
 }

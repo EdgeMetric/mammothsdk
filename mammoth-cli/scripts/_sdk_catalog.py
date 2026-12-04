@@ -331,6 +331,7 @@ EXTRA_OP_HINTS: dict[str, dict[str, Any]] = {
     "topic.room.list": {"operation_ids": [], "method": "GET"},
     "room.rules.list": {"operation_ids": [], "method": "GET"},
     "room.rules.add": {"operation_ids": [], "method": "POST"},
+    "room.rules.set": {"operation_ids": [], "method": "PUT"},
     # mvc-service #7203.
     "dataset.download": {"operation_ids": ["CreateDownload"], "method": "POST"},
     "dataset.download-plan": {"operation_ids": ["PlanDownload"], "method": "POST"},

@@ -1241,6 +1241,7 @@ _TARGETS: dict[str, str] = {
     "topic.room.list": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "room.rules.list": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "room.rules.add": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
+    "room.rules.set": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "room.update": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "agent.session.feedback.list": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "agent.turn.rate": "mammoth_cli.commands.dashboard.generated:generated_dashboard",

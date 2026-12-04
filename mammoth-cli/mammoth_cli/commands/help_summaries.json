@@ -515,6 +515,7 @@
   "room.retest": "Ask a tested room its questions again. Workspace owners only.",
   "room.rules.add": "Add one house rule after a room's own. Workspace owners only.",
   "room.rules.list": "List a room's house rules, in order. Workspace owners only.",
+  "room.rules.set": "Replace a room's whole list of house rules. Workspace owners only.",
   "room.suggested-blocks": "Get the Today blocks the agent suggests for a room's data. Owners only.",
   "room.tables": "List the tables a room uses and why the rest are not used. Owners only.",
   "room.test": "Read a room's last test: the questions the agent asked in it. Owners only.",

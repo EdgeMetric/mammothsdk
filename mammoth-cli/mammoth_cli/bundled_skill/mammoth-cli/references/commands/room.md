@@ -92,6 +92,16 @@ Result: `RoomRulesListResult`; mutation `read`, confirmation `none`, wait policy
 
 Status on release: untried; no live run recorded.
 
+### `room.rules.set`
+
+Run: `mammoth room rules set`. Exact input fields: `mammoth schema get room.rules.set`.
+
+Example: `mammoth room rules set 123 --input '{"rules": ["Show money in EUR."]}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `RoomRulesSetResult`; mutation `high_impact`, confirmation `yes_always`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `room.suggested-blocks`
 
 Run: `mammoth room suggested-blocks`. Exact input fields: `mammoth schema get room.suggested-blocks`.

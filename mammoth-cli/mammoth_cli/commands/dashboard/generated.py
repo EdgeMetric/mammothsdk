@@ -89,6 +89,7 @@ from mammoth_cli.services.draft_report import (
     with_each_reports,
     with_preview_cap,
 )
+from mammoth_cli.services.grant_download import with_download_check
 from mammoth_cli.services.mapping import map_sdk_exception
 from mammoth_cli.services.published_descriptors import resolve_descriptor_ids
 from mammoth_cli.services.read_memo import forget, remember
@@ -150,6 +151,9 @@ _CONFIRM_ACTIONS: dict[str, str] = {
     "room.publish": "make Ask room {room_id} live (people given it as a draft are emailed)",
     "room.retest": "ask Ask room {room_id} its test questions again",
     "room.unpublish": "put Ask room {room_id} back to draft (it closes to everyone given it)",
+    "room.rules.set": (
+        "replace all the house rules of Ask room {room_id} (a rule left out is deleted)"
+    ),
     "room.update": "change Ask room {room_id} (a data change moves the access of everyone in it)",
     "agent.access.request.resolve": (
         "close agent access request {request_id} for good (irreversible: it cannot be reopened "
@@ -334,6 +338,8 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
             data = check_added_pages(service, positionals["dashboard_id"], requested, data)
             data = _await_bake(service, data)
         data = _with_draft_reports(invocation.command_id, service, positionals, kwargs, data)
+        if invocation.command_id == "agent.access.grant.give":
+            data = with_download_check(service, kwargs, data)
         if invocation.command_id in _REVIEWED_COMMANDS:
             data = _with_deliverable_check(invocation, service, auth, positionals, data, kwargs)
         if invocation.command_id in _VALUED_COMMANDS:

@@ -71,6 +71,18 @@
       ]
     },
     {
+      "method": "PUT",
+      "path": "/agents/access/presets/{}/rules",
+      "state": "pending_server_release",
+      "pending_in": "origin/master",
+      "sdk_symbols": [
+        "mammoth.api.agents.AgentsAPI.room_rules_set"
+      ],
+      "commands": [
+        "room.rules.set"
+      ]
+    },
+    {
       "method": "POST",
       "path": "/agents/access/presets/{}/rules/add",
       "state": "pending_server_release",

@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.4.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 966.
+Total commands: 967.
 
 ## activity
 
@@ -5227,6 +5227,17 @@ Total commands: 966.
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.room_rules`
 - Agent example: `mammoth room rules list 123`
+
+### `mammoth room rules set`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `high_impact`
+- Confirmation: `yes_always`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_rules_set`
+- Agent example: `mammoth room rules set 123 --input '{"rules": ["Show money in EUR."]}' --yes`
 
 ### `mammoth room suggested-blocks`
 

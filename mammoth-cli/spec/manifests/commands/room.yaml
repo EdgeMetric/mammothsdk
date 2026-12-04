@@ -106,3 +106,22 @@ commands:
     command: room.rules.list
     ids: {room_id: positional.0}
     kind: object
+- command_id: room.rules.set
+  agent_example: 'mammoth room rules set 123 --input ''{"rules": ["Show money in EUR."]}'' --yes'
+  undo:
+    strategy: irreversible
+    reason: Replaces the whole list; the journal keeps no copy of the rules it replaced.
+  output_schema: {ref: OpenObjectList}
+  mutation_class: high_impact
+  confirmation: yes_always
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: Needs an owner session on a disposable workspace; live check via the hub.
+  known_restrictions: Writes. Workspace owners only. Replaces the room's whole list of house rules with
+    input rules (a list of texts, 3 to 240 characters each); a rule left out is deleted and an empty
+    list clears them all. A refused rule leaves the list as it was and the error shows the server's message
+    with the rule's number. To add one rule and keep the rest use room rules add. Needs --yes.
+  readback:
+    command: room.rules.list
+    ids: {room_id: positional.0}
+    kind: object

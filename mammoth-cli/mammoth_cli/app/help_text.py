@@ -253,7 +253,7 @@ _SUBGROUP_DESCRIPTIONS = {
     "view exportable-config": "Read and apply a view's exportable config.",
     "view pipeline": "Read, edit, rerun and wait on a view's pipeline.",
     "view source": "Read or remove the view a view branches out from.",
-    "room rules": "List a room's rules and add one; the room's other rules stay as they are.",
+    "room rules": "List a room's house rules, add one, or replace the whole list.",
     "topic room": "Put a topic in an Ask room or take it out.",
     "view share": "Create or read a view's public link and its settings.",
     "view share settings": "Read or change what a view's public link shows.",

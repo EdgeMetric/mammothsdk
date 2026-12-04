@@ -796,6 +796,14 @@ sdk_methods:
   pagination_policy: none
   openapi_operation_ids: []
   notes: "Adds one house rule after the room's own; never a read-and-save-back of the list."
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_rules_set
+  canonical_command: room.rules.set
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Replaces the room's whole list of house rules; a rule left out is deleted."
 - sdk_symbol: mammoth.api.agents.AgentsAPI.room_update
   canonical_command: room.update
   alias_of: null

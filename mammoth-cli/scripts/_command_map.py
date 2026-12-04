@@ -148,6 +148,7 @@ PENDING_SERVER_RELEASE: dict[str, str] = {
     "GET /agents/access/presets/{}/topics": "origin/master",
     "GET /agents/access/presets/{}/rules": "origin/master",
     "POST /agents/access/presets/{}/rules/add": "mvc-service#8324 (PRD-3824)",
+    "PUT /agents/access/presets/{}/rules": "origin/master",
     # Branch out to a view (mammothsdk#452): mvc-service #7701 (branchout-to-view), open.
     (
         "POST /workspaces/{}/projects/{}/datasets/{}/dataviews/{}"
