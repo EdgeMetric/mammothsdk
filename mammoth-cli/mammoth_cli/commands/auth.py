@@ -409,13 +409,40 @@ def _login_server_prefix(profile_name: str, server_prefix: str | None) -> str | 
 def _warn_signed_out_profiles(
     profile_name: str, base_url: str, session: credentials.OAuthSession
 ) -> None:
-    """Warn about other profiles whose session this login just replaced on the server."""
+    """Warn about other profiles whose session this login just replaced on the server.
+
+    A profile with an unsupported legacy server setting is named in a warning instead of
+    checked, so a login that has landed is never turned into an error.
+
+    Args:
+        profile_name: The profile that was just signed in; not warned about.
+        base_url: The server the login is on.
+        session: The new login's session.
+    """
     others: dict[str, tuple[str, credentials.OAuthSession | None]] = {}
+    unreadable: list[str] = []
     for name in profiles.list_profile_names():
-        record = profiles.get_profile(name)
+        if name == profile_name:
+            continue
+        try:
+            record = profiles.get_profile(name)
+        except CliError as exc:
+            # The login has already landed; a legacy profile this CLI cannot read must
+            # not turn it into an error. It is named instead of checked.
+            if exc.code != "unsupported_profile_base_url":
+                raise
+            unreadable.append(name)
+            continue
         credential = credentials.load_credential(name)
-        if name != profile_name and record is not None and credential is not None:
+        if record is not None and credential is not None:
             others[name] = (resolve_base_url(record.server_prefix), credential.oauth)
+    if unreadable:
+        typer.echo(
+            "Warning: Could not check whether these profiles were signed out, as their "
+            f"server setting is no longer supported: {', '.join(unreadable)}. Run "
+            "mammoth auth logout --profile NAME, then log in again, to fix them.",
+            err=True,
+        )
     crowded = oauth.logins_over_cap_note(base_url, session, others)
     if crowded:
         typer.echo(f"Warning: {crowded}", err=True)
@@ -1305,8 +1332,19 @@ def _run_switch(
         raise _already_in_workspace_error(profile_name, workspace_id, save_as)
 
     stored: list[credentials.OAuthSession] = []
+    target = save_as or profile_name
 
     def store_new_login(new_login: credentials.OAuthSession) -> None:
+        # The record goes first, as in `auth login`: a stored secret with no record
+        # strands doctor, while a record whose secret never landed is healed by a rerun.
+        profiles.save_profile(
+            profiles.ProfileRecord(
+                name=target,
+                workspace_id=workspace_id,
+                server_prefix=record.server_prefix,
+                project_id=new_login.project_id,
+            )
+        )
         if save_as is None:
             credentials.replace_oauth_session(profile_name, new_login)
         else:
@@ -1325,17 +1363,7 @@ def _run_switch(
     # No new login was stored: the server renewed the profile's own sign-in, which
     # switch_workspace has already saved back into the profile.
     already = not stored
-    target = save_as or profile_name
-    if stored:
-        profiles.save_profile(
-            profiles.ProfileRecord(
-                name=target,
-                workspace_id=workspace_id,
-                server_prefix=record.server_prefix,
-                project_id=stored[0].project_id,
-            )
-        )
-    elif record.workspace_id != workspace_id:
+    if already and record.workspace_id != workspace_id:
         profiles.save_profile(
             profiles.ProfileRecord(
                 name=profile_name,
