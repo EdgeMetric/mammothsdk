@@ -96,7 +96,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room rules set`. Exact input fields: `mammoth schema get room.rules.set`.
 
-Example: `mammoth room rules set 123 --input '{"rules": ["Show money in EUR.", "Answer in plain words."]}' --yes --confirm 123`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth room rules set 123 --input '{"rules": ["Show money in EUR.", "Answer in plain words."]}' --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `RoomRulesSetResult`; mutation `high_impact`, confirmation `yes_always`, wait policy `not_async`.
 

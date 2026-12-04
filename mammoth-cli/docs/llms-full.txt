@@ -1156,7 +1156,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth room rules list` [read/none] -> mammoth.api.agents.AgentsAPI.room_rules
   example: mammoth room rules list 123
 - `mammoth room rules set` [high_impact/yes_always] -> mammoth.api.agents.AgentsAPI.room_rules_set
-  example: mammoth room rules set 123 --input '{"rules": ["Show money in EUR.", "Answer in plain words."]}' --yes --confirm 123
+  example: mammoth room rules set 123 --input '{"rules": ["Show money in EUR.", "Answer in plain words."]}' --yes
 - `mammoth room suggested-blocks` [read/none] -> mammoth.api.agents.AgentsAPI.room_suggested_blocks
   example: mammoth room suggested-blocks --input '{"items": [{"name": "Status"}]}'
 - `mammoth room tables` [read/none] -> mammoth.api.agents.AgentsAPI.room_tables

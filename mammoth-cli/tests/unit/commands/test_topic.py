@@ -126,6 +126,7 @@ def test_dry_run_sends_the_expected_sdk_call(
         ["topic", "update", "4", "--input", '{"name": "x"}'],
         ["topic", "room", "remove", "4", "7"],
         ["room", "rules", "add", "7", "--input", '{"text": "abc"}'],
+        ["room", "rules", "set", "7", "--input", '{"rules": ["abc"]}'],
     ],
     ids=lambda v: " ".join(v[:3]),
 )
@@ -138,14 +139,11 @@ def test_a_topic_or_rule_write_is_refused_without_yes(
     assert fake_service.call_log == []
 
 
-def test_room_rules_whole_list_save_always_asks_for_yes() -> None:
+def test_room_rules_have_add_and_a_whole_list_save() -> None:
     # mammothsdk#514: a read-append-PUT wiped two rooms' rules. Adding one rule has its own
-    # command; the whole-list save replaces every rule, so it always needs --yes.
+    # command; the whole-list save is refused without --yes (see the refusal test above).
     rules = {c for c in HANDLERS if c.startswith("room.rules.")}
     assert rules == {"room.rules.list", "room.rules.add", "room.rules.set"}
-    record = command_by_id("room.rules.set")
-    assert record is not None
-    assert record["confirmation"] == "yes_always"
 
 
 def test_a_topic_room_add_is_undone_by_its_remove() -> None:
