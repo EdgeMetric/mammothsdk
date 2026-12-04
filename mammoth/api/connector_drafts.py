@@ -639,8 +639,8 @@ class ConnectorDraftsAPI:
                 draft gets its dataset this way on the next save (mammothsdk#467).
 
         Raises:
-            MammothValidationError: A ``tables`` entry lacks ``source_id`` or
-                ``dataset_name``, or names a source twice.
+            MammothValidationError: ``tables`` is empty, an entry lacks ``source_id`` or
+                ``dataset_name``, or it names a source twice.
 
         Returns:
             Dict with ``job_id``; follow it with ``client.jobs``.

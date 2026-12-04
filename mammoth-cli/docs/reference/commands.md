@@ -5237,7 +5237,7 @@ Total commands: 967.
 - Mutation class: `high_impact`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.room_rules_set`
-- Agent example: `mammoth room rules set 123 --input '{"rules": ["Show money in EUR."]}' --yes`
+- Agent example: `mammoth room rules set 123 --input '{"rules": ["Show money in EUR.", "Answer in plain words."]}' --yes --confirm 123`
 
 ### `mammoth room suggested-blocks`
 

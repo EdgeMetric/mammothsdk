@@ -107,7 +107,6 @@ commands:
     ids: {room_id: positional.0}
     kind: object
 - command_id: room.rules.set
-  agent_example: 'mammoth room rules set 123 --input ''{"rules": ["Show money in EUR."]}'' --yes'
   undo:
     strategy: irreversible
     reason: Replaces the whole list; the journal keeps no copy of the rules it replaced.
