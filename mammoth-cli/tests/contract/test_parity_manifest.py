@@ -91,6 +91,7 @@ def test_every_command_disposition_has_typed_sdk_symbol() -> None:
 _LOCAL_COMMAND_ALLOWLIST: dict[str, str] = {
     "auth.login": "no HTTP call: writes the local credential profile",
     "auth.logout": "no HTTP call: removes the local credential profile",
+    "auth.switch": "token endpoint call, not an API operation: writes the local credential profile",
     "completion.install": "no HTTP call: writes a shell completion file",
     "config.set": "no HTTP call: writes the local CLI config",
     "context.project.clear": "no HTTP call: clears the saved active project locally",

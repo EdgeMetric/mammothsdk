@@ -411,6 +411,7 @@ COMMAND_DISCOVERY_PURPOSES = {
         "flagged pending append map the held file batch"
     ),
     "auth.login": "log in sign in login authenticate token workspace",
+    "auth.switch": "switch change workspace login other workspace token 401 save profile",
     "auth.status": "who am i signed in logged in as current user session status check",
     "doctor": "check my setup health diagnose environment install doctor",
     # "Import a table from SQL Server / MySQL / Postgres into a dataset" is a

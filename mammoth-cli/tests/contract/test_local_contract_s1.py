@@ -27,6 +27,7 @@ S1_ROUTES = (
     "auth.login",
     "auth.logout",
     "auth.status",
+    "auth.switch",
     "bench",
     "calc",
     "capabilities",

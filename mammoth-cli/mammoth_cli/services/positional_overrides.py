@@ -1376,6 +1376,16 @@ POSITIONAL_OVERRIDES: dict[str, tuple[PositionalSpec, ...]] = {
         )
         for command in ("completion.show", "completion.install")
     },
+    # ``auth switch`` is CLI-only; its bespoke handler declares ``workspace_id`` as a
+    # REQUIRED ``typer.Argument``.
+    "auth.switch": (
+        PositionalSpec(
+            name="workspace_id",
+            type=int,
+            required=True,
+            help="Positive id of the workspace to switch to.",
+        ),
+    ),
     # ``config get`` / ``config set`` are CLI-only commands whose ``sdk_symbol``
     # is a meta-reference (no backing SDK signature), so the derivation emits
     # nothing. Their bespoke handlers declare the key (and value) as REQUIRED

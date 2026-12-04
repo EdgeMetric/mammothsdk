@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.4.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 967.
+Total commands: 968.
 
 ## activity
 
@@ -684,6 +684,17 @@ Total commands: 967.
 - Confirmation: `none`
 - Backing SDK: `mammoth_cli.context.auth.status`
 - Agent example: `mammoth auth status`
+
+### `mammoth auth switch`
+
+**Arguments**
+
+- `WORKSPACE_ID` (int, required) — Positive id of the workspace to switch to.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth_cli.context.auth.switch`
+- Agent example: `mammoth auth switch 123`
 
 ## automation
 

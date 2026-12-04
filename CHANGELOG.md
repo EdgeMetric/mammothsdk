@@ -7,6 +7,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added (next mammoth-io, mammoth-cli, mammoth-mcp-server)
+- `mammoth auth switch WORKSPACE_ID [--save-as NAME]` moves a browser, device or password sign-in to another workspace of the same user, for example one made with `support workspace create`, whose 401s came from a login bound to the old workspace. Without `--save-as` the profile itself moves; with it the profile is left as it was and still works, and NAME gets the new sign-in. An API-token profile is refused (a token is bound to its workspace). Needs a server with the refresh-grant workspace switch (mvc-service#8360); an older server renews the sign-in in its own workspace and the command says so (mammothsdk#512).
 - `agent session credentials SESSION_ID` answers a credential card ("Test and connect") in an ordinary agent chat, such as a built-in SFTP connector the agent opened, which has no connector draft to name. It takes `credentials` from an --input file or stdin, and `widget_id` defaults to the chat's open card. Needs `--yes` (#508).
 - `view data aggregate` adds a `count_note` when a COUNT names a column: the server counts rows, blank cells in that column included. The note gives the `IS_NOT_EMPTY` condition that counts only the rows with a value (A217).
 - `dashboard get --all-rows` returns every row of each tile. Without it a tile still shows its first 10 rows and its `row_count`, and the help says so (A1283).

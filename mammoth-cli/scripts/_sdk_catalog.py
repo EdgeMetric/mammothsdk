@@ -410,6 +410,13 @@ CLI_ONLY_COMMANDS: dict[str, dict[str, Any]] = {
         "mutation_class": "benign_mutation",
         "live_exemption_reason": "Local credential removal.",
     },
+    "auth.switch": {
+        "sdk_symbol": "mammoth_cli.context.auth.switch",
+        "mutation_class": "benign_mutation",
+        "live_exemption_reason": (
+            "Needs a server with the refresh-grant workspace switch; local credential write."
+        ),
+    },
     "auth.status": {
         "sdk_symbol": "mammoth_cli.context.auth.status",
         "mutation_class": "read",

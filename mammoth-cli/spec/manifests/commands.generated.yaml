@@ -2951,6 +2951,51 @@ commands:
   undo_test: null
   known_restrictions: null
   reviewed_by: primary
+- command_id: auth.switch
+  command_path: auth switch
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: workspace_id
+    type: int
+    required: true
+    metavar: WORKSPACE_ID
+    falls_back_to_field: null
+    help: Positive id of the workspace to switch to.
+  options: []
+  sdk_symbol: mammoth_cli.context.auth.switch
+  sdk_conversion: Call mammoth_cli.context.auth.switch with validated request fields.
+  request_model: AuthSwitchRequest
+  result_model: AuthSwitchResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Moves this profile to another workspace on this machine; switch back with `mammoth auth switch`
+      and the previous workspace id, which the journal does not run for you.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: null
+  live_exemption_reason: Needs a server with the refresh-grant workspace switch; local credential write.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth auth switch WORKSPACE_ID --help
+  agent_example: mammoth auth switch 123
+  unit_tests:
+  - UT-AUTH-SWITCH
+  contract_tests:
+  - CT-AUTH-SWITCH-HUMAN
+  - CT-AUTH-SWITCH-JSON
+  - CT-AUTH-SWITCH-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
 - command_id: automation.capabilities
   command_path: automation capabilities
   disposition: command

@@ -66,6 +66,7 @@ NO_DRY_RUN = frozenset(
     {
         "auth.login",
         "auth.logout",
+        "auth.switch",
         "completion.install",
         "config.set",
         "context.project.clear",

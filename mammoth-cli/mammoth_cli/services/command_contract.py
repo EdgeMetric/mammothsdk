@@ -462,6 +462,7 @@ _LOCAL_COMMANDS = frozenset(
         "auth.login",
         "auth.logout",
         "auth.status",
+        "auth.switch",
         "calc",
         "bench",
         "capabilities",

@@ -71,6 +71,7 @@
   "auth.login": "Log in and store one profile's credentials.",
   "auth.logout": "Remove one profile's (or every profile's) stored credentials.",
   "auth.status": "Report local authentication state for one profile.",
+  "auth.switch": "Switch a browser sign-in to another workspace of the same user.",
   "automation.capabilities": "List every task, trigger, option and file format automations support.",
   "automation.create": "Create an automation. Name comes from a positional or the 'name' field.",
   "automation.delete": "Permanently delete one automation by id. Prompt or '--yes' required.",

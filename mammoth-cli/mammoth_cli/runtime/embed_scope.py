@@ -19,6 +19,7 @@ EMBEDDED_UNAVAILABLE = frozenset(
     {
         "auth.login",
         "auth.logout",
+        "auth.switch",
         "config.set",
         "upgrade",
         "skill.install",

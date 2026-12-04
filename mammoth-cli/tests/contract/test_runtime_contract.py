@@ -51,6 +51,7 @@ def test_every_remote_command_has_a_runtime_handler() -> None:
         "auth.login",
         "auth.logout",
         "auth.status",
+        "auth.switch",
         "config.get",
         "config.list",
         "config.path",

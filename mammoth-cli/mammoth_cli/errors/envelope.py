@@ -205,6 +205,10 @@ ERROR_SUMMARIES: dict[str, str] = {
     "invalid_storage_mode": _S_SETUP,
     "invalid_workspace_id": "The workspace couldn't be identified.",
     "workspace_mismatch": "The sign-in names a different workspace from its token.",
+    "workspace_switch_refused": "This sign-in cannot be moved to that workspace.",
+    "workspace_switch_unsupported": (
+        "Switching workspace isn't available for this sign-in or server."
+    ),
     "skipped": "This step wasn't run because an earlier step failed.",
     "job_failed": "A background task didn't finish successfully.",
     "invalid_signature": "The signature doesn't match the body and secret, or is too old.",
