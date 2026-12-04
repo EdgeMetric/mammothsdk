@@ -67,6 +67,11 @@ _DRY_RUNS: list[tuple[list[str], str, dict[str, Any]]] = [
         "room_rule_add",
         {"room_id": 7, "text": "Show money in EUR."},
     ),
+    (
+        ["room", "rules", "set", "7", "--input", '{"rules": ["Show money in EUR."]}', "--yes"],
+        "room_rules_set",
+        {"room_id": 7, "rules": ["Show money in EUR."]},
+    ),
 ]
 
 _COMMAND_IDS = sorted(
@@ -89,7 +94,7 @@ def _offline(fake_service: FakeMammothService, block_real_network: None) -> Fake
 
 def test_every_topic_and_rule_command_has_a_dry_run_here() -> None:
     covered = {method for _, method, _ in _DRY_RUNS}
-    assert len(_COMMAND_IDS) == 16
+    assert len(_COMMAND_IDS) == 17
     assert len(covered) == len(_COMMAND_IDS)
 
 
@@ -133,10 +138,14 @@ def test_a_topic_or_rule_write_is_refused_without_yes(
     assert fake_service.call_log == []
 
 
-def test_room_rules_have_no_whole_list_save() -> None:
-    # mammothsdk#514: a read-append-PUT wiped two rooms' rules; only add is exposed.
+def test_room_rules_whole_list_save_always_asks_for_yes() -> None:
+    # mammothsdk#514: a read-append-PUT wiped two rooms' rules. Adding one rule has its own
+    # command; the whole-list save replaces every rule, so it always needs --yes.
     rules = {c for c in HANDLERS if c.startswith("room.rules.")}
-    assert rules == {"room.rules.list", "room.rules.add"}
+    assert rules == {"room.rules.list", "room.rules.add", "room.rules.set"}
+    record = command_by_id("room.rules.set")
+    assert record is not None
+    assert record["confirmation"] == "yes_always"
 
 
 def test_a_topic_room_add_is_undone_by_its_remove() -> None:
