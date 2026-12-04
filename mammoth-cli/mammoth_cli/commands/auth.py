@@ -1334,11 +1334,13 @@ def _run_switch(
 
     stored: list[credentials.OAuthSession] = []
     target = save_as or profile_name
+    old_login = credential.oauth
 
     def store_new_login(new_login: credentials.OAuthSession) -> None:
         # The record goes first, as in `auth login`: a stored secret with no record
-        # strands doctor. If the secret then fails to store, the record is put back as
-        # it was (removed for --save-as, whose name would otherwise refuse a rerun).
+        # strands doctor. If storing the secret fails, even after the write landed,
+        # the record and secret are put back as they were (both removed for --save-as,
+        # whose name would otherwise refuse a rerun).
         profiles.save_profile(
             profiles.ProfileRecord(
                 name=target,
@@ -1354,11 +1356,16 @@ def _run_switch(
                 credentials.store_credentials(
                     save_as, storage=credentials.stored_backend(profile_name), oauth=new_login
                 )
-        except Exception:
-            if save_as is None:
-                profiles.save_profile(record)
-            else:
-                profiles.delete_profile(save_as)
+        except BaseException as exc:
+            try:  # Best effort; the switch never rotates the old login, so it still works.
+                if save_as is None:
+                    profiles.save_profile(record)
+                    credentials.replace_oauth_session(profile_name, old_login)
+                else:
+                    profiles.delete_profile(save_as)
+                    credentials.delete_credentials(save_as)
+            except Exception as restore_error:
+                raise exc from restore_error
             raise
         stored.append(new_login)
 
