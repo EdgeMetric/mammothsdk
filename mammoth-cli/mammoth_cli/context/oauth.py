@@ -857,7 +857,7 @@ def _switch_failed(
         return CliError(
             code=CODE_WORKSPACE_SWITCH_UNSUPPORTED,
             message=_description(body) or "This sign-in cannot switch workspace.",
-            exit_status=EXIT_AUTH,
+            exit_status=EXIT_USAGE,
             hint=(
                 "Only the first-party mammoth CLI sign-in can switch workspace. Sign in "
                 "again for the other workspace instead."
@@ -869,6 +869,33 @@ def _switch_failed(
         return login_expired_error(profile)
     _log_refresh(profile, session, status, "failed")
     return _login_failed(f"Mammoth refused the workspace switch (HTTP {status}).", profile)
+
+
+def _switch_network_error(profile: str, workspace_id: int, cause: CliError) -> CliError:
+    """The error for a workspace switch whose request got no answer.
+
+    Args:
+        profile: The profile whose login was used.
+        workspace_id: The workspace the switch asked for.
+        cause: The ``network_error`` raised by the token request.
+
+    Returns:
+        A retryable error saying the switch may or may not have happened.
+    """
+    return CliError(
+        code="network_error",
+        message=(
+            f"Could not confirm the switch to workspace {workspace_id}: the request got no "
+            "answer, so the switch may or may not have happened on the server."
+        ),
+        exit_status=cause.exit_status,
+        hint=(
+            f'The profile "{profile}" is unchanged and still valid. Run the command again; '
+            "an extra login on the server is harmless."
+        ),
+        details=cause.details,
+        retryable=True,
+    )
 
 
 def switch_workspace(
@@ -912,7 +939,8 @@ def switch_workspace(
         CliError: ``login_expired`` for a refresh token the server no longer accepts;
             ``workspace_switch_refused`` when the user is not a member of the workspace or
             the sign-in is limited to projects; ``workspace_switch_unsupported`` when the
-            client may not switch or the server is too old to.
+            client may not switch or the server is too old to; ``network_error`` when the
+            request got no answer (not retried: the switch may have happened).
     """
     with _file_lock(profile):
         session = _stored_session(profile, fresh=True)
@@ -924,14 +952,12 @@ def switch_workspace(
         }
         try:
             status, body = _post_token(base_url, form)
-        except CliError:
-            # As in refresh_session: the server may have answered before the answer was lost.
-            _log_refresh(profile, session, None, "network_retry")
-            try:
-                status, body = _post_token(base_url, form)
-            except CliError:
-                _log_refresh(profile, session, None, "network_error")
-                raise
+        except CliError as exc:
+            # No retry, unlike refresh_session: a switch does not rotate the profile's token,
+            # so there is no grace window to lean on, and a second POST could open a second
+            # login on the server if the first one got through.
+            _log_refresh(profile, session, None, "network_error")
+            raise _switch_network_error(profile, workspace_id, exc) from exc
         if status != 200:
             raise _switch_failed(profile, session, workspace_id, status, body)
         grant = _parse_grant(body)

@@ -1243,8 +1243,9 @@ def _run_switch(
     """Move a browser sign-in to another workspace the same user belongs to.
 
     Without ``save_as`` the profile itself ends up in the new workspace. With it, the profile
-    is left as it was and ``save_as`` is created (or overwritten) for the new workspace, on
-    the same server and with the same credential storage backend.
+    is left as it was and ``save_as`` is created for the new workspace (it must not exist yet),
+    on the same server and with the same credential storage backend. A new login can make
+    the server end another profile's login, so it warns as ``auth login`` does.
 
     Args:
         invocation: The invocation; its ``profile`` names the sign-in to switch.
@@ -1256,7 +1257,8 @@ def _run_switch(
 
     Raises:
         CliError: ``invalid_workspace_id`` for a non-positive id; ``invalid_argument`` when
-            ``save_as`` is the profile itself or the profile is already in the workspace;
+            ``save_as`` is the profile itself or an existing profile, or the profile is
+            already in the workspace;
             ``workspace_switch_unsupported`` for an API-token profile (it is bound to its
             workspace) or a server that cannot switch; plus the errors of
             :func:`mammoth_cli.context.oauth.switch_workspace`.
@@ -1276,6 +1278,14 @@ def _run_switch(
                 message=f"--save-as names the profile being switched ('{profile_name}').",
                 exit_status=EXIT_USAGE,
                 hint="Omit --save-as to move the profile itself, or pick another name.",
+            )
+        if save_as in profiles.list_profile_names():
+            raise CliError(
+                code=CODE_INVALID_ARGUMENT,
+                message=f"Profile '{save_as}' already exists; --save-as would replace it.",
+                exit_status=EXIT_USAGE,
+                hint=f"Pick another name, or `mammoth auth logout --profile {save_as}` first.",
+                details={"profile": save_as},
             )
     base_url = resolve_base_url(record.server_prefix)
     if credential.oauth is None:
@@ -1335,6 +1345,8 @@ def _run_switch(
             )
         )
     _forget_credential_caches()
+    if stored:
+        _warn_signed_out_profiles(target, base_url, stored[0])
     if already and save_as is not None:
         raise _already_in_workspace_error(profile_name, workspace_id, save_as)
     data: dict[str, Any] = {
@@ -1382,8 +1394,8 @@ def auth_switch(
         None,
         "--save-as",
         help=(
-            "Save the new sign-in as this profile and leave the current profile as it is. "
-            "Without it the current profile moves to the workspace."
+            "Save the new sign-in as this profile (a name not in use) and leave the current "
+            "profile as it is. Without it the current profile moves to the workspace."
         ),
     ),
 ) -> None:
@@ -1391,8 +1403,8 @@ def auth_switch(
 
     Needs a profile signed in with a browser, device code or password (not a pasted API
     token, which is bound to its workspace) and a server that supports switching. With
-    ``--save-as NAME`` the current profile keeps its login and workspace, and NAME gets a
-    new login for the other one.
+    ``--save-as NAME`` the current profile keeps its login and workspace, and NAME (which must
+    not exist yet) gets a new login for the other one.
     """
     invocation = go.make_invocation(
         "auth.switch",
