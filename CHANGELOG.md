@@ -6,7 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Added (next mammoth-io, mammoth-cli, mammoth-mcp-server)
+## mammoth-io 0.8.64, mammoth-cli 2.5.5 (2026-12-04)
+
+### Added (mammoth-io 0.8.64, mammoth-cli 2.5.5; the MCP server parts ship in the next mammoth-mcp-server)
 - `mammoth auth switch WORKSPACE_ID [--save-as NAME]` moves a browser, device or password sign-in to another workspace of the same user, for example one made with `support workspace create`, whose 401s came from a login bound to the old workspace. Without `--save-as` the profile itself moves; with it NAME, which must not exist yet, gets the new sign-in, and the profile is left as it was and still works. An API-token profile is refused (a token is bound to its workspace). Needs a server with the refresh-grant workspace switch (mvc-service#8360); an older server renews the sign-in in its own workspace and the command says so (mammothsdk#512).
 - `agent session credentials SESSION_ID` answers a credential card ("Test and connect") in an ordinary agent chat, such as a built-in SFTP connector the agent opened, which has no connector draft to name. It takes `credentials` from an --input file or stdin, and `widget_id` defaults to the chat's open card. Needs `--yes` (#508).
 - `view data aggregate` adds a `count_note` when a COUNT names a column: the server counts rows, blank cells in that column included. The note gives the `IS_NOT_EMPTY` condition that counts only the rows with a value (A217).
@@ -18,7 +20,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `connector draft save` takes `tables`, each `{source_id, dataset_name}`, to save a table added to an already saved draft as a dataset of its own. Before, a second save refreshed the main dataset and the added table got none. SDK: `ConnectorDraftsAPI.save(tables=...)`. Needs mvc-service #8251 on the server (mammothsdk#467).
 - Branch out to a view from the terminal (mammothsdk#452): `view export branch-view VIEW_ID` adds an `internal_view` action into an existing view (`target_dataview_id`) or a new one (`new_view_name`), optionally sending only `selected_columns`. `view export branch-view-update VIEW_ID EXPORT_ID` changes the columns it sends, and `view export branch-view-preview VIEW_ID TARGET_ID` lists the target's steps that would lose a column. `view source get VIEW_ID` reads the view a view branches out from, and `view source unlink VIEW_ID` removes the link. SDK: `ExportsAPI.to_view`, `to_view_update`, `branch_view_preview`, `view_source` and `view_source_unlink`, and `HandlerType.INTERNAL_VIEW`. Needs mvc-service #7701 on the server.
 
-### Fixed (next mammoth-io, mammoth-cli, mammoth-mcp-server)
+### Fixed (mammoth-io 0.8.64, mammoth-cli 2.5.5; the MCP server parts ship in the next mammoth-mcp-server)
 - `agent access grant give` warns in `verify.warnings` when the new grant reads back with another `can_download` than the one asked for, for example "can_download ignored: downloads are allowed for this grant; room 18's setting and the workspace's downloads switch apply, not the request". With a `room_id` the room's setting (and the workspace's downloads switch) replaces `can_download`, and the command said nothing (mammothsdk#516).
 - `add_export` no longer offers or accepts `internal_view` (branch out to a view, not served yet); it refuses it with a hint to use `internal_dataset` or `create_view`.
 - A monthly schedule takes days counted from the month's end: `by_month_day` accepts -1 (the last day) to -31 as well as 1 to 31, in `automation create`/`update`, `workflow schedule set` and the MCP `set_workflow_trigger`, as the server has since mvc-service#7929. Before, the SDK refused -1 with "must be 1 to 31". SDK: `WorkflowTriggersAPI.schedule_set` and `AutomationsAPI.create` (F-1123-qa7929-1).
