@@ -412,7 +412,8 @@ def _warn_signed_out_profiles(
     """Warn about other profiles whose session this login just replaced on the server.
 
     A profile with an unsupported legacy server setting is named in a warning instead of
-    checked, so a login that has landed is never turned into an error.
+    checked, so that profile cannot turn a login that has landed into an error. Another
+    profile's invalid server prefix still raises ``invalid_server_prefix``.
 
     Args:
         profile_name: The profile that was just signed in; not warned about.
@@ -427,8 +428,8 @@ def _warn_signed_out_profiles(
         try:
             record = profiles.get_profile(name)
         except CliError as exc:
-            # The login has already landed; a legacy profile this CLI cannot read must
-            # not turn it into an error. It is named instead of checked.
+            # The login has already landed; a legacy profile this CLI cannot read is
+            # named instead of checked.
             if exc.code != "unsupported_profile_base_url":
                 raise
             unreadable.append(name)
@@ -1336,7 +1337,8 @@ def _run_switch(
 
     def store_new_login(new_login: credentials.OAuthSession) -> None:
         # The record goes first, as in `auth login`: a stored secret with no record
-        # strands doctor, while a record whose secret never landed is healed by a rerun.
+        # strands doctor. If the secret then fails to store, the record is put back as
+        # it was (removed for --save-as, whose name would otherwise refuse a rerun).
         profiles.save_profile(
             profiles.ProfileRecord(
                 name=target,
@@ -1345,12 +1347,19 @@ def _run_switch(
                 project_id=new_login.project_id,
             )
         )
-        if save_as is None:
-            credentials.replace_oauth_session(profile_name, new_login)
-        else:
-            credentials.store_credentials(
-                save_as, storage=credentials.stored_backend(profile_name), oauth=new_login
-            )
+        try:
+            if save_as is None:
+                credentials.replace_oauth_session(profile_name, new_login)
+            else:
+                credentials.store_credentials(
+                    save_as, storage=credentials.stored_backend(profile_name), oauth=new_login
+                )
+        except Exception:
+            if save_as is None:
+                profiles.save_profile(record)
+            else:
+                profiles.delete_profile(save_as)
+            raise
         stored.append(new_login)
 
     oauth.switch_workspace(
