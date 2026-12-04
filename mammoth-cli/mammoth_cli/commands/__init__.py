@@ -17,6 +17,7 @@ _TARGETS: dict[str, str] = {
     "auth.login": "mammoth_cli.commands.auth:auth_login",
     "auth.status": "mammoth_cli.commands.auth:auth_status",
     "auth.logout": "mammoth_cli.commands.auth:auth_logout",
+    "auth.switch": "mammoth_cli.commands.auth:auth_switch",
     "config.get": "mammoth_cli.commands.config:config_get",
     "config.set": "mammoth_cli.commands.config:config_set",
     "config.list": "mammoth_cli.commands.config:config_list",

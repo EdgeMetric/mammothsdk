@@ -326,6 +326,14 @@ POSITIONAL_OVERRIDES: dict[str, tuple[PositionalSpec, ...]] = {
             example_value="deals_2026-10.csv",
         ),
     ),
+    "agent.session.credentials": (
+        PositionalSpec(
+            name="session_id",
+            type=str,
+            required=True,
+            help="ID of the agent chat that shows the key card (from agent session list).",
+        ),
+    ),
     "connector.draft.credentials": (
         PositionalSpec(
             name="draft_id",
@@ -343,6 +351,27 @@ POSITIONAL_OVERRIDES: dict[str, tuple[PositionalSpec, ...]] = {
             example_value="isams_ab12cd34",
         ),
         PositionalSpec(name="version", type=int, required=True, help="The version number, from 1."),
+    ),
+    "connector.version.list": (
+        PositionalSpec(
+            name="connector_slug",
+            type=str,
+            required=True,
+            help="The connector's slug, as 'connector draft spec get' shows it.",
+            example_value="isams_ab12cd34",
+        ),
+    ),
+    "connector.version.delete": (
+        PositionalSpec(
+            name="connector_slug",
+            type=str,
+            required=True,
+            help="The connector's slug, as 'connector draft spec get' shows it.",
+            example_value="isams_ab12cd34",
+        ),
+        PositionalSpec(
+            name="version", type=int, required=True, help="The version number to delete."
+        ),
     ),
     "dashboard.chat.attachment.upload": (
         PositionalSpec(name="dashboard_id", type=int, required=True, help="ID of the dashboard."),
@@ -1347,6 +1376,16 @@ POSITIONAL_OVERRIDES: dict[str, tuple[PositionalSpec, ...]] = {
         )
         for command in ("completion.show", "completion.install")
     },
+    # ``auth switch`` is CLI-only; its bespoke handler declares ``workspace_id`` as a
+    # REQUIRED ``typer.Argument``.
+    "auth.switch": (
+        PositionalSpec(
+            name="workspace_id",
+            type=int,
+            required=True,
+            help="Positive id of the workspace to switch to.",
+        ),
+    ),
     # ``config get`` / ``config set`` are CLI-only commands whose ``sdk_symbol``
     # is a meta-reference (no backing SDK signature), so the derivation emits
     # nothing. Their bespoke handlers declare the key (and value) as REQUIRED

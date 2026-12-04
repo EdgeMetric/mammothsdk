@@ -74,6 +74,17 @@ class TestAddColumn:
         json.dumps(p)
 
 
+class TestAddSql:
+    async def test_query_only(self, mock_view):
+        await mock_view.add_sql('SELECT * FROM "view:1"')
+        assert last_payload(mock_view) == {"SQL": {"USER_QUERY": 'SELECT * FROM "view:1"'}}
+
+    async def test_intent_rides_beside_the_query(self, mock_view):
+        # A1185: the step carried no words of what it was for.
+        await mock_view.add_sql('SELECT * FROM "view:1"', intent="every row")
+        assert last_payload(mock_view)["SQL"]["INTENT"] == "every row"
+
+
 class TestDeleteColumns:
     async def test_basic(self, mock_view):
         await mock_view.delete_columns(["gender"])

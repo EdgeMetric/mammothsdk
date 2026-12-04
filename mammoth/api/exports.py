@@ -45,6 +45,9 @@ ERR_DOCS_URL = "`docs_url` must be a non-empty string."
 ERR_NOTES_LENGTH = "`notes` must be at most 2000 characters, got {0}."
 ERR_HOSTS_COUNT = "`hosts` must hold at most 100 hosts, got {0}."
 ERR_HOSTS_ENTRY = "`hosts` entries must be non-empty strings."
+ERR_BRANCH_TARGET = "Pass exactly one of `target_dataview_id` or `new_view_name`."
+ERR_BRANCH_COLUMNS = "`selected_columns` must be a non-empty list of column names, or None for all."
+ERR_NOT_BRANCH_VIEW = "Export {0} is a {1!r} export, not a branch out to a view (internal_view)."
 #: File formats a dataview can be downloaded in (the web app's download menu).
 DownloadFileType = Literal["csv", "xlsx", "json", "ndjson", "xml", "yaml", "parquet"]
 DOWNLOAD_FILE_TYPES: tuple[DownloadFileType, ...] = get_args(DownloadFileType)
@@ -53,6 +56,24 @@ _NOTES_MAX = 2000
 _HOSTS_MAX = 100
 
 _list = list  # Alias to avoid shadowing by method name
+
+
+def _branch_columns(columns: _list[str]) -> _list[str]:
+    """Return the ``SELECTED_COLUMNS`` of a branch out to a view, blanks taken off.
+
+    Args:
+        columns: The internal column names given.
+
+    Returns:
+        The names, in order, each once.
+
+    Raises:
+        MammothValidationError: The list is empty or holds an empty name.
+    """
+    names = [str(c).strip() for c in columns]
+    if not names or not all(names):
+        raise MammothValidationError(ERR_BRANCH_COLUMNS)
+    return _list(dict.fromkeys(names))
 
 
 def _download_file_type(file_type: str) -> DownloadFileType:
@@ -740,6 +761,240 @@ class ExportsAPI:
         )
 
         return await self.create(dataview_id, export_spec, dataset_id, project_id)
+
+    def _dataview_path(self, dataview_id: int, dataset_id: int, project_id: int | None) -> str:
+        """The route of one dataview, under its dataset and project."""
+        project_id = project_id if project_id is not None else self._require_project_id()
+        return (
+            f"/workspaces/{self._client.workspace_id}/projects/{project_id}"
+            f"/datasets/{dataset_id}/dataviews/{dataview_id}"
+        )
+
+    async def to_view(
+        self,
+        dataview_id: int,
+        *,
+        target_dataview_id: int | None = None,
+        new_view_name: str | None = None,
+        selected_columns: _list[str] | None = None,
+        sequence: int | None = None,
+        end_of_pipeline: bool = True,
+        condition: dict[str, Any] | None = None,
+        run_immediately: bool = True,
+        validate_only: bool = False,
+        dataset_id: int | None = None,
+        project_id: int | None = None,
+    ) -> PipelineExportsModificationResp | JobResponse:
+        """Branch a view out into another view (an ``internal_view`` action).
+
+        The target view takes this view's rows (at ``sequence``, or at the end of the
+        pipeline) as its data, and refreshes when they change. Preview the columns its
+        steps would lose with :meth:`branch_view_preview` first.
+
+        Args:
+            dataview_id: The source view.
+            target_dataview_id: An existing view to branch into; it must not branch out
+                from another view already, and the link may not close a loop.
+            new_view_name: Create a view by this name, on the source view's dataset, to
+                branch into.
+            selected_columns: Internal names of the source columns to send (as
+                ``view get`` lists them); None sends every column.
+            sequence: The step the action follows when ``end_of_pipeline`` is False.
+            end_of_pipeline: Run after the last step (default True).
+            condition: Rows to send, as an export condition; None sends every row.
+            run_immediately: Copy the rows now (default True).
+            validate_only: Only check the action.
+            dataset_id: The source view's dataset (looked up when omitted).
+            project_id: Project ID (the client's when omitted).
+
+        Returns:
+            PipelineExportsModificationResp or JobResponse.
+
+        Raises:
+            MammothValidationError: Neither or both targets are given, or
+                ``selected_columns`` is empty.
+        """
+        if (target_dataview_id is None) == (not new_view_name):
+            raise MammothValidationError(ERR_BRANCH_TARGET)
+        target_properties: dict[str, Any] = (
+            {"TARGET_DATAVIEW_ID": target_dataview_id}
+            if target_dataview_id is not None
+            else {"NEW_VIEW_NAME": new_view_name}
+        )
+        if selected_columns is not None:
+            target_properties["SELECTED_COLUMNS"] = _branch_columns(selected_columns)
+        project_id = project_id if project_id is not None else self._require_project_id()
+        if dataset_id is None:
+            dataset_id = await self._find_dataset_for_dataview(dataview_id)
+        export_spec = AddExportSpec(
+            DATAVIEW_ID=dataview_id,
+            sequence=sequence,
+            end_of_pipeline=end_of_pipeline,
+            handler_type=HandlerType.INTERNAL_VIEW,
+            trigger_type=TriggerType.PIPELINE,
+            target_properties=target_properties,
+            condition=condition or {},
+            run_immediately=run_immediately,
+            validate_only=validate_only,
+        )
+        return await self.create(dataview_id, export_spec, dataset_id, project_id)
+
+    async def to_view_update(
+        self,
+        dataview_id: int,
+        export_id: int,
+        *,
+        selected_columns: _list[str] | None = None,
+        dataset_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Change the columns a branch out to a view sends.
+
+        The target view stays: to branch into another view, delete the action and add
+        it again. The action's step, condition and trigger are kept as they are.
+
+        Args:
+            dataview_id: The source view.
+            export_id: The ``internal_view`` action.
+            selected_columns: Internal names of the source columns to send; None sends
+                every column.
+            dataset_id: The source view's dataset (looked up when omitted).
+            project_id: Project ID (the client's when omitted).
+
+        Returns:
+            The server's answer to the edit.
+
+        Raises:
+            MammothValidationError: The export is not an ``internal_view`` action, or
+                ``selected_columns`` is empty.
+        """
+        columns = _branch_columns(selected_columns) if selected_columns is not None else None
+        if dataset_id is None:
+            dataset_id = await self._find_dataset_for_dataview(dataview_id)
+        export = await self.get(
+            dataview_id, export_id, dataset_id=dataset_id, project_id=project_id
+        )
+        if isinstance(export.get("export"), dict):
+            export = export["export"]
+        handler = export.get("handler_type")
+        if handler != HandlerType.INTERNAL_VIEW.value:
+            raise MammothValidationError(ERR_NOT_BRANCH_VIEW.format(export_id, handler))
+        target = {
+            k: v
+            for k, v in (export.get("target_properties") or {}).items()
+            if k != "SELECTED_COLUMNS"
+        }
+        if columns is not None:
+            target["SELECTED_COLUMNS"] = columns
+        export_spec = AddExportSpec(
+            DATAVIEW_ID=dataview_id,
+            sequence=export.get("sequence"),
+            TRIGGER_ID=export_id,
+            end_of_pipeline=bool(export.get("end_of_pipeline", True)),
+            handler_type=HandlerType.INTERNAL_VIEW,
+            trigger_type=export.get("trigger_type") or TriggerType.PIPELINE,
+            target_properties=target,
+            additional_properties=export.get("additional_properties") or {},
+            condition=export.get("condition") or {},
+            run_immediately=False,
+        )
+        patch = {"op": "replace", "path": "params", "value": export_spec.model_dump(mode="json")}
+        return await self.update(
+            dataview_id, export_id, [patch], dataset_id=dataset_id, project_id=project_id
+        )
+
+    async def branch_view_preview(
+        self,
+        dataview_id: int,
+        target_dataview_id: int,
+        *,
+        selected_columns: _list[str] | None = None,
+        sequence: int | None = None,
+        end_of_pipeline: bool = True,
+        dataset_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """List the target view's steps that a branch out would leave without a column.
+
+        Args:
+            dataview_id: The source view.
+            target_dataview_id: The view to branch into.
+            selected_columns: Internal names of the source columns to send; None sends
+                every column.
+            sequence: The step the action would follow when ``end_of_pipeline`` is False.
+            end_of_pipeline: Branch out after the last step (default True).
+            dataset_id: The source view's dataset (looked up when omitted).
+            project_id: Project ID (the client's when omitted).
+
+        Returns:
+            Dict with ``target_dataview_id`` and ``steps_with_missing_columns`` (each
+            ``task_id``, ``sequence``, ``step_name``, ``missing_columns``); empty when
+            every step keeps its columns.
+
+        Raises:
+            MammothValidationError: ``selected_columns`` is empty.
+        """
+        body: dict[str, Any] = {
+            "target_dataview_id": target_dataview_id,
+            "end_of_pipeline": end_of_pipeline,
+        }
+        if sequence is not None:
+            body["sequence"] = sequence
+        if selected_columns is not None:
+            body["selected_columns"] = _branch_columns(selected_columns)
+        if dataset_id is None:
+            dataset_id = await self._find_dataset_for_dataview(dataview_id)
+        path = self._dataview_path(dataview_id, dataset_id, project_id)
+        return await self._client._request_json(
+            "POST", f"{path}/pipeline/exports/branch-view-preview", json=body
+        )
+
+    async def view_source(
+        self,
+        dataview_id: int,
+        dataset_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Read the view this view branches out from, if any.
+
+        Args:
+            dataview_id: The target view.
+            dataset_id: Its dataset (looked up when omitted).
+            project_id: Project ID (the client's when omitted).
+
+        Returns:
+            Dict with ``source``: None, or the source's ``dataview_id``,
+            ``dataview_name``, ``dataset_id``, ``dataset_name``, ``project_id``,
+            ``export_id`` (the action), ``sequence``, ``status`` (``active``,
+            ``source_removed`` or ``suspended``), ``last_copied_at`` and ``row_count``.
+        """
+        if dataset_id is None:
+            dataset_id = await self._find_dataset_for_dataview(dataview_id)
+        path = self._dataview_path(dataview_id, dataset_id, project_id)
+        return await self._client._request_json("GET", f"{path}/source")
+
+    async def view_source_unlink(
+        self,
+        dataview_id: int,
+        dataset_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Stop a view branching out from its source: deletes the source view's action.
+
+        The view keeps the rows it has and no longer refreshes from the source.
+
+        Args:
+            dataview_id: The target view.
+            dataset_id: Its dataset (looked up when omitted).
+            project_id: Project ID (the client's when omitted).
+
+        Returns:
+            The server's answer (a job when the delete runs as one).
+        """
+        if dataset_id is None:
+            dataset_id = await self._find_dataset_for_dataview(dataview_id)
+        path = self._dataview_path(dataview_id, dataset_id, project_id)
+        return await self._client._request_json("DELETE", f"{path}/source")
 
     async def to_file_url(
         self,

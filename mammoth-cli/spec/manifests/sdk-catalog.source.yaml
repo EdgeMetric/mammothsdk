@@ -681,6 +681,129 @@ sdk_methods:
   wait_policy: not_async
   pagination_policy: none
   openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_list
+  canonical_command: topic.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "The workspace's room topics (Build > Topics), each with its rooms, tables and boards."
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_get
+  canonical_command: topic.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_create
+  canonical_command: topic.create
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_update
+  canonical_command: topic.update
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_delete
+  canonical_command: topic.delete
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_tables
+  canonical_command: topic.tables
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_add_table
+  canonical_command: topic.add-table
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_remove_table
+  canonical_command: topic.remove-table
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_confirm
+  canonical_command: topic.confirm
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_add_board
+  canonical_command: topic.add-board
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_remove_board
+  canonical_command: topic.remove-board
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_room_add
+  canonical_command: topic.room.add
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_room_remove
+  canonical_command: topic.room.remove
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.topic_room_list
+  canonical_command: topic.room.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_rules
+  canonical_command: room.rules.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "A room's house rules, in order."
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_rule_add
+  canonical_command: room.rules.add
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Adds one house rule after the room's own; never a read-and-save-back of the list."
+- sdk_symbol: mammoth.api.agents.AgentsAPI.room_rules_set
+  canonical_command: room.rules.set
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Replaces the room's whole list of house rules; a rule left out is deleted."
 - sdk_symbol: mammoth.api.agents.AgentsAPI.room_update
   canonical_command: room.update
   alias_of: null
@@ -3600,6 +3723,45 @@ sdk_methods:
   mutation_class: null
   wait_policy: null
   pagination_policy: null
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.exports.ExportsAPI.to_view
+  canonical_command: view.export.branch-view
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: returns_job
+  pagination_policy: none
+  openapi_operation_ids: [AddExport]
+  notes: "Branch a view out into another view (an internal_view action), optionally sending only some columns."
+- sdk_symbol: mammoth.api.exports.ExportsAPI.to_view_update
+  canonical_command: view.export.branch-view-update
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: returns_job
+  pagination_policy: none
+  openapi_operation_ids: [EditExport]
+  notes: "Change the columns a branch out to a view sends; the target view stays."
+- sdk_symbol: mammoth.api.exports.ExportsAPI.branch_view_preview
+  canonical_command: view.export.branch-view-preview
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "The target view's steps that a branch out would leave without a column."
+- sdk_symbol: mammoth.api.exports.ExportsAPI.view_source
+  canonical_command: view.source.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "The view this view branches out from, if any, with the link's status."
+- sdk_symbol: mammoth.api.exports.ExportsAPI.view_source_unlink
+  canonical_command: view.source.unlink
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
   openapi_operation_ids: []
 - sdk_symbol: mammoth.api.external_keys.ExternalKeysAPI.create
   canonical_command: external-key.create
@@ -6749,6 +6911,29 @@ sdk_methods:
   pagination_policy: none
   openapi_operation_ids: []
   notes: "One stored version of the workspace's AI-built connector, by slug and version number."
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.version_list
+  canonical_command: connector.version.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Every stored version of the workspace's AI-built connector, oldest first, with the datasets that pin each."
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.version_by_code
+  canonical_command: connector.version.by-code
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "The connector slug and version number of a version id (a ds_config's code_id)."
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.version_delete
+  canonical_command: connector.version.delete
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
 - sdk_symbol: mammoth.api.workflow_templates.WorkflowTemplatesAPI.fits
   canonical_command: workflow.template.fits
   alias_of: null

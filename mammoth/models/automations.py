@@ -122,7 +122,8 @@ class RruleSpec(MammothModel):
         start: When the schedule starts (UTC).
         interval: Optional repeat interval (must be > 0 if supplied).
         by_week_day: Days of the week, e.g. ``["mo", "we"]``.
-        by_month_day: Days of the month (1–31).
+        by_month_day: Days of the month: 1 to 31, or -1 to -31 counted from the
+            month's end (-1 is the last day).
     """
 
     frequency: RruleFrequency

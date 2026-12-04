@@ -69,6 +69,22 @@ pipeline-step behavior seen from the UI: it is the CLI's `trigger_type`
 (whether it also executes once now) fields on the typed export commands —
 there is no separate Auto-Sync endpoint or field to find.
 
+The target is a live feed, not a one-time copy, so read a refresh by its
+batches rather than by a row total. Each send is one batch of the target:
+`source.type` is `project_in` for a dataset in another project
+(`mammoth_branch_in` in the same project), and `source` names the sending
+project, view (`dataview_id`) and dataset by their current names.
+
+```bash
+mammoth batch list TARGET_DATASET_ID   # each batch: id, row_count, created_at, state, source
+```
+
+The newest `project_in` batch is the last upstream run; its `row_count` is
+what that run sent. `source_deleted` true means the sending view or project is
+gone, so the target stops refreshing. With `REPLACE_IN_DS` (below) the earlier sends of the same
+export are gone, so one such batch is normal. With `APPEND_TO_DS` there is
+one per run.
+
 `target_ds_id` writes into an existing dataset instead of creating one
 (`save_as_mode` `REPLACE_IN_DS` or `APPEND_TO_DS`). `REPLACE_IN_DS` (the
 default) is destructive on an existing target: on every run the backend first

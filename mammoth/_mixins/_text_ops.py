@@ -85,7 +85,9 @@ class TextOpsMixin(ViewHost):
             find: Text to find.
             replace: Replacement text.
             match_case: Case-sensitive matching (default False).
-            match_words: Match whole words only (default False).
+            match_words: Match the whole cell only (default False): the cell must equal *find*, so
+                "Oak" does not change "Oak House". False replaces *find* wherever it occurs
+                inside a cell.
             condition: Only replace in rows matching this condition.
 
         Returns:
@@ -132,7 +134,9 @@ class TextOpsMixin(ViewHost):
                     [BulkReplaceMapping(search=["val1", "val2"], replace="replacement")]
 
             match_case: Case-sensitive matching (default True).
-            match_words: Whole-word matching (default False).
+            match_words: Match the whole cell only (default False): a cell changes only when
+                it equals a search value, so mapping "Oak" to "Oak House" leaves "Oak House"
+                as it is. False replaces each search value wherever it occurs inside a cell.
             condition: Condition to apply.
 
         Returns:

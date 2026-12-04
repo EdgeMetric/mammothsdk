@@ -22,6 +22,8 @@ DESCRIPTOR_DATA = "mammoth.api.dashboards.DashboardsAPI.descriptor_data"
 
 #: Rows of a grouped tile kept per series; ``row_count`` says how many there are.
 TILE_ROW_CAP = 10
+#: ``dashboard get --all-rows``: every row of each tile, not the first :data:`TILE_ROW_CAP`.
+ALL_ROWS_FLAG = "--all-rows"
 _KINDS = {"kpi": "kpi", "add": "tile"}
 _API_SUFFIX = "/api/v2"
 
@@ -267,8 +269,11 @@ def _get(value: Any, key: str) -> Any:
     return value.get(key) if isinstance(value, Mapping) else None
 
 
-def _entry_values(entry: Any) -> dict[str, Any]:
-    """One evaluated descriptor as ``{value}`` or ``{rows, row_count}``, or its error."""
+def _entry_values(entry: Any, row_cap: int | None = TILE_ROW_CAP) -> dict[str, Any]:
+    """One evaluated descriptor as ``{value}`` or ``{rows, row_count}``, or its error.
+
+    ``row_cap`` None keeps every row (``dashboard get --all-rows``).
+    """
     if not isinstance(entry, Mapping):
         return {"error": "no result"}
     if entry.get("status") not in (None, "success"):
@@ -277,7 +282,7 @@ def _entry_values(entry: Any) -> dict[str, Any]:
         return {"value": entry["value"]}
     rows = entry.get("data")
     if isinstance(rows, list):
-        return {"rows": rows[:TILE_ROW_CAP], "row_count": len(rows)}
+        return {"rows": rows if row_cap is None else rows[:row_cap], "row_count": len(rows)}
     return {"error": "no value or rows in the result"}
 
 
@@ -303,7 +308,9 @@ def _drawable(entry: dict[str, Any], axis: tuple[str, frozenset[str]] | None) ->
 
 
 def attach_values(
-    bindings: list[dict[str, Any]], results: Mapping[str, Any]
+    bindings: list[dict[str, Any]],
+    results: Mapping[str, Any],
+    row_cap: int | None = TILE_ROW_CAP,
 ) -> list[dict[str, Any]]:
     """Fill each figure with the evaluated numbers of its descriptors.
 
@@ -313,6 +320,7 @@ def attach_values(
     Args:
         bindings: :func:`figure_bindings` of the canvas.
         results: The evaluated descriptors by id.
+        row_cap: The rows kept per tile; None keeps them all.
 
     Returns:
         One entry per figure, in the order of ``bindings``.
@@ -320,7 +328,7 @@ def attach_values(
     values: list[dict[str, Any]] = []
     for binding in bindings:
         series = {
-            name: _drawable(_entry_values(results.get(did)), binding["axis"])
+            name: _drawable(_entry_values(results.get(did), row_cap), binding["axis"])
             for name, did in binding["descriptors"].items()
         }
         item = {
@@ -358,8 +366,12 @@ def board_style(canvas_doc: Any) -> dict[str, Any] | None:
     return style or None
 
 
-def board_values(service: Any, dashboard_id: int) -> dict[str, Any]:
+def board_values(
+    service: Any, dashboard_id: int, row_cap: int | None = TILE_ROW_CAP
+) -> dict[str, Any]:
     """The evaluated KPI and tile numbers of ``dashboard_id`` (one descriptor-data call).
+
+    Each tile keeps its first ``row_cap`` rows (None: all of them) and its ``row_count``.
 
     Never raises for a board that will not evaluate: the write already
     happened, so a failed read comes back as ``{"unavailable": reason}``
@@ -382,7 +394,7 @@ def board_values(service: Any, dashboard_id: int) -> dict[str, Any]:
         results = results_of(evaluated)
         if results is None:
             return {"unavailable": "descriptor-data returned no results"}
-        out: dict[str, Any] = {"values": attach_values(bindings, results)}
+        out: dict[str, Any] = {"values": attach_values(bindings, results, row_cap)}
         if style:
             out["style"] = style
         skipped = pages_without_values(canvas_doc, bindings)

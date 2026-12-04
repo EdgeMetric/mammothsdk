@@ -2602,6 +2602,20 @@ class TestAutomationsAPI:
             )
         client._request_json.assert_not_called()
 
+    async def test_create_condition_last_day_of_month_is_accepted(
+        self, client: MammothClient
+    ) -> None:
+        task = AutomationTaskSpec(
+            task_type=AutomationTaskType.RUN_DATA_RETRIEVAL,
+            details=TaskDetailsSpec(ds_details=[DataRefreshConfig(ds_id=1)]),
+        )
+        cond = AutomationConditionSpec(
+            condition_type=AutomationConditionType.RUN_CONFIG,
+            details=ConditionDetailsSpec(by_month_day=[-1, -31, 15]),
+        )
+        await client.automations.create(name="A", description="d", tasks=[task], conditions=[cond])
+        client._request_json.assert_called_once()
+
     async def test_create_condition_by_month_day_out_of_range_raises(
         self, client: MammothClient
     ) -> None:

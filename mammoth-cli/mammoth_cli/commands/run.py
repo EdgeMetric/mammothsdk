@@ -101,6 +101,7 @@ REFUSED_COMMANDS: dict[str, str] = {
     "run": "run cannot run run: put the lines in one file.",
     "auth.login": "auth login reads secrets from stdin; run it on its own.",
     "auth.logout": "auth logout changes the saved credentials; run it on its own.",
+    "auth.switch": "auth switch changes the workspace a profile acts in; run it on its own.",
 }
 
 #: Flags ``run`` sets itself on every line: machine output, no prompt, no spinner.

@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.4.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 941.
+Total commands: 968.
 
 ## activity
 
@@ -426,6 +426,17 @@ Total commands: 941.
 - Backing SDK: `mammoth.api.agents.AgentsAPI.run_units_set`
 - Agent example: `mammoth agent run units set resource-123 --input '{"step": 1, "kind": "dataset", "units": [{"id": 12, "name": "Sales", "project_id": 3}]}'`
 
+### `mammoth agent session credentials`
+
+**Arguments**
+
+- `SESSION_ID` (str, required) — ID of the agent chat that shows the key card (from agent session list).
+
+- Mutation class: `external_effect`
+- Confirmation: `yes_always`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.session_credential_test`
+- Agent example: `mammoth agent session credentials resource-123 --input /private/path/request.json --yes`
+
 ### `mammoth agent session delete`
 
 **Arguments**
@@ -673,6 +684,17 @@ Total commands: 941.
 - Confirmation: `none`
 - Backing SDK: `mammoth_cli.context.auth.status`
 - Agent example: `mammoth auth status`
+
+### `mammoth auth switch`
+
+**Arguments**
+
+- `WORKSPACE_ID` (int, required) — Positive id of the workspace to switch to.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth_cli.context.auth.switch`
+- Agent example: `mammoth auth switch 123`
 
 ## automation
 
@@ -2046,6 +2068,40 @@ Total commands: 941.
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ai.AIAPI.status`
 - Agent example: `mammoth connector query status postgres prod-warehouse`
+
+### `mammoth connector version by-code`
+
+**Arguments**
+
+- `CODE_ID` (int, required) — ID of the code.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.connector_drafts.ConnectorDraftsAPI.version_by_code`
+- Agent example: `mammoth connector version by-code 123`
+
+### `mammoth connector version delete`
+
+**Arguments**
+
+- `CONNECTOR_SLUG` (str, required) — The connector's slug, as 'connector draft spec get' shows it.
+- `VERSION` (int, required) — The version number to delete.
+
+- Mutation class: `destructive`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.connector_drafts.ConnectorDraftsAPI.version_delete`
+- Agent example: `mammoth connector version delete isams_ab12cd34 123 --yes`
+
+### `mammoth connector version list`
+
+**Arguments**
+
+- `CONNECTOR_SLUG` (str, required) — The connector's slug, as 'connector draft spec get' shows it.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.connector_drafts.ConnectorDraftsAPI.version_list`
+- Agent example: `mammoth connector version list isams_ab12cd34`
 
 ### `mammoth connector version spec get`
 
@@ -5161,6 +5217,39 @@ Total commands: 941.
 - Backing SDK: `mammoth.api.agents.AgentsAPI.room_retest`
 - Agent example: `mammoth room retest 123 --yes`
 
+### `mammoth room rules add`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_rule_add`
+- Agent example: `mammoth room rules add 123 --input '{"text": "Show money in EUR."}' --yes`
+
+### `mammoth room rules list`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_rules`
+- Agent example: `mammoth room rules list 123`
+
+### `mammoth room rules set`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `high_impact`
+- Confirmation: `yes_always`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.room_rules_set`
+- Agent example: `mammoth room rules set 123 --input '{"rules": ["Show money in EUR.", "Answer in plain words."]}' --yes`
+
 ### `mammoth room suggested-blocks`
 
 - Mutation class: `read`
@@ -6765,6 +6854,160 @@ Total commands: 941.
 - Backing SDK: `mammoth.api.clientapps.ClientAppsAPI.delete`
 - Agent example: `mammoth token revoke web-client --yes`
 
+## topic
+
+### `mammoth topic add-board`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+- `DASHBOARD_ID` (int, required) — ID of the dashboard.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_add_board`
+- Agent example: `mammoth topic add-board 123 456 --yes`
+
+### `mammoth topic add-table`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+- `FILE_ID` (int, required) — ID of the file.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_add_table`
+- Agent example: `mammoth topic add-table 123 456 --yes`
+
+### `mammoth topic confirm`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_confirm`
+- Agent example: `mammoth topic confirm 123 --yes`
+
+### `mammoth topic create`
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_create`
+- Agent example: `mammoth topic create --input '{"name": "Revenue report", "file_ids": [1]}' --yes`
+
+### `mammoth topic delete`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+
+- Mutation class: `destructive`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_delete`
+- Agent example: `mammoth topic delete 123 --yes`
+
+### `mammoth topic get`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_get`
+- Agent example: `mammoth topic get 123`
+
+### `mammoth topic list`
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_list`
+- Agent example: `mammoth topic list`
+
+### `mammoth topic remove-board`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+- `DASHBOARD_ID` (int, required) — ID of the dashboard.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_remove_board`
+- Agent example: `mammoth topic remove-board 123 456 --yes`
+
+### `mammoth topic remove-table`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+- `FILE_ID` (int, required) — ID of the file.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_remove_table`
+- Agent example: `mammoth topic remove-table 123 456 --yes`
+
+### `mammoth topic room add`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_room_add`
+- Agent example: `mammoth topic room add 123 456 --yes`
+
+### `mammoth topic room list`
+
+**Arguments**
+
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_room_list`
+- Agent example: `mammoth topic room list 123`
+
+### `mammoth topic room remove`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+- `ROOM_ID` (int, required) — ID of the room.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_room_remove`
+- Agent example: `mammoth topic room remove 123 456 --yes`
+
+### `mammoth topic tables`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_tables`
+- Agent example: `mammoth topic tables 123`
+
+### `mammoth topic update`
+
+**Arguments**
+
+- `TOPIC_ID` (int, required) — ID of the topic.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.agents.AgentsAPI.topic_update`
+- Agent example: `mammoth topic update 123 --input '{"name": "Sales EU"}' --yes`
+
 ## trash
 
 ### `mammoth trash add`
@@ -7480,6 +7723,41 @@ Total commands: 941.
 - Backing SDK: `mammoth.view.ViewExport.to_bigquery`
 - Agent example: `mammoth view export bigquery 123 456 --input '{"selected_profile": {}, "selected_identity": {}, "table": "exports"}' --yes`
 
+### `mammoth view export branch-view`
+
+**Arguments**
+
+- `DATAVIEW_ID` (int, required) — ID of the dataview.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.exports.ExportsAPI.to_view`
+- Agent example: `mammoth view export branch-view 123 --input '{"target_dataview_id": 456, "selected_columns": ["column_ab12"]}' --yes`
+
+### `mammoth view export branch-view-preview`
+
+**Arguments**
+
+- `DATAVIEW_ID` (int, required) — ID of the dataview.
+- `TARGET_DATAVIEW_ID` (int, required) — ID of the target dataview.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.exports.ExportsAPI.branch_view_preview`
+- Agent example: `mammoth view export branch-view-preview 123 456`
+
+### `mammoth view export branch-view-update`
+
+**Arguments**
+
+- `DATAVIEW_ID` (int, required) — ID of the dataview.
+- `EXPORT_ID` (int, required) — ID of the export.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.exports.ExportsAPI.to_view_update`
+- Agent example: `mammoth view export branch-view-update 123 456 --input '{"selected_columns": ["column_ab12"]}' --yes`
+
 ### `mammoth view export create`
 
 **Arguments**
@@ -8017,6 +8295,28 @@ Total commands: 941.
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.view_link_settings_set`
 - Agent example: `mammoth view share settings set 123 --yes`
+
+### `mammoth view source get`
+
+**Arguments**
+
+- `DATAVIEW_ID` (int, required) — ID of the dataview.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.exports.ExportsAPI.view_source`
+- Agent example: `mammoth view source get 123`
+
+### `mammoth view source unlink`
+
+**Arguments**
+
+- `DATAVIEW_ID` (int, required) — ID of the dataview.
+
+- Mutation class: `destructive`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.exports.ExportsAPI.view_source_unlink`
+- Agent example: `mammoth view source unlink 123 --yes`
 
 ### `mammoth view summary`
 

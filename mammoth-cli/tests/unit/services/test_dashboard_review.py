@@ -163,15 +163,16 @@ def test_unit_price_alone_is_not_its_own_quantity_on_a_board_review() -> None:
     assert all("fix" not in w for w in warnings)
 
 
-def test_a_view_column_the_dashboard_profile_lacks_is_named_with_the_rebuild() -> None:
+def test_a_view_column_the_dashboard_profile_lacks_is_named_with_the_sync() -> None:
+    # A1045: a sync picks the column up. A218: create-blank is refused in-product, and the
+    # cause is a guess.
     board = _doc([])
     view = [*[{"name": p["name"]} for p in _PROFILES], {"name": "revenue", "type": "measure"}]
-    (warning,) = columns_not_on_dashboard(board, view)
+    (warning,) = columns_not_on_dashboard(board, view, 12)
     assert warning["issue"] == "columns_not_on_dashboard"
     assert warning["columns"] == ["revenue"]
-    assert warning["fix"] == (
-        'mammoth dashboard create-blank --input \'{"params": {"dataview_id": 81}}\' --yes'
-    )
+    assert warning["fix"] == 'mammoth dashboard action 12 --input \'{"action": "sync"}\' --yes'
+    assert "a guess" in warning["detail"]
     assert columns_not_on_dashboard(board, [{"name": "qty"}]) == []
     assert columns_not_on_dashboard(_doc([], profiles=[]), view) == []
 

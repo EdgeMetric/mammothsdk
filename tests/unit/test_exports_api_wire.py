@@ -138,8 +138,13 @@ def test_every_export_status_is_a_value_the_spec_filter_accepts() -> None:
     assert {s.value for s in ExportStatus} <= allowed
 
 
+#: Handler types the server adds after the pinned spec: internal_view ships with mvc-service#7701.
+_PENDING_HANDLERS = {"internal_view"}
+
+
 def test_every_handler_and_odbc_type_is_in_the_spec_enums() -> None:
-    assert {h.value for h in HandlerType} <= set(schema("ExportHandlerType")["enum"])
+    handlers = {h.value for h in HandlerType} - _PENDING_HANDLERS
+    assert handlers <= set(schema("ExportHandlerType")["enum"])
     assert {o.value for o in OdbcType} == set(schema("OdbcTypes")["enum"])
 
 

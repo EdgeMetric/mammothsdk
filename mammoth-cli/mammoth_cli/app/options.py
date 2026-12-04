@@ -88,7 +88,11 @@ def _shared_option_params() -> list[inspect.Parameter]:
                 int | None,
                 typer.Option(
                     "--workspace",
-                    help="Workspace id override (instead of the profile's workspace).",
+                    help=(
+                        "Workspace id override, for a key-and-secret sign-in. A token "
+                        "(mm_ or browser login) acts in its own workspace only: "
+                        "use a profile signed in to the other workspace."
+                    ),
                     rich_help_panel="Context and timeouts",
                 ),
             ],

@@ -712,3 +712,11 @@ def test_extraction_boundary_and_duplicate_names_use_the_lowest_file_id(
     }
     found = file_cmd._follow_extracted_sheets(fake_service, files, 0)
     assert found == [2, 3]
+
+
+def test_an_append_whose_mode_stayed_says_so_and_one_put_back_says_nothing() -> None:
+    # A307: a mode asked for applies to that upload only; the SDK puts the old one back.
+    kept = {"update_method": {"mode": "replace", "previous_mode": "add", "kept": "Still replace."}}
+    restored = {"update_method": {"mode": "replace", "previous_mode": "add", "restored_to": "add"}}
+    assert file_cmd._append_warnings(77, kept) == ["Still replace."]
+    assert file_cmd._append_warnings(77, restored) == []

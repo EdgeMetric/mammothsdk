@@ -204,3 +204,62 @@ def test_the_profile_name_in_a_recovery_command_is_shell_quoted(
     with pytest.raises(CliError) as excinfo:
         resolve_auth(_invocation(profile="my work"))
     assert excinfo.value.recovery_commands == ["mammoth auth login --profile 'my work'"]
+
+
+def _token_profile(name: str, workspace_id: int) -> None:
+    profiles.save_profile(
+        profiles.ProfileRecord(name=name, workspace_id=workspace_id, server_prefix="release")
+    )
+    credentials.store_credentials(name, api_token=f"mm_{name}", storage="file")
+
+
+def test_a_token_profile_refuses_another_workspace(isolated_cli_config: Path) -> None:
+    # mammothsdk#512/#513: the server refuses the token there, or answers from its own
+    # workspace while the output names the other one.
+    _token_profile("g2", 2)
+    with pytest.raises(CliError) as excinfo:
+        resolve_auth(_invocation(profile="g2", workspace=88))
+    err = excinfo.value
+    assert err.code == "workspace_mismatch"
+    assert "profile g2" in err.message and "workspace 2 only" in err.message
+    assert err.details["token_workspace_id"] == 2
+    # The password login takes the workspace and needs no browser (#512's N workspaces);
+    # the profile's server goes with it.
+    assert err.recovery_commands == [
+        "mammoth auth login --profile ws-88 --server-prefix release --method password "
+        "--username USER --password-stdin --workspace 88"
+    ]
+    assert resolve_auth(_invocation(profile="g2", workspace=2)).workspace_id == 2
+
+
+def test_the_refusal_names_a_profile_signed_in_to_that_workspace(
+    isolated_cli_config: Path,
+) -> None:
+    _token_profile("g2", 2)
+    _token_profile("w88", 88)
+    with pytest.raises(CliError) as excinfo:
+        resolve_auth(_invocation(profile="g2", workspace=88))
+    assert "--profile w88" in str(excinfo.value.hint)
+    assert excinfo.value.recovery_commands == []
+
+
+def test_a_profile_on_another_server_is_not_offered(isolated_cli_config: Path) -> None:
+    # Workspace ids repeat across servers.
+    _token_profile("g2", 2)
+    profiles.save_profile(profiles.ProfileRecord(name="prod88", workspace_id=88))
+    credentials.store_credentials("prod88", api_token="mm_prod", storage="file")
+    with pytest.raises(CliError) as excinfo:
+        resolve_auth(_invocation(profile="g2", workspace=88))
+    assert "prod88" not in str(excinfo.value.hint)
+    assert excinfo.value.recovery_commands
+
+
+def test_the_environment_token_refuses_another_workspace(
+    isolated_cli_config: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("MAMMOTH_API_TOKEN", "mm_ci_token")
+    monkeypatch.setenv("MAMMOTH_SERVER_PREFIX", "release")
+    monkeypatch.setattr("mammoth_cli.context.resolver.resolve_token_workspace", lambda *_a, **_k: 9)
+    with pytest.raises(CliError) as excinfo:
+        resolve_auth(_invocation(workspace=10))
+    assert "MAMMOTH_API_TOKEN" in excinfo.value.message

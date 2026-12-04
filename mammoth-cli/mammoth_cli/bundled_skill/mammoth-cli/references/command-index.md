@@ -1,15 +1,15 @@
 # Published CLI command catalog
 
-This generated catalog is a lookup table for every command in the published CLI manifest, currently 941; each entry carries its release status line. It is a command-contract index, not an assertion that every backend/OpenAPI operation has a CLI binding. For an exact local CLI contract, run `mammoth schema get COMMAND_ID`; `mammoth capability list` is an API-binding inventory and can omit typed/local CLI routes. For focused workflows, read the [recipes index](recipes/index.md). Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
+This generated catalog is a lookup table for every command in the published CLI manifest, currently 968; each entry carries its release status line. It is a command-contract index, not an assertion that every backend/OpenAPI operation has a CLI binding. For an exact local CLI contract, run `mammoth schema get COMMAND_ID`; `mammoth capability list` is an API-binding inventory and can omit typed/local CLI routes. For focused workflows, read the [recipes index](recipes/index.md). Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
 Load only the applicable domain file:
 
 - [activity](commands/activity.md) — 2 published commands
 - [addon](commands/addon.md) — 6 published commands
-- [agent](commands/agent.md) — 45 published commands
+- [agent](commands/agent.md) — 46 published commands
 - [ai](commands/ai.md) — 5 published commands
 - [annotation](commands/annotation.md) — 8 published commands
-- [auth](commands/auth.md) — 5 published commands
+- [auth](commands/auth.md) — 6 published commands
 - [automation](commands/automation.md) — 14 published commands
 - [batch](commands/batch.md) — 7 published commands
 - [bench](commands/bench.md) — 1 published commands
@@ -22,7 +22,7 @@ Load only the applicable domain file:
 - [collection](commands/collection.md) — 21 published commands
 - [completion](commands/completion.md) — 2 published commands
 - [config](commands/config.md) — 4 published commands
-- [connector](commands/connector.md) — 44 published commands
+- [connector](commands/connector.md) — 47 published commands
 - [context](commands/context.md) — 4 published commands
 - [dashboard-qa](commands/dashboard-qa.md) — 14 published commands
 - [dashboard-template](commands/dashboard-template.md) — 12 published commands
@@ -47,7 +47,7 @@ Load only the applicable domain file:
 - [recipe](commands/recipe.md) — 2 published commands
 - [report](commands/report.md) — 1 published commands
 - [resolve](commands/resolve.md) — 1 published commands
-- [room](commands/room.md) — 13 published commands
+- [room](commands/room.md) — 16 published commands
 - [run](commands/run.md) — 1 published commands
 - [schedule](commands/schedule.md) — 5 published commands
 - [schema](commands/schema.md) — 3 published commands
@@ -56,12 +56,14 @@ Load only the applicable domain file:
 - [support](commands/support.md) — 117 published commands
 - [template](commands/template.md) — 5 published commands
 - [token](commands/token.md) — 3 published commands
+- [topic](commands/topic.md) — 14 published commands
 - [trash](commands/trash.md) — 3 published commands
 - [upgrade](commands/upgrade.md) — 1 published commands
 - [user](commands/user.md) — 7 published commands
 - [version](commands/version.md) — 1 published commands
 - [view-transform](commands/view-transform.md) — 36 published commands
-- [view](commands/view.md) — 114 published commands
+- [view-export](commands/view-export.md) — 32 published commands
+- [view](commands/view.md) — 87 published commands
 - [webhook](commands/webhook.md) — 8 published commands
 - [workflow](commands/workflow.md) — 67 published commands
 - [workspace](commands/workspace.md) — 36 published commands

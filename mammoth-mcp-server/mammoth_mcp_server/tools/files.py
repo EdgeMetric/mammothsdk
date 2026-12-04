@@ -121,9 +121,8 @@ async def upload_file(
     its rows: "add" puts the file's rows under the ones it holds, "replace"
     throws the old rows away and keeps the file's. Without `mode` the dataset
     keeps the method it has (`get_dataset` with `include_batches` reads it).
-    Setting `mode` changes the dataset's method for good, so every later upload
-    and folder automation into it follows it too: say so to the user, and ask
-    before a "replace", which cannot be taken back.
+    A `mode` applies to this upload only: once its rows land the dataset's old
+    method is put back. Ask before a "replace", which cannot be taken back.
 
     Only for text you already hold, and only up to a few megabytes of it: the
     content travels through this conversation, so every row costs tokens twice.

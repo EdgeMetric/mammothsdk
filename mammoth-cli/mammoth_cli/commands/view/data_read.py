@@ -26,6 +26,7 @@ from mammoth_cli.commands.view.columns import (
     _compile_query_filters,
 )
 from mammoth_cli.errors.envelope import (
+    CODE_INVALID_ARGUMENT,
     EXIT_USAGE,
     CliError,
 )
@@ -317,6 +318,31 @@ def _trim_rows(data: Any, limit: Any, page_size: int | None = None) -> Any:
     }
 
 
+def _query_offset(value: Any) -> int:
+    """Return ``view data query``'s ``offset``, which counts rows from 1 (A1283).
+
+    Args:
+        value: The ``offset`` input.
+
+    Returns:
+        The offset as an integer of 1 or more.
+
+    Raises:
+        CliError: ``invalid_argument`` for an offset below 1, which the route does not start
+            at the first row for.
+    """
+    offset = _int_field(value, "offset")
+    if offset < 1:
+        raise CliError(
+            code=CODE_INVALID_ARGUMENT,
+            message=f"view data query's offset is 1-based (1 is the first row), got {offset}.",
+            exit_status=EXIT_USAGE,
+            hint="Pass offset 1 for the first row, or leave it out.",
+            details={"offset": offset},
+        )
+    return offset
+
+
 def view_data_query(invocation: Invocation) -> HandlerResult:
     """Query a dataview's data with optional filtering, sorting, and paging.
 
@@ -345,6 +371,8 @@ def view_data_query(invocation: Invocation) -> HandlerResult:
             "project_id": project_id,
         }
         _forward_optional(document, kwargs, ("sequence", "offset", "limit", "sort", "raw"))
+        if "offset" in kwargs:
+            kwargs["offset"] = _query_offset(kwargs["offset"])
         reads = ReadContext(
             service,
             dataset_id,

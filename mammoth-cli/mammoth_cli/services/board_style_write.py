@@ -22,6 +22,8 @@ from mammoth_cli.services.dashboard_review import CANVAS_GET
 
 #: The input fields that choose the board's look.
 STYLE_FIELDS = ("style_id", "mode")
+#: The canvas fields the reader sees as the board's name: the headline, then the title.
+TITLE_FIELDS = ("title", "display_title")
 
 #: The modes the canvas takes (``ColorMode`` in the backend's canvas contract).
 MODES = ("light", "dark")
@@ -74,7 +76,9 @@ def _dump(value: Any) -> Any:
     return value.model_dump(mode="json") if hasattr(value, "model_dump") else value
 
 
-def save_board_style(service: Any, dashboard_id: int, choice: Mapping[str, str]) -> dict[str, Any]:
+def save_board_style(
+    service: Any, dashboard_id: int, choice: Mapping[str, str], title: str | None = None
+) -> dict[str, Any]:
     """Set the chosen theme and mode on the board's canvas and save it.
 
     The canvas is read, changed and saved with the sequence that was read, so a board edited
@@ -86,10 +90,12 @@ def save_board_style(service: Any, dashboard_id: int, choice: Mapping[str, str])
         service: The session service.
         dashboard_id: The board to restyle.
         choice: ``style_id`` and/or ``mode`` from :func:`pop_style_choice`.
+        title: A new board title to set in the same save (:func:`sync_canvas_title`).
 
     Returns:
         ``{"style": {...}, "sequence": ..., "bake_job_id": ...}``; the last two only when the
-        save answered them. The caller waits for the bake.
+        save answered them, plus ``canvas_title`` when ``title`` is given. The caller waits for
+        the bake.
 
     Raises:
         CliError: If the canvas read carries no canvas.
@@ -103,6 +109,8 @@ def save_board_style(service: Any, dashboard_id: int, choice: Mapping[str, str])
             exit_status=EXIT_API,
         )
     canvas = {**canvas, **choice}
+    if title is not None:
+        canvas.update(dict.fromkeys(TITLE_FIELDS, title))
     if "style_id" in choice:
         canvas.pop("style_tokens", None)
     params: dict[str, Any] = {"canvas": canvas}
@@ -113,6 +121,63 @@ def save_board_style(service: Any, dashboard_id: int, choice: Mapping[str, str])
     result: dict[str, Any] = {
         "style": {key: canvas[key] for key in STYLE_FIELDS if canvas.get(key)}
     }
+    if title is not None:
+        result["canvas_title"] = title
+    if isinstance(saved, dict):
+        for key in ("sequence", "bake_job_id"):
+            if key in saved:
+                result[key] = saved[key]
+    return result
+
+
+def patched_title(patch: Any) -> str | None:
+    """Return the title a JSON Patch sets on the dashboard record, if it sets one.
+
+    Args:
+        patch: The ``dashboard update`` patch list.
+
+    Returns:
+        The last ``replace``/``add`` value at ``title`` (the server's bare path; ``/title``
+        too), or None.
+    """
+    title: str | None = None
+    for op in patch if isinstance(patch, list) else []:
+        if (
+            isinstance(op, Mapping)
+            and op.get("op") in ("replace", "add")
+            and op.get("path") in ("title", "/title")
+            and isinstance(op.get("value"), str)
+        ):
+            title = op["value"]
+    return title
+
+
+def sync_canvas_title(service: Any, dashboard_id: int, title: str) -> dict[str, Any]:
+    """Give the board's canvas the record's new title, so the reader sees it (A1315).
+
+    The record title is the library name; the rendered board shows the canvas's
+    ``display_title``, else its ``title``. A patch of the record alone leaves the old headline.
+    The save is guarded by the sequence read, as :func:`save_board_style` is.
+
+    Args:
+        service: The session service.
+        dashboard_id: The board renamed.
+        title: The new title.
+
+    Returns:
+        ``{"canvas_title": title}`` plus the save's ``sequence`` and ``bake_job_id``; empty when
+        the board has no canvas or the canvas already shows ``title``.
+    """
+    doc = _dump(service.call(CANVAS_GET, dashboard_id=dashboard_id))
+    canvas = doc.get("canvas") if isinstance(doc, dict) else None
+    if not isinstance(canvas, dict) or all(canvas.get(key) == title for key in TITLE_FIELDS):
+        return {}
+    params: dict[str, Any] = {"canvas": {**canvas, **dict.fromkeys(TITLE_FIELDS, title)}}
+    meta = doc.get("meta")
+    if isinstance(meta, dict) and isinstance(meta.get("sequence"), int):
+        params["base_sequence"] = meta["sequence"]
+    saved = _dump(service.call(CANVAS_SAVE, dashboard_id=dashboard_id, body={"params": params}))
+    result: dict[str, Any] = {"canvas_title": title}
     if isinstance(saved, dict):
         for key in ("sequence", "bake_job_id"):
             if key in saved:

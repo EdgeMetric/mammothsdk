@@ -326,6 +326,17 @@ def test_transform_add_sql_forwards_query(fake_service: FakeMammothService, tmp_
     assert fake_service.view_call_log == [(3, "add_sql", {"dataset_id": 122, "query": "SELECT 1"})]
 
 
+def test_transform_add_sql_forwards_an_intent(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    # A1185: the SQL step carries what it is for, beside the query.
+    doc = _write(tmp_path, {"query": "SELECT 1", "intent": "one row"})
+    view_transforms.view_transform_add_sql(
+        _inv("view.transform.add-sql", extra_args=["3"], resource_ref=_parent(3), input_file=doc)
+    )
+    assert fake_service.view_call_log[-1][2]["intent"] == "one row"
+
+
 _TASK_LIST = "mammoth.api.pipeline.PipelineAPI.list_tasks"
 
 

@@ -91,6 +91,7 @@ def test_every_command_disposition_has_typed_sdk_symbol() -> None:
 _LOCAL_COMMAND_ALLOWLIST: dict[str, str] = {
     "auth.login": "no HTTP call: writes the local credential profile",
     "auth.logout": "no HTTP call: removes the local credential profile",
+    "auth.switch": "token endpoint call, not an API operation: writes the local credential profile",
     "completion.install": "no HTTP call: writes a shell completion file",
     "config.set": "no HTTP call: writes the local CLI config",
     "context.project.clear": "no HTTP call: clears the saved active project locally",
@@ -109,6 +110,14 @@ _LOCAL_COMMAND_ALLOWLIST: dict[str, str] = {
 #: operation id. Each entry goes once the pin carries the route (see
 #: ``PENDING_SERVER_RELEASE`` in ``scripts/_command_map.py``).
 _PENDING_ROUTE_ALLOWLIST: dict[str, str] = {
+    **{
+        command_id: "the branch-out-to-view routes ship with mvc-service #7701, not merged yet"
+        for command_id in ("view.export.branch-view-preview", "view.source.unlink")
+    },
+    "connector.version.delete": (
+        "DELETE .../connector-drafts/versions/{slug}/{version} is on mvc-service release "
+        "(#8250), in no pinned spec yet"
+    ),
     "workflow.run.start": (
         "POST .../workflows/{id}/run ships with mvc-service feat/workflow-run-route"
     ),
@@ -132,6 +141,23 @@ _PENDING_ROUTE_ALLOWLIST: dict[str, str] = {
             "room.retest",
             "room.unpublish",
             "room.update",
+        )
+    },
+    **{
+        command_id: "the room topic and house-rule routes are on mvc-service master, not in the pin"
+        for command_id in (
+            "topic.create",
+            "topic.update",
+            "topic.delete",
+            "topic.add-table",
+            "topic.remove-table",
+            "topic.confirm",
+            "topic.add-board",
+            "topic.remove-board",
+            "topic.room.add",
+            "topic.room.remove",
+            "room.rules.add",
+            "room.rules.set",
         )
     },
 }

@@ -97,6 +97,50 @@ def _build_metric_fields(
 _METRIC_ANY_TYPE_FUNCTIONS = frozenset({"COUNT", "DISTINCT_COUNT"})
 
 
+def _count_columns(document: dict[str, Any]) -> list[str]:
+    """Return the columns a COUNT in ``document`` names, in order, each once.
+
+    Args:
+        document: A ``view data aggregate`` input document.
+
+    Returns:
+        The ``column`` of every COUNT measure that names one.
+    """
+    names: list[str] = []
+    for measure in _measures(document):
+        column = measure.get("column")
+        if str(measure.get("function", "")).upper() == "COUNT" and column:
+            if str(column) not in names:
+                names.append(str(column))
+    return names
+
+
+def with_count_note(document: dict[str, Any], data: Any) -> Any:
+    """Say that a COUNT naming a column counts rows, blanks in that column included.
+
+    The backend builds COUNT as ``count(*)`` whatever column it names, so a reader who
+    expects the non-blank values of that column gets a larger number (A217).
+
+    Args:
+        document: The ``view data aggregate`` input document.
+        data: The aggregate result.
+
+    Returns:
+        ``data`` with ``count_note`` added when a COUNT names a column; else ``data``.
+    """
+    columns = _count_columns(document)
+    if not columns or not isinstance(data, dict):
+        return data
+    named = ", ".join(f"'{column}'" for column in columns)
+    first = columns[0]
+    note = (
+        f"COUNT counts rows, blank cells in {named} included. To count only the rows "
+        f'where it has a value, add "condition": {{"column": "{first}", "operator": '
+        '"IS_NOT_EMPTY"}; DISTINCT_COUNT counts its different values.'
+    )
+    return {**data, "count_note": note}
+
+
 def _require_numeric_metric(
     document: dict[str, Any], column_types: dict[str, str], view_id: int
 ) -> None:
@@ -405,6 +449,7 @@ def aggregate_on(
     )
     data = read_queries.with_case_hint(reads, data, document.get(CONDITION_KWARG))
     data = read_queries.with_assumptions(reads, data)
+    data = with_count_note(document, data)
     return _with_currency(data, _measures(document), source.currencies)
 
 

@@ -711,7 +711,7 @@ async def _build_sql_param(
         raise MammothValidationError(
             response.get(SqlGenerationFields.DETAIL) or _SQL_GENERATION_FAILED_MESSAGE
         )
-    return build_sql_params(response[SqlGenerationFields.RESULT])
+    return build_sql_params(response[SqlGenerationFields.RESULT], op.intent)
 
 
 # Operation discriminator (``operation.op``) -> pure param builder. Adding a

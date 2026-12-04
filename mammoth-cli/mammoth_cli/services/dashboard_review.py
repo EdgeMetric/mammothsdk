@@ -18,14 +18,14 @@ from typing import Any
 
 CANVAS_GET = "mammoth.api.dashboards.DashboardsAPI.canvas_get"
 
-#: A dashboard reads the view as it was when the dashboard was made; a column
-#: added later is not a measure there (release, CLI 2.0.41: pages add refused
-#: ``revenue`` on a dashboard made before it, and ``swap-data`` did not always
-#: pick it up). A dashboard made after the column sees it.
+#: A dashboard reads the view's columns as of its last sync; a column added or renamed
+#: later is refused on save and publish (4DASH020/4DASH023) until the board is synced, even
+#: with auto-sync on (A1045). ``dashboard action ID {"action": "sync"}`` picks it up, and the
+#: in-product agent may run it, unlike ``create-blank`` (A218).
 NEW_COLUMN_NOTE = (
-    "A dashboard sees only the columns the view had when the dashboard was made. "
-    "Run each fix first, then make a new dashboard (dashboard create-blank) and build "
-    "on that one; delete this one if you made it for this task."
+    "A dashboard sees the view's columns as of its last sync. Run each fix first, then sync "
+    'the board (mammoth dashboard action DASHBOARD_ID --input \'{"action": "sync"}\' --yes) '
+    "before you build on the new columns."
 )
 #: The same fact, for the upload result, where no dashboard exists yet.
 UPLOAD_NOTE = (
@@ -389,14 +389,37 @@ def upload_hints(
     return warnings
 
 
+def sync_command(dashboard_id: Any) -> str:
+    """Return the command that syncs a board onto its view's current columns.
+
+    Args:
+        dashboard_id: The board, or None for a placeholder.
+
+    Returns:
+        The ``dashboard action ... sync`` command line.
+    """
+    board = dashboard_id if dashboard_id is not None else "DASHBOARD_ID"
+    return f'mammoth dashboard action {board} --input \'{{"action": "sync"}}\' --yes'
+
+
 def columns_not_on_dashboard(
-    canvas_doc: Any, view_columns: Iterable[Mapping[str, Any]] | None
+    canvas_doc: Any,
+    view_columns: Iterable[Mapping[str, Any]] | None,
+    dashboard_id: Any = None,
 ) -> list[dict[str, Any]]:
     """Warn about view columns that the dashboard's profile does not have.
 
-    A dashboard sees the view as it was when the dashboard was made
-    (``NEW_COLUMN_NOTE``), so a column added later cannot be charted there.
-    ``view_columns`` is the view's own profile (``profiles_from_view``).
+    A dashboard sees the view's columns as of its last sync (``NEW_COLUMN_NOTE``), so a
+    column added or renamed since is refused until the board is synced. The fix is the sync,
+    which every mode may run; the cause is a guess and the warning says so (A218, A1045).
+
+    Args:
+        canvas_doc: The canvas read, with the backend's column profile.
+        view_columns: The view's own profile (``profiles_from_view``).
+        dashboard_id: The board, for the sync command.
+
+    Returns:
+        One ``columns_not_on_dashboard`` warning, or none.
     """
     known = {p["name"] for p in _profiles(canvas_doc)} if isinstance(canvas_doc, Mapping) else set()
     if not known or not view_columns:
@@ -408,20 +431,18 @@ def columns_not_on_dashboard(
     ]
     if not missing:
         return []
-    canvas = canvas_doc.get("canvas")
-    source = canvas.get("dataset") if isinstance(canvas, Mapping) else None
-    view_id = source.get("dataview_id") if isinstance(source, Mapping) else None
-    spec = json.dumps({"params": {"dataview_id": view_id if view_id is not None else "VIEW_ID"}})
+    them = "it" if len(missing) == 1 else "them"
     return [
         {
             "issue": "columns_not_on_dashboard",
             "columns": missing,
             "detail": (
-                f"The view has {', '.join(missing)}, but this dashboard was made before "
-                f"and cannot chart {'it' if len(missing) == 1 else 'them'}. Make a new "
-                "dashboard on the view and build there."
+                f"The view has {', '.join(missing)}, which this dashboard does not have yet. "
+                f"Likely cause (a guess, not checked): {them} came after the board's last "
+                f"sync. A save or publish that uses {them} is refused (4DASH020/4DASH023) "
+                "until the board is synced: sync it, then build."
             ),
-            "fix": f"mammoth dashboard create-blank --input {shlex.quote(spec)} --yes",
+            "fix": sync_command(dashboard_id),
         }
     ]
 

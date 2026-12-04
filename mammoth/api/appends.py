@@ -338,6 +338,57 @@ class AppendsAPI:
             return f"{note} ({str(failure).strip() or type(failure).__name__})."
         return None
 
+    async def put_mode_back(
+        self, plan: dict[str, Any], report: dict[str, Any], project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Give the dataset its old update method once this upload's rows have landed (A307).
+
+        A mode asked for applies to that upload only. While the rows are still pending the
+        mode stays, because the server reads it when the file lands; the report then gives
+        the command that puts it back. The old method goes back only while the dataset still
+        has this upload's: a later poll of the same upload, after the method was put back or
+        changed by the user, writes nothing.
+
+        Args:
+            plan: What :meth:`prepare` returned.
+            report: What :meth:`finish` returned for the same upload.
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            ``report`` with ``update_method.restored_to`` (the mode put back) or
+            ``update_method.kept`` (why the upload's mode stayed); unchanged when this
+            upload did not change the mode.
+        """
+        if not plan.get("mode_changed"):
+            return report
+        entry = dict(report.get("update_method") or plan["update_method"])
+        previous = entry.get("previous_mode")
+        if report.get("append_pending"):
+            back = (
+                f" Put it back once they land: mammoth dataset update-method set {plan['target']}"
+                f' --input \'{{"mode": "{previous}"}}\' --yes.'
+                if previous
+                else ""
+            )
+            entry["kept"] = (
+                f"The dataset keeps the update method {entry.get('mode')} for now: the rows have"
+                " not landed yet, and the server reads the method when they do." + back
+            )
+            return {**report, "update_method": entry}
+        current = (await self.read_mode(int(plan["target"]), project_id))["mode"]
+        if current is not None and current == previous:
+            entry["restored_to"] = previous
+        elif current is not None and current != entry.get("mode"):
+            entry["kept"] = (
+                f"The dataset's update method is now {current}, not the {entry.get('mode')}"
+                " this upload set, so it was left as it is."
+            )
+        elif kept := await self.restore_mode(plan, project_id):
+            entry["kept"] = kept
+        else:
+            entry["restored_to"] = previous
+        return {**report, "update_method": entry}
+
     async def append(
         self,
         files: _list[str | Path | BinaryIO] | str | Path | BinaryIO,
@@ -360,8 +411,10 @@ class AppendsAPI:
         Args:
             files: File(s) to add: paths, Path objects, or file-like objects.
             dataset_id: ID of the dataset to add them to.
-            mode: ``add`` or ``replace`` to set first, or None to keep the dataset's own.
-                A mode set stays on the dataset: every later upload follows it.
+            mode: ``add`` or ``replace`` for this upload, or None to keep the dataset's own.
+                Once the rows land the dataset's previous mode is put back
+                (:meth:`put_mode_back`); to change it for later uploads too, use
+                ``DatasetsAPI.set_update_method``.
             folder_resource_id: Resource ID of the target folder.
             override_target_schema: Make the file's columns the dataset's. The server applies
                 this only when the dataset's update method is ``replace`` (which deletes the
@@ -422,6 +475,7 @@ class AppendsAPI:
             wait_seconds=wait_seconds,
             poll_seconds=poll_seconds,
         )
+        report = await self.put_mode_back(plan, report)
         return {**outcome, **report}
 
     async def _read_dataset(self, dataset_id: int, project_id: int | None) -> dict[str, Any]:

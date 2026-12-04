@@ -555,11 +555,9 @@ def _append_warnings(target: int, appended: dict[str, Any]) -> list[str]:
     """
     warnings: list[str] = []
     entry = appended.get("update_method") or {}
-    if entry.get("previous_mode") is not None:
-        warnings.append(
-            f"Dataset {target} now has the update method '{entry['mode']}', and it "
-            "keeps it: every later upload into it follows it too."
-        )
+    if entry.get("kept"):
+        # This upload's mode stayed on the dataset (A307).
+        warnings.append(str(entry["kept"]))
     if entry.get("mode") is None:
         warnings.append(
             f"The update method of dataset {target} could not be read "

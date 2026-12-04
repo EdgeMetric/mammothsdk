@@ -63,6 +63,8 @@ _LOCK_WAIT_SECONDS = 60.0
 CODE_LOGIN_EXPIRED = "login_expired"
 CODE_OAUTH_LOGIN_FAILED = "oauth_login_failed"
 CODE_DEVICE_LOGIN_EXPIRED = "device_login_expired"
+CODE_WORKSPACE_SWITCH_REFUSED = "workspace_switch_refused"
+CODE_WORKSPACE_SWITCH_UNSUPPORTED = "workspace_switch_unsupported"
 CODE_PASSWORD_INVALID_REQUEST = "password_login_invalid_request"  # noqa: S105 - an error code
 CODE_PASSWORD_GRANT_REFUSED = "password_grant_not_allowed"  # noqa: S105 - an error code
 
@@ -817,6 +819,177 @@ def refresh_session(profile: str, base_url: str) -> OAuthSession:
         renewed = session_from_grant(_parse_grant(body), session.client_id)
         credentials.replace_oauth_session(profile, renewed)
         _log_refresh(profile, session, status, "renewed")
+        return renewed
+
+
+def _description(body: dict[str, object]) -> str | None:
+    """The token endpoint's ``error_description``, when it sent a non-empty one."""
+    value = body.get("error_description")
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def _switch_refused_error(workspace_id: int, body: dict[str, object]) -> CliError:
+    """The error for a token endpoint that answered ``invalid_request`` to a switch."""
+    return CliError(
+        code=CODE_WORKSPACE_SWITCH_REFUSED,
+        message=(
+            _description(body) or f"The signed-in user is not a member of workspace {workspace_id}."
+        ),
+        exit_status=EXIT_USAGE,
+        hint=(
+            "A sign-in can switch only to a workspace its user belongs to, and a sign-in "
+            "limited to projects cannot switch at all."
+        ),
+        details={"workspace_id": workspace_id},
+    )
+
+
+def _switch_failed(
+    profile: str, session: OAuthSession, workspace_id: int, status: int, body: dict[str, object]
+) -> CliError:
+    """Map a non-200 answer to a workspace switch to a stable error, by its ``error`` field."""
+    error = body.get("error")
+    if error == "invalid_request":
+        _log_refresh(profile, session, status, "switch_refused")
+        return _switch_refused_error(workspace_id, body)
+    if error == "unauthorized_client":
+        _log_refresh(profile, session, status, "switch_unauthorized_client")
+        return CliError(
+            code=CODE_WORKSPACE_SWITCH_UNSUPPORTED,
+            message=_description(body) or "This sign-in cannot switch workspace.",
+            exit_status=EXIT_USAGE,
+            hint=(
+                "Only the first-party mammoth CLI sign-in can switch workspace. Sign in "
+                "again for the other workspace instead."
+            ),
+        )
+    if status in (400, 401):
+        # invalid_grant, or an answer with no error field: the refresh token is gone.
+        _log_refresh(profile, session, status, "login_expired")
+        return login_expired_error(profile)
+    _log_refresh(profile, session, status, "failed")
+    return _login_failed(f"Mammoth refused the workspace switch (HTTP {status}).", profile)
+
+
+def _switch_network_error(profile: str, workspace_id: int, cause: CliError) -> CliError:
+    """The error for a workspace switch whose request got no answer.
+
+    Args:
+        profile: The profile whose login was used.
+        workspace_id: The workspace the switch asked for.
+        cause: The ``network_error`` raised by the token request.
+
+    Returns:
+        A retryable error saying the switch may or may not have happened.
+    """
+    return CliError(
+        code="network_error",
+        message=(
+            f"Could not confirm the switch to workspace {workspace_id}: the request got no "
+            "answer, so the switch may or may not have happened on the server."
+        ),
+        exit_status=cause.exit_status,
+        hint=(
+            f'The profile "{profile}" is unchanged and still valid. Run the command again; '
+            "an extra login on the server is harmless."
+        ),
+        details=cause.details,
+        retryable=True,
+    )
+
+
+def switch_workspace(
+    profile: str,
+    base_url: str,
+    workspace_id: int,
+    *,
+    current_workspace_id: int,
+    store: Callable[[OAuthSession], object],
+) -> OAuthSession:
+    """Sign the profile's user in to another workspace through the refresh grant.
+
+    Sends the profile's refresh token with ``workspace_id`` to the token endpoint, under
+    the profile's refresh lock. A server that supports it answers with a NEW login for
+    that workspace and leaves the profile's own login (and its refresh token) as it was.
+    The new login's session is handed to ``store`` while the lock is held; ``store`` is
+    called only for a real switch, so the caller can tell a switch from a refresh.
+
+    A server that does not support it ignores ``workspace_id`` and does an ordinary
+    refresh, which ROTATES the profile's refresh token. That renewed session is stored
+    back in the profile first, so the login is never lost, and then the call fails.
+    Asking for the workspace the profile is already in is an ordinary refresh too: the
+    renewed session is stored in the profile, ``store`` is not called, and it is returned.
+    A refresh is told from a switch by the profile's workspace and, when the tokens carry
+    one, by the login (session) id, which a rotation keeps and a new login does not.
+
+    Args:
+        profile: The profile whose login is used.
+        base_url: The Mammoth API base URL of the profile's server.
+        workspace_id: The workspace to switch to.
+        current_workspace_id: The workspace the profile is in now.
+        store: Where to put the new login's session when the switch happened (never
+            called for a refresh).
+
+    Returns:
+        The session for ``workspace_id``: the new login's, or, when the profile was already
+        in that workspace, the profile's renewed one (its ``workspace_id`` equals
+        ``current_workspace_id``).
+
+    Raises:
+        CliError: ``login_expired`` for a refresh token the server no longer accepts;
+            ``workspace_switch_refused`` when the user is not a member of the workspace or
+            the sign-in is limited to projects; ``workspace_switch_unsupported`` when the
+            client may not switch or the server is too old to; ``network_error`` when the
+            request got no answer (not retried: the switch may have happened).
+    """
+    with _file_lock(profile):
+        session = _stored_session(profile, fresh=True)
+        form = {
+            "grant_type": "refresh_token",
+            "refresh_token": session.refresh,
+            "client_id": session.client_id,
+            "workspace_id": str(workspace_id),
+        }
+        try:
+            status, body = _post_token(base_url, form)
+        except CliError as exc:
+            # No retry, unlike refresh_session: a switch does not rotate the profile's token,
+            # so there is no grace window to lean on, and a second POST could open a second
+            # login on the server if the first one got through.
+            _log_refresh(profile, session, None, "network_error")
+            raise _switch_network_error(profile, workspace_id, exc) from exc
+        if status != 200:
+            raise _switch_failed(profile, session, workspace_id, status, body)
+        grant = _parse_grant(body)
+        renewed = session_from_grant(grant, session.client_id)
+        if grant.workspace_id != workspace_id:
+            # An older server ignored workspace_id and rotated this profile's token.
+            credentials.replace_oauth_session(profile, renewed)
+            _log_refresh(profile, session, status, "switch_unsupported_renewed")
+            raise CliError(
+                code=CODE_WORKSPACE_SWITCH_UNSUPPORTED,
+                message=(
+                    "This Mammoth server cannot switch workspace yet: it renewed the "
+                    f"sign-in in workspace {grant.workspace_id} instead."
+                ),
+                exit_status=EXIT_USAGE,
+                hint=(
+                    f'The profile "{profile}" is unchanged and still signed in. Sign in '
+                    f"for workspace {workspace_id} with a separate profile instead."
+                ),
+                details={"workspace_id": workspace_id, "server_workspace_id": grant.workspace_id},
+            )
+        old_login = login_id_from_refresh_token(session.refresh)
+        rotated = old_login is not None and old_login == login_id_from_refresh_token(
+            renewed.refresh
+        )
+        if workspace_id == current_workspace_id or rotated:
+            # Not a new login: the profile's own token rotated, so it must be kept.
+            credentials.replace_oauth_session(profile, renewed)
+            _log_refresh(profile, session, status, "switch_same_workspace")
+            return renewed
+        store(renewed)
+        _log_refresh(profile, session, status, "switched")
         return renewed
 
 

@@ -31,6 +31,7 @@ class HandlerType(str, Enum):
     REDSHIFT = "redshift"
     BIGQUERY = "bigquery"
     INTERNAL_DATASET = "internal_dataset"
+    INTERNAL_VIEW = "internal_view"
     PUBLISHDB = "publishdb"
     AZURE_BLOB = "azure_blob"
     SHAREPOINT = "sharepoint"

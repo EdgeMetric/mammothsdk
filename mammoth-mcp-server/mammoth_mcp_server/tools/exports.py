@@ -47,14 +47,21 @@ from ..shape import dataset_url
 from ..tool_kinds import DESTRUCTIVE, DESTRUCTIVE_OUTSIDE, READS
 from .pipeline import view_ids
 
-# csv_file copies the file to a path on the Mammoth server, so no user can
-# reach what it writes. It is never offered.
-HIDDEN = frozenset({HandlerType.CSV_FILE})
-CSV_FILE_HINT = (
-    "csv_file only copies the file to a path on the Mammoth server, out of the user's"
-    " reach. For a CSV file the user can download, use s3: its run gives a download"
-    " link. To send the file somewhere, use email or sftp."
-)
+# Destinations never offered, each with the refusal that names what to use instead.
+# csv_file copies the file to a path on the Mammoth server, so no user can reach what
+# it writes. internal_view (branch out to a view) is not served by the API yet.
+HIDDEN: dict[HandlerType, str] = {
+    HandlerType.CSV_FILE: (
+        "csv_file only copies the file to a path on the Mammoth server, out of the user's"
+        " reach. For a CSV file the user can download, use s3: its run gives a download"
+        " link. To send the file somewhere, use email or sftp."
+    ),
+    HandlerType.INTERNAL_VIEW: (
+        "internal_view (branch out to a view) is not available yet. To keep the rows in"
+        " Mammoth, export to internal_dataset; for another view of the same data, use"
+        " create_view."
+    ),
+}
 DESTINATIONS = ", ".join(sorted(h.value for h in HandlerType if h not in HIDDEN))
 # Destinations mm-pysdk has no settings contract for. Their settings go to
 # the API unchecked, which judges them itself.
@@ -450,7 +457,7 @@ def read_destination(destination: str) -> HandlerType:
             f"There is no export destination {destination!r}." f" Destinations: {DESTINATIONS}."
         ) from unknown
     if handler in HIDDEN:
-        raise ToolError(CSV_FILE_HINT)
+        raise ToolError(HIDDEN[handler])
     return handler
 
 

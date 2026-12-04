@@ -37,13 +37,28 @@ from mammoth_cli.runtime.confirm import (
     POLICY_NONE,
     enforce_confirmation,
 )
+from mammoth_cli.runtime.dryrun import DryRunStop
 from mammoth_cli.runtime.input_loader import refuse_inline_secrets
+from mammoth_cli.runtime.intent_only import mode_allowed_fixes
 from mammoth_cli.runtime.invocation import Invocation
 from mammoth_cli.runtime.reveal import REVEAL_COMMANDS
 from mammoth_cli.runtime.session import open_service, resolved_project
 from mammoth_cli.services.argspec import arg_spec
-from mammoth_cli.services.board_style_write import pop_style_choice, save_board_style
-from mammoth_cli.services.board_values import board_values, dashboard_link
+from mammoth_cli.services.board_style_write import (
+    pop_style_choice,
+    save_board_style,
+    sync_canvas_title,
+)
+from mammoth_cli.services.board_values import TILE_ROW_CAP, board_values, dashboard_link
+from mammoth_cli.services.canvas_save import (
+    LAYOUT_WRITES,
+    check_polarity,
+    publish_pending_warning,
+    refreshed_note,
+    table_count_warning,
+    unpinned_table_warning,
+    with_fresh_tables,
+)
 from mammoth_cli.services.command_contract import bind_command_inputs
 from mammoth_cli.services.dashboard_figures import (
     bake_error_problem,
@@ -74,7 +89,9 @@ from mammoth_cli.services.draft_report import (
     with_each_reports,
     with_preview_cap,
 )
+from mammoth_cli.services.grant_download import with_download_check
 from mammoth_cli.services.mapping import map_sdk_exception
+from mammoth_cli.services.published_descriptors import resolve_descriptor_ids
 from mammoth_cli.services.read_memo import forget, remember
 from mammoth_cli.services.unknown_outcome import settle_unknown_outcome
 
@@ -134,6 +151,9 @@ _CONFIRM_ACTIONS: dict[str, str] = {
     "room.publish": "make Ask room {room_id} live (people given it as a draft are emailed)",
     "room.retest": "ask Ask room {room_id} its test questions again",
     "room.unpublish": "put Ask room {room_id} back to draft (it closes to everyone given it)",
+    "room.rules.set": (
+        "replace all the house rules of Ask room {room_id} (a rule left out is deleted)"
+    ),
     "room.update": "change Ask room {room_id} (a data change moves the access of everyone in it)",
     "agent.access.request.resolve": (
         "close agent access request {request_id} for good (irreversible: it cannot be reopened "
@@ -287,7 +307,22 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
         else:
             if invocation.command_id == "dashboard.chat.edit":
                 kwargs = _with_active_page(service, positionals["dashboard_id"], kwargs)
-            data = service.call(_symbol(invocation), **kwargs)
+            save_notes: list[dict[str, Any]] = []
+            if invocation.command_id == "dashboard.canvas.save":
+                kwargs, save_notes = _canvas_save_checks(service, positionals, kwargs)
+            turned: dict[str, list[str]] = {}
+            if invocation.command_id == "dashboard.published.data":
+                kwargs, turned = resolve_descriptor_ids(service, positionals["url"], kwargs)
+            try:
+                data = service.call(_symbol(invocation), **kwargs)
+            except DryRunStop as stop:
+                if save_notes:
+                    stop.record["warnings"] = save_notes
+                raise
+            data = _with_warnings(data, save_notes)
+            if turned:
+                dumped = _dump_model(data)
+                data = {**dumped, "figure_keys": turned} if isinstance(dumped, dict) else data
         handle = data.model_dump(mode="json") if hasattr(data, "model_dump") else data
         data = _resolve_job(service, invocation, data)
         if style:
@@ -303,14 +338,68 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
             data = check_added_pages(service, positionals["dashboard_id"], requested, data)
             data = _await_bake(service, data)
         data = _with_draft_reports(invocation.command_id, service, positionals, kwargs, data)
+        if invocation.command_id == "agent.access.grant.give":
+            data = with_download_check(service, kwargs, data)
         if invocation.command_id in _REVIEWED_COMMANDS:
             data = _with_deliverable_check(invocation, service, auth, positionals, data, kwargs)
         if invocation.command_id in _VALUED_COMMANDS:
             data = _with_board_values(service, auth, positionals, data)
+        if invocation.command_id in LAYOUT_WRITES and _changed_layout(data):
+            pending = publish_pending_warning(service, positionals["dashboard_id"])
+            data = _with_warnings(data, [pending] if pending else [])
         forget(service)
     if invocation.reveal_secrets and invocation.command_id in REVEAL_COMMANDS:
         data = Revealed(normalize(data, redact_secrets=False))
     return data, _meta(invocation, auth.workspace_id)
+
+
+def _canvas_save_checks(
+    service: Any, positionals: dict[str, Any], kwargs: dict[str, Any]
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Refresh the canvas's table item ids and warn about a board over its table cap.
+
+    Args:
+        service: The session service.
+        positionals: The command's positionals (``dashboard_id``).
+        kwargs: The bound ``canvas_save`` arguments.
+
+    Returns:
+        The arguments to send, and the warnings to report with the result.
+    """
+    check_polarity(kwargs)
+    notes: list[dict[str, Any]] = []
+    too_many = table_count_warning(kwargs)
+    if too_many is not None:
+        notes.append(too_many)
+    kwargs, changed = with_fresh_tables(service, positionals["dashboard_id"], kwargs)
+    if changed:
+        notes.append(
+            {"issue": "table_refreshed", "changed": changed, "detail": refreshed_note(changed)}
+        )
+    unpinned = unpinned_table_warning(kwargs, positionals["dashboard_id"])
+    if unpinned is not None:
+        notes.append(unpinned)
+    return kwargs, notes
+
+
+def _with_warnings(data: Any, notes: list[dict[str, Any]]) -> Any:
+    """Return ``data`` with ``notes`` added to its ``warnings`` list.
+
+    A typed SDK response is dumped first: a real ``canvas_save`` returns a model, and
+    the notes would otherwise be dropped.
+    """
+    if not notes:
+        return data
+    data = _dump_model(data)
+    if not isinstance(data, dict):
+        return data
+    previous = data.get("warnings")
+    return {**data, "warnings": [*(previous if isinstance(previous, list) else []), *notes]}
+
+
+def _changed_layout(data: Any) -> bool:
+    """Whether a layout write changed the board (a chat edit can change nothing)."""
+    return isinstance(data, dict) and data.get("changed") is not False
 
 
 def _with_active_page(service: Any, dashboard_id: Any, kwargs: dict[str, Any]) -> dict[str, Any]:
@@ -359,7 +448,11 @@ def _created_id(data: Any) -> Any:
 
 
 def _with_style_saved(
-    service: Any, data: Any, dashboard_id: Any, choice: dict[str, str]
+    service: Any,
+    data: Any,
+    dashboard_id: Any,
+    choice: dict[str, str],
+    title: str | None = None,
 ) -> dict[str, Any]:
     """Set the board's theme and mode, wait for the bake and say what it now wears.
 
@@ -371,6 +464,7 @@ def _with_style_saved(
         data: The result of the write before it.
         dashboard_id: The board to restyle.
         choice: ``style_id`` and/or ``mode`` from :func:``pop_style_choice``.
+        title: A new board title to set on the canvas in the same save (A1315).
 
     Returns:
         ``data`` with ``style``, the saved ``sequence`` and ``bake`` added.
@@ -381,10 +475,45 @@ def _with_style_saved(
         out["style_error"] = "the result names no dashboard id, so the style was not set."
         return out
     try:
-        saved = save_board_style(service, dashboard_id, choice)
+        saved = save_board_style(service, dashboard_id, choice, title)
     except CliError as error:
         out["style_error"] = error.message
         out["style_fix"] = f"mammoth dashboard update {dashboard_id} --input '{json.dumps(choice)}'"
+        return out
+    baked: dict[str, Any] = _await_bake(service, {**out, **saved})
+    return baked
+
+
+def _with_canvas_title(service: Any, data: Any, dashboard_id: int, title: str) -> dict[str, Any]:
+    """Put a renamed board's new title on its canvas and wait for the bake (A1315).
+
+    The rename already happened, so a canvas that cannot be saved is reported in
+    ``title_error`` with the command that retries it, not raised.
+
+    Args:
+        service: The session service.
+        data: The result of the patch.
+        dashboard_id: The board renamed.
+        title: The new title.
+
+    Returns:
+        ``data`` with ``canvas_title``, the saved ``sequence`` and ``bake`` added, or
+        ``title_error`` and ``title_fix``.
+    """
+    data = _dump_model(data)
+    out: dict[str, Any] = dict(data) if isinstance(data, dict) else {}
+    try:
+        saved = sync_canvas_title(service, dashboard_id, title)
+    except CliError as error:
+        patch = [{"op": "replace", "path": "/title", "value": title}]
+        out["title_error"] = (
+            f"The board was renamed but its canvas still shows the old title: {error.message}"
+        )
+        out["title_fix"] = (
+            f"mammoth dashboard update {dashboard_id} --input '{json.dumps({'patch': patch})}'"
+        )
+        return out
+    if not saved:
         return out
     baked: dict[str, Any] = _await_bake(service, {**out, **saved})
     return baked
@@ -444,7 +573,13 @@ DRAFT_GET_SYMBOL = "mammoth.api.connector_drafts.ConnectorDraftsAPI.get"
 _VALUED_COMMANDS = frozenset({"dashboard.v3.generate", "dashboard.chat.edit"})
 
 
-def _with_board_values(service: Any, auth: Any, positionals: dict[str, Any], data: Any) -> Any:
+def _with_board_values(
+    service: Any,
+    auth: Any,
+    positionals: dict[str, Any],
+    data: Any,
+    row_cap: int | None = TILE_ROW_CAP,
+) -> Any:
     """Add ``dashboard_link`` and each KPI card's and tile's evaluated number.
 
     The result of a build/edit is definitions; the agent must see the numbers
@@ -456,7 +591,7 @@ def _with_board_values(service: Any, auth: Any, positionals: dict[str, Any], dat
     dashboard_id = positionals.get("dashboard_id") or data.get("id")
     if not isinstance(dashboard_id, int):
         return {**data, "values": {"unavailable": "the result names no dashboard id"}}
-    values = board_values(service, dashboard_id)
+    values = board_values(service, dashboard_id, row_cap)
     style = values.pop("style", None)
     out = {
         **data,
@@ -519,7 +654,9 @@ def _with_deliverable_check(
         # The board's numbers (next step of a build or edit) read the same canvas.
         remember(service, CANVAS_GET, {"dashboard_id": dashboard_id}, canvas)
         canvas_doc = _dump_model(canvas)
-        warnings = _deliverable_warnings(invocation, service, auth, dashboard_id, canvas_doc)
+        warnings = mode_allowed_fixes(
+            _deliverable_warnings(invocation, service, auth, dashboard_id, canvas_doc)
+        )
     except Exception as exc:  # noqa: BLE001 -- advice must never fail the authoring step
         error = f"{type(exc).__name__}: {exc}"
         return {
@@ -531,7 +668,11 @@ def _with_deliverable_check(
         check["note"] = (
             "Fix these before you report the dashboard as done, or say in your "
             "report why not."
-            + (" " + NEW_COLUMN_NOTE if any("fix" in warning for warning in warnings) else "")
+            + (
+                " " + NEW_COLUMN_NOTE.replace("DASHBOARD_ID", str(dashboard_id))
+                if any("fix" in warning for warning in warnings)
+                else ""
+            )
         )
     return {
         **data,
@@ -755,7 +896,7 @@ def _deliverable_warnings(
     scope = reporting_month(canvas_doc, dashboard_id)
     if not has_profiles(canvas_doc):
         return scope + review(canvas_doc, dataset_id, current)
-    stale = columns_not_on_dashboard(canvas_doc, current)
+    stale = columns_not_on_dashboard(canvas_doc, current, dashboard_id)
     return (
         scope
         + stale

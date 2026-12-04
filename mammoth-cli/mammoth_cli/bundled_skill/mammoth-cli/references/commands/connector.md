@@ -438,6 +438,36 @@ Result: `ConnectorQueryStatusResult`; mutation `read`, confirmation `none`, wait
 
 Status on release: observed blocker — blocked_missing_fixture: No real connector connection exists in workspace 4 (connector list shows all is_added:false; connector active returns []) and creating one requires externa. Re-check before relying on it.
 
+### `connector.version.by-code`
+
+Run: `mammoth connector version by-code`. Exact input fields: `mammoth schema get connector.version.by-code`.
+
+Example: `mammoth connector version by-code 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ConnectorVersionByCodeResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `connector.version.delete`
+
+Run: `mammoth connector version delete`. Exact input fields: `mammoth schema get connector.version.delete`.
+
+Example: `mammoth connector version delete isams_ab12cd34 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `ConnectorVersionDeleteResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `connector.version.list`
+
+Run: `mammoth connector version list`. Exact input fields: `mammoth schema get connector.version.list`.
+
+Example: `mammoth connector version list isams_ab12cd34`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ConnectorVersionListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `connector.version.spec.get`
 
 Run: `mammoth connector version spec get`. Exact input fields: `mammoth schema get connector.version.spec.get`.

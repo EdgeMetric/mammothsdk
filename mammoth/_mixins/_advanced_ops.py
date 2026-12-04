@@ -352,7 +352,7 @@ class AdvancedOpsMixin(ViewHost):
         inner = resp.get("response", resp)
         return inner.get("result", "")
 
-    async def add_sql(self, query: str) -> dict[str, Any]:
+    async def add_sql(self, query: str, intent: str | None = None) -> dict[str, Any]:
         """Add a raw SQL query as a pipeline task (SQL task).
 
         The query runs against the dataview's current output. Reference the
@@ -368,6 +368,8 @@ class AdvancedOpsMixin(ViewHost):
 
         Args:
             query: A single SELECT statement.
+            intent: What the step is for, in plain words ("revenue by region"). The pipeline
+                card shows it beside the query, as for a step written in the app. Optional.
 
         Returns:
             API response dict.
@@ -378,4 +380,4 @@ class AdvancedOpsMixin(ViewHost):
                 'SELECT region, SUM(revenue) AS revenue FROM "view:123" GROUP BY region'
             )
         """
-        return await self._add_task(build_sql_params(query))
+        return await self._add_task(build_sql_params(query, intent))

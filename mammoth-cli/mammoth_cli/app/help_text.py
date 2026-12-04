@@ -69,6 +69,10 @@ _GROUP_DESCRIPTIONS = {
         "The API calls a room a preset."
     ),
     "schedule": "Manage scheduled work.",
+    "topic": (
+        "Manage room topics (Build > Topics): a room's data set up once as a named, "
+        "described topic of tables and dashboards that any number of Ask rooms hold."
+    ),
     "schema": "Find concise command input guidance or fetch full schemas.",
     "skill": "Install and manage the Mammoth agent skill.",
     "snippet": "Manage reusable snippets.",
@@ -134,7 +138,7 @@ _SUBGROUP_DESCRIPTIONS = {
     "connector draft spec": "Read the spec an AI-built connector draft is building.",
     "connector ds-config": "Create, read, update and delete data-source configs.",
     "connector query": "Generate connector queries and check their status.",
-    "connector version": "Read stored versions of an AI-built connector.",
+    "connector version": "List, read and delete stored versions of an AI-built connector.",
     "connector version spec": "Read the spec of a stored AI connector version.",
     "context project": "Show, select or clear the active project.",
     "dashboard audience": "Read who views a dashboard and its digest.",
@@ -248,6 +252,9 @@ _SUBGROUP_DESCRIPTIONS = {
     "view export": "Export a view to a file, database or service.",
     "view exportable-config": "Read and apply a view's exportable config.",
     "view pipeline": "Read, edit, rerun and wait on a view's pipeline.",
+    "view source": "Read or remove the view a view branches out from.",
+    "room rules": "List a room's house rules, add one, or replace the whole list.",
+    "topic room": "Put a topic in an Ask room or take it out.",
     "view share": "Create or read a view's public link and its settings.",
     "view share settings": "Read or change what a view's public link shows.",
     "view task": "Add, list, update and delete pipeline tasks.",
@@ -310,6 +317,7 @@ _ROOT_HELP_PANELS = {
     "collection": "Build and share",
     "report": "Build and share",
     "room": "Manage resources",
+    "topic": "Manage resources",
     "template": "Build and share",
     "snippet": "Build and share",
     "automation": "Automate and integrate",
@@ -510,7 +518,13 @@ _HELP_NOTES = {
     "bench": _BENCH_HELP_NOTE,
     "dataset.create": _CLOUD_IMPORT_NOTE,
     "view.data.get": _RAW_NOTE,
-    "view.data.query": _RAW_NOTE,
+    "view.data.query": (
+        _RAW_NOTE + " offset is 1-based here: 1 is the first row (view data get's offset is"
+        " 0-based, rows to skip)."
+    ),
+    "dashboard.get": (
+        "Each tile shows its first 10 rows and its row_count; --all-rows returns every row."
+    ),
     "view.export.dataset": (
         "Omit dataset_name unless the user gave one; the product default 'Result Dataset' is used."
     ),

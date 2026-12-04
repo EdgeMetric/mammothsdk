@@ -17,7 +17,10 @@ if TYPE_CHECKING:
 ERR_FREQUENCY = "`frequency` must be one of hourly, daily, weekly, monthly; got {0!r}."
 ERR_INTERVAL = "`interval` must be an integer from 1 to 366, got {0!r}."
 ERR_WEEK_DAYS = "`by_week_day` must be a list of mo, tu, we, th, fr, sa, su; got {0!r}."
-ERR_MONTH_DAYS = "`by_month_day` must be a list of days 1 to 31, got {0!r}."
+ERR_MONTH_DAYS = (
+    "`by_month_day` must be a list of days 1 to 31, or -1 to -31 counted from the month's"
+    " end (-1 is the last day), got {0!r}."
+)
 ERR_CALLBACK_URL = "`callback_url` must be a non-empty URL when given."
 ERR_LINK = (
     "`link` must be the link's path (from its /) or full URL (from its https://), ending in "
@@ -200,7 +203,8 @@ class WorkflowTriggersAPI:
             frequency: ``hourly``, ``daily``, ``weekly`` or ``monthly``.
             interval: Every how many of *frequency* (1 to 366).
             by_week_day: Days for a weekly clock (``mo`` .. ``su``).
-            by_month_day: Days of the month for a monthly clock (1 to 31).
+            by_month_day: Days of the month for a monthly clock: 1 to 31, or -1 to -31
+                counted from the month's end (-1 is the last day).
             start_at: First run, ISO 8601 in UTC (``2026-11-10T07:00:00Z``).
             start_now: Run once now as well.
             until: Last day the clock runs, ISO 8601.
@@ -441,7 +445,8 @@ def schedule_body(
         frequency: ``hourly``, ``daily``, ``weekly`` or ``monthly``.
         interval: Every how many of *frequency* (1 to 366).
         by_week_day: Days for a weekly clock (``mo`` .. ``su``).
-        by_month_day: Days of the month for a monthly clock (1 to 31).
+        by_month_day: Days of the month for a monthly clock: 1 to 31, or -1 to -31
+            counted from the month's end (-1 is the last day).
         start_at: First run, ISO 8601 in UTC.
         start_now: Run once now as well.
         until: Last day the clock runs, ISO 8601.
@@ -463,7 +468,8 @@ def schedule_body(
         body["by_week_day"] = by_week_day
     if by_month_day is not None:
         bad = not isinstance(by_month_day, list) or any(
-            isinstance(d, bool) or not isinstance(d, int) or not 1 <= d <= 31 for d in by_month_day
+            isinstance(d, bool) or not isinstance(d, int) or not 1 <= abs(d) <= 31
+            for d in by_month_day
         )
         if bad:
             raise MammothValidationError(ERR_MONTH_DAYS.format(by_month_day))

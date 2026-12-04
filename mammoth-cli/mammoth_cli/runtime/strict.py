@@ -42,6 +42,7 @@ from mammoth_cli.errors.envelope import EXIT_USAGE, CliError
 from mammoth_cli.runtime.compact import FULL_FLAG, FULL_FLAG_COMMANDS
 from mammoth_cli.runtime.reveal import REVEAL_COMMANDS, REVEAL_FLAG
 from mammoth_cli.services.argspec import FieldSpec
+from mammoth_cli.services.board_values import ALL_ROWS_FLAG
 from mammoth_cli.services.command_contract import (
     resolve_command_contract,
     thaw_contract_metadata,
@@ -66,6 +67,8 @@ COMMAND_FLAGS: dict[str, frozenset[str]] = {
     # The new name may be given as --name VALUE: Click binds VALUE to the second positional and
     # leaves the flag here (mammothsdk#322).
     "dataset.rename": frozenset({"--name"}),
+    # Every row of each tile, not the first ten (A1283).
+    "dashboard.get": frozenset({ALL_ROWS_FLAG}),
     # A once-shown credential is masked unless --reveal asks for it.
     **{command_id: frozenset({REVEAL_FLAG}) for command_id in REVEAL_COMMANDS},
 }
@@ -441,12 +444,30 @@ _GENERATE_COMMAND = "dashboard.v3.generate"
 _GENERATE_PARAMS = ("intent", "dataview_id", "title", "format")
 
 
+#: ``dashboard create-blank`` wants ``{"params": {...}}``; the params written at the top level.
+_CREATE_BLANK_COMMAND = "dashboard.create-blank"
+_CREATE_BLANK_PARAMS = ("dataview_id", "title")
+
+
 def _nest_generate_params(document: dict[str, Any]) -> None:
     """Move top-level ``intent``/``dataview_id``/``title``/``format`` into ``body.params``."""
     flat = [key for key in _GENERATE_PARAMS if key in document]
     if not flat or "body" in document:
         return
     document["body"] = {"params": {key: document.pop(key) for key in flat}}
+
+
+def _nest_create_blank_params(document: dict[str, Any]) -> None:
+    """Move top-level ``dataview_id``/``title`` into ``params`` (A1201).
+
+    Args:
+        document: The ``dashboard create-blank`` input; changed in place. A document that
+            already has ``params`` is left alone, so the strict check still names a stray key.
+    """
+    flat = [key for key in _CREATE_BLANK_PARAMS if key in document]
+    if not flat or "params" in document:
+        return
+    document["params"] = {key: document.pop(key) for key in flat}
 
 
 def apply_input_aliases(command_id: str, document: dict[str, Any]) -> None:
@@ -468,6 +489,8 @@ def apply_input_aliases(command_id: str, document: dict[str, Any]) -> None:
         document[field] = document.pop(alias)
     if command_id == _GENERATE_COMMAND:
         _nest_generate_params(document)
+    if command_id == _CREATE_BLANK_COMMAND:
+        _nest_create_blank_params(document)
     entries = document.get("order_by")
     if command_id == _SORT_COMMAND and isinstance(entries, str):
         entries = [entries]

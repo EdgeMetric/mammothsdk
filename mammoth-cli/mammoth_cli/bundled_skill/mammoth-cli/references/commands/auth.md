@@ -51,3 +51,13 @@ Example: `mammoth auth status`. Placeholders are illustrative; resolve IDs and i
 Result: `AuthStatusResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
+
+### `auth.switch`
+
+Run: `mammoth auth switch`. Exact input fields: `mammoth schema get auth.switch`.
+
+Example: `mammoth auth switch 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AuthSwitchResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.

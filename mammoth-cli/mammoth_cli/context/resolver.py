@@ -23,6 +23,7 @@ from mammoth_cli.context.endpoint import resolve_base_url
 from mammoth_cli.context.profiles import ProfileRecord
 from mammoth_cli.errors.envelope import (
     CODE_INVALID_WORKSPACE_ID,
+    CODE_WORKSPACE_MISMATCH,
     EMBEDDED_AUTH_HINT,
     EXIT_AUTH,
     EXIT_USAGE,
@@ -87,6 +88,10 @@ class ResolvedAuth:
         api_root: The path the API is served under at ``base_url``.
         host_endpoint: The embedding host named ``base_url`` itself, so plain
             HTTP to a loopback address is allowed (the SDK refuses it elsewhere).
+        bound_to: The profile (or ``MAMMOTH_API_TOKEN``) whose token acts in
+            ``workspace_id`` only, or None when ``--workspace`` may move it (a key and
+            secret, an explicit or embedded login).
+        server_prefix: The server prefix of a ``bound_to`` sign-in (None: default).
     """
 
     api_key: str | None
@@ -98,6 +103,8 @@ class ResolvedAuth:
     token_provider: Callable[[], str] | None = None
     api_root: str | None = "/api/v2"
     host_endpoint: bool = False
+    bound_to: str | None = None
+    server_prefix: str | None = None
 
 
 def not_authenticated_error(profile: str | None = None) -> CliError:
@@ -252,7 +259,40 @@ def _in_workspace(invocation: Invocation, auth: ResolvedAuth) -> ResolvedAuth:
     if invocation.workspace is None:
         return auth
     workspace_id = _require_positive_workspace(invocation.workspace, source="--workspace")
+    if auth.bound_to is not None and workspace_id != auth.workspace_id:
+        raise _bound_workspace_error(workspace_id, auth)
     return replace(auth, workspace_id=workspace_id)
+
+
+def _bound_workspace_error(workspace_id: int, auth: ResolvedAuth) -> CliError:
+    """Refuse ``--workspace`` for a token issued for another workspace (mammothsdk#512, #513).
+
+    The server either refuses the token there (``4RESO003``) or answers from the token's
+    own workspace while the output says the other one, so nothing is sent.
+
+    Args:
+        workspace_id: The ``--workspace`` asked for.
+        auth: The resolved sign-in, with ``bound_to`` set.
+
+    Returns:
+        A ``workspace_mismatch`` error naming the sign-in and how to act there.
+    """
+    hint, commands = profiles.other_workspace_hint(workspace_id, auth.server_prefix)
+    return CliError(
+        code=CODE_WORKSPACE_MISMATCH,
+        message=(
+            f"--workspace {workspace_id} cannot be used with {auth.bound_to}: its token acts "
+            f"in workspace {auth.workspace_id} only."
+        ),
+        exit_status=EXIT_AUTH,
+        hint=hint,
+        details={
+            "workspace_id": workspace_id,
+            "token_workspace_id": auth.workspace_id,
+            "signed_in_as": auth.bound_to,
+        },
+        recovery_commands=commands,
+    )
 
 
 def _resolve_auth(
@@ -301,6 +341,8 @@ def _resolve_auth(
             headers=explicit_login.headers,
             api_root=explicit_login.api_root if host_endpoint else "/api/v2",
             host_endpoint=host_endpoint,
+            bound_to=API_TOKEN_ENV if from_env else None,
+            server_prefix=explicit_login.server_prefix,
         )
 
     profile_name = invocation.profile or profiles.get_selected()
@@ -319,6 +361,8 @@ def _resolve_auth(
                     _require_positive_workspace(record.workspace_id, source="profile"),
                     base_url,
                     token_provider=oauth.token_source(profile_name, base_url),
+                    bound_to=f"profile {profile_name}",
+                    server_prefix=record.server_prefix,
                 )
             return ResolvedAuth(
                 credential.api_key,
@@ -326,6 +370,8 @@ def _resolve_auth(
                 _require_positive_workspace(record.workspace_id, source="profile"),
                 base_url,
                 api_token=credential.api_token,
+                bound_to=f"profile {profile_name}" if credential.api_token else None,
+                server_prefix=record.server_prefix,
             )
 
     raise not_authenticated_error(profile_name)
