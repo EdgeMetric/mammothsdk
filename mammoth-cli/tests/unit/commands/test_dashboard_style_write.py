@@ -127,6 +127,9 @@ def test_update_patch_and_style_patches_first(
     )
     assert [symbol for symbol, _ in fake_service.call_log] == [_UPDATE, _CANVAS_GET, _CANVAS_SAVE]
     assert fake_service.call_log[0][1] == {"dashboard_id": 7, "patch": patch}
+    # The new title rides the style's save (A1315).
+    (saved,) = _saves(fake_service)
+    assert saved["body"]["params"]["canvas"]["display_title"] == "X"  # type: ignore[index]
 
 
 def test_update_style_only_failure_is_an_error(

@@ -879,6 +879,19 @@ def test_data_query_rejects_an_unknown_operator(
     assert _without_meta(fake_service.call_log)[-1][0] != _DATA_QUERY
 
 
+def test_data_query_offset_is_one_based_and_zero_is_refused(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    # A1283: offset 0 did not start at the first row.
+    doc = _doc(tmp_path, {"offset": 0})
+    with pytest.raises(CliError) as excinfo:
+        view_cmd.view_data_query(
+            _inv("view.data.query", project=180, extra_args=["7", "9"], input_file=doc)
+        )
+    assert "1-based" in excinfo.value.message
+    assert _without_meta(fake_service.call_log)[-1][0] != _DATA_QUERY
+
+
 def test_data_get_resolves_dataset_from_view_when_omitted(
     fake_service: FakeMammothService,
 ) -> None:
@@ -1007,6 +1020,31 @@ def test_data_aggregate_pivot_count_no_group_by(
             },
         ),
     ]
+
+
+def test_a_count_of_a_column_says_it_counts_rows_blanks_included(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    # The backend's COUNT is count(*) whatever column it names (A217).
+    fake_service.responses[_DATAVIEW_GET] = {
+        "metadata": [{"internal_name": "column_2", "display_name": "Email", "type": "TEXT"}]
+    }
+    doc = _doc(tmp_path, {"aggregations": [{"column": "Email", "function": "COUNT"}]})
+    data, _ = view_cmd.view_data_aggregate(
+        _inv("view.data.aggregate", project=180, extra_args=["7", "9"], input_file=doc)
+    )
+    assert "COUNT counts rows, blank cells in 'Email' included" in data["count_note"]
+    assert '"column": "Email", "operator": "IS_NOT_EMPTY"' in data["count_note"]
+
+
+def test_a_count_with_no_column_carries_no_count_note(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    doc = _doc(tmp_path, {"aggregations": [{"function": "COUNT"}]})
+    data, _ = view_cmd.view_data_aggregate(
+        _inv("view.data.aggregate", project=180, extra_args=["7", "9"], input_file=doc)
+    )
+    assert "count_note" not in data
 
 
 def test_data_aggregate_metric(fake_service: FakeMammothService, tmp_path: Path) -> None:

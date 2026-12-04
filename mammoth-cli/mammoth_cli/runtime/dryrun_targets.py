@@ -77,6 +77,7 @@ READERS: dict[str, Reader] = {
     "folder": Reader("folder.get", "folder_id", ("project_id",)),
     "webhook": Reader("webhook.get", "webhook_id", wrap="webhook"),
     "room": Reader("room.get", "room_id"),
+    "topic": Reader("topic.get", "topic_id"),
     "parameter": Reader("parameter.get", "parameter_id"),
     "snippet": Reader("snippet.get", "snippet_id"),
     "automation": Reader("automation.get", "automation_id", wrap="automation"),
@@ -198,6 +199,28 @@ SUBS: dict[str, tuple[Sub, ...]] = {
     # read is flat with ``title``; chart types list under ``chart_types``.
     "connector.draft.discard": (
         Sub("connector draft", "draft_id", source="connector.draft.get", label_paths=("title",)),
+    ),
+    # mammothsdk#452: the link is named by the source view it reads from.
+    "view.source.unlink": (
+        Sub(
+            "branch out link",
+            "dataview_id",
+            source="view.source.get",
+            label_paths=("source.dataview_name",),
+        ),
+    ),
+    # mammothsdk#464: a version is matched by its number in the connector's list.
+    "connector.version.delete": (
+        Sub(
+            "connector version",
+            "version",
+            source="connector.version.list",
+            forward=("connector_slug",),
+            container="versions",
+            id_field="version",
+            label_paths=("version", "status"),
+            label_fmt="{} ({})",
+        ),
     ),
     "dashboard.chart-type.delete": (
         Sub(
@@ -433,6 +456,7 @@ COMMAND_TARGETS: dict[str, tuple[str, str]] = {
     "folder.bulk-delete": ("folder", "folder_ids"),
     "webhook.delete": ("webhook", "webhook_id"),
     "room.delete": ("room", "room_id"),
+    "topic.delete": ("topic", "topic_id"),
     "parameter.delete": ("parameter", "parameter_id"),
     "snippet.delete": ("snippet", "snippet_id"),
     "automation.delete": ("automation", "automation_id"),

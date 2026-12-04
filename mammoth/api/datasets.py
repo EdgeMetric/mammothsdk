@@ -1178,8 +1178,9 @@ class DatasetsAPI:
             raise MammothValidationError(ERR_FILE_OBJECT_ID_POSITIVE.format(file_object_id))
         if table_list is None and is_preview_needed is None:
             raise MammothValidationError(
-                "Give table_list (the table indices to extract) or is_preview_needed=True "
-                "(to preview the tables first); the API needs exactly one of them."
+                "Give table_list (the indices of the tables to make datasets of). The tables"
+                " come from the PDF's extraction: run FilesAPI.update with the patch path"
+                " extract_pdf_tables first, then read them from the file's table_info."
             )
         if table_list is not None and is_preview_needed is not None:
             raise MammothValidationError("Give table_list or is_preview_needed, not both.")

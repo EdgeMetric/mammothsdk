@@ -482,8 +482,9 @@ def test_s3_every_route_has_closed_shared_admission() -> None:
         and not str(record["command_id"]).startswith(
             ("view.checkpoint.", "view.draft.", "view.pipeline.", "view.task.", "view.version.")
         )
-        # ``view share`` and its settings came after the S3 surface was counted.
-        and not str(record["command_id"]).startswith("view.share")
+        # ``view share`` and its settings, and ``view source`` (branch out to a view), came
+        # after the S3 surface was counted.
+        and not str(record["command_id"]).startswith(("view.share", "view.source"))
     }
     assert len(route_ids) == 88
     for command_id in route_ids:

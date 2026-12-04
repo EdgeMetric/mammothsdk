@@ -19,6 +19,7 @@ EMBEDDED_UNAVAILABLE = frozenset(
     {
         "auth.login",
         "auth.logout",
+        "auth.switch",
         "config.set",
         "upgrade",
         "skill.install",
@@ -45,6 +46,7 @@ EMBEDDED_UNAVAILABLE = frozenset(
         "skill.path",
         # Take a secret from a file or stdin only; an embedded call reads neither.
         "connector.draft.credentials",
+        "agent.session.credentials",
         "workflow.link.fire",
         # Write a path on the host's filesystem. The commands that read one are not
         # listed: ``local_path_commands`` derives them from the manifest.

@@ -18,6 +18,7 @@ from mammoth_mcp_server.appends import (
     UNDO_WITH,
     append_file,
     batch_mode_key,
+    finish_append,
     present_append,
 )
 from mammoth_mcp_server.consts import APPEND_REPORT_SECONDS, TOOL_CALL_SECONDS, AppendFields
@@ -151,3 +152,23 @@ def test_an_upload_into_a_dataset_leaves_the_call_time_to_report_its_batch() -> 
 
     waits = append.await_args.kwargs
     assert waits["timeout"] + waits["wait_seconds"] <= TOOL_CALL_SECONDS - APPEND_REPORT_SECONDS
+
+
+def test_a_finished_link_upload_puts_the_old_mode_back() -> None:
+    # A307: the mode asked for was this upload's only, on the link path too.
+    finish = AsyncMock(return_value={"update_method": {"mode": "replace"}})
+    put_back = AsyncMock(return_value={"update_method": {"restored_to": "add"}})
+
+    @asynccontextmanager
+    async def a_client(*_ids: int) -> AsyncIterator[Any]:
+        yield SimpleNamespace(appends=SimpleNamespace(finish=finish, put_mode_back=put_back))
+
+    reported = AsyncMock(return_value={})
+    with (
+        patch("mammoth_mcp_server.appends.build_client", a_client),
+        patch("mammoth_mcp_server.appends.report_append", reported),
+    ):
+        run(finish_append(1, 2, {"target": 3, "mode_changed": True}, ["a.csv"]))
+
+    assert put_back.await_args.args[1] == {"update_method": {"mode": "replace"}}
+    assert reported.await_args.args[1] == {"update_method": {"restored_to": "add"}}

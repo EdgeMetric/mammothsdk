@@ -284,8 +284,8 @@ commands:
 - command_id: view.data.query
   output_schema:
     ref: OpenObject
-  known_restrictions: 'B11 QUERY_OFFSET_SEMANTICS: one-indexed (offset=1) with no proven continuation;
-    --all is blocked. with_row_ids true keeps each row''s hidden id as a hash key (see view data get).'
+  known_restrictions: 'B11 QUERY_OFFSET_SEMANTICS: offset is 1-based (1 is the first row; 0 is
+    refused) with no proven continuation; --all is blocked. view data get''s offset is 0-based. with_row_ids true keeps each row''s hidden id as a hash key (see view data get).'
 - command_id: view.data.aggregate
   output_schema:
     ref: OpenObject
@@ -298,7 +298,7 @@ commands:
     view''s pipeline or otherwise changing it. Pass exactly one of ''aggregations'' (a PIVOT group-by;
     ''group_by'' is optional) or ''metric'' (a single METRIC value). ''function'' is one of SUM, COUNT,
     AVG, MIN, MAX, STDDEV, DISTINCT_COUNT, MEDIAN. MEDIAN is exact over a NUMERIC column''s non-blank
-    values (median_note counts the blank rows left out) and goes in a read of its own. A group_by item is a column name, or {"column": C, "truncate":
+    values (median_note counts the blank rows left out) and goes in a read of its own. COUNT counts rows, blank cells in the column it names included (count_note says so; add an IS_NOT_EMPTY condition to count values). A group_by item is a column name, or {"column": C, "truncate":
     DAY|WEEK|MONTH|QUARTER|YEAR} to bucket a DATE (a trend over time), or {"column": C, "resolution":
     N} to bucket a NUMERIC; grouping by a raw date gives one row per day. A metric is a number: only COUNT
     and DISTINCT_COUNT work on a DATE or TEXT column. For one column''s trend, top values or spread, view
@@ -766,6 +766,61 @@ commands:
   known_restrictions: SDK target for view export csv VIEW_ID; uses partial file, fsync, atomic rename,
     and explicit --overwrite; an existing output file is refused with file_exists unless --overwrite is
     given.
+- command_id: view.export.branch-view
+  agent_example: 'mammoth view export branch-view 123 --input ''{"target_dataview_id": 456, "selected_columns": ["column_ab12"]}'' --yes'
+  output_schema: {ref: JobResult}
+  confirmation: prompt_or_yes
+  live_test: null
+  live_exemption_reason: Needs mvc-service #7701 on a dev server; live check via the hub.
+  known_restrictions: 'Adds an internal_view action to the source view: the target view takes its rows (at
+    sequence, or after the last step) and refreshes when they change. Give target_dataview_id (a view that
+    does not branch out from another view already) or new_view_name (a new view on the source''s dataset).
+    selected_columns takes internal column names (view get lists them); omit it to send every column.
+    Run view export branch-view-preview first to see the target steps that would lose a column. Needs
+    mvc-service #7701 on the server.'
+  undo:
+    strategy: manual
+    command: view.source.unlink
+    note: Run view source unlink on the target view; the action on the source view is deleted and the target keeps its rows.
+  no_readback: the target view's id is the input's or a new view's; view source get TARGET_VIEW_ID shows the link
+- command_id: view.export.branch-view-update
+  agent_example: 'mammoth view export branch-view-update 123 456 --input ''{"selected_columns": ["column_ab12"]}'' --yes'
+  output_schema: {ref: WriteResult}
+  confirmation: prompt_or_yes
+  live_test: null
+  live_exemption_reason: Needs mvc-service #7701 on a dev server; live check via the hub.
+  known_restrictions: Changes the columns a branch out to a view sends (selected_columns, internal names;
+    omit it to send every column). The target view, step, condition and trigger stay; to branch into
+    another view, delete the action and add it again. Needs mvc-service #7701 on the server.
+  undo:
+    strategy: irreversible
+    reason: The earlier column selection is not kept; to go back, run it again with the earlier selected_columns (view export get shows them in target_properties).
+  readback:
+    command: view.export.get
+    ids:
+      dataview_id: positional.0
+      export_id: positional.1
+    kind: object
+- command_id: view.export.branch-view-preview
+  output_schema: {ref: OpenObject}
+  known_restrictions: Reads only. Lists the target view's steps that the branch out would leave without a
+    column (steps_with_missing_columns, each task_id, sequence, step_name, missing_columns); an empty list
+    means every step keeps its columns. Needs mvc-service #7701 on the server.
+  no_readback: a preview; nothing is saved
+- command_id: view.source.get
+  output_schema: {ref: OpenObject}
+  known_restrictions: 'source is null when the view does not branch out from another view; otherwise its
+    dataview_id, dataview_name, dataset, project_id, export_id (the action on the source view), status
+    (active, source_removed or suspended), last_copied_at and row_count. Needs mvc-service #7701 on the
+    server.'
+- command_id: view.source.unlink
+  output_schema: {ref: WriteResult}
+  live_test: null
+  live_exemption_reason: Needs mvc-service #7701 on a dev server; live check via the hub.
+  known_restrictions: Writes. Deletes the branch out action on the source view; this view keeps the rows it
+    has and stops refreshing from the source. Needs change rights on the source view. Prompt or --yes.
+    Needs mvc-service #7701 on the server.
+  no_readback: removes the link; view source get then shows source null
 - command_id: view.export.dataset
   output_schema: {ref: WriteResult}
   readback:
@@ -1156,7 +1211,8 @@ commands:
     ids:
       view_id: positional.0
     kind: data
-  known_restrictions: 'Single-view SQL: the only table is "view:VIEW_ID" (the view the task is added to);
+  known_restrictions: 'Optional intent: what the step is for, in plain words; the pipeline card shows
+    it beside the query. Single-view SQL: the only table is "view:VIEW_ID" (the view the task is added to);
     a second view in FROM or JOIN is rejected (5GENR010 "only one table allowed"), use view transform
     join for that. UNION ALL over the same view, CASE, DATE_TRUNC, GROUP BY and COUNT(DISTINCT ...) run
     on release. Result columns must be NUMERIC, TEXT or TIMESTAMPTZ: CAST(x AS DATE) is rejected (5GENR010
@@ -1246,7 +1302,9 @@ commands:
     ''Complete bulk-replace command contract''; this appendix does not narrow or replace it. columns must
     be TEXT (metadata[].type from view get): a NUMERIC or DATE column is stored with a type-mismatch reference
     error, the view enters ref_error and the CLI answers pipeline_reference_error with the view task delete
-    that removes the task.'
+    that removes the task. match_words true matches the whole cell only (a cell changes only when it equals a search value); false (the
+    default) replaces the text wherever it occurs inside a cell, so mapping "Oak" to "Oak House" turns "Oak
+    House" into "Oak House House".'
 - command_id: view.transform.combine-columns
   output_schema: {ref: TransformResult}
   readback:
@@ -1549,7 +1607,9 @@ commands:
     kind: data
   known_restrictions: 'columns must be TEXT (metadata[].type from view get): a NUMERIC or DATE column
     is stored with a type-mismatch reference error, the view enters ref_error and the CLI answers pipeline_reference_error
-    with the view task delete that removes the task.'
+    with the view task delete that removes the task. match_words true matches the whole cell only (a cell changes only when it equals a search value); false (the
+    default) replaces the text wherever it occurs inside a cell, so mapping "Oak" to "Oak House" turns "Oak
+    House" into "Oak House House".'
 - command_id: view.transform.set-values
   output_schema: {ref: TransformResult}
   readback:

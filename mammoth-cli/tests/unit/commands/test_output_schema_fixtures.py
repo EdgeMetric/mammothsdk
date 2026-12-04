@@ -61,6 +61,10 @@ _UNSAMPLABLE = frozenset(
         "connector.ds-config.get",
         "connector.draft.spec.get",
         "connector.version.spec.get",
+        # #464: the connector version list and by-code reads are on release (mvc-service
+        # #8250), not in the pinned prod spec yet.
+        "connector.version.list",
+        "connector.version.by-code",
         "agent.access.today",
         # Workflow automation routes on server master, not yet in the pinned prod spec;
         # workflow.run.start's route ships with mvc-service feat/workflow-run-route.
@@ -100,9 +104,16 @@ _EXEMPT: dict[str, str] = {
     "connector.draft.credentials": (
         "reads the credentials from a private file the sample run does not have"
     ),
+    "agent.session.credentials": (
+        "reads the credentials from a private file the sample run does not have"
+    ),
     "view.share.settings.set": (
         "needs a view that already has a public link; the sample server has none"
     ),
+    "view.export.branch-view-update": (
+        "refuses an export that is not internal_view; the sampled export is another handler"
+    ),
+    "auth.switch": "needs a signed-in OAuth profile and a token endpoint that can switch workspace",
 }
 
 #: Commands left out of the dry-run check: they wait on a background job the sample never ends,
@@ -879,11 +890,22 @@ _VERIFY = {
     "outcome": "settled",
 }
 _EXEMPT_RESULTS: dict[str, dict[str, Any]] = {
+    "agent.session.credentials": {"session_id": "s-1", "widget_id": "w-1", "outcome": "saved"},
     "connector.draft.credentials": {
         "draft_id": 12,
         "session_id": "s-1",
         "widget_id": "w-1",
         "outcome": "saved",
+    },
+    "auth.switch": {
+        "profile": "ws-88",
+        "workspace_id": 88,
+        "base_url": "https://app.mammoth.io/api/v2",
+        "switched": True,
+        "original_profile": "default",
+        "original_workspace_id": 2,
+        "original_still_valid": True,
+        "note": "Saved a new sign-in as 'ws-88' for workspace 88.",
     },
     "dataset.download": {"output_path": "orders.csv"},
     "view.share.settings.set": {"exists": True, "live": True, "downloads": False, "columns": None},
@@ -891,6 +913,7 @@ _EXEMPT_RESULTS: dict[str, dict[str, Any]] = {
     "dataset.update-method.set": {"mode": "replace", "previous_mode": "add", "verify": _VERIFY},
     "schedule.create": {"id": 3, "verify": _VERIFY},
     "view.export.dataset": {"dataset_id": 9, "verify": _VERIFY},
+    "view.export.branch-view-update": {"status": "updated", "verify": _VERIFY},
     "view.draft.auto-run": {"auto_run": True, "verify": _VERIFY},
     "history.undo": {
         "id": "g1",

@@ -132,6 +132,34 @@ PENDING_SERVER_RELEASE: dict[str, str] = {
     "POST /agents/access/presets/{}/unpublish": "origin/release",
     "GET /agents/access/presets/{}/tables": "origin/release",
     "GET /agents/access/presets/{}/dashboards": "origin/release",
+    # Room topics (Build > Topics) and house rules: on mvc-service master, in no pin yet.
+    "GET /agents/access/topics": "origin/master",
+    "GET /agents/access/topics/{}": "origin/master",
+    "POST /agents/access/topics": "origin/master",
+    "PUT /agents/access/topics/{}": "origin/master",
+    "DELETE /agents/access/topics/{}": "origin/master",
+    "GET /agents/access/topics/{}/tables": "origin/master",
+    "PUT /agents/access/topics/{}/tables": "origin/master",
+    "POST /agents/access/topics/{}/tables/confirm": "origin/master",
+    "POST /agents/access/topics/{}/dashboards": "origin/master",
+    "DELETE /agents/access/topics/{}/dashboards/{}": "origin/master",
+    "PUT /agents/access/topics/{}/rooms/{}": "origin/master",
+    "DELETE /agents/access/topics/{}/rooms/{}": "origin/master",
+    "GET /agents/access/presets/{}/topics": "origin/master",
+    "GET /agents/access/presets/{}/rules": "origin/master",
+    "POST /agents/access/presets/{}/rules/add": "mvc-service#8324 (PRD-3824)",
+    "PUT /agents/access/presets/{}/rules": "origin/master",
+    # Branch out to a view (mammothsdk#452): mvc-service #7701 (branchout-to-view), open.
+    (
+        "POST /workspaces/{}/projects/{}/datasets/{}/dataviews/{}"
+        "/pipeline/exports/branch-view-preview"
+    ): "mvc-service#7701",
+    "GET /workspaces/{}/projects/{}/datasets/{}/dataviews/{}/source": "mvc-service#7701",
+    "DELETE /workspaces/{}/projects/{}/datasets/{}/dataviews/{}/source": "mvc-service#7701",
+    # Connector versions (mammothsdk#464): mvc-service #8250, on release, in no pin yet.
+    "GET /workspaces/{}/projects/{}/connector-drafts/versions/{}": "origin/release",
+    "GET /workspaces/{}/projects/{}/connector-drafts/versions/by-code/{}": "origin/release",
+    "DELETE /workspaces/{}/projects/{}/connector-drafts/versions/{}/{}": "origin/release",
     # A view shared as a link (the data editor's Share): on release, in no pinned snapshot yet.
     "GET /dashboards/v3/view-links/{}": "origin/release",
     "POST /dashboards/v3/view-links/{}": "origin/release",

@@ -297,6 +297,8 @@ def test_cross_workspace_401_is_no_access_not_bad_credentials() -> None:
     assert mapped.authorization_required is True
     assert mapped.recovery_commands == []
     assert "mammoth auth login" not in mapped.recovery_commands
+    # F-1123-ilg-25: the hint says how to act in workspace 7.
+    assert "mammoth auth login --profile ws-7" in (mapped.hint or "")
 
 
 def test_401_without_a_workspace_mismatch_is_still_bad_credentials() -> None:
@@ -663,6 +665,13 @@ def test_job_failure_without_a_reason_says_so() -> None:
     mapped = map_sdk_exception(MammothJobFailedError(44, None))
 
     assert mapped.details["reason"] == "no reason recorded by the job"
+
+
+def test_an_expired_pdf_extraction_names_the_extract_step() -> None:
+    mapped = map_sdk_exception(MammothJobFailedError(44, "pdf_extraction_expired"))
+
+    assert "extract_pdf_tables" in (mapped.hint or "")
+    assert "dataset create-from-pdf" in (mapped.hint or "")
 
 
 def test_job_timeout_details_carry_wait_and_resume() -> None:

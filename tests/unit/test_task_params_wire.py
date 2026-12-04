@@ -230,8 +230,10 @@ def test_a_refusal_whose_text_is_only_in_the_response_body_names_the_keys() -> N
                 "extra": [
                     {
                         "key": "patches.0",
-                        "message": "For path ItemTaskPatchPath.PARAMS, value must be of "
-                        "type AddTaskSpec",
+                        "message": (
+                            "For path ItemTaskPatchPath.PARAMS, value must be of "
+                            "type AddTaskSpec"
+                        ),
                     }
                 ]
             },

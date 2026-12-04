@@ -141,6 +141,8 @@ def test_pages_add_forwards_exact_body_and_target_confirmation(
         ),
         # deliverable_check: one canvas read after the authoring step
         (_CANVAS_GET, {"dashboard_id": 7}),
+        # A462: is the layout change published?
+        (_GET, {"dashboard_id": 7}),
     ]
 
 
@@ -289,6 +291,25 @@ def test_get_says_project_id_null_when_the_backend_does_not_name_one(
     fake_service.responses[_GET] = {"id": 7, "title": "Sales"}
     data, _ = dashboard_cmd.dashboard_get(_inv("dashboard.get", extra_args=["7"]))
     assert "project_id" in data and data["project_id"] is None
+
+
+def test_get_all_rows_before_the_id_returns_every_row_of_a_tile(
+    fake_service: FakeMammothService,
+) -> None:
+    # A1283: a tile showed ten sample rows; --all-rows may come before or after the id.
+    fake_service.responses[_GET] = {"id": 7, "title": "Sales"}
+    fake_service.responses[_CANVAS_GET] = {
+        "canvas": {"pages": []},
+        "meta": {"figures": {"p1:add:t1": {"descriptors": {"Sales": "d1"}}}},
+    }
+    rows = [{"Region": f"r{i}", "Sales": i} for i in range(12)]
+    fake_service.responses["mammoth.api.dashboards.DashboardsAPI.descriptor_data"] = {
+        "results": {"d1": {"status": "success", "data": rows}}
+    }
+    data, _ = dashboard_cmd.dashboard_get(_inv("dashboard.get", extra_args=["--all-rows", "7"]))
+    assert fake_service.call_log[0] == (_GET, {"dashboard_id": 7})
+    (tile,) = data["values"]["values"]
+    assert len(tile["series"]["Sales"]["rows"]) == 12
 
 
 # --- dashboard get-by-url --------------------------------------------------
@@ -561,7 +582,7 @@ def test_create_blank_checks_the_view_itself_when_the_canvas_has_no_profile(
     check = data["deliverable_check"]
     assert [w["issue"] for w in check["warnings"]] == ["money_not_shown", "blank_values"]
     assert '"dataset_id": 84' in check["warnings"][0]["fix"]
-    assert "make a new dashboard" in check["note"]
+    assert '{"action": "sync"}' in check["note"]
 
 
 # --- dashboard update ---------------------------------------------------------
@@ -579,7 +600,39 @@ def test_update_forwards_dashboard_id_and_patch(
     patch = [{"op": "replace", "path": "title", "value": "X"}]
     doc = _write_doc(tmp_path, {"patch": patch})
     dashboard_cmd.dashboard_update(_inv("dashboard.update", extra_args=["7"], input_file=doc))
-    assert fake_service.call_log == [(_UPDATE, {"dashboard_id": 7, "patch": patch})]
+    assert fake_service.call_log[0] == (_UPDATE, {"dashboard_id": 7, "patch": patch})
+
+
+def test_a_renamed_board_shows_the_new_title_on_its_canvas(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    # A1315: the record was renamed and the board still showed the old headline.
+    fake_service.responses[_CANVAS_GET] = {
+        "canvas": {"title": "Old", "display_title": "Old headline", "pages": []},
+        "meta": {"sequence": 4},
+    }
+    patch = [{"op": "replace", "path": "title", "value": "Q3 sales"}]
+    doc = _write_doc(tmp_path, {"patch": patch})
+    data, _ = dashboard_cmd.dashboard_update(
+        _inv("dashboard.update", extra_args=["7"], input_file=doc)
+    )
+    (save,) = [kwargs for name, kwargs in fake_service.call_log if name == _CANVAS_SAVE]
+    params = save["body"]["params"]
+    assert params["canvas"]["title"] == params["canvas"]["display_title"] == "Q3 sales"
+    assert params["base_sequence"] == 4
+    assert data["canvas_title"] == "Q3 sales"
+
+
+def test_a_board_already_showing_the_title_is_not_saved_again(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    fake_service.responses[_CANVAS_GET] = {
+        "canvas": {"title": "Q3 sales", "display_title": "Q3 sales"}
+    }
+    patch = [{"op": "replace", "path": "title", "value": "Q3 sales"}]
+    doc = _write_doc(tmp_path, {"patch": patch})
+    dashboard_cmd.dashboard_update(_inv("dashboard.update", extra_args=["7"], input_file=doc))
+    assert not [name for name, _ in fake_service.call_log if name == _CANVAS_SAVE]
 
 
 # --- dashboard action ----------------------------------------------------------
@@ -903,6 +956,7 @@ def test_pages_add_removes_a_new_page_whose_charts_were_all_refused(
         _CANVAS_GET,
         _CANVAS_SAVE,
         _CANVAS_GET,  # deliverable_check
+        _GET,  # A462: is the layout change published?
     ]
     saved = fake_service.call_log[2][1]
     assert saved["dashboard_id"] == 7
@@ -937,7 +991,7 @@ def test_pages_add_without_refusals_makes_no_extra_request(
             confirm="7",
         )
     )
-    assert [symbol for symbol, _ in fake_service.call_log] == [_ADD_PAGES, _CANVAS_GET]
+    assert [symbol for symbol, _ in fake_service.call_log] == [_ADD_PAGES, _CANVAS_GET, _GET]
     assert data["chart_check"] == {"refused": [], "removed_pages": []}
 
 

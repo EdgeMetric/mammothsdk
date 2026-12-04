@@ -61,3 +61,24 @@ commands:
 - command_id: auth.status
   output_schema:
     ref: AuthStatus
+- command_id: auth.switch
+  output_schema:
+    type: object
+    required: [profile, workspace_id, base_url, switched]
+    properties:
+      profile: {type: string}
+      workspace_id: {type: integer}
+      base_url: {type: string}
+      switched: {type: boolean}
+      previous_workspace_id: {type: integer}
+      original_profile: {type: string}
+      original_workspace_id: {type: integer}
+      original_still_valid: {type: boolean}
+      note: {type: string}
+  known_restrictions: Needs a browser, device or password sign-in (a pasted API token is bound to its
+    workspace) and a server whose refresh grant accepts workspace_id; an older server renews the sign-in
+    in its own workspace and the command fails. A sign-in limited to projects cannot switch.
+  readback:
+    command: auth.status
+    ids: {}
+    kind: object

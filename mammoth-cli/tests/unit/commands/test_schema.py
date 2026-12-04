@@ -268,6 +268,8 @@ def test_email_a_view_as_a_csv_attachment_finds_automation_create() -> None:
 
 _EXPORT_DESTINATION_NATURAL_QUERIES = {
     "view.export.azure-blob": "export to azure blob storage",
+    "view.export.branch-view": "branch out to another view",
+    "view.export.branch-view-preview": "preview a branch out to a view",
     "view.export.bigquery": "export to big query",
     "view.export.csv": "export to csv file",
     "view.export.dataset": "copy rows into another dataset",

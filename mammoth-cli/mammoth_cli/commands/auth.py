@@ -1,4 +1,4 @@
-"""Bespoke `auth` command family: login, status, logout.
+"""Bespoke `auth` command family: login, status, logout, switch.
 
 Two ways in. A browser sign-in (OAuth, PKCE) stores a refreshable ``mm_`` access
 token; pasting an API token (``mm_...``, sent as ``Authorization: Bearer``)
@@ -28,6 +28,8 @@ from mammoth_cli.errors.envelope import (
     CODE_AUTHENTICATION_FAILED,
     CODE_CONFIRMATION_DECLINED,
     CODE_CONFIRMATION_REQUIRED,
+    CODE_INVALID_ARGUMENT,
+    CODE_INVALID_WORKSPACE_ID,
     EXIT_AUTH,
     EXIT_USAGE,
     CliError,
@@ -407,13 +409,41 @@ def _login_server_prefix(profile_name: str, server_prefix: str | None) -> str | 
 def _warn_signed_out_profiles(
     profile_name: str, base_url: str, session: credentials.OAuthSession
 ) -> None:
-    """Warn about other profiles whose session this login just replaced on the server."""
+    """Warn about other profiles whose session this login just replaced on the server.
+
+    A profile with an unsupported legacy server setting is named in a warning instead of
+    checked, so that profile cannot turn a login that has landed into an error. Another
+    profile's invalid server prefix still raises ``invalid_server_prefix``.
+
+    Args:
+        profile_name: The profile that was just signed in; not warned about.
+        base_url: The server the login is on.
+        session: The new login's session.
+    """
     others: dict[str, tuple[str, credentials.OAuthSession | None]] = {}
+    unreadable: list[str] = []
     for name in profiles.list_profile_names():
-        record = profiles.get_profile(name)
+        if name == profile_name:
+            continue
+        try:
+            record = profiles.get_profile(name)
+        except CliError as exc:
+            # The login has already landed; a legacy profile this CLI cannot read is
+            # named instead of checked.
+            if exc.code != "unsupported_profile_base_url":
+                raise
+            unreadable.append(name)
+            continue
         credential = credentials.load_credential(name)
-        if name != profile_name and record is not None and credential is not None:
+        if record is not None and credential is not None:
             others[name] = (resolve_base_url(record.server_prefix), credential.oauth)
+    if unreadable:
+        typer.echo(
+            "Warning: Could not check whether these profiles were signed out, as their "
+            f"server setting is no longer supported: {', '.join(unreadable)}. Run "
+            "mammoth auth logout --profile NAME, then log in again, to fix them.",
+            err=True,
+        )
     crowded = oauth.logins_over_cap_note(base_url, session, others)
     if crowded:
         typer.echo(f"Warning: {crowded}", err=True)
@@ -1181,6 +1211,263 @@ def auth_logout(
 
     def producer() -> tuple[Any, dict[str, Any]]:
         return _run_logout(invocation, all_profiles=all_profiles, yes=yes)
+
+    executor.run(
+        invocation.command_id,
+        invocation.output,
+        producer,
+        agent_mode=invocation.no_input,
+        invocation=invocation,
+    )
+
+
+def _switch_target(
+    invocation: Invocation,
+) -> tuple[str, profiles.ProfileRecord, credentials.Credential]:
+    """Load the profile ``auth switch`` acts on and its stored credential.
+
+    Args:
+        invocation: The invocation; its ``profile`` (else the selected profile) is used.
+
+    Returns:
+        The profile name, its record and its credential.
+
+    Raises:
+        CliError: ``authentication_failed`` when the profile does not exist or holds no
+            credential.
+    """
+    profile_name = invocation.profile or profiles.get_selected()
+    record = profiles.get_profile(profile_name)
+    credential = credentials.load_credential(profile_name)
+    if record is None or credential is None:
+        login = profiles.login_command(profile_name)
+        raise CliError(
+            code=CODE_AUTHENTICATION_FAILED,
+            message=f"Profile '{profile_name}' is not signed in.",
+            exit_status=EXIT_AUTH,
+            hint=f"Sign in with `{login}` first.",
+            details={"profile": profile_name},
+            recovery_commands=[login],
+        )
+    return profile_name, record, credential
+
+
+def _already_in_workspace_error(profile_name: str, workspace_id: int, save_as: str) -> CliError:
+    """The refusal of ``--save-as`` for a profile that is already in the workspace asked for."""
+    return CliError(
+        code=CODE_INVALID_ARGUMENT,
+        message=(
+            f"Profile '{profile_name}' is already in workspace {workspace_id}, so there is "
+            f"nothing new to save as '{save_as}'."
+        ),
+        exit_status=EXIT_USAGE,
+        hint="Omit --save-as, or pick another workspace.",
+    )
+
+
+def _run_switch(
+    invocation: Invocation, *, workspace_id: int, save_as: str | None
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Move a browser sign-in to another workspace the same user belongs to.
+
+    Without ``save_as`` the profile itself ends up in the new workspace. With it, the profile
+    is left as it was and ``save_as`` is created for the new workspace (it must not exist yet),
+    on the same server and with the same credential storage backend. A new login can make
+    the server end another profile's login, so it warns as ``auth login`` does.
+
+    Args:
+        invocation: The invocation; its ``profile`` names the sign-in to switch.
+        workspace_id: The workspace to switch to.
+        save_as: The profile to write the new sign-in to, or None to switch the profile.
+
+    Returns:
+        The result data and the readback ids.
+
+    Raises:
+        CliError: ``invalid_workspace_id`` for a non-positive id; ``invalid_argument`` when
+            ``save_as`` is the profile itself or an existing profile, or the profile is
+            already in the workspace;
+            ``workspace_switch_unsupported`` for an API-token profile (it is bound to its
+            workspace) or a server that cannot switch; plus the errors of
+            :func:`mammoth_cli.context.oauth.switch_workspace`.
+    """
+    if workspace_id <= 0:
+        raise CliError(
+            code=CODE_INVALID_WORKSPACE_ID,
+            message="workspace_id must be a positive integer.",
+            exit_status=EXIT_USAGE,
+        )
+    profile_name, record, credential = _switch_target(invocation)
+    if save_as is not None:
+        profiles.validate_profile_name(save_as)
+        if save_as == profile_name:
+            raise CliError(
+                code=CODE_INVALID_ARGUMENT,
+                message=f"--save-as names the profile being switched ('{profile_name}').",
+                exit_status=EXIT_USAGE,
+                hint="Omit --save-as to move the profile itself, or pick another name.",
+            )
+        if save_as in profiles.list_profile_names():
+            raise CliError(
+                code=CODE_INVALID_ARGUMENT,
+                message=f"Profile '{save_as}' already exists; --save-as would replace it.",
+                exit_status=EXIT_USAGE,
+                hint=f"Pick another name, or `mammoth auth logout --profile {save_as}` first.",
+                details={"profile": save_as},
+            )
+    base_url = resolve_base_url(record.server_prefix)
+    if credential.oauth is None:
+        hint, commands = profiles.other_workspace_hint(workspace_id, record.server_prefix)
+        raise CliError(
+            code=oauth.CODE_WORKSPACE_SWITCH_UNSUPPORTED,
+            message=(
+                f"Profile '{profile_name}' signs in with an API token, which is bound to "
+                f"workspace {record.workspace_id}; it cannot switch."
+            ),
+            exit_status=EXIT_USAGE,
+            hint=f"Log in again for workspace {workspace_id}. {hint}",
+            details={"profile": profile_name, "workspace_id": workspace_id},
+            recovery_commands=commands,
+        )
+    if workspace_id == record.workspace_id and save_as is not None:
+        raise _already_in_workspace_error(profile_name, workspace_id, save_as)
+
+    stored: list[credentials.OAuthSession] = []
+    target = save_as or profile_name
+    old_login = credential.oauth
+
+    def store_new_login(new_login: credentials.OAuthSession) -> None:
+        # The record goes first, as in `auth login`: a stored secret with no record
+        # strands doctor. If storing the secret fails, even after the write landed,
+        # the record and secret are put back as they were (both removed for --save-as,
+        # whose name would otherwise refuse a rerun).
+        profiles.save_profile(
+            profiles.ProfileRecord(
+                name=target,
+                workspace_id=workspace_id,
+                server_prefix=record.server_prefix,
+                project_id=new_login.project_id,
+            )
+        )
+        try:
+            if save_as is None:
+                credentials.replace_oauth_session(profile_name, new_login)
+            else:
+                credentials.store_credentials(
+                    save_as, storage=credentials.stored_backend(profile_name), oauth=new_login
+                )
+        except BaseException as exc:
+            try:  # Best effort; the switch never rotates the old login, so it still works.
+                if save_as is None:
+                    profiles.save_profile(record)
+                    credentials.replace_oauth_session(profile_name, old_login)
+                else:
+                    profiles.delete_profile(save_as)
+                    credentials.delete_credentials(save_as)
+            except Exception as restore_error:
+                raise exc from restore_error
+            raise
+        stored.append(new_login)
+
+    oauth.switch_workspace(
+        profile_name,
+        base_url,
+        workspace_id,
+        current_workspace_id=record.workspace_id,
+        store=store_new_login,
+    )
+    # No new login was stored: the server renewed the profile's own sign-in, which
+    # switch_workspace has already saved back into the profile.
+    already = not stored
+    if already and record.workspace_id != workspace_id:
+        profiles.save_profile(
+            profiles.ProfileRecord(
+                name=profile_name,
+                workspace_id=workspace_id,
+                server_prefix=record.server_prefix,
+                project_id=record.project_id,
+            )
+        )
+    _forget_credential_caches()
+    if stored:
+        _warn_signed_out_profiles(target, base_url, stored[0])
+    if already and save_as is not None:
+        raise _already_in_workspace_error(profile_name, workspace_id, save_as)
+    data: dict[str, Any] = {
+        "profile": target,
+        "workspace_id": workspace_id,
+        "base_url": base_url,
+        "switched": not already,
+    }
+    if already:
+        data["note"] = f"Profile '{profile_name}' was already in workspace {workspace_id}."
+    elif save_as is not None:
+        data["original_profile"] = profile_name
+        data["original_workspace_id"] = record.workspace_id
+        data["original_still_valid"] = True
+        data["note"] = (
+            f"Saved a new sign-in as '{save_as}' for workspace {workspace_id}. Profile "
+            f"'{profile_name}' is unchanged and still signed in to workspace "
+            f"{record.workspace_id}. Use it with: mammoth --profile {save_as} ..."
+        )
+    else:
+        data["previous_workspace_id"] = record.workspace_id
+        data["note"] = (
+            f"Profile '{profile_name}' now acts in workspace {workspace_id} "
+            f"(was {record.workspace_id})."
+        )
+    typer.echo(data["note"], err=True)
+    return data, {"profile": target, "workspace_id": workspace_id}
+
+
+def auth_switch(
+    output: str = go.output_option(),
+    profile: str | None = go.profile_option(),
+    project: int | None = go.project_option(),
+    timeout: float | None = go.timeout_option(),
+    job_timeout: float | None = go.job_timeout_option(),
+    pipeline_timeout: float | None = go.pipeline_timeout_option(),
+    color: str = go.color_option(),
+    no_input: bool = go.no_input_option(),
+    no_progress: bool = go.no_progress_option(),
+    debug: bool = go.debug_option(),
+    input_file: str | None = go.input_file_option(),
+    input_format: str | None = go.input_format_option(),
+    workspace_id: int = typer.Argument(..., help="Workspace id to switch to."),
+    save_as: str | None = typer.Option(
+        None,
+        "--save-as",
+        help=(
+            "Save the new sign-in as this profile (a name not in use) and leave the current "
+            "profile as it is. Without it the current profile moves to the workspace."
+        ),
+    ),
+) -> None:
+    """Switch a browser sign-in to another workspace of the same user.
+
+    Needs a profile signed in with a browser, device code or password (not a pasted API
+    token, which is bound to its workspace) and a server that supports switching. With
+    ``--save-as NAME`` the current profile keeps its login and workspace, and NAME (which must
+    not exist yet) gets a new login for the other one.
+    """
+    invocation = go.make_invocation(
+        "auth.switch",
+        output=output,
+        profile=profile,
+        project=project,
+        timeout=timeout,
+        job_timeout=job_timeout,
+        pipeline_timeout=pipeline_timeout,
+        color=color,
+        no_input=no_input,
+        no_progress=no_progress,
+        debug=debug,
+        input_file=input_file,
+        input_format=input_format,
+    )
+
+    def producer() -> tuple[Any, dict[str, Any]]:
+        return _run_switch(invocation, workspace_id=workspace_id, save_as=save_as)
 
     executor.run(
         invocation.command_id,

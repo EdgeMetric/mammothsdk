@@ -149,6 +149,11 @@ SPECIFIC_REASONS = {
         " journal does not run for you."
     ),
     "auth.logout": "Signs out on this machine; sign in again with `mammoth auth login`.",
+    "auth.switch": (
+        "Moves this profile to another workspace on this machine; switch back with"
+        " `mammoth auth switch` and the previous workspace id, which the journal does not run"
+        " for you."
+    ),
     "billing.invoice.charge": (
         "Charges the customer's card; the payment provider has taken the"
         " money and a refund is a separate, manual step."

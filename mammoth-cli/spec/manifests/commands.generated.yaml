@@ -2951,6 +2951,51 @@ commands:
   undo_test: null
   known_restrictions: null
   reviewed_by: primary
+- command_id: auth.switch
+  command_path: auth switch
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: workspace_id
+    type: int
+    required: true
+    metavar: WORKSPACE_ID
+    falls_back_to_field: null
+    help: Positive id of the workspace to switch to.
+  options: []
+  sdk_symbol: mammoth_cli.context.auth.switch
+  sdk_conversion: Call mammoth_cli.context.auth.switch with validated request fields.
+  request_model: AuthSwitchRequest
+  result_model: AuthSwitchResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Moves this profile to another workspace on this machine; switch back with `mammoth auth switch`
+      and the previous workspace id, which the journal does not run for you.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: null
+  live_exemption_reason: Needs a server with the refresh-grant workspace switch; local credential write.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth auth switch WORKSPACE_ID --help
+  agent_example: mammoth auth switch 123
+  unit_tests:
+  - UT-AUTH-SWITCH
+  contract_tests:
+  - CT-AUTH-SWITCH-HUMAN
+  - CT-AUTH-SWITCH-JSON
+  - CT-AUTH-SWITCH-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
 - command_id: automation.capabilities
   command_path: automation capabilities
   disposition: command
@@ -8643,6 +8688,140 @@ commands:
   draft_test: null
   undo_test: null
   known_restrictions: null
+  reviewed_by: primary
+- command_id: connector.version.by-code
+  command_path: connector version by-code
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: code_id
+    type: int
+    required: true
+    metavar: CODE_ID
+    falls_back_to_field: null
+    help: ID of the code.
+  options: []
+  sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.version_by_code
+  sdk_conversion: Call mammoth.api.connector_drafts.ConnectorDraftsAPI.version_by_code with validated
+    request fields.
+  request_model: ConnectorVersionByCodeRequest
+  result_model: ConnectorVersionByCodeResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-CONNECTOR-VERSION-BY-CODE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth connector version by-code CODE_ID --help
+  agent_example: mammoth connector version by-code 123
+  unit_tests:
+  - UT-CONNECTOR-VERSION-BY-CODE
+  contract_tests:
+  - CT-CONNECTOR-VERSION-BY-CODE-HUMAN
+  - CT-CONNECTOR-VERSION-BY-CODE-JSON
+  - CT-CONNECTOR-VERSION-BY-CODE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: The connector slug and version number of a version id (a ds_config's code_id).
+  reviewed_by: primary
+- command_id: connector.version.delete
+  command_path: connector version delete
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: connector_slug
+    type: str
+    required: true
+    metavar: CONNECTOR_SLUG
+    falls_back_to_field: null
+    help: The connector's slug, as 'connector draft spec get' shows it.
+  - name: version
+    type: int
+    required: true
+    metavar: VERSION
+    falls_back_to_field: null
+    help: The version number to delete.
+  options: []
+  sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.version_delete
+  sdk_conversion: Call mammoth.api.connector_drafts.ConnectorDraftsAPI.version_delete with validated request
+    fields.
+  request_model: ConnectorVersionDeleteRequest
+  result_model: ConnectorVersionDeleteResult
+  mutation_class: destructive
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Deletes the connector version permanently; Mammoth keeps no copy to restore.
+  data_out: false
+  confirmation: prompt_or_yes
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-CONNECTOR-VERSION-DELETE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth connector version delete CONNECTOR_SLUG VERSION --help
+  agent_example: mammoth connector version delete isams_ab12cd34 123 --yes
+  unit_tests:
+  - UT-CONNECTOR-VERSION-DELETE
+  contract_tests:
+  - CT-CONNECTOR-VERSION-DELETE-HUMAN
+  - CT-CONNECTOR-VERSION-DELETE-JSON
+  - CT-CONNECTOR-VERSION-DELETE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: connector.version.list
+  command_path: connector version list
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: connector_slug
+    type: str
+    required: true
+    metavar: CONNECTOR_SLUG
+    falls_back_to_field: null
+    help: The connector's slug, as 'connector draft spec get' shows it.
+  options: []
+  sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.version_list
+  sdk_conversion: Call mammoth.api.connector_drafts.ConnectorDraftsAPI.version_list with validated request
+    fields.
+  request_model: ConnectorVersionListRequest
+  result_model: ConnectorVersionListResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-CONNECTOR-VERSION-LIST
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth connector version list CONNECTOR_SLUG --help
+  agent_example: mammoth connector version list isams_ab12cd34
+  unit_tests:
+  - UT-CONNECTOR-VERSION-LIST
+  contract_tests:
+  - CT-CONNECTOR-VERSION-LIST-HUMAN
+  - CT-CONNECTOR-VERSION-LIST-JSON
+  - CT-CONNECTOR-VERSION-LIST-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Every stored version of the workspace's AI-built connector, oldest first, with the
+    datasets that pin each.
   reviewed_by: primary
 - command_id: connector.version.spec.get
   command_path: connector version spec get
@@ -20917,6 +21096,136 @@ commands:
   undo_test: null
   known_restrictions: null
   reviewed_by: primary
+- command_id: room.rules.add
+  command_path: room rules add
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_rule_add
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_rule_add with validated request fields.
+  request_model: RoomRulesAddRequest
+  result_model: RoomRulesAddResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Adds to the room rules; the journal does not know the id of the added entry, so it cannot
+      take the entry out.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-ROOM-RULES-ADD
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room rules add ROOM_ID --help
+  agent_example: 'mammoth room rules add 123 --input ''{"text": "Show money in EUR."}'''
+  unit_tests:
+  - UT-ROOM-RULES-ADD
+  contract_tests:
+  - CT-ROOM-RULES-ADD-HUMAN
+  - CT-ROOM-RULES-ADD-JSON
+  - CT-ROOM-RULES-ADD-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Adds one house rule after the room's own; never a read-and-save-back of the list.
+  reviewed_by: primary
+- command_id: room.rules.list
+  command_path: room rules list
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_rules
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_rules with validated request fields.
+  request_model: RoomRulesListRequest
+  result_model: RoomRulesListResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-ROOM-RULES-LIST
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room rules list ROOM_ID --help
+  agent_example: mammoth room rules list 123
+  unit_tests:
+  - UT-ROOM-RULES-LIST
+  contract_tests:
+  - CT-ROOM-RULES-LIST-HUMAN
+  - CT-ROOM-RULES-LIST-JSON
+  - CT-ROOM-RULES-LIST-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: A room's house rules, in order.
+  reviewed_by: primary
+- command_id: room.rules.set
+  command_path: room rules set
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.room_rules_set
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.room_rules_set with validated request fields.
+  request_model: RoomRulesSetRequest
+  result_model: RoomRulesSetResult
+  mutation_class: high_impact
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the room rules; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: confirm_target
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: High-impact or external-effect operation without a disposable fixture.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth room rules set ROOM_ID --help
+  agent_example: 'mammoth room rules set 123 --input ''{"rules": ["Show money in EUR.", "Answer in plain
+    words."]}'' --yes --confirm 123'
+  unit_tests:
+  - UT-ROOM-RULES-SET
+  contract_tests:
+  - CT-ROOM-RULES-SET-HUMAN
+  - CT-ROOM-RULES-SET-JSON
+  - CT-ROOM-RULES-SET-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Replaces the room's whole list of house rules; a rule left out is deleted.
+  reviewed_by: primary
 - command_id: room.suggested-blocks
   command_path: room suggested-blocks
   disposition: command
@@ -27407,6 +27716,633 @@ commands:
   undo_test: null
   known_restrictions: null
   reviewed_by: primary
+- command_id: topic.add-board
+  command_path: topic add-board
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  - name: dashboard_id
+    type: int
+    required: true
+    metavar: DASHBOARD_ID
+    falls_back_to_field: null
+    help: ID of the dashboard.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_add_board
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_add_board with validated request fields.
+  request_model: TopicAddBoardRequest
+  result_model: TopicAddBoardResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Adds to the topic; the journal does not know the id of the added entry, so it cannot take
+      the entry out.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-ADD-BOARD
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic add-board TOPIC_ID DASHBOARD_ID --help
+  agent_example: mammoth topic add-board 123 456
+  unit_tests:
+  - UT-TOPIC-ADD-BOARD
+  contract_tests:
+  - CT-TOPIC-ADD-BOARD-HUMAN
+  - CT-TOPIC-ADD-BOARD-JSON
+  - CT-TOPIC-ADD-BOARD-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.add-table
+  command_path: topic add-table
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  - name: file_id
+    type: int
+    required: true
+    metavar: FILE_ID
+    falls_back_to_field: null
+    help: ID of the file.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_add_table
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_add_table with validated request fields.
+  request_model: TopicAddTableRequest
+  result_model: TopicAddTableResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Adds to the topic; the journal does not know the id of the added entry, so it cannot take
+      the entry out.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-ADD-TABLE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic add-table TOPIC_ID FILE_ID --help
+  agent_example: mammoth topic add-table 123 456
+  unit_tests:
+  - UT-TOPIC-ADD-TABLE
+  contract_tests:
+  - CT-TOPIC-ADD-TABLE-HUMAN
+  - CT-TOPIC-ADD-TABLE-JSON
+  - CT-TOPIC-ADD-TABLE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.confirm
+  command_path: topic confirm
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_confirm
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_confirm with validated request fields.
+  request_model: TopicConfirmRequest
+  result_model: TopicConfirmResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Moves the topic on (confirm); the earlier state is not recorded and no command moves it back.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-CONFIRM
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic confirm TOPIC_ID --help
+  agent_example: mammoth topic confirm 123
+  unit_tests:
+  - UT-TOPIC-CONFIRM
+  contract_tests:
+  - CT-TOPIC-CONFIRM-HUMAN
+  - CT-TOPIC-CONFIRM-JSON
+  - CT-TOPIC-CONFIRM-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.create
+  command_path: topic create
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals: []
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_create
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_create with validated request fields.
+  request_model: TopicCreateRequest
+  result_model: TopicCreateResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: manual
+    command: topic.delete
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-CREATE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic create --help
+  agent_example: 'mammoth topic create --input ''{"name": "Revenue report", "file_ids": [1]}'''
+  unit_tests:
+  - UT-TOPIC-CREATE
+  contract_tests:
+  - CT-TOPIC-CREATE-HUMAN
+  - CT-TOPIC-CREATE-JSON
+  - CT-TOPIC-CREATE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.delete
+  command_path: topic delete
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_delete
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_delete with validated request fields.
+  request_model: TopicDeleteRequest
+  result_model: TopicDeleteResult
+  mutation_class: destructive
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Deletes the topic permanently; Mammoth keeps no copy to restore.
+  data_out: false
+  confirmation: prompt_or_yes
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-DELETE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic delete TOPIC_ID --help
+  agent_example: mammoth topic delete 123 --yes
+  unit_tests:
+  - UT-TOPIC-DELETE
+  contract_tests:
+  - CT-TOPIC-DELETE-HUMAN
+  - CT-TOPIC-DELETE-JSON
+  - CT-TOPIC-DELETE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.get
+  command_path: topic get
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_get
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_get with validated request fields.
+  request_model: TopicGetRequest
+  result_model: TopicGetResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-TOPIC-GET
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic get TOPIC_ID --help
+  agent_example: mammoth topic get 123
+  unit_tests:
+  - UT-TOPIC-GET
+  contract_tests:
+  - CT-TOPIC-GET-HUMAN
+  - CT-TOPIC-GET-JSON
+  - CT-TOPIC-GET-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.list
+  command_path: topic list
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals: []
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_list
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_list with validated request fields.
+  request_model: TopicListRequest
+  result_model: TopicListResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-TOPIC-LIST
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic list --help
+  agent_example: mammoth topic list
+  unit_tests:
+  - UT-TOPIC-LIST
+  contract_tests:
+  - CT-TOPIC-LIST-HUMAN
+  - CT-TOPIC-LIST-JSON
+  - CT-TOPIC-LIST-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: The workspace's room topics (Build > Topics), each with its rooms, tables and boards.
+  reviewed_by: primary
+- command_id: topic.remove-board
+  command_path: topic remove-board
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  - name: dashboard_id
+    type: int
+    required: true
+    metavar: DASHBOARD_ID
+    falls_back_to_field: null
+    help: ID of the dashboard.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_remove_board
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_remove_board with validated request fields.
+  request_model: TopicRemoveBoardRequest
+  result_model: TopicRemoveBoardResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the topic; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-REMOVE-BOARD
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic remove-board TOPIC_ID DASHBOARD_ID --help
+  agent_example: mammoth topic remove-board 123 456
+  unit_tests:
+  - UT-TOPIC-REMOVE-BOARD
+  contract_tests:
+  - CT-TOPIC-REMOVE-BOARD-HUMAN
+  - CT-TOPIC-REMOVE-BOARD-JSON
+  - CT-TOPIC-REMOVE-BOARD-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.remove-table
+  command_path: topic remove-table
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  - name: file_id
+    type: int
+    required: true
+    metavar: FILE_ID
+    falls_back_to_field: null
+    help: ID of the file.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_remove_table
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_remove_table with validated request fields.
+  request_model: TopicRemoveTableRequest
+  result_model: TopicRemoveTableResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the topic; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-REMOVE-TABLE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic remove-table TOPIC_ID FILE_ID --help
+  agent_example: mammoth topic remove-table 123 456
+  unit_tests:
+  - UT-TOPIC-REMOVE-TABLE
+  contract_tests:
+  - CT-TOPIC-REMOVE-TABLE-HUMAN
+  - CT-TOPIC-REMOVE-TABLE-JSON
+  - CT-TOPIC-REMOVE-TABLE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.room.add
+  command_path: topic room add
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_room_add
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_room_add with validated request fields.
+  request_model: TopicRoomAddRequest
+  result_model: TopicRoomAddResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Adds to the topic room; the journal does not know the id of the added entry, so it cannot
+      take the entry out.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-ROOM-ADD
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic room add TOPIC_ID ROOM_ID --help
+  agent_example: mammoth topic room add 123 456
+  unit_tests:
+  - UT-TOPIC-ROOM-ADD
+  contract_tests:
+  - CT-TOPIC-ROOM-ADD-HUMAN
+  - CT-TOPIC-ROOM-ADD-JSON
+  - CT-TOPIC-ROOM-ADD-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.room.list
+  command_path: topic room list
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_room_list
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_room_list with validated request fields.
+  request_model: TopicRoomListRequest
+  result_model: TopicRoomListResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-TOPIC-ROOM-LIST
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic room list ROOM_ID --help
+  agent_example: mammoth topic room list 123
+  unit_tests:
+  - UT-TOPIC-ROOM-LIST
+  contract_tests:
+  - CT-TOPIC-ROOM-LIST-HUMAN
+  - CT-TOPIC-ROOM-LIST-JSON
+  - CT-TOPIC-ROOM-LIST-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.room.remove
+  command_path: topic room remove
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  - name: room_id
+    type: int
+    required: true
+    metavar: ROOM_ID
+    falls_back_to_field: null
+    help: ID of the room.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_room_remove
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_room_remove with validated request fields.
+  request_model: TopicRoomRemoveRequest
+  result_model: TopicRoomRemoveResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Removes the topic room entry; the entry is not kept, so it cannot be put back.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-ROOM-REMOVE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic room remove TOPIC_ID ROOM_ID --help
+  agent_example: mammoth topic room remove 123 456
+  unit_tests:
+  - UT-TOPIC-ROOM-REMOVE
+  contract_tests:
+  - CT-TOPIC-ROOM-REMOVE-HUMAN
+  - CT-TOPIC-ROOM-REMOVE-JSON
+  - CT-TOPIC-ROOM-REMOVE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.tables
+  command_path: topic tables
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_tables
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_tables with validated request fields.
+  request_model: TopicTablesRequest
+  result_model: TopicTablesResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-TOPIC-TABLES
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic tables TOPIC_ID --help
+  agent_example: mammoth topic tables 123
+  unit_tests:
+  - UT-TOPIC-TABLES
+  contract_tests:
+  - CT-TOPIC-TABLES-HUMAN
+  - CT-TOPIC-TABLES-JSON
+  - CT-TOPIC-TABLES-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: topic.update
+  command_path: topic update
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: topic_id
+    type: int
+    required: true
+    metavar: TOPIC_ID
+    falls_back_to_field: null
+    help: ID of the topic.
+  options: []
+  sdk_symbol: mammoth.api.agents.AgentsAPI.topic_update
+  sdk_conversion: Call mammoth.api.agents.AgentsAPI.topic_update with validated request fields.
+  request_model: TopicUpdateRequest
+  result_model: TopicUpdateResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the topic; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-TOPIC-UPDATE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth topic update TOPIC_ID --help
+  agent_example: 'mammoth topic update 123 --input ''{"name": "Sales EU"}'''
+  unit_tests:
+  - UT-TOPIC-UPDATE
+  contract_tests:
+  - CT-TOPIC-UPDATE-HUMAN
+  - CT-TOPIC-UPDATE-JSON
+  - CT-TOPIC-UPDATE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
 - command_id: trash.add
   command_path: trash add
   disposition: command
@@ -30113,6 +31049,151 @@ commands:
   undo_test: null
   known_restrictions: Require upsert keys for UPSERT and type both partition variants.
   reviewed_by: primary
+- command_id: view.export.branch-view
+  command_path: view export branch-view
+  disposition: command
+  alias_of: null
+  operation_ids:
+  - AddExport
+  positionals:
+  - name: dataview_id
+    type: int
+    required: true
+    metavar: DATAVIEW_ID
+    falls_back_to_field: null
+    help: ID of the dataview.
+  options: []
+  sdk_symbol: mammoth.api.exports.ExportsAPI.to_view
+  sdk_conversion: Call mammoth.api.exports.ExportsAPI.to_view with validated request fields.
+  request_model: ViewExportBranchViewRequest
+  result_model: ViewExportBranchViewResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Changes the export target (branch-view) outside Mammoth; the earlier setting is not kept.
+  data_out: false
+  confirmation: none
+  wait_policy: returns_job
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-VIEW-EXPORT-BRANCH-VIEW
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth view export branch-view DATAVIEW_ID --help
+  agent_example: 'mammoth view export branch-view 123 --input ''{"target_dataview_id": 456, "selected_columns":
+    ["column_ab12"]}'''
+  unit_tests:
+  - UT-VIEW-EXPORT-BRANCH-VIEW
+  contract_tests:
+  - CT-VIEW-EXPORT-BRANCH-VIEW-HUMAN
+  - CT-VIEW-EXPORT-BRANCH-VIEW-JSON
+  - CT-VIEW-EXPORT-BRANCH-VIEW-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Branch a view out into another view (an internal_view action), optionally sending
+    only some columns.
+  reviewed_by: primary
+- command_id: view.export.branch-view-preview
+  command_path: view export branch-view-preview
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: dataview_id
+    type: int
+    required: true
+    metavar: DATAVIEW_ID
+    falls_back_to_field: null
+    help: ID of the dataview.
+  - name: target_dataview_id
+    type: int
+    required: true
+    metavar: TARGET_DATAVIEW_ID
+    falls_back_to_field: null
+    help: ID of the target dataview.
+  options: []
+  sdk_symbol: mammoth.api.exports.ExportsAPI.branch_view_preview
+  sdk_conversion: Call mammoth.api.exports.ExportsAPI.branch_view_preview with validated request fields.
+  request_model: ViewExportBranchViewPreviewRequest
+  result_model: ViewExportBranchViewPreviewResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-VIEW-EXPORT-BRANCH-VIEW-PREVIEW
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth view export branch-view-preview DATAVIEW_ID TARGET_DATAVIEW_ID --help
+  agent_example: mammoth view export branch-view-preview 123 456
+  unit_tests:
+  - UT-VIEW-EXPORT-BRANCH-VIEW-PREVIEW
+  contract_tests:
+  - CT-VIEW-EXPORT-BRANCH-VIEW-PREVIEW-HUMAN
+  - CT-VIEW-EXPORT-BRANCH-VIEW-PREVIEW-JSON
+  - CT-VIEW-EXPORT-BRANCH-VIEW-PREVIEW-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: The target view's steps that a branch out would leave without a column.
+  reviewed_by: primary
+- command_id: view.export.branch-view-update
+  command_path: view export branch-view-update
+  disposition: command
+  alias_of: null
+  operation_ids:
+  - EditExport
+  positionals:
+  - name: dataview_id
+    type: int
+    required: true
+    metavar: DATAVIEW_ID
+    falls_back_to_field: null
+    help: ID of the dataview.
+  - name: export_id
+    type: int
+    required: true
+    metavar: EXPORT_ID
+    falls_back_to_field: null
+    help: ID of the export.
+  options: []
+  sdk_symbol: mammoth.api.exports.ExportsAPI.to_view_update
+  sdk_conversion: Call mammoth.api.exports.ExportsAPI.to_view_update with validated request fields.
+  request_model: ViewExportBranchViewUpdateRequest
+  result_model: ViewExportBranchViewUpdateResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Changes the export target (branch-view-update) outside Mammoth; the earlier setting is not
+      kept.
+  data_out: false
+  confirmation: none
+  wait_policy: returns_job
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-VIEW-EXPORT-BRANCH-VIEW-UPDATE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth view export branch-view-update DATAVIEW_ID EXPORT_ID --help
+  agent_example: 'mammoth view export branch-view-update 123 456 --input ''{"selected_columns": ["column_ab12"]}'''
+  unit_tests:
+  - UT-VIEW-EXPORT-BRANCH-VIEW-UPDATE
+  contract_tests:
+  - CT-VIEW-EXPORT-BRANCH-VIEW-UPDATE-HUMAN
+  - CT-VIEW-EXPORT-BRANCH-VIEW-UPDATE-JSON
+  - CT-VIEW-EXPORT-BRANCH-VIEW-UPDATE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Change the columns a branch out to a view sends; the target view stays.
+  reviewed_by: primary
 - command_id: view.export.create
   command_path: view export create
   disposition: command
@@ -32329,6 +33410,90 @@ commands:
   - CT-VIEW-SHARE-SETTINGS-SET-HUMAN
   - CT-VIEW-SHARE-SETTINGS-SET-JSON
   - CT-VIEW-SHARE-SETTINGS-SET-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: view.source.get
+  command_path: view source get
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: dataview_id
+    type: int
+    required: true
+    metavar: DATAVIEW_ID
+    falls_back_to_field: null
+    help: ID of the dataview.
+  options: []
+  sdk_symbol: mammoth.api.exports.ExportsAPI.view_source
+  sdk_conversion: Call mammoth.api.exports.ExportsAPI.view_source with validated request fields.
+  request_model: ViewSourceGetRequest
+  result_model: ViewSourceGetResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-VIEW-SOURCE-GET
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth view source get DATAVIEW_ID --help
+  agent_example: mammoth view source get 123
+  unit_tests:
+  - UT-VIEW-SOURCE-GET
+  contract_tests:
+  - CT-VIEW-SOURCE-GET-HUMAN
+  - CT-VIEW-SOURCE-GET-JSON
+  - CT-VIEW-SOURCE-GET-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: The view this view branches out from, if any, with the link's status.
+  reviewed_by: primary
+- command_id: view.source.unlink
+  command_path: view source unlink
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: dataview_id
+    type: int
+    required: true
+    metavar: DATAVIEW_ID
+    falls_back_to_field: null
+    help: ID of the dataview.
+  options: []
+  sdk_symbol: mammoth.api.exports.ExportsAPI.view_source_unlink
+  sdk_conversion: Call mammoth.api.exports.ExportsAPI.view_source_unlink with validated request fields.
+  request_model: ViewSourceUnlinkRequest
+  result_model: ViewSourceUnlinkResult
+  mutation_class: destructive
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Deletes the view source permanently; Mammoth keeps no copy to restore.
+  data_out: false
+  confirmation: prompt_or_yes
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-VIEW-SOURCE-UNLINK
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth view source unlink DATAVIEW_ID --help
+  agent_example: mammoth view source unlink 123 --yes
+  unit_tests:
+  - UT-VIEW-SOURCE-UNLINK
+  contract_tests:
+  - CT-VIEW-SOURCE-UNLINK-HUMAN
+  - CT-VIEW-SOURCE-UNLINK-JSON
+  - CT-VIEW-SOURCE-UNLINK-ERROR
   draft_test: null
   undo_test: null
   known_restrictions: null

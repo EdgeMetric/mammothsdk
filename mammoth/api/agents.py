@@ -37,6 +37,10 @@ ERR_ACCESS_NOTHING_TO_CHANGE = "Give at least one {0} field to change."
 ERR_ACCESS_NEEDS_PEOPLE = "`emails` must list at least one address."
 ERR_ROOM_NAME = "`name` must be a non-empty room name."
 ERR_ACCESS_NEEDS_ITEMS = "`items` must list at least one project."
+ERR_TOPIC_NAME = "`name` must be a non-empty topic name."
+ERR_TOPIC_NEEDS_TABLES = "`file_ids` must list at least one table."
+ERR_RULE_TEXT = "`text` must be a rule of at least 3 characters."
+ERR_RULES_LIST = "`rules` must be a list of rule texts (strings); an empty list clears them."
 ERR_GRANT_LEVEL_INVALID = '`level` must be "ask" or "explore", got {0!r}.'
 ERR_REQUEST_STATUS_INVALID = (
     '`status` must be "open", "done", "declined" or "dismissed", got {0!r}.'
@@ -967,7 +971,8 @@ class AgentsAPI:
 
         Returns:
             One dict per grant: ``id``, ``user``, ``level``, ``items`` (projects, and the
-            files when not the whole project), ``granted_by`` and ``created_at``.
+            files when not the whole project), ``can_download``, ``granted_by`` and
+            ``created_at``.
         """
         return await self._client._request_list("GET", "/agents/access/grants")
 
@@ -1622,6 +1627,326 @@ class AgentsAPI:
             body["room_id"] = room_id
         return await self._client._request_json(
             "POST", "/agents/access/presets/try-block", json=body
+        )
+
+    async def room_rules(self, room_id: int) -> list[dict[str, Any]]:
+        """List a room's house rules, in order. Workspace owners only.
+
+        Args:
+            room_id: ID of the room.
+
+        Returns:
+            One dict per rule: ``id``, ``text``, ``at``, ``by`` (who wrote it) and
+            ``agent_only`` (followed by the agent, not shown to the room's people).
+        """
+        return await self._client._request_list(
+            "GET", f"/agents/access/presets/{int(room_id)}/rules"
+        )
+
+    async def room_rule_add(self, room_id: int, text: str) -> list[dict[str, Any]]:
+        """Add one house rule after a room's own. Workspace owners only.
+
+        The room's other rules stay as they are (``POST .../rules/add``). This never reads
+        the rules and saves the whole list back: such a save, built from a read that
+        carried no rules, wiped two rooms' rules (mammothsdk#514).
+
+        Args:
+            room_id: ID of the room.
+            text: The rule, 3 characters or more.
+
+        Returns:
+            The room's house rules after the add, as in :meth:`room_rules`.
+
+        Raises:
+            MammothValidationError: If *text* is shorter than 3 characters.
+        """
+        cleaned = " ".join((text or "").split())
+        if len(cleaned) < 3:
+            raise MammothValidationError(ERR_RULE_TEXT)
+        return await self._client._request_list(
+            "POST", f"/agents/access/presets/{int(room_id)}/rules/add", json={"text": cleaned}
+        )
+
+    async def room_rules_set(self, room_id: int, rules: list[str]) -> list[dict[str, Any]]:
+        """Replace a room's whole list of house rules. Workspace owners only.
+
+        The list sent is the list kept (``PUT .../rules``): a rule left out is deleted, and an
+        empty list clears them all. A rule whose words stay keeps who wrote it. To add one rule
+        and keep the rest use :meth:`room_rule_add`. The server checks each rule (3 to 240
+        characters) and refuses the whole save with the rule's number.
+
+        Args:
+            room_id: ID of the room.
+            rules: The room's rules, in order, as texts.
+
+        Returns:
+            The room's house rules after the save, as in :meth:`room_rules`.
+
+        Raises:
+            MammothValidationError: If *rules* is not a list of strings.
+        """
+        if not isinstance(rules, list) or not all(isinstance(r, str) for r in rules):
+            raise MammothValidationError(ERR_RULES_LIST)
+        return await self._client._request_list(
+            "PUT", f"/agents/access/presets/{int(room_id)}/rules", json={"rules": rules}
+        )
+
+    # Room topics (Build > Topics): a room's data set up once as a named, described topic
+    # that any number of rooms hold. Workspace owners only.
+
+    async def topic_list(self) -> list[dict[str, Any]]:
+        """List the workspace's room topics.
+
+        Returns:
+            One dict per topic: ``id``, ``name``, ``description``, ``rooms``, ``tables``
+            and ``table_names``, ``boards`` and ``board_names``, ``split_column`` and
+            ``set_up`` (its tables are confirmed, so a room with it is in Ask). ``own``
+            marks a room's own data that is not a topic of its own yet.
+        """
+        return await self._client._request_list("GET", "/agents/access/topics")
+
+    async def topic_get(self, topic_id: int) -> dict[str, Any]:
+        """Get one topic.
+
+        Args:
+            topic_id: ID of the topic.
+
+        Returns:
+            The topic, as in :meth:`topic_list`.
+        """
+        return await self._client._request_json("GET", f"/agents/access/topics/{int(topic_id)}")
+
+    async def topic_create(
+        self,
+        name: str,
+        file_ids: list[int],
+        description: str | None = None,
+        split_column: str | None = None,
+        room_ids: list[int] | None = None,
+    ) -> dict[str, Any]:
+        """Make a topic of the tables picked.
+
+        The topic's tables are the AI's pick of that data: taken at once for a few
+        tables, else once the pick is ready (``set_up`` false until then).
+
+        Args:
+            name: Topic name.
+            file_ids: IDs of the tables (dataset files) it is made of, at least one.
+            description: The sentence that says what the topic is about.
+            split_column: A column its rows are split by, so each person sees their rows.
+            room_ids: Rooms to put it in at once.
+
+        Returns:
+            The new topic.
+
+        Raises:
+            MammothValidationError: If *name* is empty or *file_ids* is empty.
+        """
+        if not name or not name.strip():
+            raise MammothValidationError(ERR_TOPIC_NAME)
+        if not file_ids:
+            raise MammothValidationError(ERR_TOPIC_NEEDS_TABLES)
+        body: dict[str, Any] = {"name": name, "file_ids": [int(i) for i in file_ids]}
+        fields = {
+            "description": description,
+            "split_column": split_column,
+            "room_ids": room_ids,
+        }
+        body.update({key: value for key, value in fields.items() if value is not None})
+        return await self._client._request_json("POST", "/agents/access/topics", json=body)
+
+    async def topic_update(
+        self,
+        topic_id: int,
+        name: str | None = None,
+        description: str | None = None,
+        split_column: str | None = None,
+        no_split: bool | None = None,
+    ) -> dict[str, Any]:
+        """Rename a topic, or change its sentence or split; what is not given stays.
+
+        A change to the split re-reads the rows of every room holding the topic at once.
+
+        Args:
+            topic_id: ID of the topic.
+            name: New name (a room's own data is renamed by renaming the room).
+            description: New sentence.
+            split_column: New column to split rows by.
+            no_split: True takes the split off, so everyone sees every row.
+
+        Returns:
+            The topic after the change.
+
+        Raises:
+            MammothValidationError: If nothing to change was given.
+        """
+        changes = {
+            "name": name,
+            "description": description,
+            "split_column": split_column,
+            "no_split": no_split or None,
+        }
+        body = {key: value for key, value in changes.items() if value is not None}
+        if not body:
+            raise MammothValidationError(ERR_ACCESS_NOTHING_TO_CHANGE.format("topic"))
+        return await self._client._request_json(
+            "PUT", f"/agents/access/topics/{int(topic_id)}", json=body
+        )
+
+    async def topic_delete(self, topic_id: int) -> dict[str, Any]:
+        """Delete a topic no room needs: each room it is in must keep another topic.
+
+        Args:
+            topic_id: ID of the topic.
+
+        Returns:
+            Empty dict.
+        """
+        return await self._client._request_json("DELETE", f"/agents/access/topics/{int(topic_id)}")
+
+    async def topic_tables(self, topic_id: int) -> dict[str, Any]:
+        """Read a topic's tables, and why the rest of its data is not used.
+
+        Args:
+            topic_id: ID of the topic.
+
+        Returns:
+            The tables, as ``room tables`` shows a room's.
+        """
+        return await self._client._request_json(
+            "GET", f"/agents/access/topics/{int(topic_id)}/tables"
+        )
+
+    async def topic_add_table(
+        self, topic_id: int, file_id: int, asked: str | None = None
+    ) -> dict[str, Any]:
+        """Use a table in a topic; every room holding the topic gets it at once.
+
+        Args:
+            topic_id: ID of the topic.
+            file_id: ID of the table (a dataset file in the workspace).
+            asked: The question the table is added for, kept in the topic's history.
+
+        Returns:
+            The topic's tables after the change.
+        """
+        body: dict[str, Any] = {"file_id": int(file_id), "use": True}
+        if asked is not None:
+            body["asked"] = asked
+        return await self._client._request_json(
+            "PUT", f"/agents/access/topics/{int(topic_id)}/tables", json=body
+        )
+
+    async def topic_remove_table(
+        self, topic_id: int, file_id: int, drop_boards: bool | None = None
+    ) -> dict[str, Any]:
+        """Stop using a table in a topic; a topic keeps at least one.
+
+        Args:
+            topic_id: ID of the topic.
+            file_id: ID of the table.
+            drop_boards: True also takes out the dashboards that read the table; without
+                it such a change is refused and names them.
+
+        Returns:
+            The topic's tables after the change.
+        """
+        body: dict[str, Any] = {"file_id": int(file_id), "use": False}
+        if drop_boards:
+            body["drop_boards"] = True
+        return await self._client._request_json(
+            "PUT", f"/agents/access/topics/{int(topic_id)}/tables", json=body
+        )
+
+    async def topic_confirm(self, topic_id: int) -> dict[str, Any]:
+        """Confirm a topic's tables as the AI sorted them; a topic goes in a room only then.
+
+        Args:
+            topic_id: ID of the topic.
+
+        Returns:
+            The topic's tables, confirmed.
+        """
+        return await self._client._request_json(
+            "POST", f"/agents/access/topics/{int(topic_id)}/tables/confirm"
+        )
+
+    async def topic_add_board(
+        self, topic_id: int, dashboard_id: int, add_tables: bool | None = None
+    ) -> dict[str, Any]:
+        """Put a published dashboard in a topic; every room holding the topic shows it.
+
+        Args:
+            topic_id: ID of the topic.
+            dashboard_id: ID of the published dashboard.
+            add_tables: True also puts the tables it reads that the topic lacks in the
+                topic; without it such an add is refused and names them (``needs``).
+
+        Returns:
+            The topic after the change.
+        """
+        body: dict[str, Any] = {"dashboard_id": int(dashboard_id)}
+        if add_tables:
+            body["add_tables"] = True
+        return await self._client._request_json(
+            "POST", f"/agents/access/topics/{int(topic_id)}/dashboards", json=body
+        )
+
+    async def topic_remove_board(self, topic_id: int, dashboard_id: int) -> dict[str, Any]:
+        """Take a dashboard out of a topic; the tables it brought in stay.
+
+        Args:
+            topic_id: ID of the topic.
+            dashboard_id: ID of the dashboard.
+
+        Returns:
+            The topic after the change.
+        """
+        return await self._client._request_json(
+            "DELETE", f"/agents/access/topics/{int(topic_id)}/dashboards/{int(dashboard_id)}"
+        )
+
+    async def topic_room_add(self, topic_id: int, room_id: int) -> dict[str, Any]:
+        """Put a topic in a room: everyone in the room is given its tables at once.
+
+        The topic's tables must be confirmed first (:meth:`topic_confirm`).
+
+        Args:
+            topic_id: ID of the topic.
+            room_id: ID of the room.
+
+        Returns:
+            The topic after the change.
+        """
+        return await self._client._request_json(
+            "PUT", f"/agents/access/topics/{int(topic_id)}/rooms/{int(room_id)}"
+        )
+
+    async def topic_room_remove(self, topic_id: int, room_id: int) -> dict[str, Any]:
+        """Take a topic out of a room; a room keeps at least one topic.
+
+        Args:
+            topic_id: ID of the topic.
+            room_id: ID of the room.
+
+        Returns:
+            The topic after the change.
+        """
+        return await self._client._request_json(
+            "DELETE", f"/agents/access/topics/{int(topic_id)}/rooms/{int(room_id)}"
+        )
+
+    async def topic_room_list(self, room_id: int) -> dict[str, Any]:
+        """List a room's topics, each with the tables it gives.
+
+        Args:
+            room_id: ID of the room.
+
+        Returns:
+            ``room_id`` and its topics.
+        """
+        return await self._client._request_json(
+            "GET", f"/agents/access/presets/{int(room_id)}/topics"
         )
 
     async def _run_action(self, session_id: str, run_id: str, action: str) -> dict[str, Any]:

@@ -328,6 +328,54 @@ def login_command(profile: str | None, flags: str = "") -> str:
     return f"mammoth auth login{named}{flags}"
 
 
+def other_workspace_hint(workspace_id: int, server_prefix: str | None) -> tuple[str, list[str]]:
+    """Say how to act in a workspace the current sign-in is not for.
+
+    A token (an ``mm_`` token or a browser login) acts in the one workspace it was issued
+    for, and a refresh keeps that workspace, so another workspace needs a profile signed
+    in to it. The password login takes the workspace and needs no browser, so a script
+    can sign in to several.
+
+    Args:
+        workspace_id: The workspace asked for.
+        server_prefix: The server of the current sign-in (None: the default server);
+            only profiles on that server are offered, as workspace ids repeat across
+            servers.
+
+    Returns:
+        The hint, and the commands that act there: none when a saved profile on the same
+        server is signed in to that workspace (it is named in the hint), else the
+        password login that makes one.
+    """
+    server = server_prefix or "app"
+    names = sorted(
+        r.name
+        for r in list_profiles()
+        if r.workspace_id == workspace_id and (r.server_prefix or "app") == server
+    )
+    if names:
+        flags = ", ".join(f"--profile {shlex.quote(name)}" for name in names)
+        return (
+            f"A token acts in its own workspace only. Signed in to workspace {workspace_id}"
+            f": {flags}.",
+            [],
+        )
+    profile = f"ws-{workspace_id}"
+    on_server = f" --server-prefix {shlex.quote(server)}" if server != "app" else ""
+    login = login_command(
+        profile,
+        f"{on_server} --method password --username USER --password-stdin "
+        f"--workspace {workspace_id}",
+    )
+    return (
+        f"A token acts in its own workspace only, and a refresh keeps it. Sign a profile "
+        f"in to workspace {workspace_id} and pass --profile {profile}: printf '%s' "
+        f'"$PASSWORD" | {login} (no browser; or {login_command(profile, on_server)} and '
+        f"choose workspace {workspace_id}).",
+        [login],
+    )
+
+
 def get_selected() -> str:
     """Return the currently selected profile name (default ``"default"``)."""
     document = _load_document()

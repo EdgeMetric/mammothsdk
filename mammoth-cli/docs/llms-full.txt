@@ -103,6 +103,8 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth agent run units list resource-123
 - `mammoth agent run units set` [benign_mutation/none] -> mammoth.api.agents.AgentsAPI.run_units_set
   example: mammoth agent run units set resource-123 --input '{"step": 1, "kind": "dataset", "units": [{"id": 12, "name": "Sales", "project_id": 3}]}'
+- `mammoth agent session credentials` [external_effect/yes_always] -> mammoth.api.agents.AgentsAPI.session_credential_test
+  example: mammoth agent session credentials resource-123 --input /private/path/request.json --yes
 - `mammoth agent session delete` [destructive/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.session_delete
   example: mammoth agent session delete resource-123 --yes
 - `mammoth agent session feedback list` [read/none] -> mammoth.api.agents.AgentsAPI.turn_feedback_list
@@ -162,6 +164,8 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth auth logout
 - `mammoth auth status` [read/none] -> mammoth_cli.context.auth.status
   example: mammoth auth status
+- `mammoth auth switch` [benign_mutation/none] -> mammoth_cli.context.auth.switch
+  example: mammoth auth switch 123
 
 ## automation
 
@@ -477,6 +481,12 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth connector query generate postgres prod-warehouse --input '{"query": "Total sales for January"}'
 - `mammoth connector query status` [read/none] -> mammoth.api.ai.AIAPI.status
   example: mammoth connector query status postgres prod-warehouse
+- `mammoth connector version by-code` [read/none] -> mammoth.api.connector_drafts.ConnectorDraftsAPI.version_by_code
+  example: mammoth connector version by-code 123
+- `mammoth connector version delete` [destructive/prompt_or_yes] -> mammoth.api.connector_drafts.ConnectorDraftsAPI.version_delete
+  example: mammoth connector version delete isams_ab12cd34 123 --yes
+- `mammoth connector version list` [read/none] -> mammoth.api.connector_drafts.ConnectorDraftsAPI.version_list
+  example: mammoth connector version list isams_ab12cd34
 - `mammoth connector version spec get` [read/none] -> mammoth.api.connector_drafts.ConnectorDraftsAPI.version_spec
   example: mammoth connector version spec get isams_ab12cd34 123
 
@@ -1143,6 +1153,12 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth room publish 123 --yes
 - `mammoth room retest` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.room_retest
   example: mammoth room retest 123 --yes
+- `mammoth room rules add` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.room_rule_add
+  example: mammoth room rules add 123 --input '{"text": "Show money in EUR."}' --yes
+- `mammoth room rules list` [read/none] -> mammoth.api.agents.AgentsAPI.room_rules
+  example: mammoth room rules list 123
+- `mammoth room rules set` [high_impact/yes_always] -> mammoth.api.agents.AgentsAPI.room_rules_set
+  example: mammoth room rules set 123 --input '{"rules": ["Show money in EUR.", "Answer in plain words."]}' --yes
 - `mammoth room suggested-blocks` [read/none] -> mammoth.api.agents.AgentsAPI.room_suggested_blocks
   example: mammoth room suggested-blocks --input '{"items": [{"name": "Status"}]}'
 - `mammoth room tables` [read/none] -> mammoth.api.agents.AgentsAPI.room_tables
@@ -1478,6 +1494,37 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth token revoke` [destructive/prompt_or_yes] -> mammoth.api.clientapps.ClientAppsAPI.delete
   example: mammoth token revoke web-client --yes
 
+## topic
+
+- `mammoth topic add-board` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.topic_add_board
+  example: mammoth topic add-board 123 456 --yes
+- `mammoth topic add-table` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.topic_add_table
+  example: mammoth topic add-table 123 456 --yes
+- `mammoth topic confirm` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.topic_confirm
+  example: mammoth topic confirm 123 --yes
+- `mammoth topic create` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.topic_create
+  example: mammoth topic create --input '{"name": "Revenue report", "file_ids": [1]}' --yes
+- `mammoth topic delete` [destructive/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.topic_delete
+  example: mammoth topic delete 123 --yes
+- `mammoth topic get` [read/none] -> mammoth.api.agents.AgentsAPI.topic_get
+  example: mammoth topic get 123
+- `mammoth topic list` [read/none] -> mammoth.api.agents.AgentsAPI.topic_list
+  example: mammoth topic list
+- `mammoth topic remove-board` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.topic_remove_board
+  example: mammoth topic remove-board 123 456 --yes
+- `mammoth topic remove-table` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.topic_remove_table
+  example: mammoth topic remove-table 123 456 --yes
+- `mammoth topic room add` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.topic_room_add
+  example: mammoth topic room add 123 456 --yes
+- `mammoth topic room list` [read/none] -> mammoth.api.agents.AgentsAPI.topic_room_list
+  example: mammoth topic room list 123
+- `mammoth topic room remove` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.topic_room_remove
+  example: mammoth topic room remove 123 456 --yes
+- `mammoth topic tables` [read/none] -> mammoth.api.agents.AgentsAPI.topic_tables
+  example: mammoth topic tables 123
+- `mammoth topic update` [benign_mutation/prompt_or_yes] -> mammoth.api.agents.AgentsAPI.topic_update
+  example: mammoth topic update 123 --input '{"name": "Sales EU"}' --yes
+
 ## trash
 
 - `mammoth trash add` [benign_mutation/none] -> mammoth.api.trash.TrashAPI.add
@@ -1620,6 +1667,12 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth view export azure-blob 123 456 --input /private/path/request.json --yes
 - `mammoth view export bigquery` [external_effect/yes_always] -> mammoth.view.ViewExport.to_bigquery
   example: mammoth view export bigquery 123 456 --input '{"selected_profile": {}, "selected_identity": {}, "table": "exports"}' --yes
+- `mammoth view export branch-view` [benign_mutation/prompt_or_yes] -> mammoth.api.exports.ExportsAPI.to_view
+  example: mammoth view export branch-view 123 --input '{"target_dataview_id": 456, "selected_columns": ["column_ab12"]}' --yes
+- `mammoth view export branch-view-preview` [read/none] -> mammoth.api.exports.ExportsAPI.branch_view_preview
+  example: mammoth view export branch-view-preview 123 456
+- `mammoth view export branch-view-update` [benign_mutation/prompt_or_yes] -> mammoth.api.exports.ExportsAPI.to_view_update
+  example: mammoth view export branch-view-update 123 456 --input '{"selected_columns": ["column_ab12"]}' --yes
 - `mammoth view export create` [external_effect/yes_always] -> mammoth.api.exports.ExportsAPI.create
   example: mammoth view export create 123 --input '{"export_spec": {"DATAVIEW_ID": 1, "handler_type": "postgres", "trigger_type": "none", "run_immediately": true}}' --yes
 - `mammoth view export csv` [benign_mutation/none] -> mammoth.api.exports.ExportsAPI.to_csv
@@ -1712,6 +1765,10 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth view share settings get 123
 - `mammoth view share settings set` [external_effect/prompt_or_yes] -> mammoth.api.dashboards.DashboardsAPI.view_link_settings_set
   example: mammoth view share settings set 123 --yes
+- `mammoth view source get` [read/none] -> mammoth.api.exports.ExportsAPI.view_source
+  example: mammoth view source get 123
+- `mammoth view source unlink` [destructive/prompt_or_yes] -> mammoth.api.exports.ExportsAPI.view_source_unlink
+  example: mammoth view source unlink 123 --yes
 - `mammoth view summary` [read/none] -> mammoth.api.dataviews.DataviewsAPI.summary
   example: mammoth view summary 123 456
 - `mammoth view task add` [reversible_pipeline/none] -> mammoth.api.pipeline.PipelineAPI.add_task

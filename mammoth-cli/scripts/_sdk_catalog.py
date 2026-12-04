@@ -302,8 +302,36 @@ EXTRA_OP_HINTS: dict[str, dict[str, Any]] = {
     # mvc-service #7302: on origin/release, in no pinned snapshot yet.
     "connector.draft.spec.get": {"operation_ids": [], "method": "GET"},
     "connector.version.spec.get": {"operation_ids": [], "method": "GET"},
+    # Branch out to a view (mammothsdk#452): mvc-service #7701, not merged yet.
+    "view.export.branch-view": {"operation_ids": ["AddExport"], "method": "POST"},
+    "view.export.branch-view-update": {"operation_ids": ["EditExport"], "method": "PATCH"},
+    "view.export.branch-view-preview": {"operation_ids": [], "method": "POST"},
+    "view.source.get": {"operation_ids": [], "method": "GET"},
+    "view.source.unlink": {"operation_ids": [], "method": "DELETE"},
+    # Connector versions (mammothsdk#464, mvc-service #8250): on release, in no pin yet.
+    "connector.version.list": {"operation_ids": [], "method": "GET"},
+    "connector.version.by-code": {"operation_ids": [], "method": "GET"},
+    "connector.version.delete": {"operation_ids": [], "method": "DELETE"},
     # The Today page read: on mvc-service master and release, in no pinned snapshot yet.
     "agent.access.today": {"operation_ids": [], "method": "GET"},
+    # Room topics (A1184) and house rules (#514): on mvc-service master, in no pin yet.
+    "topic.list": {"operation_ids": [], "method": "GET"},
+    "topic.get": {"operation_ids": [], "method": "GET"},
+    "topic.create": {"operation_ids": [], "method": "POST"},
+    "topic.update": {"operation_ids": [], "method": "PUT"},
+    "topic.delete": {"operation_ids": [], "method": "DELETE"},
+    "topic.tables": {"operation_ids": [], "method": "GET"},
+    "topic.add-table": {"operation_ids": [], "method": "PUT"},
+    "topic.remove-table": {"operation_ids": [], "method": "PUT"},
+    "topic.confirm": {"operation_ids": [], "method": "POST"},
+    "topic.add-board": {"operation_ids": [], "method": "POST"},
+    "topic.remove-board": {"operation_ids": [], "method": "DELETE"},
+    "topic.room.add": {"operation_ids": [], "method": "PUT"},
+    "topic.room.remove": {"operation_ids": [], "method": "DELETE"},
+    "topic.room.list": {"operation_ids": [], "method": "GET"},
+    "room.rules.list": {"operation_ids": [], "method": "GET"},
+    "room.rules.add": {"operation_ids": [], "method": "POST"},
+    "room.rules.set": {"operation_ids": [], "method": "PUT"},
     # mvc-service #7203.
     "dataset.download": {"operation_ids": ["CreateDownload"], "method": "POST"},
     "dataset.download-plan": {"operation_ids": ["PlanDownload"], "method": "POST"},
@@ -381,6 +409,13 @@ CLI_ONLY_COMMANDS: dict[str, dict[str, Any]] = {
         "sdk_symbol": "mammoth_cli.context.auth.logout",
         "mutation_class": "benign_mutation",
         "live_exemption_reason": "Local credential removal.",
+    },
+    "auth.switch": {
+        "sdk_symbol": "mammoth_cli.context.auth.switch",
+        "mutation_class": "benign_mutation",
+        "live_exemption_reason": (
+            "Needs a server with the refresh-grant workspace switch; local credential write."
+        ),
     },
     "auth.status": {
         "sdk_symbol": "mammoth_cli.context.auth.status",

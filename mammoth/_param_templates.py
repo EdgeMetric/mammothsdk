@@ -549,7 +549,7 @@ def replace_params(
         source: List of internal column names.
         value_pairs: List of SEARCH_VALUE/REPLACE_VALUE dicts.
         match_case: Case-sensitive matching.
-        match_words: Whole-word matching.
+        match_words: Match the whole cell only (the server anchors the search as ``^value$``).
         condition: Optional condition dict.
         mapping: Bulk replace mapping (for BULK_REPLACE variant).
         as_column: New column spec.

@@ -405,6 +405,23 @@ def test_a_dashboard_generate_format_moves_into_the_params_with_the_other_flat_k
     }
 
 
+def test_a_create_blank_with_flat_fields_moves_them_into_the_params() -> None:
+    # A1201: create-blank wants {"params": {...}}; flat fields were refused.
+    document = {"dataview_id": 312477, "title": "Sales", "style_id": "s1"}
+
+    validate_input_fields("dashboard.create-blank", document)
+
+    assert document == {"params": {"dataview_id": 312477, "title": "Sales"}, "style_id": "s1"}
+
+
+def test_a_create_blank_with_params_and_a_stray_flat_field_is_still_refused() -> None:
+    with pytest.raises(CliError) as excinfo:
+        validate_input_fields(
+            "dashboard.create-blank", {"params": {"dataview_id": 1}, "title": "x"}
+        )
+    assert excinfo.value.details["unknown"] == ["title"]
+
+
 def test_an_unknown_field_names_the_nearest_field_and_the_command_to_read() -> None:
     with pytest.raises(CliError) as excinfo:
         validate_input_fields(_LIMIT_ROWS, {"bottm": True})

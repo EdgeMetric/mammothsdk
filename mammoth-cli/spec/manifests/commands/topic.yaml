@@ -1,0 +1,149 @@
+manifest_schema_version: 1
+commands:
+- command_id: topic.list
+  output_schema: {ref: OpenObjectList}
+  known_restrictions: Workspace owners only. A topic is a room's data set up once (Build > Topics) as a
+    named, described set of tables and dashboards that any number of rooms hold. set_up false means
+    its tables are not confirmed yet (topic confirm); own marks a room's own data.
+- command_id: topic.get
+  output_schema: {ref: OpenObject}
+  known_restrictions: Workspace owners only.
+- command_id: topic.create
+  agent_example: 'mammoth topic create --input ''{"name": "Revenue report", "file_ids": [1]}'' --yes'
+  output_schema: {ref: WriteResult}
+  confirmation: prompt_or_yes
+  live_test: null
+  live_exemption_reason: Needs an owner session on a disposable workspace; live check via the hub.
+  known_restrictions: Writes. Workspace owners only. Pass name and file_ids (dataset file ids, at least
+    one), and optionally description, split_column and room_ids. The AI picks the tables to use; read
+    them with topic tables, then topic confirm before the topic goes in a room. Prompt or --yes.
+  no_readback: returns the new topic
+- command_id: topic.update
+  agent_example: 'mammoth topic update 123 --input ''{"name": "Sales EU"}'' --yes'
+  output_schema: {ref: WriteResult}
+  confirmation: prompt_or_yes
+  live_test: null
+  live_exemption_reason: Needs an owner session on a disposable workspace; live check via the hub.
+  known_restrictions: Writes. Workspace owners only. Renames a topic or changes its description or split;
+    only the fields given are sent and the rest stay. A room's own data is renamed by renaming the room
+    (room update). A split change re-reads the rows of every room holding the topic. Prompt or --yes.
+  no_readback: returns the topic
+- command_id: topic.delete
+  output_schema: {ref: WriteResult}
+  live_test: null
+  live_exemption_reason: Needs an owner session on a disposable workspace; live check via the hub.
+  known_restrictions: Writes. Workspace owners only. Refused for a room's own data (delete the room) and
+    for a topic that is some room's only topic (topic room add another first). Cannot be restored.
+    Prompt or --yes.
+  no_readback: removes the topic; topic list no longer shows it
+- command_id: topic.tables
+  output_schema: {ref: OpenObject}
+  known_restrictions: Workspace owners only. The tables the topic uses and why the rest are left out, as
+    room tables shows a room's.
+- command_id: topic.add-table
+  agent_example: 'mammoth topic add-table 123 456 --yes'
+  undo:
+    strategy: inverse
+    command: topic.remove-table
+  output_schema: {ref: WriteResult}
+  confirmation: prompt_or_yes
+  live_test: null
+  live_exemption_reason: Needs an owner session on a disposable workspace; live check via the hub.
+  known_restrictions: Writes. Workspace owners only. Every room holding the topic gets the table at once.
+    asked (optional) records the question it was added for. Prompt or --yes.
+  readback:
+    command: topic.tables
+    ids: {topic_id: positional.0}
+    kind: object
+- command_id: topic.remove-table
+  agent_example: 'mammoth topic remove-table 123 456 --yes'
+  undo:
+    strategy: irreversible
+    reason: Stops using the table; topic add-table puts it back, but dashboards dropped with it are not.
+  output_schema: {ref: WriteResult}
+  confirmation: prompt_or_yes
+  live_test: null
+  live_exemption_reason: Needs an owner session on a disposable workspace; live check via the hub.
+  known_restrictions: Writes. Workspace owners only. A topic keeps at least one table. A table a dashboard
+    in the topic reads is refused with the dashboards named; drop_boards true takes them out too.
+    Prompt or --yes.
+  readback:
+    command: topic.tables
+    ids: {topic_id: positional.0}
+    kind: object
+- command_id: topic.confirm
+  agent_example: 'mammoth topic confirm 123 --yes'
+  output_schema: {ref: WriteResult}
+  confirmation: prompt_or_yes
+  live_test: null
+  live_exemption_reason: Needs an owner session on a disposable workspace; live check via the hub.
+  known_restrictions: Writes. Workspace owners only. Confirms the tables as the AI sorted them; topic room
+    add is refused until then. Prompt or --yes.
+  readback:
+    command: topic.tables
+    ids: {topic_id: positional.0}
+    kind: object
+- command_id: topic.add-board
+  agent_example: 'mammoth topic add-board 123 456 --yes'
+  undo:
+    strategy: manual
+    command: topic.remove-board
+    note: Tables that add_tables put in the topic stay; take each out with topic remove-table.
+  output_schema: {ref: WriteResult}
+  confirmation: prompt_or_yes
+  live_test: null
+  live_exemption_reason: Needs an owner session on a disposable workspace; live check via the hub.
+  known_restrictions: Writes. Workspace owners only. The dashboard must be published. One that reads tables
+    the topic lacks is refused with them named in details.needs; add_tables true puts them in the topic
+    too. Every room holding the topic shows the dashboard. Prompt or --yes.
+  readback:
+    command: topic.get
+    ids: {topic_id: positional.0}
+    kind: object
+- command_id: topic.remove-board
+  agent_example: 'mammoth topic remove-board 123 456 --yes'
+  output_schema: {ref: WriteResult}
+  undo:
+    strategy: inverse
+    command: topic.add-board
+  confirmation: prompt_or_yes
+  live_test: null
+  live_exemption_reason: Needs an owner session on a disposable workspace; live check via the hub.
+  known_restrictions: Writes. Workspace owners only. The tables the dashboard brought in stay in the topic.
+    Prompt or --yes.
+  readback:
+    command: topic.get
+    ids: {topic_id: positional.0}
+    kind: object
+- command_id: topic.room.add
+  agent_example: 'mammoth topic room add 123 456 --yes'
+  output_schema: {ref: WriteResult}
+  undo:
+    strategy: inverse
+    command: topic.room.remove
+  confirmation: prompt_or_yes
+  live_test: null
+  live_exemption_reason: Gives people in the room data at once; live check via the hub.
+  known_restrictions: Writes. Workspace owners only. Everyone in the room is given the topic's tables at
+    once. Refused until the topic's tables are confirmed (topic confirm). Prompt or --yes.
+  readback:
+    command: topic.room.list
+    ids: {room_id: positional.1}
+    kind: object
+- command_id: topic.room.remove
+  agent_example: 'mammoth topic room remove 123 456 --yes'
+  output_schema: {ref: WriteResult}
+  undo:
+    strategy: inverse
+    command: topic.room.add
+  confirmation: prompt_or_yes
+  live_test: null
+  live_exemption_reason: Changes what people in the room see; live check via the hub.
+  known_restrictions: Writes. Workspace owners only. A room keeps at least one topic. Prompt or --yes.
+  readback:
+    command: topic.room.list
+    ids: {room_id: positional.1}
+    kind: object
+- command_id: topic.room.list
+  output_schema: {ref: OpenObject}
+  known_restrictions: Workspace owners only. A room's topics, each with the tables it gives.

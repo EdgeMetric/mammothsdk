@@ -622,6 +622,21 @@ def replace_oauth_session(profile: str, session: OAuthSession) -> str:
     return "keyring"
 
 
+def stored_backend(profile: str) -> StorageMode:
+    """Name the backend that holds a profile's credential: ``"file"`` or ``"keyring"``.
+
+    The same rule :func:`replace_oauth_session` follows: the file store is read first, so
+    a profile with a file entry lives there and any other lives in the keyring.
+
+    Args:
+        profile: The profile name.
+
+    Returns:
+        ``"file"`` when the owner-only file holds the profile's credential, else ``"keyring"``.
+    """
+    return "file" if _load_file(profile) is not None else "keyring"
+
+
 def load_credentials(profile: str) -> tuple[str, str] | None:
     """Load a profile's deprecated ``(api_key, api_secret)`` pair.
 

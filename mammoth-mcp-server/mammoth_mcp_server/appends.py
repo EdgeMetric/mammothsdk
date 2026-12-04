@@ -240,6 +240,8 @@ async def finish_append(
                 poll_seconds=APPEND_POLL_SECONDS,
             )
         )
+        # The mode asked for was this upload's only (A307).
+        report = await read_sdk_errors(client.appends.put_mode_back(plan, report))
     return await report_append(workspace_id, report)
 
 
