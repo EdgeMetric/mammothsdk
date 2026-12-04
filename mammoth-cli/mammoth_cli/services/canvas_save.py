@@ -194,10 +194,14 @@ def publish_pending_warning(service: Any, dashboard_id: int) -> dict[str, Any] |
         dashboard_id: The board just changed.
 
     Returns:
-        A ``layout_not_published`` warning, or None when there is nothing to publish
-        or the board was never published.
+        A ``layout_not_published`` warning, or None when there is nothing to publish,
+        the board was never published, or it cannot be read: the write already landed,
+        so a failed read must not turn it into an error.
     """
-    board = _dump(service.call(DASHBOARD_GET, dashboard_id=dashboard_id))
+    try:
+        board = _dump(service.call(DASHBOARD_GET, dashboard_id=dashboard_id))
+    except CliError:
+        return None
     if not isinstance(board, dict) or not board.get("was_published"):
         return None
     if not board.get("is_publish_presentation_pending"):

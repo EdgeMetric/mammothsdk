@@ -345,7 +345,9 @@ class AppendsAPI:
 
         A mode asked for applies to that upload only. While the rows are still pending the
         mode stays, because the server reads it when the file lands; the report then gives
-        the command that puts it back.
+        the command that puts it back. The old method goes back only while the dataset still
+        has this upload's: a later poll of the same upload, after the method was put back or
+        changed by the user, writes nothing.
 
         Args:
             plan: What :meth:`prepare` returned.
@@ -372,12 +374,19 @@ class AppendsAPI:
                 f"The dataset keeps the update method {entry.get('mode')} for now: the rows have"
                 " not landed yet, and the server reads the method when they do." + back
             )
+            return {**report, "update_method": entry}
+        current = (await self.read_mode(int(plan["target"]), project_id))["mode"]
+        if current is not None and current == previous:
+            entry["restored_to"] = previous
+        elif current is not None and current != entry.get("mode"):
+            entry["kept"] = (
+                f"The dataset's update method is now {current}, not the {entry.get('mode')}"
+                " this upload set, so it was left as it is."
+            )
+        elif kept := await self.restore_mode(plan, project_id):
+            entry["kept"] = kept
         else:
-            kept = await self.restore_mode(plan, project_id)
-            if kept:
-                entry["kept"] = kept
-            else:
-                entry["restored_to"] = previous
+            entry["restored_to"] = previous
         return {**report, "update_method": entry}
 
     async def append(
