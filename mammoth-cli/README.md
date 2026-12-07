@@ -9,9 +9,9 @@ shell and predictable in scripts and agent runs.
 [![Python](https://img.shields.io/pypi/pyversions/mammoth-cli)](https://pypi.org/project/mammoth-cli/)
 [![License](https://img.shields.io/pypi/l/mammoth-cli)](https://github.com/EdgeMetric/mammothsdk/blob/main/mammoth-cli/LICENSE)
 
-![Mammoth CLI demo adding a Revenue column and exporting a sales CSV](https://raw.githubusercontent.com/EdgeMetric/mammothsdk/main/docs/assets/cli-demo.gif)
+![Mammoth CLI demo adding a Revenue column and exporting a sales CSV](../docs/assets/cli-demo.gif)
 
-*Calculate revenue and download the result from your terminal.* [Run the CLI demo](https://github.com/EdgeMetric/mammothsdk/blob/main/docs/revenue-demo.md#cli).
+*Calculate revenue and download the result from your terminal.* [Run the CLI demo](../docs/revenue-demo.md#cli).
 
 [Install](#install) · [Preview a view](#preview-a-view) · [Agent playbook](#give-your-coding-agent-the-cli-playbook) · [Documentation](#documentation)
 

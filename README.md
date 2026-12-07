@@ -5,9 +5,9 @@ Python SDK for the [Mammoth Analytics](https://mammoth.io) platform. Build data 
 [![PyPI](https://img.shields.io/pypi/v/mammoth-io)](https://pypi.org/project/mammoth-io/)
 [![Python](https://img.shields.io/pypi/pyversions/mammoth-io)](https://pypi.org/project/mammoth-io/)
 
-![Python SDK demo adding a Revenue column and exporting a sales CSV](https://raw.githubusercontent.com/EdgeMetric/mammothsdk/main/docs/assets/sdk-demo.gif)
+![Python SDK demo adding a Revenue column and exporting a sales CSV](docs/assets/sdk-demo.gif)
 
-*Calculate revenue and download the result from Python.* [Run the SDK demo](https://github.com/EdgeMetric/mammothsdk/blob/main/docs/revenue-demo.md#python-sdk).
+*Calculate revenue and download the result from Python.* [Run the SDK demo](docs/revenue-demo.md#python-sdk).
 
 [Quick start](#quick-start) · [Transformations](#views--transformations) · [Exports](#exports) · [CLI demo](#command-line-interface-mammoth-cli)
 
@@ -739,9 +739,9 @@ checked = await client.connectors.create_ds_config(
 
 ## Command-line interface (mammoth-cli)
 
-![Mammoth CLI demo adding a Revenue column and exporting a sales CSV](https://raw.githubusercontent.com/EdgeMetric/mammothsdk/main/docs/assets/cli-demo.gif)
+![Mammoth CLI demo adding a Revenue column and exporting a sales CSV](docs/assets/cli-demo.gif)
 
-*Run the same pipeline from the terminal.* [Run the CLI demo](https://github.com/EdgeMetric/mammothsdk/blob/main/docs/revenue-demo.md#cli).
+*Run the same pipeline from the terminal.* [Run the CLI demo](docs/revenue-demo.md#cli).
 
 Use the `mammoth` command to inspect data and run pipelines from your shell,
 scripts, or coding agent. The installer sets up the CLI and its bundled agent skill.
