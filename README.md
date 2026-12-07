@@ -5,9 +5,9 @@ Python SDK for the [Mammoth Analytics](https://mammoth.io) platform. Build data 
 [![PyPI](https://img.shields.io/pypi/v/mammoth-io)](https://pypi.org/project/mammoth-io/)
 [![Python](https://img.shields.io/pypi/pyversions/mammoth-io)](https://pypi.org/project/mammoth-io/)
 
-![Python SDK demo adding a Revenue column and exporting a sales CSV](https://raw.githubusercontent.com/EdgeMetric/mammothsdk/be50d14e3c4be9df7ccc52ae4d8e0a2c80ea1d20/docs/assets/sdk-demo.gif)
+![Python SDK demo adding a Revenue column and exporting a sales CSV](https://raw.githubusercontent.com/EdgeMetric/mammothsdk/287f775176c841e94e478dd06e85bf56442753c5/docs/assets/sdk-live-terminal.gif)
 
-*Live SDK run with the sample CSV.* [Run the SDK demo](docs/revenue-demo.md#python-sdk).
+*Recorded on Mammoth production.* [Open SDK GIF](https://raw.githubusercontent.com/EdgeMetric/mammothsdk/287f775176c841e94e478dd06e85bf56442753c5/docs/assets/sdk-live-terminal.gif) · [Run the SDK demo](docs/revenue-demo.md#python-sdk).
 
 [Quick start](#quick-start) · [SDK documentation](#sdk-documentation) · [CLI demo](#command-line-interface-mammoth-cli)
 
@@ -54,9 +54,9 @@ asyncio.run(main())
 
 ## Command-line interface (mammoth-cli)
 
-![Mammoth CLI demo adding a Revenue column and exporting a sales CSV](https://raw.githubusercontent.com/EdgeMetric/mammothsdk/be50d14e3c4be9df7ccc52ae4d8e0a2c80ea1d20/docs/assets/cli-demo.gif)
+![Mammoth CLI demo adding a Revenue column and exporting a sales CSV](https://raw.githubusercontent.com/EdgeMetric/mammothsdk/287f775176c841e94e478dd06e85bf56442753c5/docs/assets/cli-live-terminal.gif)
 
-*Live CLI run with the same sample CSV.* [Run the CLI demo](docs/revenue-demo.md#cli).
+*Recorded on Mammoth production.* [Open CLI GIF](https://raw.githubusercontent.com/EdgeMetric/mammothsdk/287f775176c841e94e478dd06e85bf56442753c5/docs/assets/cli-live-terminal.gif) · [Run the CLI demo](docs/revenue-demo.md#cli).
 
 Use the `mammoth` command to inspect data and run pipelines from your shell,
 scripts, or coding agent. The installer sets up the CLI and its bundled agent skill.
