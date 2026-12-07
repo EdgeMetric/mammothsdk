@@ -2,8 +2,8 @@
 
 Both demos import two sales rows into Mammoth, add a `Revenue` pipeline column
 from `Quantity * Price`, and download the resulting view as a CSV.
-The README GIFs use successful live responses from Mammoth with this sample.
-The recordings omit wait time and redact resource IDs.
+The README GIFs show the terminal sessions with this sample. Pauses between
+commands and responses are shortened.
 
 [Download retail-sales.csv](assets/retail-sales.csv) and save it in your working
 directory. Use a Mammoth project where you can create a dataset. Each workflow
