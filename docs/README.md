@@ -59,6 +59,7 @@ The SDK is async: await every call that reaches the API. The snippet uses top-le
 | [Connectors](api/connectors.md) | `ConnectorsAPI` -- database and cloud connectors |
 | **Transform** | |
 | [Transformations](examples/transformations.md) | Practical transformation workflow examples |
+| [SDK examples](sdk-examples.md) | Recipes for imports, transforms, exports, and resource APIs |
 | **Export** | |
 | [Exports](api/exports.md) | `ViewExport` and `ExportsAPI` -- CSV, S3, databases |
 | **Manage** | |

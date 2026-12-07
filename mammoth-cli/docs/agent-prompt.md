@@ -12,10 +12,9 @@ prompt works even when the agent's skill directory is not set up.
 Fill the two placeholders (`TASK`, `PROJECT NAME`), then paste. The agent
 installs the CLI if it is missing. When no login exists yet, it hands you the
 one-time `mammoth auth login` step. It never touches the API token.
-A short version of the same prompt is in the repository README for quick
-handovers. This page is the full form. If you use a named profile or a
-server other than `app`, say so in the task. The agent then adds
-`export MAMMOTH_PROFILE=NAME` and tells you the matching login flags.
+If you use a named profile or a server other than `app`, say so in the
+task. The agent then adds `export MAMMOTH_PROFILE=NAME` and tells you the
+matching login flags.
 
 ---
 

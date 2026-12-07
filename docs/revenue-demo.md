@@ -2,6 +2,8 @@
 
 Both demos import two sales rows into Mammoth, add a `Revenue` pipeline column
 from `Quantity * Price`, and download the resulting view as a CSV.
+The README GIFs use successful live responses from Mammoth with this sample.
+The recordings omit wait time and redact resource IDs.
 
 [Download retail-sales.csv](assets/retail-sales.csv) and save it in your working
 directory. Use a Mammoth project where you can create a dataset. Each workflow
@@ -42,9 +44,14 @@ async def main() -> None:
                 "Open that dataset in Mammoth and select its imported view."
             )
         view = views[0]
-        await view.math("Quantity * Price", new_column="Revenue")
-        if "Revenue" not in view.display_names:
-            raise RuntimeError("Revenue is missing from the updated view.")
+        result = await view.math("Quantity * Price", new_column="Revenue")
+        if result.get("status") == "staged":
+            raise RuntimeError(f"Submit the draft in Mammoth for view {view.id}.")
+
+        async with asyncio.timeout(60):
+            while "Revenue" not in view.display_names:
+                await asyncio.sleep(1)
+                await view.refresh()
 
         path = await view.export.to_csv(str(output))
         print(f"Exported {path}")
@@ -53,7 +60,8 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-Run `python revenue_demo.py` and open `revenue.csv`.
+Run `python revenue_demo.py` and open `revenue.csv`. If the metadata wait
+times out, inspect the uploaded dataset and view before running the script again.
 
 ## CLI
 
