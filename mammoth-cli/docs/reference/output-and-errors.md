@@ -165,3 +165,10 @@ The process exit code mirrors the error class. A write whose read-back does not 
 The `schema_version` field is currently `1`. It is a compatibility contract.
 A breaking change to the envelope shape increments this number. Check it if you
 parse envelopes across CLI upgrades.
+
+## Compatibility
+
+`mammoth-cli` follows [Semantic Versioning](https://semver.org) for 2.x.
+Existing command names, flags, exit codes, and machine-output fields retain
+their meaning within a major version. Minor releases add features and may
+add output fields. Patch releases fix bugs.
