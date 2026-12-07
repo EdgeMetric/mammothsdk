@@ -9,6 +9,12 @@ shell and predictable in scripts and agent runs.
 [![Python](https://img.shields.io/pypi/pyversions/mammoth-cli)](https://pypi.org/project/mammoth-cli/)
 [![License](https://img.shields.io/pypi/l/mammoth-cli)](https://github.com/EdgeMetric/mammothsdk/blob/main/mammoth-cli/LICENSE)
 
+![Mammoth CLI demo adding a Revenue column and exporting a sales CSV](https://raw.githubusercontent.com/EdgeMetric/mammothsdk/main/docs/assets/cli-demo.gif)
+
+*Calculate revenue and download the result from your terminal.* [Run the CLI demo](https://github.com/EdgeMetric/mammothsdk/blob/main/docs/revenue-demo.md#cli).
+
+[Install](#install) · [Preview a view](#preview-a-view) · [Agent playbook](#give-your-coding-agent-the-cli-playbook) · [Documentation](#documentation)
+
 - **Human-friendly by default.** In a terminal, commands print a readable table.
 - **Agent-native.** When you pipe the output, you get a stable JSON envelope with a
   documented schema, exit codes, and error codes — no flags required.
@@ -92,6 +98,20 @@ before operating; verify every mutation. Use `schema find`/`schema get` for
 typed and local CLI routes; `capability list` is only an API-binding inventory
 and may omit them. Full walkthrough:
 [docs/quickstart.md](https://github.com/EdgeMetric/mammothsdk/blob/main/mammoth-cli/docs/quickstart.md).
+
+## Preview a view
+
+After login and a successful `mammoth doctor`, list your projects and select an
+existing dataset and view. Replace the example IDs with your own project ID
+(`42`), dataset ID (`456`), and view ID (`1039`). The preview reads two rows
+from the view.
+
+```bash
+mammoth project list
+mammoth dataset list --project 42
+mammoth view list 456 --project 42
+mammoth view preview 1039 456 --project 42 --input '{"rows": 2}'
+```
 
 ## Built for agents and CI
 
