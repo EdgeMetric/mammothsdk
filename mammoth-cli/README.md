@@ -9,9 +9,9 @@ shell and predictable in scripts and agent runs.
 [![Python](https://img.shields.io/pypi/pyversions/mammoth-cli)](https://pypi.org/project/mammoth-cli/)
 [![License](https://img.shields.io/pypi/l/mammoth-cli)](https://github.com/EdgeMetric/mammothsdk/blob/main/mammoth-cli/LICENSE)
 
-![Mammoth CLI demo adding a Revenue column and exporting a sales CSV](https://raw.githubusercontent.com/EdgeMetric/mammothsdk/287f775176c841e94e478dd06e85bf56442753c5/docs/assets/cli-live-terminal.gif)
+![Mammoth CLI demo adding a Revenue column and exporting a sales CSV](https://raw.githubusercontent.com/EdgeMetric/mammothsdk/5cb06848f4798b3a9db333a677802e5b947175b0/docs/assets/cli-console.gif)
 
-*Recorded on Mammoth production.* [Open CLI GIF](https://raw.githubusercontent.com/EdgeMetric/mammothsdk/287f775176c841e94e478dd06e85bf56442753c5/docs/assets/cli-live-terminal.gif) · [Run the CLI demo](https://github.com/EdgeMetric/mammothsdk/blob/3b9823185f6d7d73d1cf1c35815ec638d00bb265/docs/revenue-demo.md#cli).
+[Open CLI GIF](https://raw.githubusercontent.com/EdgeMetric/mammothsdk/5cb06848f4798b3a9db333a677802e5b947175b0/docs/assets/cli-console.gif) · [Run the CLI demo](https://github.com/EdgeMetric/mammothsdk/blob/5cb06848f4798b3a9db333a677802e5b947175b0/docs/revenue-demo.md#cli).
 
 [Install](#install) · [Preview a view](#preview-a-view) · [Agent playbook](#give-your-coding-agent-the-cli-playbook) · [Documentation](#documentation)
 
