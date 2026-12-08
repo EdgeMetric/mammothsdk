@@ -3,7 +3,7 @@
   "note": "Derived by scripts/build_server_status.py; do not edit. Commands not listed are served.",
   "prod_spec": {
     "file": "spec/openapi/openapi.json",
-    "sha256": "8551768374dfae4c4572073b0bb132661491e51947f3cb8dee16838e447137ae"
+    "sha256": "72c18a1fb7b3600aeee2cdcf309d2ff3fd8452dd2e0f5334b15bf94b7f8f88b2"
   },
   "master_spec": {
     "file": "spec/openapi/master-20261208.json",

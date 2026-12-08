@@ -4135,7 +4135,7 @@ Total commands: 1384.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.chat_edit`
-- Agent example: `mammoth dashboard chat edit 123 --input '{"body": {"params": {"active_page_id": "resource-123"}}}'`
+- Agent example: `mammoth dashboard chat edit 123 --input '{"body": {"params": {"prompt": "Summarize revenue by region"}}}'`
 
 ### `mammoth dashboard chat history`
 
@@ -4176,7 +4176,7 @@ Total commands: 1384.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.context_create`
-- Agent example: `mammoth dashboard context create --input '{"body": {"params": {"background": "<background>"}}}'`
+- Agent example: `mammoth dashboard context create --input '{"body": {"params": {"name": "Revenue report"}}}'`
 
 ### `mammoth dashboard context delete`
 
@@ -4223,7 +4223,7 @@ Total commands: 1384.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.context_update`
-- Agent example: `mammoth dashboard context update resource-123 --input '{"body": {"params": {"background": "<background>"}}}'`
+- Agent example: `mammoth dashboard context update resource-123 --input '{"body": {"params": {"name": "Revenue report"}}}'`
 
 ### `mammoth dashboard create-blank`
 
@@ -4538,7 +4538,7 @@ Total commands: 1384.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.figure_intent`
-- Agent example: `mammoth dashboard figure-intent 123 --input '{"body": {"params": {"fields": {}}}}'`
+- Agent example: `mammoth dashboard figure-intent 123 --input '{"body": {"params": {"intent": "Summarize revenue by region"}}}'`
 
 ### `mammoth dashboard filter add`
 
@@ -4677,7 +4677,7 @@ Total commands: 1384.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.live_chart_create`
-- Agent example: `mammoth dashboard live-chart create --input '{"body": {"params": {"figure": {}, "title": "Revenue report", "view_id": 1}}}'`
+- Agent example: `mammoth dashboard live-chart create --input '{"body": {"params": {"view_id": 1, "figure": {}, "title": "Revenue report"}}}'`
 
 ### `mammoth dashboard live-chart get`
 
@@ -4859,7 +4859,7 @@ Total commands: 1384.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.page_plan`
-- Agent example: `mammoth dashboard page plan 123 --input '{"body": {"params": {"archetype": "<archetype>"}}}'`
+- Agent example: `mammoth dashboard page plan 123 --input '{"body": {"params": {"intent": "Summarize revenue by region"}}}'`
 
 ### `mammoth dashboard pages add`
 
@@ -4904,7 +4904,7 @@ Total commands: 1384.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.pdf_export`
-- Agent example: `mammoth dashboard pdf export 123 --input '{"body": {"params": {"carousel": true}}}'`
+- Agent example: `mammoth dashboard pdf export 123 --input '{"body": {"params": {"data": {}}}}'`
 
 ### `mammoth dashboard pdf-artifact`
 
@@ -5079,7 +5079,7 @@ Total commands: 1384.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.published_pdf_export`
-- Agent example: `mammoth dashboard published pdf export https://example.com/data.csv --input '{"body": {"params": {"carousel": true}}}'`
+- Agent example: `mammoth dashboard published pdf export https://example.com/data.csv --input '{"body": {"params": {"data": {}}}}'`
 
 ### `mammoth dashboard published pdf-artifact`
 
@@ -5395,7 +5395,7 @@ Total commands: 1384.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.signature_create`
-- Agent example: `mammoth dashboard signature create --input '{"body": {"params": {"align": "<align>"}}}'`
+- Agent example: `mammoth dashboard signature create --input '{"body": {"params": {"name": "Revenue report"}}}'`
 
 ### `mammoth dashboard signature delete`
 
@@ -5424,7 +5424,7 @@ Total commands: 1384.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.signature_update`
-- Agent example: `mammoth dashboard signature update resource-123 --input '{"body": {"params": {"align": "<align>"}}}'`
+- Agent example: `mammoth dashboard signature update resource-123 --input '{"body": {"params": {"name": "Revenue report"}}}'`
 
 ### `mammoth dashboard source list`
 
@@ -5494,7 +5494,7 @@ Total commands: 1384.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.style_custom_create`
-- Agent example: `mammoth dashboard style custom create --input '{"body": {"params": {"blurb": "<blurb>"}}}'`
+- Agent example: `mammoth dashboard style custom create --input '{"body": {"params": {"signals": {}}}}'`
 
 ### `mammoth dashboard style custom delete`
 
@@ -5523,7 +5523,7 @@ Total commands: 1384.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.style_custom_update`
-- Agent example: `mammoth dashboard style custom update resource-123 --input '{"body": {"params": {"blurb": "<blurb>"}}}'`
+- Agent example: `mammoth dashboard style custom update resource-123 --input '{"body": {"params": {"signals": {}}}}'`
 
 ### `mammoth dashboard style default get`
 
@@ -9719,7 +9719,7 @@ Total commands: 1384.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.templates.TemplatesAPI.update`
-- Agent example: `mammoth template update 123 --input '{"body": {"description": "Quarterly revenue summary"}}'`
+- Agent example: `mammoth template update 123 --input '{"body": {"name": "Revenue report"}}'`
 
 ## token
 

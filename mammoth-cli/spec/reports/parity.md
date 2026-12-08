@@ -5,7 +5,7 @@ Generated from the reviewed manifests. Do not edit by hand.
 ## OpenAPI snapshot
 
 - Source: `https://release.mammoth.io/api/v2/docs/openapi.json`
-- SHA-256: `8551768374dfae4c4572073b0bb132661491e51947f3cb8dee16838e447137ae`
+- SHA-256: `72c18a1fb7b3600aeee2cdcf309d2ff3fd8452dd2e0f5334b15bf94b7f8f88b2`
 - OpenAPI version: `3.1.0`
 - Paths: `990`
 - Operations: `1283`

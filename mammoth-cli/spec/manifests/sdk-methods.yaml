@@ -8894,8 +8894,7 @@ methods:
   reviewed_by: primary
 - sdk_symbol: mammoth.api.dashboards.DashboardsAPI.style_derive
   implementation_origin: mammoth.api.dashboards.DashboardsAPI.style_derive
-  signature: 'style_derive(self: ''Any'', body: ''DeriveStyleSpec'') -> ''DeriveStyleResponse | dict[str,
-    Any]'''
+  signature: 'style_derive(self: ''Any'', body: ''DeriveStyleSpec'') -> ''dict[str, Any] | DeriveStyleResponse'''
   openapi_operation_ids: []
   canonical_command: dashboard.style.derive
   alias_of: null

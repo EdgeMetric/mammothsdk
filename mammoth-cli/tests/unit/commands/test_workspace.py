@@ -105,9 +105,10 @@ def test_create_requires_body(fake_service: FakeMammothService) -> None:
 
 
 def test_create_forwards_body(fake_service: FakeMammothService, tmp_path: Path) -> None:
-    doc = _write(tmp_path, {"body": {"name": "New WS"}})
+    body = {"user_email": "owner@example.com", "name": "New WS"}
+    doc = _write(tmp_path, {"body": body})
     workspace_cmd.workspace_create(_inv("workspace.create", input_file=doc))
-    assert fake_service.call_log == [(_CREATE, {"body": {"name": "New WS"}})]
+    assert fake_service.call_log == [(_CREATE, {"body": body})]
 
 
 # --- delete ----------------------------------------------------------------------

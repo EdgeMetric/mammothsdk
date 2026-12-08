@@ -16,7 +16,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard context create`. Exact input fields: `mammoth schema get dashboard.context.create`.
 
-Example: `mammoth dashboard context create --input '{"body": {"params": {"background": "<background>"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard context create --input '{"body": {"params": {"name": "Revenue report"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardContextCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -66,7 +66,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard context update`. Exact input fields: `mammoth schema get dashboard.context.update`.
 
-Example: `mammoth dashboard context update resource-123 --input '{"body": {"params": {"background": "<background>"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard context update resource-123 --input '{"body": {"params": {"name": "Revenue report"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardContextUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
