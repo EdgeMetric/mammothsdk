@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.5.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 1392.
+Total commands: 1386.
 
 ## activity
 
@@ -1993,7 +1993,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.session_workflow_set`
-- Agent example: `mammoth agent session workflow set resource-123 resource-123 --input '{"workflow_id": 52}'`
+- Agent example: `mammoth agent session workflow set resource-123 resource-123 --input '{"project_id": 12, "workflow_id": 52}'`
 
 ### `mammoth agent turn cancel`
 
@@ -9991,13 +9991,6 @@ Total commands: 1392.
 
 ## user
 
-### `mammoth user agent-email address add`
-
-- Mutation class: `external_effect`
-- Confirmation: `yes_always`
-- Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_address_add`
-- Agent example: `mammoth user agent-email address add --input '{"address": "me@example.com"}' --yes`
-
 ### `mammoth user agent-email ask get`
 
 - Mutation class: `read`
@@ -10023,20 +10016,6 @@ Total commands: 1392.
 - Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_get`
 - Agent example: `mammoth user agent-email get`
 
-### `mammoth user agent-email link`
-
-- Mutation class: `benign_mutation`
-- Confirmation: `none`
-- Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_link`
-- Agent example: `mammoth user agent-email link --input '{"code": "a1b2c3d4", "workspace_id": 4}'`
-
-### `mammoth user agent-email link-preview`
-
-- Mutation class: `read`
-- Confirmation: `none`
-- Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_link_preview`
-- Agent example: `mammoth user agent-email link-preview --input '{"code": "Quarterly revenue summary"}'`
-
 ### `mammoth user agent-email set-workspace`
 
 **Arguments**
@@ -10047,27 +10026,6 @@ Total commands: 1392.
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_workspace_set`
 - Agent example: `mammoth user agent-email set-workspace 123`
-
-### `mammoth user agent-email signer-confirm`
-
-- Mutation class: `external_effect`
-- Confirmation: `yes_always`
-- Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_signer_confirm`
-- Agent example: `mammoth user agent-email signer-confirm --input '{"code": "Quarterly revenue summary", "yes": true}' --yes`
-
-### `mammoth user agent-email signer-preview`
-
-- Mutation class: `read`
-- Confirmation: `none`
-- Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_signer_preview`
-- Agent example: `mammoth user agent-email signer-preview --input '{"code": "Quarterly revenue summary"}'`
-
-### `mammoth user agent-email unlink`
-
-- Mutation class: `benign_mutation`
-- Confirmation: `none`
-- Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_unlink`
-- Agent example: `mammoth user agent-email unlink --input '{"address": "me@example.com"}'`
 
 ### `mammoth user avatar delete`
 

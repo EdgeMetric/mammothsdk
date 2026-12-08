@@ -1,7 +1,7 @@
 # What is proven on release
 
 Generated from `docs/release-capability-matrix.json`; do not edit by hand.
-The CLI publishes 1392 commands. 1218 of them bind one of the 1298 API operations in the matrix; the remainder are local commands (`schema`, `auth`, `doctor`, `log`, ...) or typed variants that share an operation (`view transform *` commands submit through `view.task.add`, except `rename-columns` and `sort`, which set view display properties through `view.update`). 259 bound commands ran once successfully on release, 1 are not supported there, and the rest are untried. Untried is not broken: discover the contract with `mammoth schema get COMMAND_ID`, run it, and treat the structured error envelope as the answer. Use an untried command normally: confirm a write with the user first, check its result with a read afterwards, and never refuse a command only because it is untried.
+The CLI publishes 1386 commands. 1212 of them bind one of the 1298 API operations in the matrix; the remainder are local commands (`schema`, `auth`, `doctor`, `log`, ...) or typed variants that share an operation (`view transform *` commands submit through `view.task.add`, except `rename-columns` and `sort`, which set view display properties through `view.update`). 259 bound commands ran once successfully on release, 1 are not supported there, and the rest are untried. Untried is not broken: discover the contract with `mammoth schema get COMMAND_ID`, run it, and treat the structured error envelope as the answer. Use an untried command normally: confirm a write with the user first, check its result with a read afterwards, and never refuse a command only because it is untried.
 
 Status meanings:
 
@@ -31,10 +31,10 @@ The typed `view transform *` commands all submit through `view.task.add` (`renam
 | `billing` | 26 | 4 | 0 | 22 |
 | `automation` | 24 | 3 | 0 | 21 |
 | `collection` | 21 | 0 | 0 | 21 |
-| `user` | 20 | 3 | 0 | 17 |
 | `project` | 18 | 15 | 0 | 3 |
 | `topic` | 18 | 0 | 0 | 18 |
 | `parameter` | 14 | 7 | 0 | 7 |
+| `user` | 14 | 3 | 0 | 11 |
 | `file` | 11 | 5 | 0 | 6 |
 | `browse` | 9 | 1 | 0 | 8 |
 | `webhook` | 9 | 5 | 0 | 4 |

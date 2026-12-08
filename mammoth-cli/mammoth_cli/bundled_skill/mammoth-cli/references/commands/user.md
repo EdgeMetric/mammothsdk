@@ -2,16 +2,6 @@
 
 Every command returns the standard JSON envelope. On nonzero exit, read the error envelope and its `recovery_commands`; do not guess request fields. "Status on release" is joined from `docs/release-capability-matrix.json`: *ran once* means one bounded live run succeeded on the named CLI release, *untried* means nobody has run it (use it normally: confirm writes with the user, check the result afterwards), *not supported* means the backend refuses it. When this file disagrees with [capabilities](../capabilities.md) or a recipe, they win. Envelope shapes: [machine output](../machine-output.md).
 
-### `user.agent-email.address.add`
-
-Run: `mammoth user agent-email address add`. Exact input fields: `mammoth schema get user.agent-email.address.add`.
-
-Example: `mammoth user agent-email address add --input '{"address": "me@example.com"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
-
-Result: `UserAgentEmailAddressAddResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
 ### `user.agent-email.ask.get`
 
 Run: `mammoth user agent-email ask get`. Exact input fields: `mammoth schema get user.agent-email.ask.get`.
@@ -42,26 +32,6 @@ Result: `UserAgentEmailGetResult`; mutation `read`, confirmation `none`, wait po
 
 Status on release: untried; no live run recorded.
 
-### `user.agent-email.link`
-
-Run: `mammoth user agent-email link`. Exact input fields: `mammoth schema get user.agent-email.link`.
-
-Example: `mammoth user agent-email link --input '{"code": "a1b2c3d4", "workspace_id": 4}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `UserAgentEmailLinkResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `user.agent-email.link-preview`
-
-Run: `mammoth user agent-email link-preview`. Exact input fields: `mammoth schema get user.agent-email.link-preview`.
-
-Example: `mammoth user agent-email link-preview --input '{"code": "Quarterly revenue summary"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `UserAgentEmailLinkPreviewResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
 ### `user.agent-email.set-workspace`
 
 Run: `mammoth user agent-email set-workspace`. Exact input fields: `mammoth schema get user.agent-email.set-workspace`.
@@ -69,36 +39,6 @@ Run: `mammoth user agent-email set-workspace`. Exact input fields: `mammoth sche
 Example: `mammoth user agent-email set-workspace 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `UserAgentEmailSetWorkspaceResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `user.agent-email.signer-confirm`
-
-Run: `mammoth user agent-email signer-confirm`. Exact input fields: `mammoth schema get user.agent-email.signer-confirm`.
-
-Example: `mammoth user agent-email signer-confirm --input '{"code": "Quarterly revenue summary", "yes": true}' --yes`. Illustrative only: append `--yes` after observing an owned target.
-
-Result: `UserAgentEmailSignerConfirmResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `user.agent-email.signer-preview`
-
-Run: `mammoth user agent-email signer-preview`. Exact input fields: `mammoth schema get user.agent-email.signer-preview`.
-
-Example: `mammoth user agent-email signer-preview --input '{"code": "Quarterly revenue summary"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `UserAgentEmailSignerPreviewResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `user.agent-email.unlink`
-
-Run: `mammoth user agent-email unlink`. Exact input fields: `mammoth schema get user.agent-email.unlink`.
-
-Example: `mammoth user agent-email unlink --input '{"address": "me@example.com"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `UserAgentEmailUnlinkResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 

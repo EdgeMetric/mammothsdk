@@ -436,7 +436,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth agent session workflow say` [benign_mutation/none] -> mammoth.api.agents.AgentsAPI.session_workflow_say
   example: mammoth agent session workflow say resource-123 resource-123 --input '{"text": "Quarterly revenue summary"}'
 - `mammoth agent session workflow set` [benign_mutation/none] -> mammoth.api.agents.AgentsAPI.session_workflow_set
-  example: mammoth agent session workflow set resource-123 resource-123 --input '{"workflow_id": 52}'
+  example: mammoth agent session workflow set resource-123 resource-123 --input '{"project_id": 12, "workflow_id": 52}'
 - `mammoth agent turn cancel` [benign_mutation/none] -> mammoth.api.agents.AgentsAPI.turn_cancel
   example: mammoth agent turn cancel resource-123
 - `mammoth agent turn need` [external_effect/yes_always] -> mammoth.api.agents.AgentsAPI.turn_need
@@ -2139,26 +2139,14 @@ Sensitive structured input must come from a private file or pipe; never put secr
 
 ## user
 
-- `mammoth user agent-email address add` [external_effect/yes_always] -> mammoth.api.user_profile.UserProfileAPI.agent_email_address_add
-  example: mammoth user agent-email address add --input '{"address": "me@example.com"}' --yes
 - `mammoth user agent-email ask get` [read/none] -> mammoth.api.user_profile.UserProfileAPI.agent_email_ask_get
   example: mammoth user agent-email ask get
 - `mammoth user agent-email ask set` [benign_mutation/none] -> mammoth.api.user_profile.UserProfileAPI.agent_email_ask_set
   example: mammoth user agent-email ask set 123
 - `mammoth user agent-email get` [read/none] -> mammoth.api.user_profile.UserProfileAPI.agent_email_get
   example: mammoth user agent-email get
-- `mammoth user agent-email link` [benign_mutation/none] -> mammoth.api.user_profile.UserProfileAPI.agent_email_link
-  example: mammoth user agent-email link --input '{"code": "a1b2c3d4", "workspace_id": 4}'
-- `mammoth user agent-email link-preview` [read/none] -> mammoth.api.user_profile.UserProfileAPI.agent_email_link_preview
-  example: mammoth user agent-email link-preview --input '{"code": "Quarterly revenue summary"}'
 - `mammoth user agent-email set-workspace` [benign_mutation/none] -> mammoth.api.user_profile.UserProfileAPI.agent_email_workspace_set
   example: mammoth user agent-email set-workspace 123
-- `mammoth user agent-email signer-confirm` [external_effect/yes_always] -> mammoth.api.user_profile.UserProfileAPI.agent_email_signer_confirm
-  example: mammoth user agent-email signer-confirm --input '{"code": "Quarterly revenue summary", "yes": true}' --yes
-- `mammoth user agent-email signer-preview` [read/none] -> mammoth.api.user_profile.UserProfileAPI.agent_email_signer_preview
-  example: mammoth user agent-email signer-preview --input '{"code": "Quarterly revenue summary"}'
-- `mammoth user agent-email unlink` [benign_mutation/none] -> mammoth.api.user_profile.UserProfileAPI.agent_email_unlink
-  example: mammoth user agent-email unlink --input '{"address": "me@example.com"}'
 - `mammoth user avatar delete` [destructive/prompt_or_yes] -> mammoth.api.users.UsersAPI.avatar_delete
   example: mammoth user avatar delete --yes
 - `mammoth user avatar upload` [benign_mutation/none] -> mammoth.api.users.UsersAPI.avatar_upload

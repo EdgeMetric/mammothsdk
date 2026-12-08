@@ -8021,38 +8021,6 @@ sdk_methods:
   pagination_policy: none
   openapi_operation_ids: []
   notes: Answers the caller's mail in another workspace and project.
-- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_address_add
-  canonical_command: user.agent-email.address.add
-  alias_of: null
-  mutation_class: external_effect
-  wait_policy: not_async
-  pagination_policy: none
-  openapi_operation_ids: []
-  notes: Emails a link code to another address of the caller's.
-- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_link_preview
-  canonical_command: user.agent-email.link-preview
-  alias_of: null
-  mutation_class: read
-  wait_policy: not_async
-  pagination_policy: none
-  openapi_operation_ids: []
-  notes: Shows what following a link code would do for the caller; changes nothing.
-- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_link
-  canonical_command: user.agent-email.link
-  alias_of: null
-  mutation_class: benign_mutation
-  wait_policy: not_async
-  pagination_policy: none
-  openapi_operation_ids: []
-  notes: Links the code's address, answering in the workspace and project picked.
-- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_unlink
-  canonical_command: user.agent-email.unlink
-  alias_of: null
-  mutation_class: benign_mutation
-  wait_policy: not_async
-  pagination_policy: none
-  openapi_operation_ids: []
-  notes: Stops answering mail from one of the caller's addresses.
 - sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_ask_get
   canonical_command: user.agent-email.ask.get
   alias_of: null
@@ -8069,23 +8037,6 @@ sdk_methods:
   pagination_policy: none
   openapi_operation_ids: []
   notes: Answers the caller's new mail to ask@ in another workspace.
-- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_signer_preview
-  canonical_command: user.agent-email.signer-preview
-  alias_of: null
-  mutation_class: read
-  wait_policy: not_async
-  pagination_policy: none
-  openapi_operation_ids: []
-  notes: Shows the held mail a company-signed email code would answer; changes nothing.
-- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_signer_confirm
-  canonical_command: user.agent-email.signer-confirm
-  alias_of: null
-  mutation_class: external_effect
-  wait_policy: not_async
-  pagination_policy: none
-  openapi_operation_ids: []
-  notes: Confirms (or denies) that held company-signed mail was the caller's; a yes lets the agent answer
-    it.
 - sdk_symbol: mammoth.api.user_profile.UserProfileAPI.join_suggestion_get
   canonical_command: user.join-suggestion.get
   alias_of: null

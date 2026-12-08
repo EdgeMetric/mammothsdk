@@ -54,47 +54,21 @@ commands:
     ids: {}
     kind: object
 - command_id: user.agent-email.set-workspace
+  known_restrictions: Needs a browser sign-in (`mammoth auth login`); the server refuses API tokens
+    here. Linking, unlinking and adding an address happen in the web app.
   output_schema:
     ref: WriteResult
   readback:
     command: user.agent-email.get
     ids: {}
     kind: object
-- command_id: user.agent-email.address.add
-  known_restrictions: Sends an email to the address; confirm the code with agent-email link.
-  output_schema:
-    ref: WriteResult
-  no_readback: no CLI read command shows what this write changes
-- command_id: user.agent-email.link-preview
-  output_schema:
-    ref: OpenObject
-- command_id: user.agent-email.link
-  known_restrictions: The code must be the caller's own, unused and unexpired.
-  output_schema:
-    ref: WriteResult
-  readback:
-    command: user.agent-email.get
-    ids: {}
-    kind: object
-- command_id: user.agent-email.unlink
-  output_schema:
-    ref: WriteResult
-  no_readback: no CLI read command shows what this write changes
 - command_id: user.agent-email.ask.set
+  known_restrictions: Needs a browser sign-in (`mammoth auth login`); the server refuses API tokens
+    here. Linking, unlinking and adding an address happen in the web app.
   output_schema:
     ref: WriteResult
   readback:
     command: user.agent-email.ask.get
-    ids: {}
-    kind: object
-- command_id: user.agent-email.signer-preview
-  output_schema:
-    ref: OpenObject
-- command_id: user.agent-email.signer-confirm
-  output_schema:
-    ref: WriteResult
-  readback:
-    command: user.agent-email.get
     ids: {}
     kind: object
 - command_id: user.join-suggestion.get
@@ -113,8 +87,12 @@ commands:
     ref: WriteResult
   no_readback: no CLI read command shows what this write changes
 - command_id: user.agent-email.ask.get
+  known_restrictions: Needs a browser sign-in (`mammoth auth login`); the server refuses API tokens
+    here. Linking, unlinking and adding an address happen in the web app.
   output_schema:
     ref: OpenObject
 - command_id: user.agent-email.get
+  known_restrictions: Needs a browser sign-in (`mammoth auth login`); the server refuses API tokens
+    here. Linking, unlinking and adding an address happen in the web app.
   output_schema:
     ref: OpenObject

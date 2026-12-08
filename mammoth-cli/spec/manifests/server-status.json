@@ -2069,12 +2069,6 @@
         "PUT /agents/access/topics/{}"
       ]
     },
-    "user.agent-email.address.add": {
-      "server_status": "pending",
-      "routes": [
-        "POST /self/agent-email/addresses"
-      ]
-    },
     "user.agent-email.ask.get": {
       "server_status": "pending",
       "routes": [
@@ -2093,40 +2087,10 @@
         "GET /self/agent-email"
       ]
     },
-    "user.agent-email.link": {
-      "server_status": "pending",
-      "routes": [
-        "POST /self/agent-email/link"
-      ]
-    },
-    "user.agent-email.link-preview": {
-      "server_status": "pending",
-      "routes": [
-        "POST /self/agent-email/link-preview"
-      ]
-    },
     "user.agent-email.set-workspace": {
       "server_status": "pending",
       "routes": [
         "PATCH /self/agent-email"
-      ]
-    },
-    "user.agent-email.signer-confirm": {
-      "server_status": "pending",
-      "routes": [
-        "POST /self/agent-email/signer"
-      ]
-    },
-    "user.agent-email.signer-preview": {
-      "server_status": "pending",
-      "routes": [
-        "POST /self/agent-email/signer-preview"
-      ]
-    },
-    "user.agent-email.unlink": {
-      "server_status": "pending",
-      "routes": [
-        "POST /self/agent-email/unlink"
       ]
     },
     "user.join-request.create": {
