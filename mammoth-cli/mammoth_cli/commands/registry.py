@@ -157,16 +157,15 @@ def _schema_get(invocation: Invocation) -> HandlerResult:
     command_id = _require_arg(invocation, "command id")
     flags = COMMAND_FLAGS["schema.get"]
     # A flag quoted into the id ('schema get "dataset.list --full"') is still the flag.
-    inline = [word for word in command_id.split() if word in flags]
-    command_id = " ".join(word for word in command_id.split() if word not in flags) or command_id
-    full = (
-        bool(inline)
-        or bool(invocation.bound_input().get("full"))
-        or any(str(arg) in flags for arg in invocation.extra_args)
+    args = [str(arg) for arg in invocation.extra_args or []]
+    full = bool(invocation.bound_input().get("full")) or any(
+        word in flags for arg in [command_id, *args] for word in arg.split()
     )
+    command_id = " ".join(w for w in command_id.split() if w not in flags) or command_id
     # 'schema get A,B,C' (or 'A;B;C'): several ids in one call, like the
     # ';'-separated goals of 'schema find'. Command ids never contain either.
-    rest = [str(arg) for arg in invocation.extra_args or [] if str(arg) not in flags]
+    unflagged = (" ".join(w for w in arg.split() if w not in flags) for arg in args)
+    rest = [arg for arg in unflagged if arg]
     # Dotted ids separated by spaces are several ids too ('view transform math' is one command).
     spaced = (
         [command_id, *rest]

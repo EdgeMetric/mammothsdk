@@ -71,7 +71,9 @@ def test_resources_forwards_the_paging_and_filter_fields_it_knows(
     browse_cmd.browse_resources(
         _inv("browse.resources", project=180, input_file=_input(tmp_path, document))
     )
-    assert _calls(fake_service, _RESOURCES) == [{"project_id": 180, **document}]
+    # 'dataset' is the CLI's name for the route's 'datasource'.
+    sent = {"project_id": 180, **document, "resource_type": "datasource"}
+    assert _calls(fake_service, _RESOURCES) == [sent]
 
 
 def test_resources_names_the_dataset_and_view_ids_beside_the_tree_id(
