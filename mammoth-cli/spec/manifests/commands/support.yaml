@@ -932,7 +932,8 @@ commands:
 - command_id: support.workspace.ai.report
   known_restrictions: Mammoth tech admins only. Writes a PDF (default workspace-<id>-ai-report.pdf).
   output_schema:
-    ref: Text
+    description: The path of the saved PDF.
+    type: string
 - command_id: support.notification.list
   known_restrictions: Platform staff only. Shows which secrets are set, never their values.
   output_schema:
