@@ -27,6 +27,12 @@ from ..models.jobs import ObjectJobSchema
 
 _list = list  # Alias to avoid shadowing by method name
 
+ERR_READ_SAME_WAY_FILES = "`file_ids` must name 1 to {0} files, got {1}."
+ERR_READ_SAME_WAY_DATASETS = "`destination_dataset_ids` must name at least one dataset."
+ERR_FILE_ID_POSITIVE = "`file_id` must be a positive integer, got {0}."
+#: The most files one Extract all run takes (the server's limit).
+READ_SAME_WAY_MAX_FILES = 500
+
 #: The project resource type of an uploaded file.
 _FILE_RESOURCE = "file_object"
 #: File statuses that mean the file is done with (its dataset was made).
@@ -182,6 +188,8 @@ class FilesAPI:
         override_target_schema: bool | None = None,
         wait_for_completion: bool = True,
         timeout: int = 300,
+        add_once: bool | None = None,
+        replace: bool | None = None,
     ) -> _list[int] | int | None:
         """Upload one or more files to create datasets.
 
@@ -196,6 +204,11 @@ class FilesAPI:
                 otherwise it is ignored and a column mismatch holds the file back.
             wait_for_completion: Wait for upload processing to complete.
             timeout: Timeout in seconds when waiting for completion.
+            add_once: With ``append_to_ds_id``, add this file's rows this one time even
+                though the dataset replaces its rows on each new file. Ignored with
+                ``replace=True``.
+            replace: With ``append_to_ds_id``, replace the dataset's rows with this file
+                (True) or combine with them (False), for this upload only.
 
         Returns:
             If wait_for_completion=False: Initial job ID.
@@ -212,6 +225,8 @@ class FilesAPI:
             override_target_schema=override_target_schema,
             wait_for_completion=wait_for_completion,
             timeout=timeout,
+            add_once=add_once,
+            replace=replace,
         )
         if not wait_for_completion:
             return outcome["job_id"]
@@ -236,6 +251,8 @@ class FilesAPI:
         override_target_schema: bool | None = None,
         wait_for_completion: bool = True,
         timeout: int = 300,
+        add_once: bool | None = None,
+        replace: bool | None = None,
     ) -> dict[str, Any]:
         """Upload files and report the created datasets AND any server refusals.
 
@@ -271,6 +288,11 @@ class FilesAPI:
                 otherwise it is ignored and a column mismatch holds the file back.
             wait_for_completion: Wait for upload processing to complete.
             timeout: Timeout in seconds when waiting for completion.
+            add_once: With ``append_to_ds_id``, add this file's rows this one time even
+                though the dataset replaces its rows on each new file. Ignored with
+                ``replace=True``.
+            replace: With ``append_to_ds_id``, replace the dataset's rows with this file
+                (True) or combine with them (False), for this upload only.
 
         Returns:
             ``job_id`` is the initial job; with wait_for_completion=False the
@@ -311,6 +333,10 @@ class FilesAPI:
                 params["append_to_ds_id"] = append_to_ds_id
             if override_target_schema is not None:
                 params["override_target_schema"] = override_target_schema
+            if add_once is not None:
+                params["add_once"] = add_once
+            if replace is not None:
+                params["replace"] = replace
 
             sent_at = datetime.now(UTC)
             response = await self._client._request_json(
@@ -612,7 +638,9 @@ class FilesAPI:
                 LLM call.
 
         Returns:
-            Dict with the sheet's read preview.
+            Dict with the sheet's read preview: ``blocks``, ``resolved``, ``source_rows``,
+            ``source_formatting``, ``suggestions`` and ``error``. The server works it out
+            in a job; this waits for the job and returns its result.
         """
         ws = self._ws()
         proj = self._proj()
@@ -622,11 +650,12 @@ class FilesAPI:
             "user_instruction": user_instruction,
             "structure_map": structure_map,
         }
-        return await self._client._request_json(
+        response = await self._client._request_json(
             "POST",
             f"/workspaces/{ws}/projects/{proj}/files/{file_id}/sheets/interpretation/preview",
             json={name: value for name, value in body.items() if value is not None},
         )
+        return await self._client._wait_if_job(response)
 
     async def create_datasets_from_multi_sheet(
         self,
@@ -663,3 +692,85 @@ class FilesAPI:
             "status": "success",
             "resource_ids": list(outcome.get("resource_ids") or []),
         }
+
+    async def read_same_way_start(
+        self, file_ids: _list[int], destination_dataset_ids: _list[int]
+    ) -> dict[str, Any]:
+        """Read many PDFs or photos the way an earlier one was read (Extract all).
+
+        The files are read one after another, in name order. Each is read with the recipes
+        of the destination datasets, and each table goes to the dataset its columns fit.
+        A file still opening is left out. How each read ends is noted on the file
+        (``read_same_way``).
+
+        Args:
+            file_ids: PDFs or photos waiting for their tables (1 to 500).
+            destination_dataset_ids: The datasets the tables go into (at least one).
+
+        Returns:
+            Dict with ``group_id`` (noted on each file read in this group; null when no
+            file could be read) and ``files`` in the order asked, each ``file_id``,
+            ``state`` (``reading``, ``queued`` or ``not_read``) and, for a file not read,
+            ``reason``.
+
+        Raises:
+            MammothValidationError: ``file_ids`` is empty or has more than 500 entries, or
+                ``destination_dataset_ids`` is empty.
+        """
+        if not 1 <= len(file_ids) <= READ_SAME_WAY_MAX_FILES:
+            raise MammothValidationError(
+                ERR_READ_SAME_WAY_FILES.format(READ_SAME_WAY_MAX_FILES, len(file_ids))
+            )
+        if not destination_dataset_ids:
+            raise MammothValidationError(ERR_READ_SAME_WAY_DATASETS)
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{self._ws()}/projects/{self._proj()}/files/read-same-way",
+            json={"file_ids": file_ids, "destination_dataset_ids": destination_dataset_ids},
+        )
+
+    async def read_same_way_stop(self, file_id: int) -> dict[str, Any]:
+        """Stop an Extract all run.
+
+        Files still waiting their turn go back to Data, unread. The file being read
+        finishes, and files already read stay read.
+
+        Args:
+            file_id: Any file of the run's group (its ``read_same_way.group_id``).
+
+        Returns:
+            Dict with ``handed_back``: the ids of the files that were waiting their turn.
+
+        Raises:
+            MammothValidationError: ``file_id`` is not positive.
+        """
+        if file_id <= 0:
+            raise MammothValidationError(ERR_FILE_ID_POSITIVE.format(file_id))
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{self._ws()}/projects/{self._proj()}/files/read-same-way/stop",
+            json={"file_id": file_id},
+        )
+
+    async def apply_formula_drafts(self, file_id: int) -> dict[str, Any]:
+        """Apply the draft of formula steps added to each sheet of a file's datasets.
+
+        The draft is the one that Rebuild formulas as steps added. A sheet is applied
+        after the sheets its formulas read.
+
+        Args:
+            file_id: ID of the spreadsheet file.
+
+        Returns:
+            Dict with ``dataview_ids``: the views whose draft is being applied (it runs in
+            the background; read each view to see it finish).
+
+        Raises:
+            MammothValidationError: ``file_id`` is not positive.
+        """
+        if file_id <= 0:
+            raise MammothValidationError(ERR_FILE_ID_POSITIVE.format(file_id))
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{self._ws()}/projects/{self._proj()}/files/{file_id}/apply-formula-drafts",
+        )

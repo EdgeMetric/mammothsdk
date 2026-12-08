@@ -334,3 +334,32 @@ commands:
     credentials must come from an --input file or stdin; inline JSON is refused so a key never lands
     in shell history. The server keeps a passing key with the draft and never shows it to the agent.
   no_readback: the outcome is the server's check of the key; nothing readable is saved for a read to show
+- command_id: connector.ds-config.augment
+  agent_example: 'mammoth connector ds-config augment salesforce conn_8f2a --input ''{"spec": {"object":
+    "Opportunity"}}'' --output json --no-input'
+  known_restrictions: '`spec` is the partial ds_config chosen so far; what each connector fills in differs.
+    Returns a job id; follow it with `job get`.'
+- command_id: connector.connection.pick-table
+  agent_example: 'mammoth connector connection pick-table conn_8f2a --input ''{"path": "public.orders"}''
+    --output json --no-input'
+  known_restrictions: '`path` must be one `connector connection tables` listed for that connection. Returns
+    `dataset_id` when the project already has the dataset, else a `job_id`; no schedule is set.'
+- command_id: connector.draft.source.interpretation-preview
+  agent_example: 'mammoth connector draft source interpretation-preview 12 s3 --input ''{"user_instruction":
+    "The header is on row 3; ignore the totals row"}'' --output json --no-input'
+  known_restrictions: 'Nothing is recorded on the draft. A refused instruction returns only `is_in_scope:
+    false` and `out_of_scope_reason`. Keep the returned `structure_map` for `connector draft source interpret`.'
+- command_id: connector.draft.source.interpret
+  agent_example: 'mammoth connector draft source interpret 12 s3 --input ''{"structure_map": {"header_row":
+    3}, "user_instruction": "The header is on row 3", "total_row_count": 480}'' --output json --no-input'
+  known_restrictions: Pass the `structure_map` that `connector draft source interpretation-preview` returned;
+    with none the table is read as it is. `preview_rows` holds at most 200 rows, header row first.
+- command_id: connector.draft.source.stack.add
+  known_restrictions: Google Sheets tabs only. List what would be added first with `connector draft source
+    stack list`.
+- command_id: connector.draft.script-handoff.create
+  agent_example: 'mammoth connector draft script-handoff create 12 --input ''{"email": "admin@example.com",
+    "send_email": true}'' --output json --no-input --yes'
+  known_restrictions: 'NetSuite drafts only (409 otherwise). Replaces any earlier link. With `email` and
+    `send_email` not false, Mammoth emails the admin the link. The answer holds the install link: do not
+    paste it anywhere but to the admin.'

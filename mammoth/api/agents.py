@@ -29,6 +29,7 @@ VALID_VISIBILITIES = frozenset({"private", "shared"})
 
 #: The header that makes an Ask read run inside one room (the server's ``ASK_ROOM_HEADER``).
 ASK_ROOM_HEADER = "X-Mammoth-Ask-Room"
+ERR_TODAY_ROOM_PAGE = "`room_page` reads a room's own page: give `room_id` too."
 #: What ``room_update`` carries over from the room it reads, as the server's whole-preset body.
 _ROOM_KEEP_FIELDS = ("can_download", "starters", "blocks", "explore", "allow_explore")
 _ROOM_ITEM_FIELDS = ("project_id", "file_ids", "folder_ids", "hidden", "views")
@@ -50,6 +51,8 @@ ERR_REQUEST_KIND_INVALID = '`kind` must be "access", "change" or "feedback", got
 ERR_REQUEST_TEXT_LENGTH = "`text` must be 1 to {0} characters."
 ERR_RATING_INVALID = '`rating` must be "up" or "down", got {0!r}.'
 ERR_COMMENT_LENGTH = "`comment` must be at most {0} characters."
+ERR_PROJECT_ID_POSITIVE = "`project_id` must be a positive integer, got {0!r}."
+ERR_WORKFLOW_LINE_LENGTH = "`text` must be 1 to {0} characters."
 
 VALID_GRANT_LEVELS = frozenset({"ask", "explore"})
 VALID_REQUEST_STATUSES = frozenset({"open", "done", "declined", "dismissed"})
@@ -58,6 +61,8 @@ VALID_REQUEST_KINDS = frozenset({"access", "change", "feedback"})
 VALID_RATINGS = frozenset({"up", "down"})
 #: The server's length limit on a request's text and on a rating's comment.
 REQUEST_TEXT_MAX = 2000
+#: The server's length limit on a line said in the chat from a workflow page.
+WORKFLOW_LINE_MAX = 600
 
 #: Gateway statuses on which a chat submit is sent again with the same ``request_key``.
 CHAT_RETRY_STATUSES = frozenset({502, 503, 504})
@@ -892,7 +897,13 @@ class AgentsAPI:
         }
         return await self._client._request_json("GET", "/agents/access/me", params=params or None)
 
-    async def access_today(self, room_id: int | None = None) -> dict[str, Any]:
+    async def access_today(
+        self,
+        room_id: int | None = None,
+        room_page: bool = False,
+        ahead: bool = False,
+        preview_user_id: int | None = None,
+    ) -> dict[str, Any]:
         """Read the caller's Today page on the Ask home, or a room's.
 
         The server starts writing a new page when one is due, so the read can queue work;
@@ -902,14 +913,34 @@ class AgentsAPI:
             room_id: Read the Today page as a member of this Ask room sees it (a builder
                 otherwise gets their own page). The API calls a room a preset; this sends
                 the room id in the ``X-Mammoth-Ask-Room`` header.
+            room_page: Read the room's own page, as the room editor shows it, instead of
+                the caller's Today. Needs ``room_id``.
+            ahead: Start the page when it is due without counting the read in the owner's
+                speed figures.
+            preview_user_id: Read the page as this person sees it (builders previewing a
+                member's view).
 
         Returns:
             Dict with ``state`` (``page``, ``writing`` or ``empty``), ``updating`` (a newer
             page is being written; the one shown stays until it is), ``blocks`` (the page,
             each ``{id, about, shape, state, answer, ...}``), ``blocks_label`` and ``alerts``.
+
+        Raises:
+            MammothValidationError: If ``room_page`` is set without ``room_id``.
         """
+        if room_page and room_id is None:
+            raise MammothValidationError(ERR_TODAY_ROOM_PAGE)
         headers = {ASK_ROOM_HEADER: str(room_id)} if room_id is not None else {}
-        return await self._client._request_json("GET", "/agents/access/today", headers=headers)
+        params: dict[str, Any] = {}
+        if room_page:
+            params["room"] = "true"
+        if ahead:
+            params["ahead"] = "true"
+        if preview_user_id is not None:
+            params["preview_user_id"] = int(preview_user_id)
+        return await self._client._request_json(
+            "GET", "/agents/access/today", headers=headers, params=params or None
+        )
 
     async def access_settings_get(self) -> dict[str, Any]:
         """Get the workspace's AI Agent controls. Managers only.
@@ -1947,6 +1978,272 @@ class AgentsAPI:
         """
         return await self._client._request_json(
             "GET", f"/agents/access/presets/{int(room_id)}/topics"
+        )
+
+    # -- Connector hand-off: let someone else add the key or sign in ------------------------
+
+    async def session_connector_handoff_get(self, session_id: str) -> dict[str, Any]:
+        """Read where the chat's connector hand-off link stands. Only the session's owner may.
+
+        Never returns the link itself.
+
+        Args:
+            session_id: ID of the chat session.
+
+        Returns:
+            Dict with ``status`` (a new link is ``waiting``), ``kind``, ``email``,
+            ``expires_at`` and ``done_by``.
+
+        Raises:
+            MammothValidationError: If *session_id* is empty.
+        """
+        _require_id("session_id", session_id)
+        session = quote(session_id, safe="")
+        return await self._client._request_json(
+            "GET", f"/agents/sessions/{session}/connector-handoff"
+        )
+
+    async def session_connector_handoff_create(
+        self,
+        session_id: str,
+        widget_id: str,
+        email: str | None = None,
+        send_email: bool | None = None,
+    ) -> dict[str, Any]:
+        """Make a link someone else can use to add the key or sign in. Only the owner may.
+
+        The link is for the chat's open credential card and replaces any earlier link. With
+        an *email* (and *send_email* on, the server default), Mammoth emails that person the
+        link.
+
+        Args:
+            session_id: ID of the chat session.
+            widget_id: ID of the credential card the link is for (1 to 200 characters).
+            email: Address to send the link to (up to 320 characters).
+            send_email: Whether to email the link when *email* is given.
+
+        Returns:
+            Dict with ``url`` (the link), ``kind``, ``status``, ``expires_at``, ``email`` and
+            ``emailed``.
+
+        Raises:
+            MammothValidationError: If *session_id* or *widget_id* is empty.
+        """
+        _require_id("session_id", session_id)
+        _require_id("widget_id", widget_id)
+        body: dict[str, Any] = {"widget_id": widget_id}
+        if email is not None:
+            body["email"] = email
+        if send_email is not None:
+            body["send_email"] = send_email
+        session = quote(session_id, safe="")
+        return await self._client._request_json(
+            "POST", f"/agents/sessions/{session}/connector-handoff", json=body
+        )
+
+    async def session_connector_handoff_cancel(self, session_id: str) -> dict[str, Any]:
+        """Cancel the chat's connector hand-off link. Only the session's owner may.
+
+        Args:
+            session_id: ID of the chat session.
+
+        Returns:
+            Empty dict (the server answers 204).
+
+        Raises:
+            MammothValidationError: If *session_id* is empty.
+        """
+        _require_id("session_id", session_id)
+        session = quote(session_id, safe="")
+        return await self._client._request_json(
+            "DELETE", f"/agents/sessions/{session}/connector-handoff"
+        )
+
+    async def session_connector_handoff_continue(self, session_id: str) -> dict[str, Any]:
+        """Carry the chat on once the hand-off link was used. Only the session's owner may.
+
+        Starts the agent turn that follows the hand-off, as the owner. 409 when the link is
+        not done or the chat was already carried on.
+
+        Args:
+            session_id: ID of the chat session.
+
+        Returns:
+            Dict with ``session_id``, ``turn_id``, ``message_id`` and ``queued``.
+
+        Raises:
+            MammothValidationError: If *session_id* is empty.
+        """
+        _require_id("session_id", session_id)
+        session = quote(session_id, safe="")
+        return await self._client._request_json(
+            "POST", f"/agents/sessions/{session}/connector-handoff/continue"
+        )
+
+    # -- A turn's unmet need, and the workflows a chat's jobs became ------------------------
+
+    async def turn_need(self, session_id: str, turn_id: str) -> dict[str, Any]:
+        """Tell Mammoth the owner needs what one reply could not give.
+
+        The note is kept on the turn's trace beside any rating and emailed to the Mammoth
+        team once; a second call changes nothing. 404 when the chat has no trace for the
+        turn.
+
+        Args:
+            session_id: ID of the chat session.
+            turn_id: ID of the turn (the reply that said it could not).
+
+        Returns:
+            Empty dict (the server answers 204).
+
+        Raises:
+            MammothValidationError: If *session_id* or *turn_id* is empty.
+        """
+        _require_id("session_id", session_id)
+        _require_id("turn_id", turn_id)
+        session, turn = quote(session_id, safe=""), quote(turn_id, safe="")
+        return await self._client._request_json(
+            "POST", f"/agents/sessions/{session}/turns/{turn}/need"
+        )
+
+    async def session_workflow_list(self, session_id: str) -> dict[str, Any]:
+        """List the workflows this chat's jobs became. Only the chat's creator may.
+
+        Args:
+            session_id: ID of the chat session.
+
+        Returns:
+            Dict with ``workflows``: every offered job the frontend linked, each with
+            ``offer_id``, ``project_id``, ``name``, ``state`` (``draft``, ``saved``,
+            ``discarded``, ``sent`` or ``deleted``, read live), ``draft_id``,
+            ``workflow_id`` and ``frame``.
+
+        Raises:
+            MammothValidationError: If *session_id* is empty.
+        """
+        _require_id("session_id", session_id)
+        session = quote(session_id, safe="")
+        return await self._client._request_json("GET", f"/agents/sessions/{session}/workflows")
+
+    async def session_workflow_set(
+        self,
+        session_id: str,
+        offer_id: str,
+        project_id: int,
+        draft_id: str | None = None,
+        workflow_id: int | None = None,
+        discarded: bool | None = None,
+        sent: bool | None = None,
+        name: str | None = None,
+        frame: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Link one of the chat's offered jobs to its draft or workflow. Creator only.
+
+        A field left out keeps its value. Setting *workflow_id* also makes this chat the
+        workflow's home chat when it has none yet.
+
+        Args:
+            session_id: ID of the chat session.
+            offer_id: ID of the offered job.
+            project_id: ID of the project the workflow lives in (must be > 0).
+            draft_id: UUID of the workflow draft.
+            workflow_id: ID of the saved workflow.
+            discarded: Whether the offer was discarded.
+            sent: Whether a one-off email went instead of a workflow.
+            name: Name of the workflow (up to 120 characters).
+            frame: A one-off's frame (at most 64 KB as JSON).
+
+        Returns:
+            The link, as :meth:`session_workflow_list` shows it.
+
+        Raises:
+            MammothValidationError: If *session_id* or *offer_id* is empty or *project_id*
+                is not a positive integer.
+        """
+        _require_id("session_id", session_id)
+        _require_id("offer_id", offer_id)
+        if isinstance(project_id, bool) or not isinstance(project_id, int) or project_id <= 0:
+            raise MammothValidationError(ERR_PROJECT_ID_POSITIVE.format(project_id))
+        body: dict[str, Any] = {"project_id": project_id}
+        for field, value in (
+            ("draft_id", draft_id),
+            ("workflow_id", workflow_id),
+            ("discarded", discarded),
+            ("sent", sent),
+            ("name", name),
+            ("frame", frame),
+        ):
+            if value is not None:
+                body[field] = value
+        session, offer = quote(session_id, safe=""), quote(offer_id, safe="")
+        return await self._client._request_json(
+            "PUT", f"/agents/sessions/{session}/workflows/{offer}", json=body
+        )
+
+    async def session_workflow_keep_tables(self, session_id: str, offer_id: str) -> dict[str, Any]:
+        """Keep a one-off's tables in Data. Only the chat's creator may.
+
+        The tables read from the files this offer filed (a chat PDF's tables) leave the draft
+        hold and stay in Data, because a one-off makes no draft whose save would release them.
+        Safe to call again.
+
+        Args:
+            session_id: ID of the chat session.
+            offer_id: ID of the offered job.
+
+        Returns:
+            Dict with ``released``, how many files were released.
+
+        Raises:
+            MammothValidationError: If *session_id* or *offer_id* is empty.
+        """
+        _require_id("session_id", session_id)
+        _require_id("offer_id", offer_id)
+        session, offer = quote(session_id, safe=""), quote(offer_id, safe="")
+        return await self._client._request_json(
+            "POST", f"/agents/sessions/{session}/workflows/{offer}/keep"
+        )
+
+    async def session_workflow_say(
+        self,
+        session_id: str,
+        offer_id: str,
+        text: str,
+        next: list[str] | None = None,
+        warn: bool | None = None,
+    ) -> dict[str, Any]:
+        """Say a line in the chat from the workflow beside it. Only the chat's creator may.
+
+        The line is stored as one of the chat's replies, so it reloads in order, and is told
+        to the agent as its own earlier words.
+
+        Args:
+            session_id: ID of the chat session.
+            offer_id: ID of the offered job.
+            text: What the workflow page just did or found (1 to 600 characters).
+            next: Quick replies to offer after the line (at most 2).
+            warn: Whether to show the line as a warning.
+
+        Returns:
+            The chat row the line became (``role``, ``content``, ``at``, ``status`` and
+            ``quick_replies``).
+
+        Raises:
+            MammothValidationError: If *session_id* or *offer_id* is empty or *text* is not
+                1 to 600 characters.
+        """
+        _require_id("session_id", session_id)
+        _require_id("offer_id", offer_id)
+        if not text or len(text) > WORKFLOW_LINE_MAX:
+            raise MammothValidationError(ERR_WORKFLOW_LINE_LENGTH.format(WORKFLOW_LINE_MAX))
+        body: dict[str, Any] = {"text": text}
+        if next is not None:
+            body["next"] = next
+        if warn is not None:
+            body["warn"] = warn
+        session, offer = quote(session_id, safe=""), quote(offer_id, safe="")
+        return await self._client._request_json(
+            "POST", f"/agents/sessions/{session}/workflows/{offer}/lines", json=body
         )
 
     async def _run_action(self, session_id: str, run_id: str, action: str) -> dict[str, Any]:

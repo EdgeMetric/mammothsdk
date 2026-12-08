@@ -67,6 +67,15 @@ ERR_PARTNER_NO_CHANGE = "Provide at least one partner field to change."
 ARCHIVE_STORAGE_CLASSES = ("GLACIER_IR", "DEEP_ARCHIVE")
 ERR_STORAGE_CLASS = '`storage_class` must be "GLACIER_IR" or "DEEP_ARCHIVE", got {value!r}.'
 ERR_CONFIRM_NAME = "`confirm_name` must be the workspace name, typed to confirm."
+ERR_BETA_WORKSPACES_EMPTY = "`workspace_ids` must name at least one workspace."
+AI_MODES = ("on", "off", "locked_off")
+ERR_AI_MODE = '`mode` must be "on", "off" or "locked_off", got {value!r}.'
+REVIEW_DECISIONS = ("approved", "rejected")
+ERR_REVIEW_DECISION = '`decision` must be "approved" or "rejected", got {value!r}.'
+NOTIFICATION_SENDS_MAX = 500
+ERR_NOTIFICATION_LIMIT = f"`limit` must be a whole number from 1 to {NOTIFICATION_SENDS_MAX}."
+ERR_NOTIFICATION_KEY_EMPTY = "`key` must be a non-empty string."
+ERR_NOTIFICATION_TOKEN_EMPTY = "`token` must be a non-empty string."
 
 #: Root of the curated-template admin routes (dashboards v3).
 _TEMPLATE_ADMIN = "/dashboards/v3/templates/admin"
@@ -3037,6 +3046,394 @@ class SupportAPI:
         )
         return await asyncio.to_thread(_save_zip, artifact, output_path or f"{slug}.zip")
 
+    # -- Beta program --------------------------------------------------------------
+
+    async def beta_list(self) -> dict[str, Any]:
+        """List the beta features and the workspaces in the beta program.
+
+        Returns:
+            Dict with ``features``, ``workspaces``, ``candidates`` and ``stale_after_days``.
+        """
+        return await self._client._request_json("GET", "/support/betas")
+
+    async def beta_feature_set(self, feature_id: int, is_beta: bool) -> dict[str, Any]:
+        """Mark a feature as beta, or take it out of beta.
+
+        Args:
+            feature_id: ID of the feature (must be a positive integer).
+            is_beta: True marks the feature beta; False takes it out of beta.
+
+        Returns:
+            Dict with the result.
+
+        Raises:
+            MammothValidationError: If *feature_id* is not a positive integer.
+        """
+        _check_id("feature_id", feature_id)
+        return await self._client._request_json(
+            "POST",
+            "/support/betas/features",
+            json={"feature_id": feature_id, "is_beta": bool(is_beta)},
+        )
+
+    async def beta_workspace_add(
+        self, workspace_ids: list[int], reason: str | None = None
+    ) -> dict[str, Any]:
+        """Add workspaces to the beta program.
+
+        Args:
+            workspace_ids: IDs of the workspaces to add (each a positive integer).
+            reason: Why they join, recorded with the change.
+
+        Returns:
+            Dict with the result.
+
+        Raises:
+            MammothValidationError: If *workspace_ids* is empty or holds a bad id.
+        """
+        if not workspace_ids:
+            raise MammothValidationError(ERR_BETA_WORKSPACES_EMPTY)
+        for workspace_id in workspace_ids:
+            _check_id("workspace_id", workspace_id)
+        body: dict[str, Any] = {"workspace_ids": list(workspace_ids)}
+        if reason is not None:
+            body["reason"] = reason
+        return await self._client._request_json("POST", "/support/betas/workspaces", json=body)
+
+    async def beta_workspace_remove(self, workspace_id: int) -> dict[str, Any]:
+        """Remove a workspace from the beta program.
+
+        Args:
+            workspace_id: ID of the workspace (must be a positive integer).
+
+        Returns:
+            Dict with the result.
+
+        Raises:
+            MammothValidationError: If *workspace_id* is not a positive integer.
+        """
+        _check_id("workspace_id", workspace_id)
+        return await self._client._request_json(
+            "POST", "/support/betas/workspaces/remove", json={"workspace_id": workspace_id}
+        )
+
+    # -- Workspace deletion and activity -----------------------------------------
+
+    async def workspace_cancel_deletion(self, workspace_id: int) -> dict[str, Any]:
+        """Cancel a workspace's scheduled deletion. Admin only.
+
+        The workspace is ACTIVE again. A live Stripe subscription stays linked and its
+        cancellation is reversed in Stripe. Refused for a workspace that is not scheduled
+        for deletion.
+
+        Args:
+            workspace_id: ID of the target workspace (must be a positive integer).
+
+        Returns:
+            Dict ``{workspace_id, status, message}``.
+
+        Raises:
+            MammothValidationError: If *workspace_id* is not a positive integer.
+        """
+        _check_id("workspace_id", workspace_id)
+        return await self._client._request_json(
+            "POST", f"/support/workspaces/{workspace_id}/cancel-deletion"
+        )
+
+    async def workspace_delete_now(self, workspace_id: int) -> dict[str, Any]:
+        """Delete a workspace that is scheduled for deletion now, not at its scheduled time.
+
+        Admin only. The workspace's data is deleted and cannot be restored. Refused for a
+        workspace that is not scheduled for deletion, or while a cold archive run works on it.
+
+        Args:
+            workspace_id: ID of the target workspace (must be a positive integer).
+
+        Returns:
+            Dict ``{workspace_id, message}`` (the server answers 202; the drop runs after).
+
+        Raises:
+            MammothValidationError: If *workspace_id* is not a positive integer.
+        """
+        _check_id("workspace_id", workspace_id)
+        return await self._client._request_json(
+            "POST", f"/support/workspaces/{workspace_id}/delete-now"
+        )
+
+    async def workspace_user_activity(self, workspace_id: int) -> dict[str, Any]:
+        """Read the last user activity in a workspace.
+
+        Args:
+            workspace_id: ID of the target workspace (must be a positive integer).
+
+        Returns:
+            Dict ``{activity}``; each entry has ``id``, ``at``, ``user_id``, ``category``,
+            ``name_key``, ``object_name`` and ``origin``.
+
+        Raises:
+            MammothValidationError: If *workspace_id* is not a positive integer.
+        """
+        _check_id("workspace_id", workspace_id)
+        return await self._client._request_json(
+            "GET", f"/support/workspaces/{workspace_id}/user-activity"
+        )
+
+    # -- Workspace AI mode ---------------------------------------------------------
+
+    async def workspace_ai_get(self, workspace_id: int) -> dict[str, Any]:
+        """Read a workspace's AI mode. Mammoth tech admins only.
+
+        Args:
+            workspace_id: ID of the target workspace (must be a positive integer).
+
+        Returns:
+            Dict with ``mode`` (``on``, ``off`` or ``locked_off``), who set it and when,
+            ``ai_steps`` (what turning AI off would stop) and the 30-day usage counts.
+
+        Raises:
+            MammothValidationError: If *workspace_id* is not a positive integer.
+        """
+        _check_id("workspace_id", workspace_id)
+        return await self._client._request_json("GET", f"/support/workspaces/{workspace_id}/ai")
+
+    async def workspace_ai_set(self, workspace_id: int, mode: str) -> dict[str, Any]:
+        """Set a workspace's AI mode, locked off included. Mammoth tech admins only.
+
+        ``locked_off`` follows the customer's agreement: only this route can set or lift it.
+
+        Args:
+            workspace_id: ID of the target workspace (must be a positive integer).
+            mode: ``"on"``, ``"off"`` or ``"locked_off"``.
+
+        Returns:
+            The workspace's AI settings after the change, as :meth:`workspace_ai_get` reads them.
+
+        Raises:
+            MammothValidationError: If *workspace_id* is not a positive integer or *mode*
+                is unknown.
+        """
+        _check_id("workspace_id", workspace_id)
+        if mode not in AI_MODES:
+            raise MammothValidationError(ERR_AI_MODE.format(value=mode))
+        return await self._client._request_json(
+            "PUT", f"/support/workspaces/{workspace_id}/ai", json={"mode": mode}
+        )
+
+    async def workspace_ai_report(
+        self, workspace_id: int, output_path: str | Path | None = None
+    ) -> Path:
+        """Download a workspace's AI report as a PDF. Mammoth tech admins only.
+
+        The report holds the workspace's name, its AI mode (since when and by whom), the AI
+        requests logged since then and when the report was made.
+
+        Args:
+            workspace_id: ID of the target workspace (must be a positive integer).
+            output_path: Where to write it (default ``workspace-<id>-ai-report.pdf``).
+
+        Returns:
+            Path of the written file.
+
+        Raises:
+            MammothValidationError: If *workspace_id* is not a positive integer.
+        """
+        _check_id("workspace_id", workspace_id)
+        artifact = await self._client._request_binary(
+            "GET", f"/support/workspaces/{workspace_id}/ai/report"
+        )
+        return await asyncio.to_thread(
+            _save_pdf, artifact, output_path or f"workspace-{workspace_id}-ai-report.pdf"
+        )
+
+    # -- Team notifications --------------------------------------------------------
+
+    async def notification_list(self) -> dict[str, Any]:
+        """List every team-notification route and the places they can go.
+
+        Returns:
+            Dict with ``routes``, ``places``, ``editors``, ``can_edit`` and ``secrets``
+            (which keys and tokens are set, never their values).
+        """
+        return await self._client._request_json("GET", "/support/notifications")
+
+    async def notification_editors_set(self, emails: list[str]) -> dict[str, Any]:
+        """Replace the Can edit list: who may change the team-notification routes.
+
+        Args:
+            emails: The full new list of editor emails.
+
+        Returns:
+            Dict with the result.
+        """
+        return await self._client._request_json(
+            "PUT", "/support/notifications/editors", json={"emails": list(emails)}
+        )
+
+    async def notification_route_save(
+        self, key: str, enabled: bool, detail: str, places: list[dict[str, Any]] | None = None
+    ) -> dict[str, Any]:
+        """Change where one event goes.
+
+        Args:
+            key: The event's key, from :meth:`notification_list`.
+            enabled: Whether the event is sent at all.
+            detail: How much detail the message carries, as the route's list names it.
+            places: The places the event goes to, as :meth:`notification_list` shows them.
+
+        Returns:
+            Dict with the result.
+
+        Raises:
+            MammothValidationError: If *key* is empty.
+        """
+        if not key:
+            raise MammothValidationError(ERR_NOTIFICATION_KEY_EMPTY)
+        body: dict[str, Any] = {"key": key, "enabled": bool(enabled), "detail": detail}
+        if places is not None:
+            body["places"] = list(places)
+        return await self._client._request_json("PUT", "/support/notifications/route", json=body)
+
+    async def notification_sends(self, limit: int | None = None) -> dict[str, Any]:
+        """List the latest team-notification sends, newest first.
+
+        Args:
+            limit: How many to return, 1 to 500 (the server default is 100).
+
+        Returns:
+            Dict ``{sends}``.
+
+        Raises:
+            MammothValidationError: If *limit* is not a whole number from 1 to 500.
+        """
+        params: dict[str, Any] | None = None
+        if limit is not None:
+            if not _is_int(limit) or not 1 <= limit <= NOTIFICATION_SENDS_MAX:
+                raise MammothValidationError(ERR_NOTIFICATION_LIMIT)
+            params = {"limit": limit}
+        return await self._client._request_json(
+            "GET", "/support/notifications/sends", params=params
+        )
+
+    async def notification_test(self, key: str) -> dict[str, Any]:
+        """Send one event's preview to every place it lists.
+
+        Args:
+            key: The event's key, from :meth:`notification_list`.
+
+        Returns:
+            Dict ``{results}``: one entry per place.
+
+        Raises:
+            MammothValidationError: If *key* is empty.
+        """
+        if not key:
+            raise MammothValidationError(ERR_NOTIFICATION_KEY_EMPTY)
+        return await self._client._request_json(
+            "POST", "/support/notifications/test", json={"key": key}
+        )
+
+    async def notification_tools_key_create(self) -> dict[str, Any]:
+        """Make a new key for the free tools. The key is shown only in this response.
+
+        This is a secret: keep it out of logs and shell history.
+
+        Returns:
+            Dict ``{key}``.
+        """
+        return await self._client._request_json("POST", "/support/notifications/tools-key")
+
+    async def notification_posthog_key_set(self, secret: str) -> dict[str, Any]:
+        """Set PostHog's read key for the converters summary.
+
+        This is a secret: keep it out of logs and shell history. The server checks it
+        with a query before it keeps it.
+
+        Args:
+            secret: The PostHog read key. Named ``secret`` so the CLI reads it from
+                ``--input``, not from a positional on the command line.
+
+        Returns:
+            Dict with the result.
+
+        Raises:
+            MammothValidationError: If *secret* is empty.
+        """
+        if not secret:
+            raise MammothValidationError(ERR_NOTIFICATION_KEY_EMPTY)
+        return await self._client._request_json(
+            "PUT", "/support/notifications/posthog-key", json={"key": secret}
+        )
+
+    async def notification_posthog_key_remove(self) -> dict[str, Any]:
+        """Remove the PostHog read key that was set through the support page.
+
+        Returns:
+            Dict with the result.
+        """
+        return await self._client._request_json("DELETE", "/support/notifications/posthog-key")
+
+    async def notification_slack_token_set(self, token: str) -> dict[str, Any]:
+        """Set the Slack bot token for team notifications.
+
+        This is a secret: keep it out of logs and shell history. The server keeps it only
+        once Slack accepts it.
+
+        Args:
+            token: The Slack bot token.
+
+        Returns:
+            Dict with the result.
+
+        Raises:
+            MammothValidationError: If *token* is empty.
+        """
+        if not token:
+            raise MammothValidationError(ERR_NOTIFICATION_TOKEN_EMPTY)
+        return await self._client._request_json(
+            "PUT", "/support/notifications/slack-token", json={"token": token}
+        )
+
+    async def notification_slack_token_remove(self) -> dict[str, Any]:
+        """Remove the Slack bot token that was set through the support page.
+
+        Returns:
+            Dict with the result.
+        """
+        return await self._client._request_json("DELETE", "/support/notifications/slack-token")
+
+    # -- Workflow template public review --------------------------------------------
+
+    async def workflow_template_review_list(self) -> list[dict[str, Any]]:
+        """List the workflow templates waiting for public review.
+
+        Returns:
+            A list of the submitted templates.
+        """
+        return await self._client._request_list("GET", "/support/workflow-template-reviews")
+
+    async def workflow_template_review(self, template_id: int, decision: str) -> dict[str, Any]:
+        """Approve or reject a workflow template for the public gallery.
+
+        Args:
+            template_id: ID of the template (must be a positive integer).
+            decision: ``"approved"`` or ``"rejected"``.
+
+        Returns:
+            Dict with the reviewed template.
+
+        Raises:
+            MammothValidationError: If *template_id* is not a positive integer or
+                *decision* is unknown.
+        """
+        _check_id("template_id", template_id)
+        if decision not in REVIEW_DECISIONS:
+            raise MammothValidationError(ERR_REVIEW_DECISION.format(value=decision))
+        return await self._client._request_json(
+            "POST",
+            f"/support/workflow-template-reviews/{template_id}",
+            json={"decision": decision},
+        )
+
 
 def _save_zip(artifact: dict[str, Any], output_path: str | Path) -> Path:
     """Write a downloaded template file to disk, atomically."""
@@ -3044,4 +3441,13 @@ def _save_zip(artifact: dict[str, Any], output_path: str | Path) -> Path:
         content = base64.b64decode(artifact["content_base64"])
     except (KeyError, ValueError) as exc:
         raise MammothValidationError("Invalid template export response.") from exc
+    return _write_bytes_atomic(content, Path(output_path))
+
+
+def _save_pdf(artifact: dict[str, Any], output_path: str | Path) -> Path:
+    """Write a downloaded PDF report to disk, atomically."""
+    try:
+        content = base64.b64decode(artifact["content_base64"])
+    except (KeyError, ValueError) as exc:
+        raise MammothValidationError("Invalid report response: no file content.") from exc
     return _write_bytes_atomic(content, Path(output_path))

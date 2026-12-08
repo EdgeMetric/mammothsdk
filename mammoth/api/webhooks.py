@@ -8,12 +8,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from ..exceptions import MammothValidationError
 from ..models.webhooks import WebhookAddEvery, WebhookMode
 
 if TYPE_CHECKING:
     from ..client import MammothClient
 
 _list = list  # Alias to avoid shadowing by method name
+
+ERR_WEBHOOK_ID_POSITIVE = "`webhook_id` must be a positive integer, got {0}."
 
 
 class WebhooksAPI:
@@ -233,4 +236,28 @@ class WebhooksAPI:
             # method.  A lost response therefore has an unknown outcome and
             # must not be treated as a replay-safe read.
             operation_effect="mutation",
+        )
+
+    async def test_row(self, webhook_id: int) -> dict[str, Any]:
+        """Push a sample row to a webhook with its own secret, as a sender would.
+
+        The row waits like any push. Refresh the dataset to add it now. It is counted in
+        the webhook's recent deliveries, marked as a test.
+
+        Args:
+            webhook_id: ID of the webhook.
+
+        Returns:
+            Dict with ``last_received_at``, ``today`` (``accepted`` and ``rejected``
+            counts) and ``recent`` (each ``accepted``, ``at``, ``preview``, ``reason``
+            and ``test``).
+
+        Raises:
+            MammothValidationError: ``webhook_id`` is not positive.
+        """
+        if webhook_id <= 0:
+            raise MammothValidationError(ERR_WEBHOOK_ID_POSITIVE.format(webhook_id))
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{self._ws()}/projects/{self._proj()}/webhooks/{webhook_id}/test-row",
         )

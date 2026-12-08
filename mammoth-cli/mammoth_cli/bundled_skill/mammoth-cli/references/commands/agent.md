@@ -2,186 +2,6 @@
 
 Every command returns the standard JSON envelope. On nonzero exit, read the error envelope and its `recovery_commands`; do not guess request fields. "Status on release" is joined from `docs/release-capability-matrix.json`: *ran once* means one bounded live run succeeded on the named CLI release, *untried* means nobody has run it (use it normally: confirm writes with the user, check the result afterwards), *not supported* means the backend refuses it. When this file disagrees with [capabilities](../capabilities.md) or a recipe, they win. Envelope shapes: [machine output](../machine-output.md).
 
-### `agent.access.askers`
-
-Run: `mammoth agent access askers`. Exact input fields: `mammoth schema get agent.access.askers`.
-
-Example: `mammoth agent access askers 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `AgentAccessAskersResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.chart.save`
-
-Run: `mammoth agent access chart save`. Exact input fields: `mammoth schema get agent.access.chart.save`.
-
-Example: `mammoth agent access chart save resource-123 resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `AgentAccessChartSaveResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.grant.give`
-
-Run: `mammoth agent access grant give`. Exact input fields: `mammoth schema get agent.access.grant.give`.
-
-Example: `mammoth agent access grant give --input '{"emails": ["analyst@example.com"], "level": "ask", "items": [{"project_id": 1}]}' --yes`. Illustrative only: append `--yes` after observing an owned target.
-
-Result: `AgentAccessGrantGiveResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.grant.list`
-
-Run: `mammoth agent access grant list`. Exact input fields: `mammoth schema get agent.access.grant.list`.
-
-Example: `mammoth agent access grant list`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `AgentAccessGrantListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.grant.revoke`
-
-Run: `mammoth agent access grant revoke`. Exact input fields: `mammoth schema get agent.access.grant.revoke`.
-
-Example: `mammoth agent access grant revoke 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
-
-Result: `AgentAccessGrantRevokeResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.grant.update`
-
-Run: `mammoth agent access grant update`. Exact input fields: `mammoth schema get agent.access.grant.update`.
-
-Example: `mammoth agent access grant update 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `AgentAccessGrantUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.me`
-
-Run: `mammoth agent access me`. Exact input fields: `mammoth schema get agent.access.me`.
-
-Example: `mammoth agent access me`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `AgentAccessMeResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.people`
-
-Run: `mammoth agent access people`. Exact input fields: `mammoth schema get agent.access.people`.
-
-Example: `mammoth agent access people`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `AgentAccessPeopleResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.reach`
-
-Run: `mammoth agent access reach`. Exact input fields: `mammoth schema get agent.access.reach`.
-
-Example: `mammoth agent access reach`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `AgentAccessReachResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.request.add-to-context`
-
-Run: `mammoth agent access request add-to-context`. Exact input fields: `mammoth schema get agent.access.request.add-to-context`.
-
-Example: `mammoth agent access request add-to-context 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `AgentAccessRequestAddToContextResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.request.create`
-
-Run: `mammoth agent access request create`. Exact input fields: `mammoth schema get agent.access.request.create`.
-
-Example: `mammoth agent access request create --input '{"kind": "access", "text": "Please share the Sales project"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `AgentAccessRequestCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.request.list`
-
-Run: `mammoth agent access request list`. Exact input fields: `mammoth schema get agent.access.request.list`.
-
-Example: `mammoth agent access request list`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `AgentAccessRequestListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.request.mine`
-
-Run: `mammoth agent access request mine`. Exact input fields: `mammoth schema get agent.access.request.mine`.
-
-Example: `mammoth agent access request mine resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `AgentAccessRequestMineResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.request.resolve`
-
-Run: `mammoth agent access request resolve`. Exact input fields: `mammoth schema get agent.access.request.resolve`.
-
-Example: `mammoth agent access request resolve 123 --input '{"status": "done"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
-
-Result: `AgentAccessRequestResolveResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.settings.get`
-
-Run: `mammoth agent access settings get`. Exact input fields: `mammoth schema get agent.access.settings.get`.
-
-Example: `mammoth agent access settings get`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `AgentAccessSettingsGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.settings.update`
-
-Run: `mammoth agent access settings update`. Exact input fields: `mammoth schema get agent.access.settings.update`.
-
-Example: `mammoth agent access settings update --input '{"enabled": true}' --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Result: `AgentAccessSettingsUpdateResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.today`
-
-Run: `mammoth agent access today`. Exact input fields: `mammoth schema get agent.access.today`.
-
-Example: `mammoth agent access today`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `AgentAccessTodayResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `agent.access.tree`
-
-Run: `mammoth agent access tree`. Exact input fields: `mammoth schema get agent.access.tree`.
-
-Example: `mammoth agent access tree`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `AgentAccessTreeResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
 ### `agent.action.delete`
 
 Run: `mammoth agent action delete`. Exact input fields: `mammoth schema get agent.action.delete`.
@@ -382,6 +202,46 @@ Result: `AgentRunUnitsSetResult`; mutation `benign_mutation`, confirmation `none
 
 Status on release: untried; no live run recorded.
 
+### `agent.session.connector-handoff.cancel`
+
+Run: `mammoth agent session connector-handoff cancel`. Exact input fields: `mammoth schema get agent.session.connector-handoff.cancel`.
+
+Example: `mammoth agent session connector-handoff cancel SESSION_ID`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AgentSessionConnectorHandoffCancelResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `agent.session.connector-handoff.continue`
+
+Run: `mammoth agent session connector-handoff continue`. Exact input fields: `mammoth schema get agent.session.connector-handoff.continue`.
+
+Example: `mammoth agent session connector-handoff continue SESSION_ID`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AgentSessionConnectorHandoffContinueResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `agent.session.connector-handoff.create`
+
+Run: `mammoth agent session connector-handoff create`. Exact input fields: `mammoth schema get agent.session.connector-handoff.create`.
+
+Example: `mammoth agent session connector-handoff create SESSION_ID cred-1 --input '{"email": "ana@example.com"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `AgentSessionConnectorHandoffCreateResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `agent.session.connector-handoff.get`
+
+Run: `mammoth agent session connector-handoff get`. Exact input fields: `mammoth schema get agent.session.connector-handoff.get`.
+
+Example: `mammoth agent session connector-handoff get SESSION_ID`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AgentSessionConnectorHandoffGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `agent.session.credentials`
 
 Run: `mammoth agent session credentials`. Exact input fields: `mammoth schema get agent.session.credentials`.
@@ -444,6 +304,46 @@ Result: `AgentSessionSetVisibilityResult`; mutation `benign_mutation`, confirmat
 
 Status on release: untried; no live run recorded.
 
+### `agent.session.workflow.keep-tables`
+
+Run: `mammoth agent session workflow keep-tables`. Exact input fields: `mammoth schema get agent.session.workflow.keep-tables`.
+
+Example: `mammoth agent session workflow keep-tables SESSION_ID OFFER_ID`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AgentSessionWorkflowKeepTablesResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `agent.session.workflow.list`
+
+Run: `mammoth agent session workflow list`. Exact input fields: `mammoth schema get agent.session.workflow.list`.
+
+Example: `mammoth agent session workflow list SESSION_ID`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AgentSessionWorkflowListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `agent.session.workflow.say`
+
+Run: `mammoth agent session workflow say`. Exact input fields: `mammoth schema get agent.session.workflow.say`.
+
+Example: `mammoth agent session workflow say SESSION_ID OFFER_ID --input '{"text": "Saved 2 tables from invoice-march.pdf", "warn": false}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AgentSessionWorkflowSayResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `agent.session.workflow.set`
+
+Run: `mammoth agent session workflow set`. Exact input fields: `mammoth schema get agent.session.workflow.set`.
+
+Example: `mammoth agent session workflow set SESSION_ID OFFER_ID --input '{"project_id": 12, "workflow_id": 77}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AgentSessionWorkflowSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `agent.turn.cancel`
 
 Run: `mammoth agent turn cancel`. Exact input fields: `mammoth schema get agent.turn.cancel`.
@@ -451,6 +351,16 @@ Run: `mammoth agent turn cancel`. Exact input fields: `mammoth schema get agent.
 Example: `mammoth agent turn cancel resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AgentTurnCancelResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `agent.turn.need`
+
+Run: `mammoth agent turn need`. Exact input fields: `mammoth schema get agent.turn.need`.
+
+Example: `mammoth agent turn need SESSION_ID TURN_ID --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `AgentTurnNeedResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 

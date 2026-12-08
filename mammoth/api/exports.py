@@ -10,7 +10,7 @@ import tempfile
 from contextlib import suppress
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, get_args
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 import httpx
 
@@ -48,6 +48,11 @@ ERR_HOSTS_ENTRY = "`hosts` entries must be non-empty strings."
 ERR_BRANCH_TARGET = "Pass exactly one of `target_dataview_id` or `new_view_name`."
 ERR_BRANCH_COLUMNS = "`selected_columns` must be a non-empty list of column names, or None for all."
 ERR_NOT_BRANCH_VIEW = "Export {0} is a {1!r} export, not a branch out to a view (internal_view)."
+ERR_LIVE_LINK_ACCESS = "`access` must be one of {0}; got {1!r}."
+ERR_LIVE_LINK_KEEP_OLD = "`keep_old_for` must be one of {0}; got {1!r}."
+ERR_PUBLISHED_TABLE = "`published_table` must be a non-empty table name."
+LIVE_LINK_ACCESS = ("open", "key")
+LIVE_LINK_KEEP_OLD_FOR = ("none", "day", "week")
 #: File formats a dataview can be downloaded in (the web app's download menu).
 DownloadFileType = Literal["csv", "xlsx", "json", "ndjson", "xml", "yaml", "parquet"]
 DOWNLOAD_FILE_TYPES: tuple[DownloadFileType, ...] = get_args(DownloadFileType)
@@ -1416,3 +1421,337 @@ class ExportsAPI:
                     await response.aclose()
             if not published:
                 discard_partial()
+
+    async def _scope(
+        self, dataview_id: int, dataset_id: int | None, project_id: int | None
+    ) -> tuple[int, int, int]:
+        """Return ``(workspace_id, project_id, dataset_id)`` for a dataview's routes."""
+        if project_id is None:
+            project_id = getattr(self._client, "project_id", None)
+            if project_id is None:
+                raise ValueError(
+                    "project_id must be provided either to the method or set on the client"
+                )
+        if dataset_id is None:
+            dataset_id = await self._find_dataset_for_dataview(dataview_id)
+        return self._client.workspace_id, project_id, dataset_id
+
+    async def timing(
+        self,
+        dataview_id: int,
+        dataset_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Get what sets a view's exports off.
+
+        The answer names the view's data source (a Dataset Refresh automation and its
+        clock, or new data arriving). For each export step it lists the Scheduled export
+        automations that send it, where a moved schedule went, and an email's send window.
+
+        Args:
+            dataview_id: ID of the dataview (must be > 0).
+            dataset_id: ID of the dataset (auto-detected if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with the data source and an ``exports`` list.
+
+        Raises:
+            MammothValidationError: If *dataview_id* is not positive.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        ws, proj, ds = await self._scope(dataview_id, dataset_id, project_id)
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{ds}/dataviews/{dataview_id}"
+            "/pipeline/exports/timing",
+        )
+
+    async def live_link_get(
+        self,
+        dataview_id: int,
+        export_id: int,
+        dataset_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Get a live link's settings.
+
+        The answer has its address, who can open it, its end date, whether it is on, the
+        address it had before a rotate, and its recent fetches. An old public file link
+        (made before Mammoth addresses) shows its public URL with ``served`` false.
+        The key itself is not in it; see :meth:`live_link_key`.
+
+        Args:
+            dataview_id: ID of the dataview (must be > 0).
+            export_id: ID of the live-link export (must be > 0).
+            dataset_id: ID of the dataset (auto-detected if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with the live link's settings.
+
+        Raises:
+            MammothValidationError: If *dataview_id* or *export_id* is not positive.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        if export_id <= 0:
+            raise MammothValidationError(ERR_EXPORT_ID_POSITIVE.format(export_id))
+        ws, proj, ds = await self._scope(dataview_id, dataset_id, project_id)
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{ds}/dataviews/{dataview_id}"
+            f"/pipeline/exports/{export_id}/live-link",
+        )
+
+    async def live_link_update(
+        self,
+        dataview_id: int,
+        export_id: int,
+        access: str | None = None,
+        enabled: bool | None = None,
+        expires_at: str | None = None,
+        clear_expiry: bool | None = None,
+        keep_old_for: str | None = None,
+        new_key: bool | None = None,
+        dataset_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Change a live link's settings.
+
+        Sets who can open it (anyone with the address, or only with its key), its end
+        date, on or off, and a new key. Changing an old public file link first gives it
+        a Mammoth address; its public file keeps working for *keep_old_for*.
+
+        Args:
+            dataview_id: ID of the dataview (must be > 0).
+            export_id: ID of the live-link export (must be > 0).
+            access: ``"open"`` (anyone with the address) or ``"key"`` (only with its key).
+            enabled: True to turn the link on, False to turn it off.
+            expires_at: End date-time as an ISO 8601 string, e.g. ``"2027-01-31T00:00:00Z"``.
+            clear_expiry: True to remove the end date.
+            keep_old_for: How long the old address keeps working: ``"none"``, ``"day"``
+                or ``"week"``.
+            new_key: True to give a key link a new key.
+            dataset_id: ID of the dataset (auto-detected if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with the live link's settings after the change.
+
+        Raises:
+            MammothValidationError: If *dataview_id* or *export_id* is not positive, or
+                *access* or *keep_old_for* is not a value the server takes.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        if export_id <= 0:
+            raise MammothValidationError(ERR_EXPORT_ID_POSITIVE.format(export_id))
+        if access is not None and access not in LIVE_LINK_ACCESS:
+            raise MammothValidationError(ERR_LIVE_LINK_ACCESS.format(LIVE_LINK_ACCESS, access))
+        if keep_old_for is not None and keep_old_for not in LIVE_LINK_KEEP_OLD_FOR:
+            raise MammothValidationError(
+                ERR_LIVE_LINK_KEEP_OLD.format(LIVE_LINK_KEEP_OLD_FOR, keep_old_for)
+            )
+        fields: dict[str, Any] = {
+            "access": access,
+            "enabled": enabled,
+            "expires_at": expires_at,
+            "clear_expiry": clear_expiry,
+            "keep_old_for": keep_old_for,
+            "new_key": new_key,
+        }
+        body = {name: value for name, value in fields.items() if value is not None}
+        ws, proj, ds = await self._scope(dataview_id, dataset_id, project_id)
+        return await self._client._request_json(
+            "PATCH",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{ds}/dataviews/{dataview_id}"
+            f"/pipeline/exports/{export_id}/live-link",
+            json=body,
+        )
+
+    async def live_link_fetches(
+        self,
+        dataview_id: int,
+        export_id: int,
+        dataset_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """List a live link's fetches of the last 30 days, newest first.
+
+        Each fetch says when it happened, what fetched it, from which country when
+        known, and whether it was sent or refused.
+
+        Args:
+            dataview_id: ID of the dataview (must be > 0).
+            export_id: ID of the live-link export (must be > 0).
+            dataset_id: ID of the dataset (auto-detected if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with ``fetches``.
+
+        Raises:
+            MammothValidationError: If *dataview_id* or *export_id* is not positive.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        if export_id <= 0:
+            raise MammothValidationError(ERR_EXPORT_ID_POSITIVE.format(export_id))
+        ws, proj, ds = await self._scope(dataview_id, dataset_id, project_id)
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{ds}/dataviews/{dataview_id}"
+            f"/pipeline/exports/{export_id}/live-link/fetches",
+        )
+
+    async def live_link_key(
+        self,
+        dataview_id: int,
+        export_id: int,
+        dataset_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Get a live link's full key and the address with the key in it.
+
+        The key is a secret: anyone who holds it can read the exported data. Only people
+        who can set up the view's exports may call this. The key is empty for an
+        open link.
+
+        Args:
+            dataview_id: ID of the dataview (must be > 0).
+            export_id: ID of the live-link export (must be > 0).
+            dataset_id: ID of the dataset (auto-detected if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with ``key`` and ``url_with_key``.
+
+        Raises:
+            MammothValidationError: If *dataview_id* or *export_id* is not positive.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        if export_id <= 0:
+            raise MammothValidationError(ERR_EXPORT_ID_POSITIVE.format(export_id))
+        ws, proj, ds = await self._scope(dataview_id, dataset_id, project_id)
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{ds}/dataviews/{dataview_id}"
+            f"/pipeline/exports/{export_id}/live-link/key",
+        )
+
+    async def live_link_rotate(
+        self,
+        dataview_id: int,
+        export_id: int,
+        keep_old_for: str | None = None,
+        dataset_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Give a live link a new address (and a new key, for a key link).
+
+        The old address keeps working for *keep_old_for*, then stops, so every
+        reader of the old address must be given the new one.
+
+        Args:
+            dataview_id: ID of the dataview (must be > 0).
+            export_id: ID of the live-link export (must be > 0).
+            keep_old_for: How long the old address keeps working: ``"none"`` (the
+                server default), ``"day"`` or ``"week"``.
+            dataset_id: ID of the dataset (auto-detected if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with the live link's settings after the rotate.
+
+        Raises:
+            MammothValidationError: If *dataview_id* or *export_id* is not positive, or
+                *keep_old_for* is not a value the server takes.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        if export_id <= 0:
+            raise MammothValidationError(ERR_EXPORT_ID_POSITIVE.format(export_id))
+        if keep_old_for is not None and keep_old_for not in LIVE_LINK_KEEP_OLD_FOR:
+            raise MammothValidationError(
+                ERR_LIVE_LINK_KEEP_OLD.format(LIVE_LINK_KEEP_OLD_FOR, keep_old_for)
+            )
+        body: dict[str, Any] = {}
+        if keep_old_for is not None:
+            body["keep_old_for"] = keep_old_for
+        ws, proj, ds = await self._scope(dataview_id, dataset_id, project_id)
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{ds}/dataviews/{dataview_id}"
+            f"/pipeline/exports/{export_id}/live-link/rotate",
+            json=body,
+        )
+
+    async def published_tables_list(
+        self,
+        dataview_id: int,
+        dataset_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """List the tables published to the project's Mammoth-managed Postgres database.
+
+        The project is the one the dataview belongs to.
+
+        Args:
+            dataview_id: ID of the dataview (must be > 0).
+            dataset_id: ID of the dataset (auto-detected if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with ``tables``: the table names.
+
+        Raises:
+            MammothValidationError: If *dataview_id* is not positive.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        ws, proj, ds = await self._scope(dataview_id, dataset_id, project_id)
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{ds}/dataviews/{dataview_id}"
+            "/publish-to-db/tables",
+        )
+
+    async def published_table_drop(
+        self,
+        dataview_id: int,
+        published_table: str,
+        dataset_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Drop a table published to the project's Mammoth-managed Postgres database.
+
+        The table and its data are deleted for good. Anything that reads the table
+        stops working.
+
+        Args:
+            dataview_id: ID of the dataview (must be > 0).
+            published_table: Name of the published table (see :meth:`published_tables_list`).
+            dataset_id: ID of the dataset (auto-detected if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            An empty dict (the server answers 204 No Content).
+
+        Raises:
+            MammothValidationError: If *dataview_id* is not positive or *published_table*
+                is empty.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        if not published_table:
+            raise MammothValidationError(ERR_PUBLISHED_TABLE)
+        table = quote(published_table, safe="")
+        ws, proj, ds = await self._scope(dataview_id, dataset_id, project_id)
+        return await self._client._request_json(
+            "DELETE",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{ds}/dataviews/{dataview_id}"
+            f"/publish-to-db/tables/{table}",
+        )

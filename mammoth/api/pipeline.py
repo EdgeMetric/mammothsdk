@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import json
 import logging
 import time
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Protocol
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 from ..exceptions import (
     MammothAPIError,
@@ -103,6 +104,10 @@ PIPELINE_TERMINAL_STATES = frozenset({"ready", "runtime_error", "ref_error"})
 PIPELINE_RUNNING_STATES = frozenset({"modifying", "modified", "running"})
 
 ERR_FROM_SEQUENCE_NON_NEGATIVE = "`from_sequence` must be >= 0, got {0}."
+ERR_DATAVIEW_ID_POSITIVE = "`dataview_id` must be a positive integer, got {0}."
+ERR_TRIGGER_ID_POSITIVE = "`trigger_id` must be a positive integer, got {0}."
+ERR_TASK_ID_POSITIVE = "`task_id` must be a positive integer, got {0}."
+ERR_SPLIT_COLUMN = "`internal_name` must be a non-empty column name."
 ERR_SAMPLE_SIZE_RANGE = "`sample_size` must be an integer from 1 through 500, got {0!r}."
 PREVIEW_SAMPLE_SIZE_MAX = 500
 
@@ -997,3 +1002,223 @@ class PipelineAPI:
             "POST", f"{self._base_url(ws, proj, ds, dv)}/rerun", json=body
         )
         return await self._client._wait_if_job(response)
+
+    @staticmethod
+    def _condition_param(condition: str | dict[str, Any] | None) -> str | None:
+        """Return a step condition as the JSON text the server reads, or None."""
+        if condition is None or isinstance(condition, str):
+            return condition
+        return json.dumps(condition)
+
+    async def triggers_list(
+        self,
+        dataview_id: int,
+        include_dashboards: bool | None = None,
+        include_pipeline_gates: bool | None = None,
+        dataset_id: int | None = None,
+    ) -> dict[str, Any]:
+        """List the action (export) triggers on a dataview's pipeline.
+
+        Args:
+            dataview_id: ID of the dataview (must be > 0).
+            include_dashboards: Also return the dataview's dashboards.
+            include_pipeline_gates: Also return the pipeline gates with the triggers.
+            dataset_id: Dataset ID (auto-detected if not provided).
+
+        Returns:
+            Dict with ``triggers`` and, when asked for, ``dashboards``.
+
+        Raises:
+            MammothValidationError: If *dataview_id* is not positive.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        ws, proj, ds, dv = await self._resolve_ids(dataview_id, dataset_id)
+        params: dict[str, Any] = {}
+        if include_dashboards is not None:
+            params["include_dashboards"] = include_dashboards
+        if include_pipeline_gates is not None:
+            params["include_pipeline_gates"] = include_pipeline_gates
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{ds}/dataviews/{dv}/pipeline/triggers",
+            params=params or None,
+        )
+
+    async def split_columns(
+        self,
+        dataview_id: int,
+        sequence: int | None = None,
+        condition: str | dict[str, Any] | None = None,
+        dataset_id: int | None = None,
+    ) -> dict[str, Any]:
+        """List the columns a "One per value" step could split a view's data by.
+
+        Each column comes with how many distinct values it has and whether a Send to
+        Dataset step can make one dataset per value of it.
+
+        Args:
+            dataview_id: ID of the dataview (must be > 0).
+            sequence: The pipeline step the export sits at (the latest data if left out).
+            condition: The step's condition: values are counted only over rows that meet
+                it. A dict is sent as JSON.
+            dataset_id: Dataset ID (auto-detected if not provided).
+
+        Returns:
+            Dict with ``columns`` (``internal_name``, ``display_name``, ``type``,
+            ``values``, ``fits``, ``reason``) and ``max``.
+
+        Raises:
+            MammothValidationError: If *dataview_id* is not positive.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        ws, proj, ds, dv = await self._resolve_ids(dataview_id, dataset_id)
+        params: dict[str, Any] = {}
+        if sequence is not None:
+            params["sequence"] = sequence
+        cond = self._condition_param(condition)
+        if cond is not None:
+            params["condition"] = cond
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{ds}/dataviews/{dv}"
+            "/pipeline/triggers/split-columns",
+            params=params or None,
+        )
+
+    async def split_column_values(
+        self,
+        dataview_id: int,
+        internal_name: str,
+        sequence: int | None = None,
+        condition: str | dict[str, Any] | None = None,
+        dataset_id: int | None = None,
+    ) -> dict[str, Any]:
+        """List the values of a "One per value" column and how many rows each has.
+
+        Args:
+            dataview_id: ID of the dataview (must be > 0).
+            internal_name: Internal name of the column (see :meth:`split_columns`).
+            sequence: The pipeline step the export sits at (the latest data if left out).
+            condition: The step's condition: values are counted only over rows that meet
+                it. A dict is sent as JSON.
+            dataset_id: Dataset ID (auto-detected if not provided).
+
+        Returns:
+            Dict with ``values`` (``value`` and ``rows``), most rows first.
+
+        Raises:
+            MammothValidationError: If *dataview_id* is not positive or *internal_name*
+                is empty.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        if not internal_name:
+            raise MammothValidationError(ERR_SPLIT_COLUMN)
+        ws, proj, ds, dv = await self._resolve_ids(dataview_id, dataset_id)
+        column = quote(internal_name, safe="")
+        params: dict[str, Any] = {}
+        if sequence is not None:
+            params["sequence"] = sequence
+        cond = self._condition_param(condition)
+        if cond is not None:
+            params["condition"] = cond
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{ds}/dataviews/{dv}"
+            f"/pipeline/triggers/split-columns/{column}/values",
+            params=params or None,
+        )
+
+    async def trigger_split(
+        self,
+        dataview_id: int,
+        trigger_id: int,
+        dataset_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Get what a "One per value" step wrote: its column, Location and each value's dataset.
+
+        Args:
+            dataview_id: ID of the dataview (must be > 0).
+            trigger_id: ID of the trigger (the step; must be > 0).
+            dataset_id: Dataset ID (auto-detected if not provided).
+
+        Returns:
+            Dict with ``column``, ``column_name``, ``location_folder_id`` and ``values``
+            (each value's ``ds_id`` and ``folder_id``).
+
+        Raises:
+            MammothValidationError: If *dataview_id* or *trigger_id* is not positive.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        if trigger_id <= 0:
+            raise MammothValidationError(ERR_TRIGGER_ID_POSITIVE.format(trigger_id))
+        ws, proj, ds, dv = await self._resolve_ids(dataview_id, dataset_id)
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{ds}/dataviews/{dv}"
+            f"/pipeline/triggers/{trigger_id}/split",
+        )
+
+    async def join_keys_list(
+        self,
+        dataview_id: int,
+        dataset_id: int | None = None,
+    ) -> dict[str, Any]:
+        """List the join steps whose keys newly find no match in the other view.
+
+        For each join step (by task id) it gives the keys of its input that found no
+        match since the last refresh, most rows first. It is checked after each run, for a
+        view that feeds a published dashboard or an Ask room.
+
+        Args:
+            dataview_id: ID of the dataview (must be > 0).
+            dataset_id: Dataset ID (auto-detected if not provided).
+
+        Returns:
+            Dict with ``steps``: the flagged joins by task id.
+
+        Raises:
+            MammothValidationError: If *dataview_id* is not positive.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        ws, proj, ds, dv = await self._resolve_ids(dataview_id, dataset_id)
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{ds}/dataviews/{dv}/pipeline/join-keys",
+        )
+
+    async def join_keys_dismiss(
+        self,
+        dataview_id: int,
+        task_id: int,
+        dataset_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Put away a join step's flag.
+
+        Its keys stay known: they are not flagged again while they keep missing.
+
+        Args:
+            dataview_id: ID of the dataview (must be > 0).
+            task_id: ID of the join step's task (must be > 0).
+            dataset_id: Dataset ID (auto-detected if not provided).
+
+        Returns:
+            Dict with the join step's flag as it now stands.
+
+        Raises:
+            MammothValidationError: If *dataview_id* or *task_id* is not positive.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        if task_id <= 0:
+            raise MammothValidationError(ERR_TASK_ID_POSITIVE.format(task_id))
+        ws, proj, ds, dv = await self._resolve_ids(dataview_id, dataset_id)
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{ds}/dataviews/{dv}"
+            f"/pipeline/join-keys/{task_id}/dismiss",
+        )

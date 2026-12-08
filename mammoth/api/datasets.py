@@ -68,6 +68,25 @@ _STORED_DEFAULTS: dict[str, Any] = {
 #: The server's length limit on an Open tables link's token.
 TOOL_CLAIM_TOKEN_MAX = 300
 
+ERR_CHECK_DATASET_IDS = "`dataset_ids` must hold 1 to 200 positive dataset ids, got {0}."
+ERR_ACCOUNTS_MODE = "`mode` must be one of {0}; got {1!r}."
+ERR_CHECK_ACTION = "`action` must be one of {0}; got {1!r}."
+ERR_CHECK_FINGERPRINT = "`fingerprint` must be a non-empty string."
+_CHECKS_SWITCH_MAX = 200
+ACCOUNTS_MODES = ("all", "picked", "off")
+CHECK_ANSWER_ACTIONS = (
+    "leave",
+    "leave_all",
+    "reopen",
+    "keep_checking",
+    "fix",
+    "fix_all",
+    "undo_fix",
+    "bring_in",
+    "took",
+    "undo_tidy",
+)
+
 
 def _check_tool_claim_token(token: str) -> None:
     """Reject a token the server would refuse (empty, or over its length limit)."""
@@ -1485,4 +1504,343 @@ class DatasetsAPI:
         proj = self._proj(project_id)
         return await self._client._request_json(
             "POST", f"/workspaces/{ws}/projects/{proj}/datasets/{dataset_id}/trash"
+        )
+
+    async def checks_get(
+        self,
+        workspace_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """List the datasets of a project whose data check waits for an answer.
+
+        Args:
+            workspace_id: ID of the workspace (uses client default if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with ``open`` (dataset id to the number of open items) and, when
+            any, ``off`` (ids of datasets with "Check data quality" switched off).
+        """
+        ws = workspace_id or self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_json(
+            "GET", f"/workspaces/{ws}/projects/{proj}/datasets/checks"
+        )
+
+    async def checks_switch(
+        self,
+        dataset_ids: _list[int],
+        on: bool,
+        workspace_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Turn "Check data quality" on or off for several datasets at once.
+
+        Args:
+            dataset_ids: IDs of the datasets to switch (1 to 200).
+            on: True to turn the check on, False to turn it off.
+            workspace_id: ID of the workspace (uses client default if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with ``switched``: the datasets changed (those of this project that are
+            not in the trash).
+
+        Raises:
+            MammothValidationError: If *dataset_ids* is empty, over 200 long or holds an
+                id that is not positive.
+        """
+        ids = _list(dataset_ids)
+        if not 1 <= len(ids) <= _CHECKS_SWITCH_MAX or any(i <= 0 for i in ids):
+            raise MammothValidationError(ERR_CHECK_DATASET_IDS.format(ids))
+        ws = workspace_id or self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{ws}/projects/{proj}/datasets/checks",
+            json={"dataset_ids": ids, "on": on},
+        )
+
+    async def accounts_get(
+        self,
+        dataset_id: int,
+        workspace_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Get the accounts a connector dataset reads into its one table.
+
+        Each account says how its last read went. The reply also lists the connector's
+        other connections the dataset could read.
+
+        Args:
+            dataset_id: ID of the dataset (must be > 0).
+            workspace_id: ID of the workspace (uses client default if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with the dataset's accounts.
+
+        Raises:
+            MammothValidationError: If *dataset_id* is not positive.
+        """
+        if dataset_id <= 0:
+            raise MammothValidationError(ERR_DATASET_ID_POSITIVE.format(dataset_id))
+        ws = workspace_id or self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_json(
+            "GET", f"/workspaces/{ws}/projects/{proj}/datasets/{dataset_id}/accounts"
+        )
+
+    async def accounts_set(
+        self,
+        dataset_id: int,
+        mode: str,
+        connection_keys: _list[str] | None = None,
+        pull_now: bool | None = None,
+        workspace_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Choose which accounts a connector dataset reads into its one table.
+
+        ``all`` reads every connection of the dataset's connector (new ones too),
+        ``picked`` reads the ones in *connection_keys*, and ``off`` reads the dataset's
+        own only. A column then names each row's account. Unless *pull_now* is False,
+        this starts a pull.
+
+        Args:
+            dataset_id: ID of the dataset (must be > 0).
+            mode: ``"all"``, ``"picked"`` or ``"off"``.
+            connection_keys: With ``picked``: the accounts to read (see
+                :meth:`accounts_get` for the keys).
+            pull_now: Read the accounts now, not at the next refresh (the server
+                default is True).
+            workspace_id: ID of the workspace (uses client default if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with the dataset's accounts after the change.
+
+        Raises:
+            MammothValidationError: If *dataset_id* is not positive or *mode* is not
+                one of the three modes.
+        """
+        if dataset_id <= 0:
+            raise MammothValidationError(ERR_DATASET_ID_POSITIVE.format(dataset_id))
+        if mode not in ACCOUNTS_MODES:
+            raise MammothValidationError(ERR_ACCOUNTS_MODE.format(ACCOUNTS_MODES, mode))
+        body: dict[str, Any] = {"mode": mode}
+        if connection_keys is not None:
+            body["connection_keys"] = _list(connection_keys)
+        if pull_now is not None:
+            body["pull_now"] = pull_now
+        ws = workspace_id or self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_json(
+            "PUT",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{dataset_id}/accounts",
+            json=body,
+        )
+
+    async def check_get(
+        self,
+        dataset_id: int,
+        workspace_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Get a dataset's data check: what is off in its data, each item with its state.
+
+        Reads the stored check and runs nothing. While ``checking`` is true a check is
+        still running; read it again until it is false.
+
+        Args:
+            dataset_id: ID of the dataset (must be > 0).
+            workspace_id: ID of the workspace (uses client default if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with the stored data check.
+
+        Raises:
+            MammothValidationError: If *dataset_id* is not positive.
+        """
+        if dataset_id <= 0:
+            raise MammothValidationError(ERR_DATASET_ID_POSITIVE.format(dataset_id))
+        ws = workspace_id or self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_json(
+            "GET", f"/workspaces/{ws}/projects/{proj}/datasets/{dataset_id}/check"
+        )
+
+    async def check_run(
+        self,
+        dataset_id: int,
+        workspace_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Check a dataset's data now ("Check this data").
+
+        Queues the check of the dataset's first view on its stored stats. The reply has
+        ``checking`` true until the check lands; read it with :meth:`check_get`.
+        Everything found is open, even on a dataset older than the check.
+
+        Args:
+            dataset_id: ID of the dataset (must be > 0).
+            workspace_id: ID of the workspace (uses client default if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with the data check as it stands.
+
+        Raises:
+            MammothValidationError: If *dataset_id* is not positive.
+        """
+        if dataset_id <= 0:
+            raise MammothValidationError(ERR_DATASET_ID_POSITIVE.format(dataset_id))
+        ws = workspace_id or self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_json(
+            "POST", f"/workspaces/{ws}/projects/{proj}/datasets/{dataset_id}/check"
+        )
+
+    async def check_answer(
+        self,
+        dataset_id: int,
+        action: str,
+        fingerprint: str | None = None,
+        columns: _list[str] | None = None,
+        workflows: bool | None = None,
+        workspace_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Answer a dataset's data check: leave or reopen an item, or fix it.
+
+        ``leave`` and ``reopen`` act on one item (*fingerprint*); ``leave_all`` leaves the
+        open ones; ``keep_checking`` answers the offer to turn checks off. ``fix`` adds the
+        item's step to the view's pipeline, ``fix_all`` adds the step of every open item
+        that has one, and ``undo_fix`` takes one away. On an offer of goes_with,
+        ``bring_in`` adds its join (*columns*: which columns to bring) and ``took`` marks
+        a blend put together in the combine dialog. ``undo_tidy`` takes "Done while
+        reading" back for the next files. A step change on a production workflow's table
+        needs its owner or a project admin.
+
+        Args:
+            dataset_id: ID of the dataset (must be > 0).
+            action: One of ``CHECK_ANSWER_ACTIONS``.
+            fingerprint: The item the action is about (needed by the one-item actions).
+            columns: For ``bring_in``: internal names of the other table's columns.
+            workflows: True to show a fix's step in the workflow that holds the dataset
+                (one is made if none does).
+            workspace_id: ID of the workspace (uses client default if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with the data check after the answer.
+
+        Raises:
+            MammothValidationError: If *dataset_id* is not positive or *action* is not
+                one the server takes.
+        """
+        if dataset_id <= 0:
+            raise MammothValidationError(ERR_DATASET_ID_POSITIVE.format(dataset_id))
+        if action not in CHECK_ANSWER_ACTIONS:
+            raise MammothValidationError(ERR_CHECK_ACTION.format(CHECK_ANSWER_ACTIONS, action))
+        body: dict[str, Any] = {"action": action}
+        if fingerprint is not None:
+            body["fingerprint"] = fingerprint
+        if columns is not None:
+            body["columns"] = _list(columns)
+        if workflows is not None:
+            body["workflows"] = workflows
+        ws = workspace_id or self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{dataset_id}/check/answers",
+            json=body,
+        )
+
+    async def check_rows(
+        self,
+        dataset_id: int,
+        fingerprint: str,
+        offset: int | None = None,
+        limit: int | None = None,
+        blanked: bool | None = None,
+        workspace_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Get a page of the rows behind one item of a dataset's data check ("See rows").
+
+        The rows come from the item's view's latest data, with the item's column first.
+        ``total`` counts every such row, and ``condition`` gives the same rows as a grid
+        filter.
+
+        Args:
+            dataset_id: ID of the dataset (must be > 0).
+            fingerprint: The check item (up to 64 characters, from :meth:`check_get`).
+            offset: Rows to skip (0 to 100000).
+            limit: Rows to return (1 to 25; the server default is 5).
+            blanked: For numbers_as_text and mixed_dates items: return the cells the fix
+                would leave blank, not the cells it reads.
+            workspace_id: ID of the workspace (uses client default if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with ``column``, ``columns``, ``rows``, ``total`` and ``condition``.
+
+        Raises:
+            MammothValidationError: If *dataset_id* is not positive or *fingerprint*
+                is empty.
+        """
+        if dataset_id <= 0:
+            raise MammothValidationError(ERR_DATASET_ID_POSITIVE.format(dataset_id))
+        if not fingerprint:
+            raise MammothValidationError(ERR_CHECK_FINGERPRINT)
+        params: dict[str, Any] = {"fingerprint": fingerprint}
+        if offset is not None:
+            params["offset"] = offset
+        if limit is not None:
+            params["limit"] = limit
+        if blanked is not None:
+            params["blanked"] = blanked
+        ws = workspace_id or self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{dataset_id}/check/rows",
+            params=params,
+        )
+
+    async def check_switch(
+        self,
+        dataset_id: int,
+        on: bool,
+        workspace_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Turn a dataset's "Check data quality" on or off.
+
+        Off keeps the answers and any steps made from them, and stops the check on new
+        data. On queues a check (``checking`` is true until it lands).
+
+        Args:
+            dataset_id: ID of the dataset (must be > 0).
+            on: True to turn the check on, False to turn it off.
+            workspace_id: ID of the workspace (uses client default if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with the data check after the switch.
+
+        Raises:
+            MammothValidationError: If *dataset_id* is not positive.
+        """
+        if dataset_id <= 0:
+            raise MammothValidationError(ERR_DATASET_ID_POSITIVE.format(dataset_id))
+        ws = workspace_id or self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{dataset_id}/check/switch",
+            json={"on": on},
         )

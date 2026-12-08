@@ -28,6 +28,17 @@ REVIEWER = "primary"
 # callbacks, telemetry events, and the health probe.
 PROTOCOL_ONLY: dict[str, str] = {
     "HealthCheck": "Health probe, not a user command.",
+    "ConnectAgentSlack": "Browser redirect into Slack's OAuth page.",
+    "FinishSourceSignIn": "OAuth callback the browser returns to after a template-source sign-in.",
+    "UnlockDashboardByUrl": "Browser cookie that unlocks a password-protected board.",
+    "GetEmailFile": "Target of the link an email export sends; the reader opens it from the email.",
+    "OpenSharedAgentChat": "Public page of a shared Ask chat, opened by its link token.",
+    "GetScriptHandoffPublic": "Link-token page of a NetSuite script hand-off link.",
+    "CheckScriptHandoff": "Check button on the script hand-off link page.",
+    "GetConnectorHandoffPublic": "Link-token page of a connector hand-off link.",
+    "SubmitConnectorHandoffKey": "Key form on the connector hand-off link page.",
+    "StartConnectorHandoffSignIn": "Provider sign-in started from the hand-off link page.",
+    "FinishConnectorHandoffSignIn": "OAuth callback of the hand-off link page.",
     "UnsubscribeMessaging": "Email unsubscribe browser link, not an API action.",
     "HandleStripeWebhook": "Inbound Stripe provider webhook.",
     "ShopifyDataRequest": "Shopify GDPR privacy webhook.",
@@ -51,6 +62,8 @@ PROTOCOL_ONLY: dict[str, str] = {
 # until a command binds it.
 INTERNAL_ONLY: dict[str, str] = {
     "AgentNotifyJob": "Web-app callback: tells a connector agent that its async job finished.",
+    "OpenAgentEmailTrial": "Public one-time link a stranger opens from the agent's email reply.",
+    "TranscribeAgentChatClip": "Browser microphone clip for the chat box; a terminal user types.",
     "WatchAgentTurn": "Server-Sent Events stream of one agent turn; a terminal cannot hold it.",
     "ResourceEventsStream": "Server-Sent Events stream of project resource changes (web app).",
     "GetDraftHead": "Canvas editor poll that announces a colleague's draft change.",

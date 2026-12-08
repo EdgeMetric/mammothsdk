@@ -2,6 +2,46 @@
 
 Every command returns the standard JSON envelope. On nonzero exit, read the error envelope and its `recovery_commands`; do not guess request fields. "Status on release" is joined from `docs/release-capability-matrix.json`: *ran once* means one bounded live run succeeded on the named CLI release, *untried* means nobody has run it (use it normally: confirm writes with the user, check the result afterwards), *not supported* means the backend refuses it. When this file disagrees with [capabilities](../capabilities.md) or a recipe, they win. Envelope shapes: [machine output](../machine-output.md).
 
+### `support.beta.feature.set`
+
+Run: `mammoth support beta feature set`. Exact input fields: `mammoth schema get support.beta.feature.set`.
+
+Example: `mammoth support beta feature set 7 --input '{"is_beta": true}' --output json --no-input --yes --confirm 7`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+
+Result: `SupportBetaFeatureSetResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `support.beta.list`
+
+Run: `mammoth support beta list`. Exact input fields: `mammoth schema get support.beta.list`.
+
+Example: `mammoth support beta list`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `SupportBetaListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `support.beta.workspace.add`
+
+Run: `mammoth support beta workspace add`. Exact input fields: `mammoth schema get support.beta.workspace.add`.
+
+Example: `mammoth support beta workspace add --input '{"workspace_ids": [101, 102], "reason": "Pilot"}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `SupportBetaWorkspaceAddResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `support.beta.workspace.remove`
+
+Run: `mammoth support beta workspace remove`. Exact input fields: `mammoth schema get support.beta.workspace.remove`.
+
+Example: `mammoth support beta workspace remove 101 --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `SupportBetaWorkspaceRemoveResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `support.billing.cancel-subscription`
 
 Run: `mammoth support billing cancel-subscription`. Exact input fields: `mammoth schema get support.billing.cancel-subscription`.
@@ -369,6 +409,110 @@ Run: `mammoth support identity list`. Exact input fields: `mammoth schema get su
 Example: `mammoth support identity list`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `SupportIdentityListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `support.notification.editors.set`
+
+Run: `mammoth support notification editors set`. Exact input fields: `mammoth schema get support.notification.editors.set`.
+
+Example: `mammoth support notification editors set --input '{"emails": ["a@example.com"]}' --output json --no-input --yes`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+
+Result: `SupportNotificationEditorsSetResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `support.notification.list`
+
+Run: `mammoth support notification list`. Exact input fields: `mammoth schema get support.notification.list`.
+
+Example: `mammoth support notification list`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `SupportNotificationListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `support.notification.posthog-key.remove`
+
+Run: `mammoth support notification posthog-key remove`. Exact input fields: `mammoth schema get support.notification.posthog-key.remove`.
+
+Example: `mammoth support notification posthog-key remove --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `SupportNotificationPosthogKeyRemoveResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `support.notification.posthog-key.set`
+
+Run: `mammoth support notification posthog-key set`. Exact input fields: `mammoth schema get support.notification.posthog-key.set`.
+
+Example: `mammoth support notification posthog-key set --input /private/path/request.json --output json --no-input --yes`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+
+Secret fields: pass the body as `--input FILE` (mode 0600); never inline.
+
+Result: `SupportNotificationPosthogKeySetResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `support.notification.route.save`
+
+Run: `mammoth support notification route save`. Exact input fields: `mammoth schema get support.notification.route.save`.
+
+Example: `mammoth support notification route save signup --input '{"enabled": true, "detail": "full", "places": []}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `SupportNotificationRouteSaveResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `support.notification.sends`
+
+Run: `mammoth support notification sends`. Exact input fields: `mammoth schema get support.notification.sends`.
+
+Example: `mammoth support notification sends`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `SupportNotificationSendsResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `support.notification.slack-token.remove`
+
+Run: `mammoth support notification slack-token remove`. Exact input fields: `mammoth schema get support.notification.slack-token.remove`.
+
+Example: `mammoth support notification slack-token remove --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `SupportNotificationSlackTokenRemoveResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `support.notification.slack-token.set`
+
+Run: `mammoth support notification slack-token set`. Exact input fields: `mammoth schema get support.notification.slack-token.set`.
+
+Example: `mammoth support notification slack-token set --input /private/path/request.json --output json --no-input --yes`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+
+Secret fields: pass the body as `--input FILE` (mode 0600); never inline.
+
+Result: `SupportNotificationSlackTokenSetResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `support.notification.test`
+
+Run: `mammoth support notification test`. Exact input fields: `mammoth schema get support.notification.test`.
+
+Example: `mammoth support notification test signup --output json --no-input --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `SupportNotificationTestResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `support.notification.tools-key.create`
+
+Run: `mammoth support notification tools-key create`. Exact input fields: `mammoth schema get support.notification.tools-key.create`.
+
+Example: `mammoth support notification tools-key create --yes`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+
+Result: `SupportNotificationToolsKeyCreateResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 
@@ -942,232 +1086,22 @@ Result: `SupportUserUpdateResult`; mutation `high_impact`, confirmation `confirm
 
 Status on release: untried; no live run recorded.
 
-### `support.workspace.activity`
+### `support.workflow-template.review`
 
-Run: `mammoth support workspace activity`. Exact input fields: `mammoth schema get support.workspace.activity`.
+Run: `mammoth support workflow-template review`. Exact input fields: `mammoth schema get support.workflow-template.review`.
 
-Example: `mammoth support workspace activity 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth support workflow-template review 15 --input '{"decision": "approved"}' --output json --no-input --yes --confirm 15`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
-Result: `SupportWorkspaceActivityResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.archive`
-
-Run: `mammoth support workspace archive`. Exact input fields: `mammoth schema get support.workspace.archive`.
-
-Example: `mammoth support workspace archive 123 --input '{"storage_class": "GLACIER_IR", "confirm_name": "Revenue report", "reason": "Customer left"}' --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Result: `SupportWorkspaceArchiveResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `returns_job`.
+Result: `SupportWorkflowTemplateReviewResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 
-### `support.workspace.archive-info`
+### `support.workflow-template.review-list`
 
-Run: `mammoth support workspace archive-info`. Exact input fields: `mammoth schema get support.workspace.archive-info`.
+Run: `mammoth support workflow-template review-list`. Exact input fields: `mammoth schema get support.workflow-template.review-list`.
 
-Example: `mammoth support workspace archive-info 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth support workflow-template review-list`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
-Result: `SupportWorkspaceArchiveInfoResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.chargebee-cancelled`
-
-Run: `mammoth support workspace chargebee-cancelled`. Exact input fields: `mammoth schema get support.workspace.chargebee-cancelled`.
-
-Example: `mammoth support workspace chargebee-cancelled 123 --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Result: `SupportWorkspaceChargebeeCancelledResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.create`
-
-Run: `mammoth support workspace create`. Exact input fields: `mammoth schema get support.workspace.create`.
-
-Example: `mammoth support workspace create 'Revenue report' --input '{"user_email": "analyst@example.com", "payment_frequency": "monthly"}' --yes --confirm 'Revenue report'`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Result: `SupportWorkspaceCreateResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.deal-seed`
-
-Run: `mammoth support workspace deal-seed`. Exact input fields: `mammoth schema get support.workspace.deal-seed`.
-
-Example: `mammoth support workspace deal-seed 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `SupportWorkspaceDealSeedResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.delete`
-
-Run: `mammoth support workspace delete`. Exact input fields: `mammoth schema get support.workspace.delete`.
-
-Example: `mammoth support workspace delete 123 --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Result: `SupportWorkspaceDeleteResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.entitlement`
-
-Run: `mammoth support workspace entitlement`. Exact input fields: `mammoth schema get support.workspace.entitlement`.
-
-Example: `mammoth support workspace entitlement 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `SupportWorkspaceEntitlementResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.get`
-
-Run: `mammoth support workspace get`. Exact input fields: `mammoth schema get support.workspace.get`.
-
-Example: `mammoth support workspace get 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `SupportWorkspaceGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.invite.cancel`
-
-Run: `mammoth support workspace invite cancel`. Exact input fields: `mammoth schema get support.workspace.invite.cancel`.
-
-Example: `mammoth support workspace invite cancel 123 456 --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Result: `SupportWorkspaceInviteCancelResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.invite.resend`
-
-Run: `mammoth support workspace invite resend`. Exact input fields: `mammoth schema get support.workspace.invite.resend`.
-
-Example: `mammoth support workspace invite resend 123 456 --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Result: `SupportWorkspaceInviteResendResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.list`
-
-Run: `mammoth support workspace list`. Exact input fields: `mammoth schema get support.workspace.list`.
-
-Example: `mammoth support workspace list`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `SupportWorkspaceListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: ran once on CLI 2.0.15 — admin read sweep 2026-09-18: exit 0 on release with CLI 2.0.15. The CLI gates this GET behind --yes --confirm WORKSPACE_ID (confirm_target policy); with confirmation: exit 0; route returns a bare array so the SDK wraps it as {status_code:200, response:[...]}…
-
-### `support.workspace.project.list`
-
-Run: `mammoth support workspace project list`. Exact input fields: `mammoth schema get support.workspace.project.list`.
-
-Example: `mammoth support workspace project list 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `SupportWorkspaceProjectListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.project.move-check`
-
-Run: `mammoth support workspace project move-check`. Exact input fields: `mammoth schema get support.workspace.project.move-check`.
-
-Example: `mammoth support workspace project move-check 123 456 --input '{"target_workspace_id": 1}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `SupportWorkspaceProjectMoveCheckResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.project.move-start`
-
-Run: `mammoth support workspace project move-start`. Exact input fields: `mammoth schema get support.workspace.project.move-start`.
-
-Example: `mammoth support workspace project move-start 123 456 --input '{"target_workspace_id": 1}' --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Result: `SupportWorkspaceProjectMoveStartResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.restore-access`
-
-Run: `mammoth support workspace restore-access`. Exact input fields: `mammoth schema get support.workspace.restore-access`.
-
-Example: `mammoth support workspace restore-access 123 --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Result: `SupportWorkspaceRestoreAccessResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.restore-archive`
-
-Run: `mammoth support workspace restore-archive`. Exact input fields: `mammoth schema get support.workspace.restore-archive`.
-
-Example: `mammoth support workspace restore-archive 123 --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Result: `SupportWorkspaceRestoreArchiveResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `returns_job`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.suspend-access`
-
-Run: `mammoth support workspace suspend-access`. Exact input fields: `mammoth schema get support.workspace.suspend-access`.
-
-Example: `mammoth support workspace suspend-access 123 --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Result: `SupportWorkspaceSuspendAccessResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.update`
-
-Run: `mammoth support workspace update`. Exact input fields: `mammoth schema get support.workspace.update`.
-
-Example: `mammoth support workspace update 123 --input '{"name": "Revenue report", "payment_frequency": "monthly", "plan_id": 1}' --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Result: `SupportWorkspaceUpdateResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.user.add`
-
-Run: `mammoth support workspace user add`. Exact input fields: `mammoth schema get support.workspace.user.add`.
-
-Example: `mammoth support workspace user add 123 --input '{"email": "analyst@example.com", "role": "workspace_member"}' --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Result: `SupportWorkspaceUserAddResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.user.list`
-
-Run: `mammoth support workspace user list`. Exact input fields: `mammoth schema get support.workspace.user.list`.
-
-Example: `mammoth support workspace user list 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `SupportWorkspaceUserListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.user.remove`
-
-Run: `mammoth support workspace user remove`. Exact input fields: `mammoth schema get support.workspace.user.remove`.
-
-Example: `mammoth support workspace user remove 123 456 --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Result: `SupportWorkspaceUserRemoveResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `support.workspace.user.transfer`
-
-Run: `mammoth support workspace user transfer`. Exact input fields: `mammoth schema get support.workspace.user.transfer`.
-
-Example: `mammoth support workspace user transfer 123 456 --input '{"role": "workspace_admin"}' --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Result: `SupportWorkspaceUserTransferResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
+Result: `SupportWorkflowTemplateReviewListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.

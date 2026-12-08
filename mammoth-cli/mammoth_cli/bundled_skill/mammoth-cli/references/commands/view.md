@@ -222,6 +222,16 @@ Result: `ViewDataCheckDeleteResult`; mutation `destructive`, confirmation `promp
 
 Status on release: ran once on CLI 2.0.18 — fixture-lifecycle sweep 2026-09-19: exit 0 on release with CLI 2.0.18. Deleted data check 4 (202); read-back get now returns 404 NON_EXISTENT_RESOURCE, confirming deletion. Single invocation only.
 
+### `view.data-check.failing-condition`
+
+Run: `mammoth view data-check failing-condition`. Exact input fields: `mammoth schema get view.data-check.failing-condition`.
+
+Example: `mammoth view data-check failing-condition 123 456 789`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewDataCheckFailingConditionResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `view.data-check.get`
 
 Run: `mammoth view data-check get`. Exact input fields: `mammoth schema get view.data-check.get`.
@@ -554,6 +564,16 @@ Result: `ViewListResult`; mutation `read`, confirmation `none`, wait policy `not
 
 Status on release: ran once on CLI 2.0.21 — ergonomics sweep 2026-09-19: exit 0 on release with CLI 2.0.21. Listed dataview 116 (ds_id 94, row_count 3); the parent cache picked up 116 -> 94 so later view commands took the view id alone. Single invocation only.
 
+### `view.my-display.update`
+
+Run: `mammoth view my-display update`. Exact input fields: `mammoth schema get view.my-display.update`.
+
+Example: `mammoth view my-display update 12 345 --input '{"display_properties": {"EXPLORE_PANEL": {"cards": []}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewMyDisplayUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `view.optimize`
 
 Run: `mammoth view optimize`. Exact input fields: `mammoth schema get view.optimize`.
@@ -614,6 +634,26 @@ Result: `ViewPipelineItemsAllResult`; mutation `read`, confirmation `none`, wait
 
 Status on release: untried; no live run recorded.
 
+### `view.pipeline.join-key.dismiss`
+
+Run: `mammoth view pipeline join-key dismiss`. Exact input fields: `mammoth schema get view.pipeline.join-key.dismiss`.
+
+Example: `mammoth view pipeline join-key dismiss 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewPipelineJoinKeyDismissResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `view.pipeline.join-key.list`
+
+Run: `mammoth view pipeline join-key list`. Exact input fields: `mammoth schema get view.pipeline.join-key.list`.
+
+Example: `mammoth view pipeline join-key list 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewPipelineJoinKeyListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `view.pipeline.rerun`
 
 Run: `mammoth view pipeline rerun`. Exact input fields: `mammoth schema get view.pipeline.rerun`.
@@ -631,6 +671,46 @@ Run: `mammoth view pipeline run`. Exact input fields: `mammoth schema get view.p
 Example: `mammoth view pipeline run 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `ViewPipelineRunResult`; mutation `benign_mutation`, confirmation `none`, wait policy `always_wait`.
+
+Status on release: untried; no live run recorded.
+
+### `view.pipeline.trigger.list`
+
+Run: `mammoth view pipeline trigger list`. Exact input fields: `mammoth schema get view.pipeline.trigger.list`.
+
+Example: `mammoth view pipeline trigger list 345 --input '{"include_dashboards": true, "include_pipeline_gates": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewPipelineTriggerListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `view.pipeline.trigger.split`
+
+Run: `mammoth view pipeline trigger split`. Exact input fields: `mammoth schema get view.pipeline.trigger.split`.
+
+Example: `mammoth view pipeline trigger split 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewPipelineTriggerSplitResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `view.pipeline.trigger.split-column-values`
+
+Run: `mammoth view pipeline trigger split-column-values`. Exact input fields: `mammoth schema get view.pipeline.trigger.split-column-values`.
+
+Example: `mammoth view pipeline trigger split-column-values 345 --input '{"internal_name": "column_abc", "sequence": 4}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewPipelineTriggerSplitColumnValuesResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `view.pipeline.trigger.split-columns`
+
+Run: `mammoth view pipeline trigger split-columns`. Exact input fields: `mammoth schema get view.pipeline.trigger.split-columns`.
+
+Example: `mammoth view pipeline trigger split-columns 345 --input '{"sequence": 4}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewPipelineTriggerSplitColumnsResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 
@@ -663,6 +743,16 @@ Example: `mammoth view restore 123 456`. Placeholders are illustrative; resolve 
 Result: `ViewRestoreResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
 Status on release: ran once on CLI 2.0.14 — write sweep 2026-09-18: exit 0 on release with CLI 2.0.14. job 349 restore_dataview -> status success (view 72 restored after view.trash). Single invocation only.
+
+### `view.rooms-reached`
+
+Run: `mammoth view rooms-reached`. Exact input fields: `mammoth schema get view.rooms-reached`.
+
+Example: `mammoth view rooms-reached 12 345 --input '{"reads": [678]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewRoomsReachedResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
 
 ### `view.share`
 
@@ -714,6 +804,26 @@ Result: `ViewSourceUnlinkResult`; mutation `destructive`, confirmation `prompt_o
 
 Status on release: untried; no live run recorded.
 
+### `view.step-left-out`
+
+Run: `mammoth view step-left-out`. Exact input fields: `mammoth schema get view.step-left-out`.
+
+Example: `mammoth view step-left-out 12 345 --input '{"sequence": 3, "columns": "column_abc,column_def", "limit": 10}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewStepLeftOutResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `view.step-row-counts`
+
+Run: `mammoth view step-row-counts`. Exact input fields: `mammoth schema get view.step-row-counts`.
+
+Example: `mammoth view step-row-counts 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewStepRowCountsResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `view.summary`
 
 Run: `mammoth view summary`. Exact input fields: `mammoth schema get view.summary`.
@@ -721,6 +831,16 @@ Run: `mammoth view summary`. Exact input fields: `mammoth schema get view.summar
 Example: `mammoth view summary 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `ViewSummaryResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `view.tally-check`
+
+Run: `mammoth view tally-check`. Exact input fields: `mammoth schema get view.tally-check`.
+
+Example: `mammoth view tally-check 12 345 --input '{"map": {"date": "column_a", "voucher_number": "column_b", "ledger": "column_c", "amount": "column_d", "dr_cr": "column_e"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewTallyCheckResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 

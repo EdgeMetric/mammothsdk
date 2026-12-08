@@ -53,3 +53,34 @@ commands:
     command: user.get
     ids: {}
     kind: object
+- command_id: user.agent-email.set-workspace
+  agent_example: 'mammoth user agent-email set-workspace 12 --input ''{"project_id": 34}'' --output json
+    --no-input'
+- command_id: user.agent-email.address.add
+  agent_example: 'mammoth user agent-email address add --input ''{"address": "me@example.com"}'' --output
+    json --no-input --yes'
+  known_restrictions: Sends an email to the address; confirm the code with agent-email link.
+- command_id: user.agent-email.link-preview
+  agent_example: 'mammoth user agent-email link-preview --input ''{"code": "abc123"}'' --output json --no-input'
+- command_id: user.agent-email.link
+  agent_example: 'mammoth user agent-email link --input ''{"code": "abc123", "workspace_id": 12, "project_id":
+    34}'' --output json --no-input'
+  known_restrictions: The code must be the caller's own, unused and unexpired.
+- command_id: user.agent-email.unlink
+  agent_example: 'mammoth user agent-email unlink --input ''{"address": "me@example.com"}'' --output json
+    --no-input'
+- command_id: user.agent-email.ask.set
+  agent_example: mammoth user agent-email ask set 12 --output json --no-input
+- command_id: user.agent-email.signer-preview
+  agent_example: 'mammoth user agent-email signer-preview --input ''{"code": "abc123"}'' --output json
+    --no-input'
+- command_id: user.agent-email.signer-confirm
+  agent_example: 'mammoth user agent-email signer-confirm --input ''{"code": "abc123", "yes": true}''
+    --output json --no-input --yes'
+- command_id: user.join-suggestion.get
+  known_restrictions: Empty output means there is nothing to offer (the server answers 204).
+- command_id: user.join-request.create
+  known_restrictions: 'Safe to repeat: a pending request is returned as it is. Fails with 404 when join-suggestion
+    has nothing to offer.'
+- command_id: user.verification-email.send
+  known_restrictions: Nothing is sent when the email is already confirmed.

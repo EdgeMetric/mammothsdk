@@ -124,6 +124,16 @@ Result: `ConnectorConnectionListAllResult`; mutation `read`, confirmation `none`
 
 Status on release: untried; no live run recorded.
 
+### `connector.connection.pick-table`
+
+Run: `mammoth connector connection pick-table`. Exact input fields: `mammoth schema get connector.connection.pick-table`.
+
+Example: `mammoth connector connection pick-table conn_8f2a --input '{"path": "public.orders"}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ConnectorConnectionPickTableResult`; mutation `benign_mutation`, confirmation `none`, wait policy `returns_job`.
+
+Status on release: untried; no live run recorded.
+
 ### `connector.connection.query`
 
 Run: `mammoth connector connection query`. Exact input fields: `mammoth schema get connector.connection.query`.
@@ -288,6 +298,66 @@ Result: `ConnectorDraftSaveResult`; mutation `benign_mutation`, confirmation `no
 
 Status on release: untried; no live run recorded.
 
+### `connector.draft.script-handoff.cancel`
+
+Run: `mammoth connector draft script-handoff cancel`. Exact input fields: `mammoth schema get connector.draft.script-handoff.cancel`.
+
+Example: `mammoth connector draft script-handoff cancel 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `ConnectorDraftScriptHandoffCancelResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `connector.draft.script-handoff.create`
+
+Run: `mammoth connector draft script-handoff create`. Exact input fields: `mammoth schema get connector.draft.script-handoff.create`.
+
+Example: `mammoth connector draft script-handoff create 12 --input '{"email": "admin@example.com", "send_email": true}' --output json --no-input --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `ConnectorDraftScriptHandoffCreateResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `connector.draft.script-handoff.get`
+
+Run: `mammoth connector draft script-handoff get`. Exact input fields: `mammoth schema get connector.draft.script-handoff.get`.
+
+Example: `mammoth connector draft script-handoff get 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ConnectorDraftScriptHandoffGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `connector.draft.source.first-rows`
+
+Run: `mammoth connector draft source first-rows`. Exact input fields: `mammoth schema get connector.draft.source.first-rows`.
+
+Example: `mammoth connector draft source first-rows 123 resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ConnectorDraftSourceFirstRowsResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `connector.draft.source.interpret`
+
+Run: `mammoth connector draft source interpret`. Exact input fields: `mammoth schema get connector.draft.source.interpret`.
+
+Example: `mammoth connector draft source interpret 12 s3 --input '{"structure_map": {"header_row": 3}, "user_instruction": "The header is on row 3", "total_row_count": 480}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ConnectorDraftSourceInterpretResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `connector.draft.source.interpretation-preview`
+
+Run: `mammoth connector draft source interpretation-preview`. Exact input fields: `mammoth schema get connector.draft.source.interpretation-preview`.
+
+Example: `mammoth connector draft source interpretation-preview 12 s3 --input '{"user_instruction": "The header is on row 3; ignore the totals row"}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ConnectorDraftSourceInterpretationPreviewResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `connector.draft.source.join-candidates`
 
 Run: `mammoth connector draft source join-candidates`. Exact input fields: `mammoth schema get connector.draft.source.join-candidates`.
@@ -318,6 +388,36 @@ Result: `ConnectorDraftSourcePreviewResult`; mutation `benign_mutation`, confirm
 
 Status on release: untried; no live run recorded.
 
+### `connector.draft.source.stack.add`
+
+Run: `mammoth connector draft source stack add`. Exact input fields: `mammoth schema get connector.draft.source.stack.add`.
+
+Example: `mammoth connector draft source stack add 123 resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ConnectorDraftSourceStackAddResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `connector.draft.source.stack.list`
+
+Run: `mammoth connector draft source stack list`. Exact input fields: `mammoth schema get connector.draft.source.stack.list`.
+
+Example: `mammoth connector draft source stack list 123 resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ConnectorDraftSourceStackListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `connector.draft.source.stack.remove`
+
+Run: `mammoth connector draft source stack remove`. Exact input fields: `mammoth schema get connector.draft.source.stack.remove`.
+
+Example: `mammoth connector draft source stack remove 123 resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ConnectorDraftSourceStackRemoveResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `connector.draft.spec.get`
 
 Run: `mammoth connector draft spec get`. Exact input fields: `mammoth schema get connector.draft.spec.get`.
@@ -335,6 +435,16 @@ Run: `mammoth connector draft update`. Exact input fields: `mammoth schema get c
 Example: `mammoth connector draft update 123 --input '{"title": "HubSpot deals"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `ConnectorDraftUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `connector.ds-config.augment`
+
+Run: `mammoth connector ds-config augment`. Exact input fields: `mammoth schema get connector.ds-config.augment`.
+
+Example: `mammoth connector ds-config augment salesforce conn_8f2a --input '{"spec": {"object": "Opportunity"}}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ConnectorDsConfigAugmentResult`; mutation `benign_mutation`, confirmation `none`, wait policy `returns_job`.
 
 Status on release: untried; no live run recorded.
 

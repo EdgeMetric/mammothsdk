@@ -62,6 +62,66 @@ Result: `AutomationListResult`; mutation `read`, confirmation `none`, wait polic
 
 Status on release: ran once on CLI 2.0.21 — ergonomics sweep 2026-09-19: exit 0 on release with CLI 2.0.21. Empty result on this fixture. Empty list in a fresh project. Single invocation only.
 
+### `automation.receipts.email.allow`
+
+Run: `mammoth automation receipts email allow`. Exact input fields: `mammoth schema get automation.receipts.email.allow`.
+
+Example: `mammoth automation receipts email allow 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AutomationReceiptsEmailAllowResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `automation.receipts.email.get`
+
+Run: `mammoth automation receipts email get`. Exact input fields: `mammoth schema get automation.receipts.email.get`.
+
+Example: `mammoth automation receipts email get 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AutomationReceiptsEmailGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `automation.receipts.email.leave-out`
+
+Run: `mammoth automation receipts email leave-out`. Exact input fields: `mammoth schema get automation.receipts.email.leave-out`.
+
+Example: `mammoth automation receipts email leave-out 123 456 --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `AutomationReceiptsEmailLeaveOutResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `automation.receipts.email.make`
+
+Run: `mammoth automation receipts email make`. Exact input fields: `mammoth schema get automation.receipts.email.make`.
+
+Example: `mammoth automation receipts email make 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AutomationReceiptsEmailMakeResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `automation.receipts.list`
+
+Run: `mammoth automation receipts list`. Exact input fields: `mammoth schema get automation.receipts.list`.
+
+Example: `mammoth automation receipts list 301 --input '{"limit": 20, "status": "needs_you", "q": "invoice"}' --output json`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AutomationReceiptsListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `automation.receipts.summary`
+
+Run: `mammoth automation receipts summary`. Exact input fields: `mammoth schema get automation.receipts.summary`.
+
+Example: `mammoth automation receipts summary 301 --input '{"since": "2026-12-01T00:00:00Z"}' --output json`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AutomationReceiptsSummaryResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `automation.restore`
 
 Run: `mammoth automation restore`. Exact input fields: `mammoth schema get automation.restore`.
@@ -112,6 +172,36 @@ Result: `AutomationRunFileAddAnywayResult`; mutation `benign_mutation`, confirma
 
 Status on release: untried; no live run recorded.
 
+### `automation.run-file.add-checked`
+
+Run: `mammoth automation run-file add-checked`. Exact input fields: `mammoth schema get automation.run-file.add-checked`.
+
+Example: `mammoth automation run-file add-checked 812 --input '{"values": ["INV-1042", "2026-11-30", "1250.00"]}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AutomationRunFileAddCheckedResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `automation.run-file.check`
+
+Run: `mammoth automation run-file check`. Exact input fields: `mammoth schema get automation.run-file.check`.
+
+Example: `mammoth automation run-file check 812 --output json`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AutomationRunFileCheckResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `automation.run-file.leave-out`
+
+Run: `mammoth automation run-file leave-out`. Exact input fields: `mammoth schema get automation.run-file.leave-out`.
+
+Example: `mammoth automation run-file leave-out 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AutomationRunFileLeaveOutResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `automation.runs`
 
 Run: `mammoth automation runs`. Exact input fields: `mammoth schema get automation.runs`.
@@ -119,6 +209,26 @@ Run: `mammoth automation runs`. Exact input fields: `mammoth schema get automati
 Example: `mammoth automation runs 123 --input '{"limit": 10}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AutomationRunsResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `automation.schedulable-export.list`
+
+Run: `mammoth automation schedulable-export list`. Exact input fields: `mammoth schema get automation.schedulable-export.list`.
+
+Example: `mammoth automation schedulable-export list`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AutomationSchedulableExportListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `automation.schedulable-export.set-destination`
+
+Run: `mammoth automation schedulable-export set-destination`. Exact input fields: `mammoth schema get automation.schedulable-export.set-destination`.
+
+Example: `mammoth automation schedulable-export set-destination 55 --input '{"ds_name": "Monthly sales", "folder_resource_id": 9021}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AutomationSchedulableExportSetDestinationResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 

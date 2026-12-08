@@ -26,6 +26,16 @@ ERR_DESTINATION = "`destination_name` must be 1 to 120 characters."
 ERR_VIEW_ID = "`view_id` must be a positive integer, got {0!r}."
 ERR_FILE = "File not found: {0}"
 ERR_SCHEDULE = "`schedule` must be a clock: {frequency, interval?, by_week_day?, ...}."
+ERR_KEEP = "`keep` must be a non-empty string without `/`, got {0!r}."
+ERR_FILE_ID = "`file_id` must be a positive integer, got {0!r}."
+ERR_MERGE_DATASETS = "`dataset_ids` must be 2 to 50 positive dataset ids, got {0!r}."
+ERR_MERGE_NAME = "`name` must be 1 to 120 characters."
+ERR_MERGE_FILE = "`file` must be excel or csv, got {0!r}."
+ERR_SAMPLES = "`samples` must be 1 to 3 sample ids kept with `keep_sample`, got {0!r}."
+ERR_FOLDER = "`folder` must be 1 to 120 characters."
+MERGE_FILES = ("excel", "csv")
+_MERGE_DATASETS_MIN, _MERGE_DATASETS_MAX = 2, 50
+_SAMPLES_MAX = 3
 _TEXT_MIN, _TEXT_MAX = 3, 2000
 _DATASETS_MAX = 10
 _DESTINATION_MAX = 120
@@ -72,6 +82,8 @@ class WorkflowDescribeAPI:
         answers: list[dict[str, str]] | None = None,
         samples: list[str] | None = None,
         project_id: int | None = None,
+        example_id: int | None = None,
+        wanted: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Start reading a description back as a workflow; returns its draft id at once.
 
@@ -83,6 +95,12 @@ class WorkflowDescribeAPI:
                 each; send them with the same *text* to redraft.
             samples: Ids of files kept with ``keep_sample`` (files that arrive).
             project_id: Project ID (uses the client default if not provided).
+            example_id: A dataset made by hand as the wanted result (not one of
+                *dataset_ids*): the draft is redone until its preview matches it, and the
+                read-back's ``target`` says which rows still differ.
+            wanted: What should come out (columns, a chart or a KPI), as the API's
+                ``Wanted`` object: the draft is planned back from it, and the read-back's
+                ``target`` says which are missing.
 
         Returns:
             ``{"draft", "state": "running"}``.
@@ -93,6 +111,10 @@ class WorkflowDescribeAPI:
         body = describe_body(text, dataset_ids=dataset_ids, name=name, answers=answers)
         if samples:
             body["samples"] = samples
+        if example_id is not None:
+            body["example_id"] = int(example_id)
+        if wanted:
+            body["wanted"] = wanted
         return await self._client._request_json("POST", self._base(project_id), json=body)
 
     async def draft(self, draft: str, project_id: int | None = None) -> dict[str, Any]:
@@ -288,6 +310,175 @@ class WorkflowDescribeAPI:
             raise MammothValidationError(ERR_VIEW_ID.format(view_id))
         return await self._client._request_json("GET", f"{self._base(project_id)}/fed-by/{view_id}")
 
+    async def kept_state(self, keep: str, project_id: int | None = None) -> dict[str, Any]:
+        """Read how a one-off kept in Data stands.
+
+        Args:
+            keep: The kept one-off's id, as ``build`` or ``report_build`` returned it.
+            project_id: Project ID (uses the client default if not provided).
+
+        Returns:
+            The kept one-off's state.
+
+        Raises:
+            MammothValidationError: If *keep* is empty or *project_id* <= 0.
+        """
+        if not isinstance(keep, str) or not keep.strip() or "/" in keep:
+            raise MammothValidationError(ERR_KEEP.format(keep))
+        return await self._client._request_json("GET", f"{self._base(project_id)}/kept/{keep}")
+
+    async def merge(
+        self,
+        dataset_ids: list[int],
+        name: str,
+        *,
+        file: str | None = None,
+        renames: dict[str, dict[str, str]] | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Merge files as the free merge tool does, and read the result back.
+
+        Args:
+            dataset_ids: The files' tables, in order (2 to 50).
+            name: The merged table's name (1 to 120 characters).
+            file: The result's file kind: ``excel`` (the server's default) or ``csv``.
+            renames: A file's own column read into another's: ``{dataset_id: {own: into}}``.
+            project_id: Project ID (uses the client default if not provided).
+
+        Returns:
+            The merge read-back, as the server describes it.
+
+        Raises:
+            MammothValidationError: If an argument is invalid.
+        """
+        body = merge_body(dataset_ids, name, file=file, renames=renames)
+        return await self._client._request_json(
+            "POST", f"{self._base(project_id)}/merge", json=body
+        )
+
+    async def merge_result(
+        self,
+        dataset_ids: list[int],
+        name: str,
+        *,
+        file: str | None = None,
+        renames: dict[str, dict[str, str]] | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Make a merge's file at once.
+
+        Args:
+            dataset_ids: The files' tables, in order (2 to 50).
+            name: The merged table's name (1 to 120 characters).
+            file: The result's file kind: ``excel`` (the server's default) or ``csv``.
+            renames: A file's own column read into another's: ``{dataset_id: {own: into}}``.
+            project_id: Project ID (uses the client default if not provided).
+
+        Returns:
+            The merge result (the server answers 202).
+
+        Raises:
+            MammothValidationError: If an argument is invalid.
+        """
+        body = merge_body(dataset_ids, name, file=file, renames=renames)
+        return await self._client._request_json(
+            "POST", f"{self._base(project_id)}/merge/result", json=body
+        )
+
+    async def report_propose(
+        self, samples: list[str], project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Propose a report table from sample reports.
+
+        Args:
+            samples: Ids of report files kept with ``keep_sample`` (1 to 3).
+            project_id: Project ID (uses the client default if not provided).
+
+        Returns:
+            The proposal: each table's schema, which ``report_build`` takes back.
+
+        Raises:
+            MammothValidationError: If *samples* is not 1 to 3 ids.
+        """
+        if not isinstance(samples, list) or not 1 <= len(samples) <= _SAMPLES_MAX:
+            raise MammothValidationError(ERR_SAMPLES.format(samples))
+        return await self._client._request_json(
+            "POST", f"{self._base(project_id)}/report/propose", json={"samples": samples}
+        )
+
+    async def report_build(
+        self,
+        name: str,
+        folder: str,
+        *,
+        folder_id: int | None = None,
+        proposed_samples: list[str] | None = None,
+        report_schema: dict[str, Any] | None = None,
+        samples: list[str] | None = None,
+        tables: list[dict[str, Any]] | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Make a report table from its proposal.
+
+        Give *tables* (one entry per table: ``name``, ``report_schema`` and ``samples``), or
+        *report_schema* and *samples* for a single table.
+
+        Args:
+            name: The workflow's (and one table's) name (1 to 120 characters).
+            folder: The folder new reports land in (1 to 120 characters).
+            folder_id: The Data Library folder (resource id) the files came from, so new files
+                landing there are read. Omit it to make a new folder.
+            proposed_samples: Every sample id sent to ``report_propose``, whichever tables are
+                kept; the proposal is found by them.
+            report_schema: The table's proposed schema, with columns renamed or left out
+                (single-table shorthand).
+            samples: Ids of the report files that feed the table (single-table shorthand).
+            tables: One entry per table (up to 3).
+            project_id: Project ID (uses the client default if not provided).
+
+        Returns:
+            The built report workflow (the server answers 201).
+
+        Raises:
+            MammothValidationError: If *name* or *folder* is out of range.
+        """
+        if not isinstance(name, str) or not 1 <= len(name.strip()) <= _DESTINATION_MAX:
+            raise MammothValidationError(ERR_MERGE_NAME)
+        if not isinstance(folder, str) or not 1 <= len(folder.strip()) <= _DESTINATION_MAX:
+            raise MammothValidationError(ERR_FOLDER)
+        body: dict[str, Any] = {"name": name, "folder": folder}
+        optional: dict[str, Any] = {
+            "folder_id": folder_id,
+            "proposed_samples": proposed_samples,
+            "report_schema": report_schema,
+            "samples": samples,
+            "tables": tables,
+        }
+        body.update({key: value for key, value in optional.items() if value is not None})
+        return await self._client._request_json(
+            "POST", f"{self._base(project_id)}/report/build", json=body
+        )
+
+    async def sample_from_file(self, file_id: int, project_id: int | None = None) -> dict[str, Any]:
+        """Keep a Data Library file of the project to try a draft on.
+
+        Args:
+            file_id: ID of a Data Library file of this project (must be > 0). To keep a local
+                file instead, use ``keep_sample``.
+            project_id: Project ID (uses the client default if not provided).
+
+        Returns:
+            The kept file's id, to pass as ``samples`` (the server answers 201).
+
+        Raises:
+            MammothValidationError: If *file_id* is not positive.
+        """
+        if isinstance(file_id, bool) or not isinstance(file_id, int) or file_id <= 0:
+            raise MammothValidationError(ERR_FILE_ID.format(file_id))
+        return await self._client._request_json(
+            "POST", f"{self._base(project_id)}/samples/from-file", json={"file_id": file_id}
+        )
+
 
 def describe_body(
     text: str,
@@ -363,4 +554,43 @@ def build_body(
             body["schedule"] = schedule_body(**schedule)
         except TypeError as exc:
             raise MammothValidationError(ERR_SCHEDULE) from exc
+    return body
+
+
+def merge_body(
+    dataset_ids: list[int],
+    name: str,
+    *,
+    file: str | None = None,
+    renames: dict[str, dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    """Build and check the body of ``POST .../workflows/describe/merge`` (and ``/merge/result``).
+
+    Args:
+        dataset_ids: The files' tables, in order (2 to 50).
+        name: The merged table's name (1 to 120 characters).
+        file: ``excel`` or ``csv``; the server's default when None.
+        renames: A file's own column read into another's: ``{dataset_id: {own: into}}``.
+
+    Returns:
+        The request body, with only the fields given.
+
+    Raises:
+        MammothValidationError: If an argument is out of range.
+    """
+    bad = (
+        not isinstance(dataset_ids, list)
+        or not _MERGE_DATASETS_MIN <= len(dataset_ids) <= _MERGE_DATASETS_MAX
+    )
+    if bad or any(isinstance(i, bool) or not isinstance(i, int) or i <= 0 for i in dataset_ids):
+        raise MammothValidationError(ERR_MERGE_DATASETS.format(dataset_ids))
+    if not isinstance(name, str) or not 1 <= len(name.strip()) <= _DESTINATION_MAX:
+        raise MammothValidationError(ERR_MERGE_NAME)
+    body: dict[str, Any] = {"dataset_ids": dataset_ids, "name": name}
+    if file is not None:
+        if file not in MERGE_FILES:
+            raise MammothValidationError(ERR_MERGE_FILE.format(file))
+        body["file"] = file
+    if renames is not None:
+        body["renames"] = renames
     return body

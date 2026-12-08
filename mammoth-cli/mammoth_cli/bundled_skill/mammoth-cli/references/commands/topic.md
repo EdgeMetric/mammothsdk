@@ -22,6 +22,16 @@ Result: `TopicAddTableResult`; mutation `benign_mutation`, confirmation `prompt_
 
 Status on release: untried; no live run recorded.
 
+### `topic.board-choices`
+
+Run: `mammoth topic board-choices`. Exact input fields: `mammoth schema get topic.board-choices`.
+
+Example: `mammoth topic board-choices 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `TopicBoardChoicesResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `topic.confirm`
 
 Run: `mammoth topic confirm`. Exact input fields: `mammoth schema get topic.confirm`.
@@ -52,6 +62,16 @@ Result: `TopicDeleteResult`; mutation `destructive`, confirmation `prompt_or_yes
 
 Status on release: untried; no live run recorded.
 
+### `topic.draft`
+
+Run: `mammoth topic draft`. Exact input fields: `mammoth schema get topic.draft`.
+
+Example: `mammoth topic draft --input '{"file_ids": [101, 102]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `TopicDraftResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `topic.get`
 
 Run: `mammoth topic get`. Exact input fields: `mammoth schema get topic.get`.
@@ -62,6 +82,16 @@ Result: `TopicGetResult`; mutation `read`, confirmation `none`, wait policy `not
 
 Status on release: untried; no live run recorded.
 
+### `topic.history`
+
+Run: `mammoth topic history`. Exact input fields: `mammoth schema get topic.history`.
+
+Example: `mammoth topic history 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `TopicHistoryResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `topic.list`
 
 Run: `mammoth topic list`. Exact input fields: `mammoth schema get topic.list`.
@@ -69,6 +99,16 @@ Run: `mammoth topic list`. Exact input fields: `mammoth schema get topic.list`.
 Example: `mammoth topic list`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `TopicListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `topic.map`
+
+Run: `mammoth topic map`. Exact input fields: `mammoth schema get topic.map`.
+
+Example: `mammoth topic map 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `TopicMapResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 
@@ -119,6 +159,16 @@ Run: `mammoth topic room remove`. Exact input fields: `mammoth schema get topic.
 Example: `mammoth topic room remove 123 456 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `TopicRoomRemoveResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `topic.split`
+
+Run: `mammoth topic split`. Exact input fields: `mammoth schema get topic.split`.
+
+Example: `mammoth topic split 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `TopicSplitResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 

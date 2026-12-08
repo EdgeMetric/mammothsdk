@@ -25,6 +25,13 @@ ERR_TRASH_KEYS = "`trash` must be a list of plan keys such as 'view:12', got {0!
 ERR_TEXT_EMPTY = "`{0}` must be a non-empty string."
 ERR_ID_POSITIVE = "`{0}` must be a positive integer, got {1!r}."
 ERR_TIMEOUT = "`timeout` must be a number of seconds >= 0, got {0!r}."
+ERR_TOKEN = "`{0}` must be a non-empty string without `/`, got {1!r}."
+ERR_CHOICE = "`{0}` must be one of {1}, got {2!r}."
+ERR_STATE = "`state` must be a dict: the New workflow page as it was left."
+ERR_PICKS = "`picks` must be a non-empty list: a source id or name for each emailed file."
+APPROVAL_DECISIONS = ("approve", "reject")
+FOR_EACH_TYPES = ("TEXT", "NUMERIC", "DATE")
+RUN_WHEN_OUTCOMES = ("passed", "failed")
 _NAME_MAX = 255
 _IDS_MAX = 200
 #: The ``save_run.status`` of a Save that is still building.
@@ -975,7 +982,11 @@ class WorkflowsAPI:
         )
 
     async def before_after(
-        self, workflow_id: int, keys: _list[str], project_id: int | None = None
+        self,
+        workflow_id: int,
+        keys: _list[str],
+        project_id: int | None = None,
+        for_save: bool = False,
     ) -> dict[str, Any]:
         """Show the first rows before and after drafted steps, changing nothing.
 
@@ -983,6 +994,8 @@ class WorkflowsAPI:
             workflow_id: ID of the workflow (must be > 0).
             keys: Pending change keys whose added steps to try, in order.
             project_id: Project ID (uses client default if not provided).
+            for_save: Answer as the Save prompt shows it: at most 3 views, on tables the
+                caller can see, without the columns each view hides.
 
         Returns:
             ``{"views": [...]}``: per touched view, the first 5 rows and the row counts
@@ -997,7 +1010,7 @@ class WorkflowsAPI:
         return await self._client._request_json(
             "GET",
             self._path(workflow_id, project_id, "before-after"),
-            params={"keys": ",".join(keys)},
+            params={"keys": ",".join(keys), **({"for_save": "true"} if for_save else {})},
         )
 
     async def view_values(
@@ -1294,6 +1307,1440 @@ class WorkflowsAPI:
             "GET", self._path(workflow_id, project_id, f"runs/{run_id}/result")
         )
 
+    # ------------------------------------------------------------------
+    # Drafts, file matches, health and people across the project
+    # ------------------------------------------------------------------
+
+    async def draft_list(self, project_id: int | None = None) -> _list[dict[str, Any]]:
+        """List the project's New workflow drafts.
+
+        Args:
+            project_id: Project ID (uses client default if not provided; must be > 0 if given).
+
+        Returns:
+            List of draft summaries.
+
+        Raises:
+            MammothValidationError: If *project_id* <= 0.
+        """
+        self._check_project_id(project_id)
+        ws = self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_list(
+            "GET", f"/workspaces/{ws}/projects/{proj}/workflows/drafts"
+        )
+
+    async def draft_get(self, draft_id: str, project_id: int | None = None) -> dict[str, Any]:
+        """Open a New workflow draft.
+
+        Args:
+            draft_id: The draft's id (a UUID).
+            project_id: Project ID (uses client default if not provided; must be > 0 if given).
+
+        Returns:
+            The draft: its ``state`` and ``version``.
+
+        Raises:
+            MammothValidationError: If *draft_id* is empty or *project_id* <= 0.
+        """
+        _check_token("draft_id", draft_id)
+        self._check_project_id(project_id)
+        ws = self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_json(
+            "GET", f"/workspaces/{ws}/projects/{proj}/workflows/drafts/{draft_id}"
+        )
+
+    async def draft_save(
+        self,
+        draft_id: str,
+        state: dict[str, Any],
+        *,
+        expected_version: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Save a New workflow draft, creating it when *expected_version* is left out.
+
+        Args:
+            draft_id: The draft's id (a UUID you choose when creating it).
+            state: The New workflow page as it was left: words, attached tables, the read-back
+                and answers.
+            expected_version: The version last read. Omit it to create the draft. The save is
+                refused (409) when someone else saved since, or when the draft exists and no
+                version is given.
+            project_id: Project ID (uses client default if not provided; must be > 0 if given).
+
+        Returns:
+            The saved draft, with its new ``version``.
+
+        Raises:
+            MammothValidationError: If *draft_id* is empty, *state* is not a dict or
+                *project_id* <= 0.
+        """
+        _check_token("draft_id", draft_id)
+        if not isinstance(state, dict):
+            raise MammothValidationError(ERR_STATE)
+        body: dict[str, Any] = {"state": state}
+        if expected_version is not None:
+            body["expected_version"] = expected_version
+        self._check_project_id(project_id)
+        ws = self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_json(
+            "PUT", f"/workspaces/{ws}/projects/{proj}/workflows/drafts/{draft_id}", json=body
+        )
+
+    async def draft_delete(self, draft_id: str, project_id: int | None = None) -> dict[str, Any]:
+        """Delete a New workflow draft.
+
+        Args:
+            draft_id: The draft's id (a UUID).
+            project_id: Project ID (uses client default if not provided; must be > 0 if given).
+
+        Returns:
+            An empty dict (the server answers 204).
+
+        Raises:
+            MammothValidationError: If *draft_id* is empty or *project_id* <= 0.
+        """
+        _check_token("draft_id", draft_id)
+        self._check_project_id(project_id)
+        ws = self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_json(
+            "DELETE", f"/workspaces/{ws}/projects/{proj}/workflows/drafts/{draft_id}"
+        )
+
+    async def file_matches(
+        self,
+        *,
+        dataset_id: int | None = None,
+        file_object_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Find the saved workflows a file or table can stand in for, best first.
+
+        Costs no AI and changes nothing.
+
+        Args:
+            dataset_id: A table read from a file.
+            file_object_id: An uploaded file.
+            project_id: Project ID (uses client default if not provided; must be > 0 if given).
+
+        Returns:
+            Dict whose ``fits`` can run with it, ``near`` have columns new, renamed or missing,
+            and ``read_same_way`` is a PDF an earlier read made tables for.
+
+        Raises:
+            MammothValidationError: If *project_id* <= 0.
+        """
+        body: dict[str, Any] = {}
+        if dataset_id is not None:
+            body["dataset_id"] = dataset_id
+        if file_object_id is not None:
+            body["file_object_id"] = file_object_id
+        self._check_project_id(project_id)
+        ws = self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_json(
+            "POST", f"/workspaces/{ws}/projects/{proj}/workflows/file-matches", json=body
+        )
+
+    async def health_scores(self, project_id: int | None = None) -> dict[str, Any]:
+        """Read the health score of each workflow in a project.
+
+        Each workflow has a 0-100 ``score`` and a ``grade`` (good, fair, poor) from three
+        parts: ``fresh``, ``reliable`` and ``clean``; ``worst`` names the one that cost most.
+
+        Args:
+            project_id: Project ID (uses client default if not provided; must be > 0 if given).
+
+        Returns:
+            The scores of the workflows the caller can see.
+
+        Raises:
+            MammothValidationError: If *project_id* <= 0.
+        """
+        self._check_project_id(project_id)
+        ws = self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_json(
+            "GET", f"/workspaces/{ws}/projects/{proj}/workflows/health"
+        )
+
+    async def health_least(self, *, limit: int | None = None) -> dict[str, Any]:
+        """List the workspace's least healthy workflows, worst first, each with its project.
+
+        Workflows with nothing to score yet, or at full marks, are left out.
+
+        Args:
+            limit: How many to return (1 to 50; the server's default is 10).
+
+        Returns:
+            Dict with the workflows and ``scored``, how many workflows have a score.
+        """
+        ws = self._ws()
+        return await self._client._request_json(
+            "GET", f"/workspaces/{ws}/workflows/health", params=_given({"limit": limit})
+        )
+
+    async def people_list(self, project_id: int | None = None) -> dict[str, Any]:
+        """Read the owner and watchers of every workflow in a project.
+
+        Args:
+            project_id: Project ID (uses client default if not provided; must be > 0 if given).
+
+        Returns:
+            Per workflow: ``owner_id`` (null when its owner left), ``watcher_ids`` and
+            ``needs_owner``.
+
+        Raises:
+            MammothValidationError: If *project_id* <= 0.
+        """
+        self._check_project_id(project_id)
+        ws = self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_json(
+            "GET", f"/workspaces/{ws}/projects/{proj}/workflows/people"
+        )
+
+    async def audit_csv_all(
+        self,
+        *,
+        from_time: str | None = None,
+        to_time: str | None = None,
+        kinds: str | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Download every workflow's audit trail in a project as one CSV.
+
+        At most 10,000 rows, each with its workflow. History goes back as far as the plan
+        keeps the activity log.
+
+        Args:
+            from_time: ISO time to start from (sent as ``from``).
+            to_time: ISO time to stop before (sent as ``to``; not included).
+            kinds: Comma-separated kinds: save, run, approval, swap, schedule, people,
+                production, sent_once.
+            project_id: Project ID (uses client default if not provided; must be > 0 if given).
+
+        Returns:
+            The binary artifact summary (``content_type``, ``size_bytes``, ``sha256`` and
+            ``text`` or ``content_base64``).
+
+        Raises:
+            MammothValidationError: If *project_id* <= 0.
+        """
+        params = _given({"from": from_time, "to": to_time, "kinds": kinds})
+        self._check_project_id(project_id)
+        ws = self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_binary(
+            "GET", f"/workspaces/{ws}/projects/{proj}/workflows/audit.csv", params=params
+        )
+
+    # ------------------------------------------------------------------
+    # Approval steps, audit trail, drop-start and email-in
+    # ------------------------------------------------------------------
+
+    async def approval_list(
+        self, workflow_id: int, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """List the approval steps waiting in a workflow.
+
+        Each step shows its rows (at most 50, with how many there are), when it started
+        waiting, its time limit and whether the caller may answer it (the owner, a project
+        admin, or a watcher who can edit the table).
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The waiting approval steps.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "GET", self._path(workflow_id, project_id, "approvals")
+        )
+
+    async def approval_answer(
+        self,
+        workflow_id: int,
+        checkpoint_id: int,
+        decision: str,
+        *,
+        note: str | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Answer an approval step: approve lets the run go on, reject ends it as failed.
+
+        Who answered and when is kept on the step and the run. The server refuses (403) anyone
+        who may not answer, and (409) when someone answered first.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            checkpoint_id: ID of the approval step (must be > 0).
+            decision: ``approve`` or ``reject``.
+            note: Why, in a few words (up to 2000 characters); kept with the answer.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The answer, as the server records it.
+
+        Raises:
+            MammothValidationError: If an id is not positive or *decision* is not valid.
+        """
+        check_positive_id("checkpoint_id", checkpoint_id)
+        _check_choice("decision", decision, APPROVAL_DECISIONS)
+        body: dict[str, Any] = {"decision": decision}
+        if note is not None:
+            body["note"] = note
+        return await self._client._request_json(
+            "POST",
+            self._path(workflow_id, project_id, f"approvals/{checkpoint_id}"),
+            json=body,
+        )
+
+    async def audit(
+        self,
+        workflow_id: int,
+        *,
+        from_time: str | None = None,
+        to_time: str | None = None,
+        kinds: str | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Read a workflow's audit trail, newest first.
+
+        It shows who saved, ran, swapped a table, changed the schedule or people and answered
+        an approval, and when. Nothing names a table the caller cannot see.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            from_time: ISO time to start from (sent as ``from``).
+            to_time: ISO time to stop before (sent as ``to``; not included).
+            kinds: Comma-separated kinds: save, run, approval, swap, schedule, people,
+                production, sent_once.
+            cursor: The ``next_cursor`` of the previous page.
+            limit: Entries per page (1 to 200; the server's default is 50).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            One page of entries and ``next_cursor``.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        params = _given(
+            {
+                "from": from_time,
+                "to": to_time,
+                "kinds": kinds,
+                "cursor": cursor,
+                "limit": limit,
+            }
+        )
+        return await self._client._request_json(
+            "GET", self._path(workflow_id, project_id, "audit"), params=params
+        )
+
+    async def audit_csv(
+        self,
+        workflow_id: int,
+        *,
+        from_time: str | None = None,
+        to_time: str | None = None,
+        kinds: str | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Download a workflow's audit trail as CSV (at most 10,000 rows).
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            from_time: ISO time to start from (sent as ``from``).
+            to_time: ISO time to stop before (sent as ``to``; not included).
+            kinds: Comma-separated kinds: save, run, approval, swap, schedule, people,
+                production, sent_once.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The binary artifact summary (``content_type``, ``size_bytes``, ``sha256`` and
+            ``text`` or ``content_base64``).
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        params = _given({"from": from_time, "to": to_time, "kinds": kinds})
+        return await self._client._request_binary(
+            "GET", self._path(workflow_id, project_id, "audit.csv"), params=params
+        )
+
+    async def drop_start_get(
+        self, workflow_id: int, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Read whether a workflow that runs when a file is dropped on it is paused.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            Dict with ``paused`` and ``start`` (``drop``, ``email`` or null).
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "GET", self._path(workflow_id, project_id, "drop-start")
+        )
+
+    async def drop_start_set(
+        self, workflow_id: int, paused: bool, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Pause or resume a workflow that runs when a file is dropped on it.
+
+        While paused, no door offers or runs the workflow for a new file, and
+        ``run_with_file`` is refused (409). The server answers 409 for a workflow that does
+        not start from a dropped file.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            paused: True to pause, False to resume.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            Dict with ``paused`` and ``start``.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "PUT",
+            self._path(workflow_id, project_id, "drop-start"),
+            json={"paused": bool(paused)},
+        )
+
+    async def email_get(self, workflow_id: int, project_id: int | None = None) -> dict[str, Any]:
+        """Read a workflow's email-in: its address, allowed senders and held emails.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The email-in spec.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json("GET", self._path(workflow_id, project_id, "email"))
+
+    async def email_create(self, workflow_id: int, project_id: int | None = None) -> dict[str, Any]:
+        """Give a workflow an email address, so a mailed file can start it.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The email-in spec, with the new address.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "POST", self._path(workflow_id, project_id, "email")
+        )
+
+    async def email_set(
+        self, workflow_id: int, on: bool, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Turn a workflow's email-in on or off.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            on: True to take mail, False to stop.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The email-in spec.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "PUT", self._path(workflow_id, project_id, "email"), json={"on": bool(on)}
+        )
+
+    async def email_new(self, workflow_id: int, project_id: int | None = None) -> dict[str, Any]:
+        """Give a workflow a new email address.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The email-in spec, with the new address.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "POST", self._path(workflow_id, project_id, "email/new")
+        )
+
+    async def email_sender_remove(
+        self, workflow_id: int, sender: str, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Stop taking a workflow's email from a sender.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            sender: The sender's email address (3 to 320 characters).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The email-in spec.
+
+        Raises:
+            MammothValidationError: If an id is not positive or *sender* is empty.
+        """
+        if not isinstance(sender, str) or not sender.strip():
+            raise MammothValidationError(ERR_TEXT_EMPTY.format("sender"))
+        return await self._client._request_json(
+            "POST",
+            self._path(workflow_id, project_id, "email/senders/remove"),
+            json={"sender": sender},
+        )
+
+    async def email_allow(
+        self, workflow_id: int, email_id: int, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Allow the sender of a held email.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            email_id: ID of the held email, from ``email_get`` (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The email-in spec.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        check_positive_id("email_id", email_id)
+        return await self._client._request_json(
+            "POST", self._path(workflow_id, project_id, f"email/{email_id}/allow")
+        )
+
+    async def email_leave_out(
+        self, workflow_id: int, email_id: int, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Leave a waiting email out, so it never runs the workflow.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            email_id: ID of the waiting email, from ``email_get`` (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The email-in spec.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        check_positive_id("email_id", email_id)
+        return await self._client._request_json(
+            "POST", self._path(workflow_id, project_id, f"email/{email_id}/leave-out")
+        )
+
+    async def email_use(
+        self,
+        workflow_id: int,
+        email_id: int,
+        picks: _list[str | int],
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Say which source each emailed file replaces.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            email_id: ID of the waiting email, from ``email_get`` (must be > 0).
+            picks: One pick per emailed file (1 to 20): a source id or a name, as
+                ``email_get`` offers it.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The email-in spec.
+
+        Raises:
+            MammothValidationError: If an id is not positive or *picks* is empty.
+        """
+        check_positive_id("email_id", email_id)
+        if not isinstance(picks, list) or not picks:
+            raise MammothValidationError(ERR_PICKS)
+        return await self._client._request_json(
+            "POST",
+            self._path(workflow_id, project_id, f"email/{email_id}/use"),
+            json={"picks": picks},
+        )
+
+    # ------------------------------------------------------------------
+    # Charts, for-each, name suggestion and people
+    # ------------------------------------------------------------------
+
+    async def chart_feed_offer(
+        self, workflow_id: int, dashboard_id: int, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Check whether a chart of a dashboard may be pointed at this workflow's result.
+
+        The offer is for the dashboard's editors only.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            dashboard_id: ID of the dashboard (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The offer.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        check_positive_id("dashboard_id", dashboard_id)
+        return await self._client._request_json(
+            "GET",
+            self._path(workflow_id, project_id, "feed-chart"),
+            params={"dashboard_id": dashboard_id},
+        )
+
+    async def chart_feed(
+        self,
+        workflow_id: int,
+        dashboard_id: int,
+        figure_id: str,
+        view_id: int,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Point one chart of a dashboard at a view of this workflow.
+
+        Makes one new board version on the current head, then bakes it. The caller must be
+        able to edit the dashboard and see the view.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            dashboard_id: ID of the dashboard (must be > 0).
+            figure_id: ID of the chart on the dashboard (1 to 200 characters).
+            view_id: ID of the workflow's result view the chart should read (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The result, with the new board version.
+
+        Raises:
+            MammothValidationError: If an id is not positive or *figure_id* is empty.
+        """
+        check_positive_id("dashboard_id", dashboard_id)
+        check_positive_id("view_id", view_id)
+        if not isinstance(figure_id, str) or not figure_id.strip():
+            raise MammothValidationError(ERR_TEXT_EMPTY.format("figure_id"))
+        return await self._client._request_json(
+            "POST",
+            self._path(workflow_id, project_id, "feed-chart"),
+            json={"dashboard_id": dashboard_id, "figure_id": figure_id, "view_id": view_id},
+        )
+
+    async def for_each_get(self, workflow_id: int, project_id: int | None = None) -> dict[str, Any]:
+        """Read the values a workflow runs for, one run each.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The for-each spec.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "GET", self._path(workflow_id, project_id, "for-each")
+        )
+
+    async def for_each_set(
+        self,
+        workflow_id: int,
+        name: str,
+        *,
+        column: str | None = None,
+        on_schedule: bool | None = None,
+        param_type: str | None = None,
+        send_to: _list[str | _list[int]] | None = None,
+        values: _list[str] | None = None,
+        view_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Set the values a workflow runs for (one run per value).
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            name: The parameter's name.
+            column: Column of *view_id* to take the values from (up to 200 characters).
+            on_schedule: True to run for each value when the schedule fires.
+            param_type: ``TEXT``, ``NUMERIC`` or ``DATE`` (the server's default is ``TEXT``).
+            send_to: Who gets each run's result (up to 50 entries).
+            values: The values to run for (up to 100).
+            view_id: ID of the view to take *column* from.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The for-each spec.
+
+        Raises:
+            MammothValidationError: If an id is not positive, *name* is empty or *param_type*
+                is not valid.
+        """
+        if not isinstance(name, str) or not name.strip():
+            raise MammothValidationError(ERR_TEXT_EMPTY.format("name"))
+        if param_type is not None:
+            _check_choice("param_type", param_type, FOR_EACH_TYPES)
+        body: dict[str, Any] = {"name": name}
+        optional: dict[str, Any] = {
+            "column": column,
+            "on_schedule": on_schedule,
+            "param_type": param_type,
+            "send_to": send_to,
+            "values": values,
+            "view_id": view_id,
+        }
+        body.update({key: value for key, value in optional.items() if value is not None})
+        return await self._client._request_json(
+            "PUT", self._path(workflow_id, project_id, "for-each"), json=body
+        )
+
+    async def for_each_delete(
+        self, workflow_id: int, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Stop running a workflow for each value.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            An empty dict (the server answers 204).
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "DELETE", self._path(workflow_id, project_id, "for-each")
+        )
+
+    async def for_each_run(self, workflow_id: int, project_id: int | None = None) -> dict[str, Any]:
+        """Run a workflow once for each of its for-each values.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            Dict with ``run_id`` (the server answers 202).
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "POST", self._path(workflow_id, project_id, "for-each/run")
+        )
+
+    async def for_each_values(
+        self,
+        workflow_id: int,
+        view_id: int,
+        column: str,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """List a column's values a workflow could run for.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            view_id: ID of the view that holds the column (must be > 0).
+            column: The column's name (1 to 200 characters).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The column's values.
+
+        Raises:
+            MammothValidationError: If an id is not positive or *column* is empty.
+        """
+        check_positive_id("view_id", view_id)
+        if not isinstance(column, str) or not column.strip():
+            raise MammothValidationError(ERR_TEXT_EMPTY.format("column"))
+        return await self._client._request_json(
+            "GET",
+            self._path(workflow_id, project_id, "for-each/values"),
+            params={"view_id": view_id, "column": column},
+        )
+
+    async def name_suggestion_get(
+        self, workflow_id: int, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Read a better name for a workflow that is named after its file.
+
+        ``name`` is null for a name a person typed, after Not now, and when no good name was
+        found.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The suggestion.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "GET", self._path(workflow_id, project_id, "name-suggestion")
+        )
+
+    async def name_suggestion_dismiss(
+        self, workflow_id: int, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Say Not now: stop offering a name for this workflow.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            An empty dict (the server answers 204).
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "DELETE", self._path(workflow_id, project_id, "name-suggestion")
+        )
+
+    async def people_get(self, workflow_id: int, project_id: int | None = None) -> dict[str, Any]:
+        """Read a workflow's owner and watchers.
+
+        Also says whether it needs a new owner, whether the caller may hand it over (its owner
+        or a project admin) and the ``members`` who may be picked.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The workflow's people.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "GET", self._path(workflow_id, project_id, "people")
+        )
+
+    async def owner_set(
+        self, workflow_id: int, user_id: int, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Hand a workflow over to a project member who can see it.
+
+        Only its owner or a project admin may. The server answers 403 for anyone else and 422
+        for someone who cannot be picked.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            user_id: ID of the new owner (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The workflow's people.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        check_positive_id("user_id", user_id)
+        return await self._client._request_json(
+            "PUT", self._path(workflow_id, project_id, "people/owner"), json={"user_id": user_id}
+        )
+
+    async def watcher_add(
+        self, workflow_id: int, user_id: int, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Add a watcher to a workflow (watching twice is watching once).
+
+        Anyone may watch it themselves; its owner or a project admin may add any member who
+        can see it.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            user_id: ID of the member who watches (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The workflow's people.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        check_positive_id("user_id", user_id)
+        return await self._client._request_json(
+            "PUT", self._path(workflow_id, project_id, f"people/watchers/{user_id}")
+        )
+
+    async def watcher_remove(
+        self, workflow_id: int, user_id: int, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Stop a member watching a workflow.
+
+        Anyone may stop watching it themselves; its owner or a project admin may remove any
+        watcher.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            user_id: ID of the member who stops watching (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The workflow's people.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        check_positive_id("user_id", user_id)
+        return await self._client._request_json(
+            "DELETE", self._path(workflow_id, project_id, f"people/watchers/{user_id}")
+        )
+
+    # ------------------------------------------------------------------
+    # Production, review, promote
+    # ------------------------------------------------------------------
+
+    async def production_set(
+        self, workflow_id: int, on: bool, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Mark a workflow as in production, or take the mark off.
+
+        Only its owner or a project admin may (403 for anyone else). In production, Save,
+        undo, a table swap and schedule changes are refused to anyone else, who sends the
+        changes for review (``review_request``); the agent's changes always wait for the
+        owner.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            on: True so its changes go live only when its owner or a project admin applies
+                them; False so anyone who may edit it saves as before.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The workflow.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "PUT", self._path(workflow_id, project_id, "production"), json={"on": bool(on)}
+        )
+
+    async def promote(self, workflow_id: int, project_id: int | None = None) -> dict[str, Any]:
+        """Promote a copy made with ``duplicate`` onto its original.
+
+        Stages, on the original workflow, the step changes that give its views the copy's
+        steps. Nothing is built until the original is saved; that Save becomes a version of
+        the original. The server answers 422 when this workflow is not such a copy, or the
+        original already has the copy's steps.
+
+        Args:
+            workflow_id: ID of the copy (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            Dict with the original's ``workflow_id`` and the staged changes.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "POST", self._path(workflow_id, project_id, "promote")
+        )
+
+    async def review_request(
+        self,
+        workflow_id: int,
+        *,
+        keys: _list[str] | None = None,
+        note: str | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Send a workflow's unsaved changes to its owner for review.
+
+        The owner and watchers are told. One request is open at a time; a new one also holds
+        the open one's changes. The server answers 409 when the workflow is not in production
+        and 422 when none of the changes are left.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            keys: The pending change keys to send; all of them when omitted.
+            note: What the owner should know (up to 500 characters).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The workflow, with the review in ``canvas_state.review``.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        body: dict[str, Any] = {}
+        if keys is not None:
+            body["keys"] = keys
+        if note is not None:
+            body["note"] = note
+        return await self._client._request_json(
+            "POST", self._path(workflow_id, project_id, "review"), json=body
+        )
+
+    async def review_apply(
+        self,
+        workflow_id: int,
+        review_id: str,
+        *,
+        expected_version: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Apply a review request: Save its changes that are still unsaved.
+
+        Only the owner or a project admin may. The Save runs in the background like any Save;
+        the version it makes notes who approved it and who asked, and whoever asked is told.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            review_id: ID of the review request, from the workflow's ``canvas_state.review``.
+            expected_version: The canvas version the owner last read.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The workflow, with its Save in progress.
+
+        Raises:
+            MammothValidationError: If an id is not valid.
+        """
+        _check_token("review_id", review_id)
+        body: dict[str, Any] = {}
+        if expected_version is not None:
+            body["expected_version"] = expected_version
+        return await self._client._request_json(
+            "POST", self._path(workflow_id, project_id, f"review/{review_id}/apply"), json=body
+        )
+
+    async def review_decline(
+        self,
+        workflow_id: int,
+        review_id: str,
+        *,
+        note: str | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Decline a review request: its changes leave the unsaved changes.
+
+        Only the owner or a project admin may. Whoever asked is told, with the note.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            review_id: ID of the review request, from the workflow's ``canvas_state.review``.
+            note: Why, in a few words (up to 500 characters).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The workflow.
+
+        Raises:
+            MammothValidationError: If an id is not valid.
+        """
+        _check_token("review_id", review_id)
+        body: dict[str, Any] = {}
+        if note is not None:
+            body["note"] = note
+        return await self._client._request_json(
+            "POST", self._path(workflow_id, project_id, f"review/{review_id}/decline"), json=body
+        )
+
+    # ------------------------------------------------------------------
+    # Runs: start, summaries, comparison and report delivery
+    # ------------------------------------------------------------------
+
+    async def run_now(self, workflow_id: int, project_id: int | None = None) -> dict[str, Any]:
+        """Run a workflow now.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            Dict with ``run_id`` and ``already_running`` (the server answers 202).
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json("POST", self._path(workflow_id, project_id, "run"))
+
+    async def start(
+        self,
+        workflow_id: int,
+        *,
+        callback_url: str | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Start a workflow run, optionally with a signed callback when it ends.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            callback_url: A public https URL (up to 2000 characters). When the run ends,
+                Mammoth POSTs a small signed JSON there; check it with
+                :func:`mammoth.verify_callback`. Five seconds a try, two tries, no redirects.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            Dict with ``run_id``; with *callback_url*, also ``callback_secret`` (shown only
+            here).
+
+        Raises:
+            MammothValidationError: If an id is not positive or *callback_url* is empty.
+        """
+        body: dict[str, Any] = {}
+        if callback_url is not None:
+            if not isinstance(callback_url, str) or not callback_url.strip():
+                raise MammothValidationError(ERR_TEXT_EMPTY.format("callback_url"))
+            body["callback_url"] = callback_url
+        return await self._client._request_json(
+            "POST", self._path(workflow_id, project_id, "start"), json=body
+        )
+
+    async def run_summary_set(
+        self, workflow_id: int, on: bool, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Turn a workflow's run summaries on or off.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            on: True to write a summary after each run.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The run-summary setting.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "PUT", self._path(workflow_id, project_id, "run-summary"), json={"on": bool(on)}
+        )
+
+    async def run_with_file(
+        self,
+        workflow_id: int,
+        source_id: int,
+        *,
+        dataset_id: int | None = None,
+        file_object_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Run a workflow with a file that is already in Mammoth.
+
+        Puts the file in place of the source's data, keeping its columns, and runs the
+        workflow once it is in, as email-in does. A near match is refused (409): open the
+        workflow instead. Give *dataset_id* or *file_object_id*; to upload a local file first,
+        use ``client.files``.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            source_id: ID of the workflow's uploaded file the new one replaces (must be > 0).
+            dataset_id: A table read from a file.
+            file_object_id: An uploaded file.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            Dict with ``file_id``, ``source_id`` and ``workflow_id`` (the server answers 202).
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        check_positive_id("source_id", source_id)
+        body: dict[str, Any] = {"source_id": source_id}
+        if dataset_id is not None:
+            body["dataset_id"] = dataset_id
+        if file_object_id is not None:
+            body["file_object_id"] = file_object_id
+        return await self._client._request_json(
+            "POST", self._path(workflow_id, project_id, "run-with-file"), json=body
+        )
+
+    async def runs_compare(
+        self,
+        workflow_id: int,
+        a: str,
+        *,
+        b: str | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Read two runs of a workflow side by side.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            a: The first run: a run id, or a name the server knows such as ``last_week``.
+            b: The second run, in the same terms (the server's default is ``last_week``).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The comparison.
+
+        Raises:
+            MammothValidationError: If an id is not positive or *a* is empty.
+        """
+        _check_token("a", a)
+        return await self._client._request_json(
+            "GET",
+            self._path(workflow_id, project_id, "runs/compare"),
+            params=_given({"a": a, "b": b}),
+        )
+
+    async def run_email(
+        self, workflow_id: int, run_id: str, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Email the caller a run's report.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            run_id: The run's id.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            An empty dict (the server answers 204).
+
+        Raises:
+            MammothValidationError: If an id is not valid.
+        """
+        self._check_run_id(run_id)
+        return await self._client._request_json(
+            "POST", self._path(workflow_id, project_id, f"runs/{run_id}/email")
+        )
+
+    async def run_slack(
+        self, workflow_id: int, run_id: str, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Slack the caller a run's report (see ``slack_me_get`` for whether it can go).
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            run_id: The run's id.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            An empty dict (the server answers 204).
+
+        Raises:
+            MammothValidationError: If an id is not valid.
+        """
+        self._check_run_id(run_id)
+        return await self._client._request_json(
+            "POST", self._path(workflow_id, project_id, f"runs/{run_id}/slack")
+        )
+
+    async def slack_me_get(self, workflow_id: int, project_id: int | None = None) -> dict[str, Any]:
+        """Read whether a run's report can go to the caller by Slack.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The Slack state.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "GET", self._path(workflow_id, project_id, "slack-me")
+        )
+
+    async def send_run_when_set(
+        self,
+        workflow_id: int,
+        trigger_id: int,
+        outcome: str,
+        *,
+        check_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Make a send go out only when a data check passed, or only when it failed.
+
+        With no *check_id*, every check on the send's view counts. A send that waits on a
+        failure is the alert, and goes out even when that check stopped the run.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            trigger_id: ID of the send (must be > 0).
+            outcome: ``passed`` (it goes out only when the check passed) or ``failed`` (only
+                when it failed).
+            check_id: A data check on the send's own view.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The send's run-when rule.
+
+        Raises:
+            MammothValidationError: If an id is not positive or *outcome* is not valid.
+        """
+        check_positive_id("trigger_id", trigger_id)
+        _check_choice("outcome", outcome, RUN_WHEN_OUTCOMES)
+        body: dict[str, Any] = {"outcome": outcome}
+        if check_id is not None:
+            body["check_id"] = check_id
+        return await self._client._request_json(
+            "PUT",
+            self._path(workflow_id, project_id, f"sends/{trigger_id}/run-when"),
+            json=body,
+        )
+
+    async def send_run_when_clear(
+        self, workflow_id: int, trigger_id: int, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Make a send go out on every run again.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            trigger_id: ID of the send (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The send's run-when rule, now cleared.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        check_positive_id("trigger_id", trigger_id)
+        return await self._client._request_json(
+            "DELETE", self._path(workflow_id, project_id, f"sends/{trigger_id}/run-when")
+        )
+
+    # ------------------------------------------------------------------
+    # Versions
+    # ------------------------------------------------------------------
+
+    async def version_list(self, workflow_id: int, project_id: int | None = None) -> dict[str, Any]:
+        """List a workflow's versions, newest first.
+
+        Each applied Save is a version with its number, name (a person's, else ``auto_name``),
+        ``kind`` (save, undo, restore, promote), who saved it and when. The server answers 503
+        while versions are not kept.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The versions.
+
+        Raises:
+            MammothValidationError: If an id is not positive.
+        """
+        return await self._client._request_json(
+            "GET", self._path(workflow_id, project_id, "versions")
+        )
+
+    async def version_diff(
+        self,
+        workflow_id: int,
+        from_version: int,
+        to_version: int,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Say in words what two versions of a workflow differ by.
+
+        Lists each table, view, step, send and schedule change (``part``, ``change`` and
+        ``text``).
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            from_version: Number of the version to start from (sent as ``from``; must be > 0).
+            to_version: Number of the version to end at (sent as ``to``; must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The changes, and ``trimmed`` when a version was too large to keep whole.
+
+        Raises:
+            MammothValidationError: If an id or version number is not positive.
+        """
+        check_positive_id("from_version", from_version)
+        check_positive_id("to_version", to_version)
+        return await self._client._request_json(
+            "GET",
+            self._path(workflow_id, project_id, "versions/diff"),
+            params={"from": from_version, "to": to_version},
+        )
+
+    async def version_rename(
+        self,
+        workflow_id: int,
+        number: int,
+        name: str | None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Rename a workflow version.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            number: The version's number (must be > 0).
+            name: The new name (up to 200 characters), or None to clear it.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The version.
+
+        Raises:
+            MammothValidationError: If an id or *number* is not positive.
+        """
+        check_positive_id("number", number)
+        return await self._client._request_json(
+            "PATCH", self._path(workflow_id, project_id, f"versions/{number}"), json={"name": name}
+        )
+
+    async def version_restore(
+        self, workflow_id: int, number: int, project_id: int | None = None
+    ) -> dict[str, Any]:
+        """Stage the changes that take a workflow back to a version.
+
+        They replace any an earlier restore staged and wait as unsaved changes. Nothing is
+        built until Save, which shows their impact; that Save becomes a version of its own.
+        The server answers 422 when there is nothing to put back.
+
+        Args:
+            workflow_id: ID of the workflow (must be > 0).
+            number: The version's number (must be > 0).
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            The staged changes, with ``left`` saying what the restore leaves as it is.
+
+        Raises:
+            MammothValidationError: If an id or *number* is not positive.
+        """
+        check_positive_id("number", number)
+        return await self._client._request_json(
+            "POST", self._path(workflow_id, project_id, f"versions/{number}/restore")
+        )
+
 
 def check_positive_id(name: str, value: int) -> None:
     """Refuse an id that is not a positive integer (a bool is not an id).
@@ -1353,3 +2800,19 @@ def _check_ids(name: str, values: _list[int]) -> None:
     bad = not isinstance(values, list) or not 1 <= len(values) <= _IDS_MAX
     if bad or any(isinstance(v, bool) or not isinstance(v, int) or v <= 0 for v in values):
         raise MammothValidationError(ERR_IDS.format(name, values))
+
+
+def _check_token(name: str, value: str) -> None:
+    if not isinstance(value, str) or not value.strip() or "/" in value:
+        raise MammothValidationError(ERR_TOKEN.format(name, value))
+
+
+def _check_choice(name: str, value: str, choices: tuple[str, ...]) -> None:
+    if value not in choices:
+        raise MammothValidationError(ERR_CHOICE.format(name, ", ".join(choices), value))
+
+
+def _given(values: dict[str, Any]) -> dict[str, Any] | None:
+    """Keep the entries of a query that were given; None when none were."""
+    kept = {key: value for key, value in values.items() if value is not None}
+    return kept or None

@@ -3843,7 +3843,7 @@ sdk_methods:
   canonical_command: file.multi-sheet-preview
   alias_of: null
   mutation_class: benign_mutation
-  wait_policy: not_async
+  wait_policy: always_wait
   pagination_policy: none
   openapi_operation_ids: []
 - sdk_symbol: mammoth.api.files.FilesAPI.set_password
@@ -7307,6 +7307,3418 @@ sdk_methods:
   pagination_policy: none
   openapi_operation_ids: []
   notes: "Switches a set-up email (digest, alert, email update, automation, retention) on or off; its owner or an admin."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.grant_previous
+  canonical_command: agent.access.grant.previous
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "What a person held before their access ended (files, level, can_download), to start Give access again; null when they hold a grant now or never had one."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.grant_welcome_draft
+  canonical_command: agent.access.grant.welcome-draft
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Draft the note, three starter questions and digest an invited person sees first; nothing is saved. Managers only."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.grant_reset_to_preset
+  canonical_command: agent.access.grant.reset-to-preset
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Give a person their room's preset again: access follows the preset and its page, Explore and canvases are copied in again. Workspace owners only."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.grant_room_move
+  canonical_command: agent.access.grant.move-room
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Move a person to another room; access follows the new room and its page, Explore and canvases are copied in again. Workspace owners only."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.grant_room_remove
+  canonical_command: agent.access.grant.remove-room
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Take a person out of one room; their access ends when it was their only room. Workspace owners only."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.grant_send_invite
+  canonical_command: agent.access.grant.send-invite
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Send a held invite email now, before the person's first visit is ready."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.invite_preview
+  canonical_command: agent.access.invite-preview
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "One person's invite email as it would be sent (sender, to, subject, html); nothing is sent or saved. Only for someone who may give the room's data."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.main_room_get
+  canonical_command: agent.access.main-room.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Whether to ask which room answers someone's emails after they got a second room; null when there is nothing to ask."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.main_room_pick
+  canonical_command: agent.access.main-room.pick
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Choose which room answers someone's emails. The person themselves or a workspace owner; the person must be in the room."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.file_reach
+  canonical_command: agent.access.file-reach
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Who outside asks about a file's project, by folder, and who sees the file; null when nobody outside asks. Managers only."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.room_map
+  canonical_command: agent.access.room-map
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "The tables Room data lists, with their sources and a plain-words prep box between them; no model is called."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.room_engagement
+  canonical_command: agent.access.room.engagement
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Who asked what in one room over the last N days (members are named). Workspace managers only."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.room_dashboards
+  canonical_command: agent.access.room.dashboards
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "A room's dashboards, for a person in the room."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.room_dashboard_hidden
+  canonical_command: agent.access.room.dashboard-hidden
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Hide a room's dashboard from your own Dashboards list, or show it again; everyone else is unchanged."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.room_invite_ask
+  canonical_command: agent.access.room.invite-ask
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Ask to add a colleague to a room; added at once for the builder's email domain if the room allows it, else waiting and the builder is emailed."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.room_invite_cancel
+  canonical_command: agent.access.room.invite-cancel
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Take back your own waiting ask to add someone; refused once the builder has answered it."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.room_people
+  canonical_command: agent.access.room.people
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Who is in a room (names only), how it takes invites, and your own asks. Anyone in the room."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.room_split_get
+  canonical_command: agent.access.room.split.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "The columns a room's topics split rows by, and each person's values."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.room_split_set
+  canonical_command: agent.access.room.split.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Set the values a person in a split room sees (each column to a list of values or all)."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.room_split_values
+  canonical_command: agent.access.room.split.values
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Every value of a split column in the room's tables, to pick from."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.topic_draft
+  canonical_command: topic.draft
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "The AI's name and sentence for a topic of these tables; nothing is saved."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.topic_board_choices
+  canonical_command: topic.board-choices
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Dashboards that can go in a topic."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.topic_history
+  canonical_command: topic.history
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "What changed in a topic's tables, newest first. Workspace owners only."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.topic_map
+  canonical_command: topic.map
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "The Room data map of a topic's tables, with sources and prep. Workspace owners only."
+- sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.topic_split
+  canonical_command: topic.split
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "A topic's split column and the columns its tables could split by."
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.analytics_get
+  canonical_command: agent.access.analytics.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads how Ask is used across the rooms (questions, people, unanswered). Workspace managers only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.unanswered_dismiss
+  canonical_command: agent.access.analytics.unanswered.dismiss
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Dismisses an unanswered question from Ask Analytics; reason not_here also adds a house rule to
+    the room. Workspace managers only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.unanswered_restore
+  canonical_command: agent.access.analytics.unanswered.restore
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists a dismissed unanswered question again; a house rule it added stays. Workspace managers
+    only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.unanswered_tell_mammoth
+  canonical_command: agent.access.analytics.unanswered.tell-mammoth
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Emails Mammoth's team that a question keeps failing. Workspace managers only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.unanswered_try
+  canonical_command: agent.access.analytics.unanswered.try
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Asks an unanswered question again in a new preview chat, as its room's people get it; never counted
+    as asked. Managers who build the room's data only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.unanswered_try_get
+  canonical_command: agent.access.analytics.unanswered.try-get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads how a Try it now went. Workspace managers only; the caller's own tries.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.unanswered_wait_for_data
+  canonical_command: agent.access.analytics.unanswered.wait-for-data
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Answers the people who asked a question again, in their chats, once its data lands. Workspace
+    managers only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.asked_get
+  canonical_command: agent.access.asked.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Reads what people asked in Ask mode: topics, confusion, verified answers. Managers only; members
+    are counted, not named.'
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.proposal_dismiss
+  canonical_command: agent.access.asked.dismiss-proposal
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Hides a proposed View from the asked list. Managers only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.answer_verify
+  canonical_command: agent.access.asked.verify
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Verifies an answer so it becomes a template on each asker's data. Managers who can edit the project
+    it reads from.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.answer_unverify
+  canonical_command: agent.access.asked.unverify
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Takes back a verified answer. Managers only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.usage_get
+  canonical_command: agent.access.usage
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Reads this month''s Ask use: guests'' questions and how fast answers come.'
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.slack_get
+  canonical_command: agent.access.slack.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Reads the workspace''s Slack: connected or not, its channels and who waits.'
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.slack_disconnect
+  canonical_command: agent.access.slack.disconnect
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Disconnects the workspace's Slack. Managers only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.slack_link_code_create
+  canonical_command: agent.access.slack.link-code
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Makes a single-use code that links the caller to the Slack user who sends it to @Mammoth.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.slack_waiting_resolve
+  canonical_command: agent.access.slack.resolve-waiting
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Gives someone who asked in Slack the same access, or declines. Managers only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.announcements_list
+  canonical_command: agent.access.announcement.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists announcements ready to send and those sent. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.announcement_create
+  canonical_command: agent.access.announcement.create
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Writes an announcement, kept as a draft. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.announcement_change
+  canonical_command: agent.access.announcement.change
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Changes a draft's words, rooms or repeat. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.announcement_send
+  canonical_command: agent.access.announcement.send
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Sends a draft now, for the caller, by email and on Today to everyone in its rooms. Workspace
+    owners only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.announcement_stop
+  canonical_command: agent.access.announcement.stop
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Stops a monthly announcement. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.announcement_dismiss
+  canonical_command: agent.access.announcement.dismiss
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Puts a draft away (not now). Workspace owners only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.announcement_reach
+  canonical_command: agent.access.announcement.reach
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Shows who sending would reach in these rooms now; sends nothing. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.announcements_auto_set
+  canonical_command: agent.access.announcement.auto
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Turns on or off sending Mammoth's drafts on their own, 2 days after they are made, for the caller.
+    Owners only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.announcements_mine
+  canonical_command: agent.access.announcement.mine
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the caller's announcements for their Today page (last 30 days, newest first).
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.announcement_mine_dismiss
+  canonical_command: agent.access.announcement.dismiss-mine
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Dismisses one of the caller's announcement cards.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.assistant_get
+  canonical_command: agent.access.assistant.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Reads the caller''s assistant: on or off, what it knows, what it sent.'
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.assistant_switch
+  canonical_command: agent.access.assistant.switch
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Turns the caller's assistant questions and check-ins on or off.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.assistant_digest_set
+  canonical_command: agent.access.assistant.digest
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Sets the caller''s digest: every day, every week on a day, or off.'
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.assistant_fact_forget
+  canonical_command: agent.access.assistant.forget-fact
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Makes the assistant forget a fact it knows about the caller.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.assistant_fact_keep
+  canonical_command: agent.access.assistant.keep-fact
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Says a fact the assistant picked up is right, so it counts as checked.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.assistant_main_room_set
+  canonical_command: agent.access.assistant.main-room
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Picks the room the assistant answers email and sends the digest from.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.assistant_updates_switch
+  canonical_command: agent.access.assistant.updates
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Chooses whether owners' announcements come by email too, or on Today only.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.person_assistant_get
+  canonical_command: agent.access.assistant.person.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads a person's Your assistant page. The caller, an owner, or a builder of the person's rooms.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.person_block_preview
+  canonical_command: agent.access.assistant.person.preview-block
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Previews one part of a person's summary as it reads for them now; changes nothing.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.person_brief_get
+  canonical_command: agent.access.assistant.person.brief
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads a person's assistant settings and recent changes, as they and their room builders see them.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.person_brief_update
+  canonical_command: agent.access.assistant.person.brief-update
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Changes a person's assistant settings, as they could; the last change wins.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.person_change_undo
+  canonical_command: agent.access.assistant.person.undo-change
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Puts back one change to a person's assistant settings.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.person_digest_set
+  canonical_command: agent.access.assistant.person.digest
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Changes a person's digest, as a builder of their rooms.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.person_main_room_set
+  canonical_command: agent.access.assistant.person.main-room
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Sets the room that answers a person's emails, as a builder of their rooms.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.person_email_move
+  canonical_command: agent.access.assistant.person.move-email
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Moves a person to a new email: invites the new address to their rooms and, once it accepts,
+    moves their settings. Invites by email.'
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.person_email_move_cancel
+  canonical_command: agent.access.assistant.person.cancel-email-move
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Cancels a person's waiting move to a new email; the new address's access ends.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.person_summary_email_get
+  canonical_command: agent.access.assistant.person.summary-email
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads a person's next summary email, written now and not sent.
+- sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.person_summary_email_test
+  canonical_command: agent.access.assistant.person.summary-email-test
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Mails a person's next summary to the caller as a test; never to the person.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.role_list
+  canonical_command: workspace.role.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the workspace's system and custom roles; filter by scope.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.role_create
+  canonical_command: workspace.role.create
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Creates a custom role with a name, scope and capabilities.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.role_update
+  canonical_command: workspace.role.update
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Changes a custom role's name, description or capabilities.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.role_delete
+  canonical_command: workspace.role.delete
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Deletes a custom role and the permissions it granted.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.view_template_list
+  canonical_command: workspace.view-template.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the view templates the caller can use; pass dataview_id to rank them by fit.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.view_template_get
+  canonical_command: workspace.view-template.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads one view template with its config.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.view_template_create
+  canonical_command: workspace.view-template.create
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Saves a view's steps (or an imported config) as a view template.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.view_template_delete
+  canonical_command: workspace.view-template.delete
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Deletes a view template; views it was applied to keep their steps.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.view_template_check
+  canonical_command: workspace.view-template.check
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Checks how a template's columns and joins would land on a view; changes nothing.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.view_template_apply
+  canonical_command: workspace.view-template.apply
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: returns_job
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Adds a template's steps to the end of a view; starts an async job.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.join_request_list
+  canonical_command: workspace.join-request.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the people asking to join the workspace; owners and admins only.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.join_request_settings_get
+  canonical_command: workspace.join-request.settings.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads whether people may ask to join the workspace.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.join_request_settings_set
+  canonical_command: workspace.join-request.settings.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Turns asking to join the workspace on or off.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.join_request_decide
+  canonical_command: workspace.join-request.decide
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lets a person in (adds them as a member and emails them) or declines them.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.ai_get
+  canonical_command: workspace.ai.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads the workspace's AI mode (on, off or locked_off) and what turning it off would stop; any
+    member.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.built_summary
+  canonical_command: workspace.built-summary
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Counts the dashboards, workflows and tables the workspace has built.
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.own_project
+  canonical_command: workspace.own-project
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Creates a project for the caller when they hold none in the workspace.
+- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_get
+  canonical_command: user.agent-email.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads the caller's linked email addresses and where the agent answers them.
+- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_workspace_set
+  canonical_command: user.agent-email.set-workspace
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Answers the caller's mail in another workspace and project.
+- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_address_add
+  canonical_command: user.agent-email.address.add
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Emails a link code to another address of the caller's.
+- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_link_preview
+  canonical_command: user.agent-email.link-preview
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Shows what following a link code would do for the caller; changes nothing.
+- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_link
+  canonical_command: user.agent-email.link
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Links the code's address, answering in the workspace and project picked.
+- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_unlink
+  canonical_command: user.agent-email.unlink
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Stops answering mail from one of the caller's addresses.
+- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_ask_get
+  canonical_command: user.agent-email.ask.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads which workspace the caller's mail to ask@ is answered in.
+- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_ask_set
+  canonical_command: user.agent-email.ask.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Answers the caller's new mail to ask@ in another workspace.
+- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_signer_preview
+  canonical_command: user.agent-email.signer-preview
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Shows the held mail a company-signed email code would answer; changes nothing.
+- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_signer_confirm
+  canonical_command: user.agent-email.signer-confirm
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Confirms (or denies) that held company-signed mail was the caller's; a yes lets the agent answer
+    it.
+- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.join_suggestion_get
+  canonical_command: user.join-suggestion.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads the workspace at the caller's company they may ask to join (domain and head count only).
+- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.join_request_create
+  canonical_command: user.join-request.create
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Asks the offered workspace to let the caller in; its admins are told.
+- sdk_symbol: mammoth.api.user_profile.UserProfileAPI.verification_email_send
+  canonical_command: user.verification-email.send
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Sends the email-confirmation link again, at most once a minute.
+- sdk_symbol: mammoth.api.support.SupportAPI.beta_list
+  canonical_command: support.beta.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists beta features and beta workspaces.
+- sdk_symbol: mammoth.api.support.SupportAPI.beta_feature_set
+  canonical_command: support.beta.feature.set
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Marks a feature beta, or takes it out of beta, for every workspace.
+- sdk_symbol: mammoth.api.support.SupportAPI.beta_workspace_add
+  canonical_command: support.beta.workspace.add
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Adds workspaces to the beta program.
+- sdk_symbol: mammoth.api.support.SupportAPI.beta_workspace_remove
+  canonical_command: support.beta.workspace.remove
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Removes a workspace from the beta program.
+- sdk_symbol: mammoth.api.support.SupportAPI.workspace_cancel_deletion
+  canonical_command: support.workspace.cancel-deletion
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Cancels a workspace''s scheduled deletion: it is ACTIVE again and a live Stripe subscription
+    is kept.'
+- sdk_symbol: mammoth.api.support.SupportAPI.workspace_delete_now
+  canonical_command: support.workspace.delete-now
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Deletes a workspace that is scheduled for deletion now; its data cannot be restored.
+- sdk_symbol: mammoth.api.support.SupportAPI.workspace_user_activity
+  canonical_command: support.workspace.user-activity
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads the last user activity in a workspace.
+- sdk_symbol: mammoth.api.support.SupportAPI.workspace_ai_get
+  canonical_command: support.workspace.ai.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads a workspace's AI mode, who set it and when.
+- sdk_symbol: mammoth.api.support.SupportAPI.workspace_ai_set
+  canonical_command: support.workspace.ai.set
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Sets a workspace's AI mode (on, off or locked_off).
+- sdk_symbol: mammoth.api.support.SupportAPI.workspace_ai_report
+  canonical_command: support.workspace.ai.report
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Downloads a workspace's AI report as a PDF to a local path.
+- sdk_symbol: mammoth.api.support.SupportAPI.notification_list
+  canonical_command: support.notification.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists every team-notification route and the places they can go.
+- sdk_symbol: mammoth.api.support.SupportAPI.notification_editors_set
+  canonical_command: support.notification.editors.set
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Replaces the Can edit list for team notifications.
+- sdk_symbol: mammoth.api.support.SupportAPI.notification_route_save
+  canonical_command: support.notification.route.save
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Changes where one team-notification event goes.
+- sdk_symbol: mammoth.api.support.SupportAPI.notification_sends
+  canonical_command: support.notification.sends
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the latest team-notification sends, newest first.
+- sdk_symbol: mammoth.api.support.SupportAPI.notification_test
+  canonical_command: support.notification.test
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Sends one event's preview to every place it lists.
+- sdk_symbol: mammoth.api.support.SupportAPI.notification_tools_key_create
+  canonical_command: support.notification.tools-key.create
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Makes a new key for the free tools; the key is shown only in this response.
+- sdk_symbol: mammoth.api.support.SupportAPI.notification_posthog_key_set
+  canonical_command: support.notification.posthog-key.set
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Sets PostHog's read key for the converters summary.
+- sdk_symbol: mammoth.api.support.SupportAPI.notification_posthog_key_remove
+  canonical_command: support.notification.posthog-key.remove
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Removes the PostHog read key set on the support page.
+- sdk_symbol: mammoth.api.support.SupportAPI.notification_slack_token_set
+  canonical_command: support.notification.slack-token.set
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Sets the Slack bot token for team notifications, once Slack accepts it.
+- sdk_symbol: mammoth.api.support.SupportAPI.notification_slack_token_remove
+  canonical_command: support.notification.slack-token.remove
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Removes the Slack bot token set on the support page; Slack notifications stop.
+- sdk_symbol: mammoth.api.support.SupportAPI.workflow_template_review_list
+  canonical_command: support.workflow-template.review-list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists workflow templates waiting for public review.
+- sdk_symbol: mammoth.api.support.SupportAPI.workflow_template_review
+  canonical_command: support.workflow-template.review
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Approves or rejects a workflow template for the public gallery.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.first_visit_prepare
+  canonical_command: agent.access.first-visit.prepare
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Starts preparing the caller's first visit to Ask in the background.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.welcome_get
+  canonical_command: agent.access.welcome
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'What the caller was given and what they start with: the giver''s note, starter questions and
+    digest. Null without a grant.'
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.your_data_get
+  canonical_command: agent.access.your-data
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'What the caller can ask about: a summary and each dataset''s detail. Null for someone who opens
+    their own data.'
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.start_over
+  canonical_command: agent.access.start-over
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Makes the caller a new Ask user again in this workspace: the agent''s knowledge, Ask data, digest,
+    page and Explore cards go, and their Ask chats and snippets too unless told otherwise. For good.'
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.start_screen_chart
+  canonical_command: agent.access.start-screen.chart
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Puts a chart of the caller's own chat on their Ask start screen, made live. The same chart twice
+    is the same live chart.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.my_agent_get
+  canonical_command: agent.access.my-agent.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: What the caller told their agent (My agent), with recent changes.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.my_agent_update
+  canonical_command: agent.access.my-agent.update
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Changes the caller's My agent settings; a field left out stays.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.my_agent_change_undo
+  canonical_command: agent.access.my-agent.undo
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Puts back what one change to the caller's My agent changed.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.my_agent_guess
+  canonical_command: agent.access.my-agent.guess
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Works out what the caller's Ask questions say about them, when it is due, and adds the guesses
+    to My agent.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.my_agent_prepare
+  canonical_command: agent.access.my-agent.prepare
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Prepares the caller's fast answers again, in the background.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.my_agent_tile_list
+  canonical_command: agent.access.my-agent.tile.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: The answers the caller can add as tiles, each with its value now.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.my_agent_tile_add_verified
+  canonical_command: agent.access.my-agent.tile.add-verified
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Adds a verified answer as a tile on the caller's Ask home, run on their own data.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.my_agent_tile_add
+  canonical_command: agent.access.my-agent.tile.add
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Adds a prepared answer as a tile on the caller's Ask home.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.offer_next
+  canonical_command: agent.access.offer.next
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: What the agent noticed about the caller, to offer in their chat now. Null when there is nothing
+    to offer.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.offer_answer
+  canonical_command: agent.access.offer.answer
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Keeps what the agent noticed on top of Today, or not now.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.pin_list
+  canonical_command: agent.access.pin.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: The caller's pinned answers, each run again under their access.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.pin_add
+  canonical_command: agent.access.pin.add
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Pins an answer to the caller's Ask home.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.pin_remove
+  canonical_command: agent.access.pin.remove
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Removes one of the caller's pins.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.pin_watch
+  canonical_command: agent.access.pin.watch
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Watches one of the caller''s tiles: an alert when its number changes.'
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.pin_unwatch
+  canonical_command: agent.access.pin.unwatch
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Stops watching one of the caller's tiles.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_ask
+  canonical_command: agent.access.today.ask
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Asks what a number on the Today page asks, in a new Ask chat.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_seen
+  canonical_command: agent.access.today.seen
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Says the caller has seen their page as it is: the next page says what changed since.'
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_fact_forget
+  canonical_command: agent.access.today.fact.forget
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Takes a fact off the caller's agent from the block it shaped. It is never used or offered again;
+    the answer is the change, to undo.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_block_preview
+  canonical_command: agent.access.today.block.preview
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Answers one block of the caller's page now, as they edit it. Changes nothing.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_block_check
+  canonical_command: agent.access.today.block.check
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: A builder says a block of their page looks right; everyone reading the same files sees it checked
+    until the files' columns change.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_block_explore
+  canonical_command: agent.access.today.block.explore
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads a block's chart again, broken down, filtered or as its rows. The block itself is not changed.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_block_follow_ups
+  canonical_command: agent.access.today.block.follow-ups
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Questions to ask next about one block of the caller's page.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_block_suggest
+  canonical_command: agent.access.today.block.suggest
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Blocks to suggest for the caller's page, none already on it.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_asks_get
+  canonical_command: agent.access.today.asks.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: What the caller asked their page to show here, and where each ask stands.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_asks_save
+  canonical_command: agent.access.today.asks.save
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Keeps the caller's asks (1 to 5, in order); new ones are checked.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_asks_about
+  canonical_command: agent.access.today.asks.about
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: One sentence on what the room's data is about, said over the question.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_asks_ideas
+  canonical_command: agent.access.today.asks.ideas
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Asks to offer under the question, from what the room's tables answer.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_asks_reset
+  canonical_command: agent.access.today.asks.reset
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Forgets the caller''s asks in Your room: they are asked again.'
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_asks_skip
+  canonical_command: agent.access.today.asks.skip
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Says the caller skipped the question: the room''s page only.'
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_ask_request
+  canonical_command: agent.access.today.asks.request
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Asks the room's owners for the data one ask needs.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_ask_reword
+  canonical_command: agent.access.today.asks.reword
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Puts one ask in new words (a choice, or said another way); it is checked again.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_issue_list
+  canonical_command: agent.access.today.issue.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: The issues of the caller's room digest, newest first.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_issue_get
+  canonical_command: agent.access.today.issue.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: One issue of the caller's room digest, as it went out.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.menu_get
+  canonical_command: agent.access.menu.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'The Ask menu of the room the caller reads now: theirs and the room''s.'
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.menu_save
+  canonical_command: agent.access.menu.save
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Keeps the caller's own Ask menu in the room they read now, or resets it to the room's.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.rules_get
+  canonical_command: agent.access.rules.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: The house rules of the room the caller reads now, and their own rules.
+- sdk_symbol: mammoth.api.ask_home.AskHomeAPI.rules_save
+  canonical_command: agent.access.rules.save
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Keeps the caller's own rules in the room they read now, in order.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_get
+  canonical_command: agent.access.ask-data.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Read the caller''s data for Ask: whether they have chosen, and their list; a manager of AI Agent
+    settings may read another person''s with preview_user_id.'
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_save
+  canonical_command: agent.access.ask-data.save
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Keep the caller's data for Ask (what Ask answers from and Today reads); only the fields given
+    are sent.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_discovery
+  canonical_command: agent.access.ask-data.discovery
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Read which of the caller's tables Ask reads, sorted by lineage; answers working while a worker
+    sorts them.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_files
+  canonical_command: agent.access.ask-data.files
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: List every file the caller can read, for choosing their data for Ask.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_folders
+  canonical_command: agent.access.ask-data.folders
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Read the folders of each project the caller reads whole, with the datasets directly in each.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_welcome
+  canonical_command: agent.access.ask-data.welcome
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Read what the caller''s first visit to Ask offers: their topics, the agent''s picks first.'
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_tables
+  canonical_command: agent.access.ask-data.tables
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Read the tables Your room uses, and why the rest are not used.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_table_change
+  canonical_command: agent.access.ask-data.table-change
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Use a table in Your room too, or stop using it.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_tables_confirm
+  canonical_command: agent.access.ask-data.tables-confirm
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Confirm Your room's tables and put it in Ask.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.explore_files
+  canonical_command: agent.access.explore.files
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: List the files of the caller's data for Ask, newest first.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.explore_cards
+  canonical_command: agent.access.explore.cards
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Set up the Explore cards a file opens with, for the caller (up to four columns).
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.explore_download
+  canonical_command: agent.access.explore.download
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Download the rows the caller filtered in a file's Explore as CSV or Excel (binary); needs Explore-level
+    row access and the workspace's downloads on.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.explore_highlights
+  canonical_command: agent.access.explore.highlights
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Read what stands out in a file''s Explore: up to three facts about a number totalled by a breakdown;
+    changes nothing.'
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.explore_preview
+  canonical_command: agent.access.explore.preview
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Read the first rows of a file the caller can explore, up to twelve columns.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.explore_questions
+  canonical_command: agent.access.explore.questions
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Read up to four questions to start a chat about a file the caller can read.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.explore_display
+  canonical_command: agent.access.explore.display
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Read how Ask''s Explore shows a file to the caller: its date, number and money format.'
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.explore_list_get
+  canonical_command: agent.access.explore-list.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: List the files on the caller's Explore, the last added first.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.explore_list_save
+  canonical_command: agent.access.explore-list.save
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Put files on the caller's Explore and take others off; the caller's data for Ask never changes.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.canvas_list
+  canonical_command: agent.access.canvas.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: List the caller's canvases, the last used first.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.canvas_create
+  canonical_command: agent.access.canvas.create
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Make a new, empty canvas.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.canvas_addables
+  canonical_command: agent.access.canvas.addables
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: List the charts, answers and numbers the caller can put on a canvas from their last ten chats.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.canvas_stars
+  canonical_command: agent.access.canvas.stars
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: List the figures the caller starred for Home, the first starred first.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.canvas_get
+  canonical_command: agent.access.canvas.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Read one canvas and its private board.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.canvas_rename
+  canonical_command: agent.access.canvas.rename
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Rename a canvas (and its board), or change its look.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.canvas_delete
+  canonical_command: agent.access.canvas.delete
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Delete a canvas and its board; its charts and answers stay the caller's.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.canvas_figure_add
+  canonical_command: agent.access.canvas.figure-add
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Put a chat chart on a canvas, making the board when it has none.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.canvas_objects_save
+  canonical_command: agent.access.canvas.objects-save
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Save a canvas's whole set of objects, based on the objects_version it was read at (409 when someone
+    saved since).
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.canvas_snippet_add
+  canonical_command: agent.access.canvas.snippet-add
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Place words of one of the caller's chat answers on a canvas.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.canvas_star
+  canonical_command: agent.access.canvas.star
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Star a canvas figure for Home, or take the star off; Home holds four.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.canvas_tile_add
+  canonical_command: agent.access.canvas.tile-add
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Put one of the caller's live charts or kept answers on a canvas.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.chat_chart_edits
+  canonical_command: agent.access.chat.chart.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: List the charts edited in one of the caller's chats.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.chat_chart_edit
+  canonical_command: agent.access.chat.chart.edit
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Edit a chat chart on the chat's own private board; changes no dashboard.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.chat_chart_undo
+  canonical_command: agent.access.chat.chart.undo
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Undo a chat chart''s edits: its figure comes off the chat''s board.'
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.chat_share_get
+  canonical_command: agent.access.chat.share.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Read a chat's share as its owner sees it; owner only.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.chat_share_set
+  canonical_command: agent.access.chat.share.set
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Share an Ask chat as a page, or change who may open it (workspace, people or off); owner only.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.chat_share_refresh
+  canonical_command: agent.access.chat.share.refresh
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Update a chat's shared page to the chat as it is now; owner only.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.share_people
+  canonical_command: agent.access.chat.share-people
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Find workspace members to share a chat with, by name or email.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.chart_excel
+  canonical_command: agent.access.chart-excel
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Format a chat chart's table as an Excel workbook (binary); the server reads no data.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.alert_list
+  canonical_command: agent.access.alert.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: List the caller's alerts, newest first, each with its table's name.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.alert_create
+  canonical_command: agent.access.alert.create
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Keep an alert that is checked each time its table refreshes and tells the caller by email or
+    Slack.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.alert_draft
+  canonical_command: agent.access.alert.draft
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Draft an alert to confirm, from a sentence, a chat's latest answer, a block or a view's number;
+    keeps nothing.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.alert_preview
+  canonical_command: agent.access.alert.preview
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Preview a condition: its sentence, its value now and the full periods it would fire on; keeps
+    nothing.'
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.alert_update
+  canonical_command: agent.access.alert.update
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Change an alert's intent, condition, name or where it tells the caller (the whole alert is replaced).
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.alert_delete
+  canonical_command: agent.access.alert.delete
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Delete one of the caller's alerts.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.alert_pause
+  canonical_command: agent.access.alert.pause
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Pause an alert for 1 to 90 days, or resume it with 0.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.report_list
+  canonical_command: agent.access.report.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: List the caller's scheduled reports, newest first, with each next run.
+- sdk_symbol: mammoth.api.ask_data.AskDataAPI.report_act
+  canonical_command: agent.access.report.act
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Start, pause, resume or stop one of the caller's scheduled reports.
+- sdk_symbol: mammoth.api.automations.AutomationsAPI.run_file_check
+  canonical_command: automation.run-file.check
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [GetHeldRead]
+  notes: "Read-only. What was read off a file held because its figures do not add up, beside the document; find the run file id with `automation runs`."
+- sdk_symbol: mammoth.api.automations.AutomationsAPI.run_file_add_checked
+  canonical_command: automation.run-file.add-checked
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [AddCheckedRunFile]
+  notes: "Appends a held file to its destination dataset with the values a person checked (`values`, at most 60; left out, the row as read)."
+- sdk_symbol: mammoth.api.automations.AutomationsAPI.run_file_leave_out
+  canonical_command: automation.run-file.leave-out
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [LeaveOutRunFile]
+  notes: "Keeps a held file out of its table and stops it waiting for a person."
+- sdk_symbol: mammoth.api.automations.AutomationsAPI.schedulable_exports
+  canonical_command: automation.schedulable-export.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [GetSchedulableExports]
+  notes: "Read-only. The project's live export steps a Scheduled export can send; `trigger_id` feeds `automation schedulable-export set-destination`."
+- sdk_symbol: mammoth.api.automations.AutomationsAPI.schedulable_export_set_destination
+  canonical_command: automation.schedulable-export.set-destination
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [SetExportDestination]
+  notes: "Before its first run, names and places the dataset a Mammoth-dataset export step will make; once made, the dataset itself is renamed and moved."
+- sdk_symbol: mammoth.api.automations.AutomationsAPI.receipts
+  canonical_command: automation.receipts.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: offset
+  openapi_operation_ids: [GetAutomationReceipts]
+  notes: "Read-only. A receipts workflow's receipts, newest first, a page at a time (`limit` 0-100, `offset`, `status`, `q`)."
+- sdk_symbol: mammoth.api.automations.AutomationsAPI.receipts_summary
+  canonical_command: automation.receipts.summary
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [GetAutomationReceiptsSummary]
+  notes: "Read-only. The month's numbers since `since`, the receipts held for a person (oldest five), the latest five, the total and a batch still being read."
+- sdk_symbol: mammoth.api.automations.AutomationsAPI.receipts_email
+  canonical_command: automation.receipts.email.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [GetAutomationReceiptsEmail]
+  notes: "Read-only. The address receipts are forwarded to (null before it is made) and the emails from outside senders waiting for a person."
+- sdk_symbol: mammoth.api.automations.AutomationsAPI.receipts_email_make
+  canonical_command: automation.receipts.email.make
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [MakeAutomationReceiptsEmail]
+  notes: "Makes the receipts workflow's forwarding address if it has none, and returns it with the emails waiting on their sender."
+- sdk_symbol: mammoth.api.automations.AutomationsAPI.receipts_email_allow
+  canonical_command: automation.receipts.email.allow
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [AllowReceiptsEmailSender]
+  notes: "Takes the waiting email's sender from now on and reads every waiting email of theirs into the folder; find `email_id` with `automation receipts email get`."
+- sdk_symbol: mammoth.api.automations.AutomationsAPI.receipts_email_leave_out
+  canonical_command: automation.receipts.email.leave-out
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [LeaveOutReceiptsEmail]
+  notes: "Drops a waiting email: nothing of it is read and it stops waiting."
+- sdk_symbol: mammoth.api.connectors.ConnectorsAPI.augment_ds_config
+  canonical_command: connector.ds-config.augment
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: returns_job
+  pagination_policy: none
+  openapi_operation_ids: [AugmentDsConfig]
+  notes: "Server-side fills the dynamic fields of a partly chosen ds_config spec for a connection (what each connector takes differs); returns a job id, follow it with `job get`."
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.pick_connection_table
+  canonical_command: connector.connection.pick-table
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: returns_job
+  pagination_policy: none
+  openapi_operation_ids: [PickConnectionTable]
+  notes: "Brings one table a connection listed (`path` from `connector connection tables`) in as a dataset named after the connection and table; returns `dataset_id` when the project has it, else a `job_id`. No schedule is set."
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.source_first_rows
+  canonical_command: connector.draft.source.first-rows
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [ReadConnectorDraftSourceFirstRows]
+  notes: "Read-only. The first rows of a drive file's table as they stand in the file, whether its header is messy and instructions to offer for reading it another way."
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.source_interpretation_preview
+  canonical_command: connector.draft.source.interpretation-preview
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [PreviewConnectorDraftSourceInterpretation]
+  notes: "Reads a drive file's table as `user_instruction` says and returns the rows, the row count and the structure map to keep; nothing is recorded on the draft."
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.source_interpret
+  canonical_command: connector.draft.source.interpret
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [InterpretConnectorDraftSource]
+  notes: "Keeps the interpreter's structure map for a Google Sheets tab or drive file so the save pulls it the same way; without a structure map the table is read as it is."
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.source_stack_list
+  canonical_command: connector.draft.source.stack.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [ListConnectorDraftSameHeaderTabs]
+  notes: "Read-only. The other tabs of the spreadsheet whose header holds the same cells in the same order: what stacking would add."
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.source_stack_add
+  canonical_command: connector.draft.source.stack.add
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [StackConnectorDraftSource]
+  notes: "Reads a Google Sheets tab and every tab sharing its header as one table led by a Tab column; tabs added to the spreadsheet later join on the next refresh."
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.source_stack_remove
+  canonical_command: connector.draft.source.stack.remove
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [UnstackConnectorDraftSource]
+  notes: "Reads the tab as its own table again; its Tab column leaves the draft's table."
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.script_handoff_create
+  canonical_command: connector.draft.script-handoff.create
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [CreateConnectorDraftScriptHandoff]
+  notes: "Makes a link a NetSuite admin installs the script from, replacing any earlier link; with `email` (and `send_email`, on by default) Mammoth emails the admin the link. 409 when the draft is not a NetSuite connection."
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.script_handoff_get
+  canonical_command: connector.draft.script-handoff.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [GetConnectorDraftScriptHandoff]
+  notes: "Read-only. Where the draft's script link stands (status, email, expiry, `searches` once the script answered); never the link itself."
+- sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.script_handoff_cancel
+  canonical_command: connector.draft.script-handoff.cancel
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [CancelConnectorDraftScriptHandoff]
+  notes: "Stops the draft's script link."
+- sdk_symbol: mammoth.api.webhooks.WebhooksAPI.test_row
+  canonical_command: webhook.test-row
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [SendWebhookTestRow]
+  notes: "Pushes a sample row to the webhook with its own secret, as a sender would; it waits like any push, refresh the dataset to add it now."
+- sdk_symbol: mammoth.api.files.FilesAPI.read_same_way_start
+  canonical_command: file.read-same-way.start
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [ReadAllFilesSameWay]
+  notes: "Extract all: reads 1-500 PDFs or photos waiting for their tables the way an earlier one was read, one after another in name order, into the given datasets; each file's read_same_way field says how it ended."
+- sdk_symbol: mammoth.api.files.FilesAPI.read_same_way_stop
+  canonical_command: file.read-same-way.stop
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [StopReadingFilesSameWay]
+  notes: "Stops an Extract all run: files still waiting go back to Data unread; the file being read finishes and files already read stay read."
+- sdk_symbol: mammoth.api.files.FilesAPI.apply_formula_drafts
+  canonical_command: file.apply-formula-drafts
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: [ApplyFileFormulaDrafts]
+  notes: "Applies the draft of formula steps that Rebuild formulas as steps added to each sheet's dataset, a sheet after the sheets its formulas read; runs in the background."
+- sdk_symbol: mammoth.api.datasets.DatasetsAPI.checks_get
+  canonical_command: dataset.check.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the project's datasets whose data check waits for an answer (open items per dataset) and
+    the ones with the check switched off.
+- sdk_symbol: mammoth.api.datasets.DatasetsAPI.checks_switch
+  canonical_command: dataset.check.switch-many
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Turns Check data quality on or off for up to 200 datasets of the project in one call; turning
+    it on queues a check for each.
+- sdk_symbol: mammoth.api.datasets.DatasetsAPI.accounts_get
+  canonical_command: dataset.accounts.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Shows the accounts a connector dataset reads into its one table, how each last read went, and
+    the connections it could also read.
+- sdk_symbol: mammoth.api.datasets.DatasetsAPI.accounts_set
+  canonical_command: dataset.accounts.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Chooses which connector accounts (all, picked or off) a dataset reads into its one table; starts
+    a pull unless pull_now is false.
+- sdk_symbol: mammoth.api.datasets.DatasetsAPI.check_get
+  canonical_command: dataset.check.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads a dataset's stored data check (what is off in its data, each item with its state); runs
+    nothing.
+- sdk_symbol: mammoth.api.datasets.DatasetsAPI.check_run
+  canonical_command: dataset.check.run
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Queues a data check of the dataset's first view (Check this data); read the result with dataset
+    check get once checking is false.
+- sdk_symbol: mammoth.api.datasets.DatasetsAPI.check_answer
+  canonical_command: dataset.check.answer
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Answers a data check item: leave, reopen, fix (adds a step to the view''s pipeline) or undo
+    a fix; on a production workflow''s table only its owner or a project admin may change steps.'
+- sdk_symbol: mammoth.api.datasets.DatasetsAPI.check_rows
+  canonical_command: dataset.check.rows
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads a page of the rows behind one data check item (See rows), with a grid filter for the same
+    rows.
+- sdk_symbol: mammoth.api.datasets.DatasetsAPI.check_switch
+  canonical_command: dataset.check.switch
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Turns one dataset's Check data quality on or off; off keeps the answers and fixes, on queues
+    a check.
+- sdk_symbol: mammoth.api.dataviews.DataviewsAPI.my_display_update
+  canonical_command: view.my-display.update
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Saves the caller's own Explore cards and whitespace marks on a view; kept for the caller alone,
+    and any user who can read the view may call it.
+- sdk_symbol: mammoth.api.dataviews.DataviewsAPI.step_row_counts
+  canonical_command: view.step-row-counts
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads how many rows each step of a view's pipeline leaves, with sequence 0 as the source, and
+    which steps list left-out rows.
+- sdk_symbol: mammoth.api.dataviews.DataviewsAPI.step_left_out
+  canonical_command: view.step-left-out
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads up to 50 rows a pipeline step left out (for an inner join, the rows with no match); only
+    for steps step-row-counts marks lists_left_out.
+- sdk_symbol: mammoth.api.dataviews.DataviewsAPI.rooms_reached
+  canonical_command: view.rooms-reached
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the Ask rooms where a join or lookup on this view would hide boards because the room lacks
+    a table the step brings in; read-only.
+- sdk_symbol: mammoth.api.dataviews.DataviewsAPI.tally_check
+  canonical_command: view.tally-check
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Dry-run check of a Tally file: counts vouchers and ledger lines for a column map and says what
+    stops the file; read-only, creates nothing.'
+- sdk_symbol: mammoth.api.exports.ExportsAPI.timing
+  canonical_command: view.export.timing
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Shows what sets a view''s exports off: its data source, the Scheduled export automations per
+    export step, moved schedules and email send windows.'
+- sdk_symbol: mammoth.api.exports.ExportsAPI.live_link_get
+  canonical_command: view.export.live-link.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Reads a live link''s settings: address, who can open it, end date, on or off, previous address
+    and recent fetches; does not return the key.'
+- sdk_symbol: mammoth.api.exports.ExportsAPI.live_link_update
+  canonical_command: view.export.live-link.update
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Changes who can open a live link (open or key), its end date, on or off, or gives it a new key;
+    readers of the link are affected at once.
+- sdk_symbol: mammoth.api.exports.ExportsAPI.live_link_fetches
+  canonical_command: view.export.live-link.fetches
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists a live link's fetches of the last 30 days, newest first, with what fetched it and whether
+    it was sent or refused.
+- sdk_symbol: mammoth.api.exports.ExportsAPI.live_link_key
+  canonical_command: view.export.live-link.key
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Returns a live link's full key and the address with the key in it (a secret; only people who
+    can set up the view's exports may call it).
+- sdk_symbol: mammoth.api.exports.ExportsAPI.live_link_rotate
+  canonical_command: view.export.live-link.rotate
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Gives a live link a new address (and a new key for a key link); the old address stops after keep_old_for,
+    so every reader must get the new one.
+- sdk_symbol: mammoth.api.exports.ExportsAPI.published_tables_list
+  canonical_command: view.export.published-table.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the tables published to the project's Mammoth-managed Postgres database.
+- sdk_symbol: mammoth.api.exports.ExportsAPI.published_table_drop
+  canonical_command: view.export.published-table.drop
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Drops a table from the project's managed Postgres database; the table and its data are deleted
+    for good and anything reading it breaks.
+- sdk_symbol: mammoth.api.pipeline.PipelineAPI.triggers_list
+  canonical_command: view.pipeline.trigger.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the action (export) triggers on a view's pipeline, optionally with pipeline gates and the
+    view's dashboards.
+- sdk_symbol: mammoth.api.pipeline.PipelineAPI.split_columns
+  canonical_command: view.pipeline.trigger.split-columns
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists a view's columns at a step with their distinct value counts and whether a One per value
+    step can split by them.
+- sdk_symbol: mammoth.api.pipeline.PipelineAPI.split_column_values
+  canonical_command: view.pipeline.trigger.split-column-values
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the values of a One per value column and the rows each has, most rows first.
+- sdk_symbol: mammoth.api.pipeline.PipelineAPI.trigger_split
+  canonical_command: view.pipeline.trigger.split
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Reads what a One per value step wrote: its column, Location and each value''s dataset and folder.'
+- sdk_symbol: mammoth.api.pipeline.PipelineAPI.join_keys_list
+  canonical_command: view.pipeline.join-key.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists join steps whose keys newly find no match in the other view since the last refresh, most
+    rows first.
+- sdk_symbol: mammoth.api.pipeline.PipelineAPI.join_keys_dismiss
+  canonical_command: view.pipeline.join-key.dismiss
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Puts away one join step's no-match flag; its keys stay known and are not flagged again while
+    they keep missing.
+- sdk_symbol: mammoth.api.data_checks.DataChecksAPI.failing_condition
+  canonical_command: view.data-check.failing-condition
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads a data check's failing rows as a grid filter condition (null when the check picks no rows,
+    such as a row count).
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.published_explore_get
+  canonical_command: dashboard.published.explore.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'What the published board''s Explore page offers this reader: tables, columns, cards, download limit and the reader''s own panels. Signed-in readers only; 403 on public links and while row security is on.'
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.published_explore_cards
+  canonical_command: dashboard.published.explore.cards
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Picks the cards a table opens with (up to four columns, plus a pair to plot) for this reader. Nothing is saved. Signed-in readers only.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.published_explore_data
+  canonical_command: dashboard.published.explore.data
+  alias_of: null
+  mutation_class: read
+  wait_policy: always_wait
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: A page of rows of one Explore table, read as a job on the board's own copy. A column the reader may not explore is refused (400). Waits for the job.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.published_explore_download
+  canonical_command: dashboard.published.explore.download
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Downloads the rows the reader filtered as CSV or Excel (up to 500,000 rows). Binary result; 403 when the editor switched downloads off.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.published_explore_highlights
+  canonical_command: dashboard.published.explore.highlights
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Up to three facts that stand out in an Explore table's totals. Only columns the board lets the reader see; nothing is saved.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.published_explore_metrics
+  canonical_command: dashboard.published.explore.metrics
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: The saved metrics of an Explore table that read only columns the reader may explore.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.published_explore_metric
+  canonical_command: dashboard.published.explore.metric
+  alias_of: null
+  mutation_class: read
+  wait_policy: always_wait
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Works out one saved metric on an Explore table as a job, under the reader's filters unless it is locked. 404 for a metric the reader may not see. Waits for the job.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.published_explore_panel_set
+  canonical_command: dashboard.published.explore.panel.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Keeps this reader's own Explore panel (cards, filters, height) on one table so the page opens as they left it. The board and other readers are untouched.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.published_explore_query
+  canonical_command: dashboard.published.explore.query
+  alias_of: null
+  mutation_class: read
+  wait_policy: always_wait
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Runs one Explore card query (a pivot or a count) as a job on the board's own copy of the table. A column the reader may not explore is refused (400). Waits for the job.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.live_chart_saved_list
+  canonical_command: dashboard.live-chart.saved
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Every live chart the caller made in this workspace: the ones on Home first, then the rest, newest first.'
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.live_chart_start_screen_get
+  canonical_command: dashboard.live-chart.start-screen.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: The live charts the caller put on their Ask start screen, first to last.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.live_chart_start_screen_arrange
+  canonical_command: dashboard.live-chart.start-screen.arrange
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reorders the caller's Ask start screen; the list must hold every chart on it once (400 when it changed elsewhere).
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.live_chart_start_screen_add
+  canonical_command: dashboard.live-chart.start-screen.add
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Puts one of the caller's own live charts at the end of their Ask start screen; a chart already there stays where it is.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.live_chart_start_screen_remove
+  canonical_command: dashboard.live-chart.start-screen.remove
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Takes a live chart off the caller's Ask start screen; the chart, its link and its embeds stay as they are.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.own_data_sheet_choose
+  canonical_command: dashboard.own-data.sheet
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: always_wait
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Picks the sheet of a multi-sheet workbook a 'use my data' run waits on, then the run goes on to the fit. 409 when the run is not waiting for a sheet. Waits for the preparing job.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.source_connect_get
+  canonical_command: dashboard.source-connect.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: The template source of a board and how far connecting it has got (stage offered .. ready, failed or dismissed). source is null for any other board.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.source_connect_choose
+  canonical_command: dashboard.source-connect.choose
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Picks the account the board reads when the sign-in offered several; use an id from the choices that source-connect get lists.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.source_connect_dismiss
+  canonical_command: dashboard.source-connect.dismiss
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Hides the offer to connect the template's source on the board.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.source_connect_retry
+  canonical_command: dashboard.source-connect.retry
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Tries connecting the template's source again after a failure.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.source_connect_sign_in
+  canonical_command: dashboard.source-connect.sign-in
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Starts signing in to the board's template source and returns the provider's sign-in address to open in a browser. 409 with the reason when the sign-in is not set up here.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.text_block_add
+  canonical_command: dashboard.text-block.add
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Attaches a source or caveat text block to a tile (an added figure's id) of the board; editors only. Sending the same block twice writes nothing the second time. Starts the async bake (bake_job_id).
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.view_as_people
+  canonical_command: dashboard.view-as.people
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Everyone who can open the published board, with the rows each reads. Editors only.
+- sdk_symbol: mammoth.api.dashboards.DashboardsAPI.writing_start
+  canonical_command: dashboard.writing.start
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Queues the writing pass for the board's Notes and Report words now; the result lands as a new draft version. queued is false when the board already has its words or has no chart page.
+- sdk_symbol: mammoth.api.agents.AgentsAPI.session_connector_handoff_get
+  canonical_command: agent.session.connector-handoff.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Where the chat's hand-off link stands (never the link itself). Session owner only.
+- sdk_symbol: mammoth.api.agents.AgentsAPI.session_connector_handoff_create
+  canonical_command: agent.session.connector-handoff.create
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Makes a link someone else can use to add the key or sign in for the chat's open credential card, replacing any earlier link; with an email it emails the person the link. Session owner only.
+- sdk_symbol: mammoth.api.agents.AgentsAPI.session_connector_handoff_cancel
+  canonical_command: agent.session.connector-handoff.cancel
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Cancels the chat's hand-off link; a new one can be made. Session owner only.
+- sdk_symbol: mammoth.api.agents.AgentsAPI.session_connector_handoff_continue
+  canonical_command: agent.session.connector-handoff.continue
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Carries the chat on once the hand-off link was used: starts the agent turn that follows, as the owner. 409 when the link is not done or the chat was already carried on.'
+- sdk_symbol: mammoth.api.agents.AgentsAPI.turn_need
+  canonical_command: agent.turn.need
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Tells Mammoth the owner needs what one reply could not give; kept on the turn's trace and emailed to the Mammoth team once. A second call changes nothing. Session owner only.
+- sdk_symbol: mammoth.api.agents.AgentsAPI.session_workflow_list
+  canonical_command: agent.session.workflow.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: The workflows this chat's jobs became, with each state read live. Chat creator only.
+- sdk_symbol: mammoth.api.agents.AgentsAPI.session_workflow_set
+  canonical_command: agent.session.workflow.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Links one of the chat's offered jobs to its draft or workflow; a field left out keeps its value. Setting workflow_id makes this chat the workflow's home chat when it has none. Chat creator only.
+- sdk_symbol: mammoth.api.agents.AgentsAPI.session_workflow_keep_tables
+  canonical_command: agent.session.workflow.keep-tables
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Keeps a one-off's tables in Data instead of leaving them on the draft hold. Safe to repeat. Chat creator only.
+- sdk_symbol: mammoth.api.agents.AgentsAPI.session_workflow_say
+  canonical_command: agent.session.workflow.say
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Says a line in the chat from the workflow page beside it; stored as one of the chat's replies and told to the agent. Chat creator only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_files
+  canonical_command: room.files
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the files a room's data reaches. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_file_columns
+  canonical_command: room.file-columns
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists a file's columns for a room's Columns picker. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_suggestions
+  canonical_command: room.suggestions
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Gets the Today page the agent suggests for a room's data, once a worker task has worked it out.
+    Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_block
+  canonical_command: room.block
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Answers one Today block from a room's data by a worker task. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_discovery_get
+  canonical_command: room.discovery
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads which of a room's tables Ask reads, sorted by lineage. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_read_too_set
+  canonical_command: room.read-too.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Has Ask read a set-aside table of a room too, or takes it back. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_split_folders
+  canonical_command: room.split-folders
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the folders a One per value step writes into. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_split
+  canonical_command: room.split
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Makes a room one room per value of a column. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_keep_value
+  canonical_command: room.keep-value
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Keeps a split room's value that has left its column. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_duplicate
+  canonical_command: room.duplicate
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Copies a room under a new name, as a draft. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_avatar_set
+  canonical_command: room.avatar.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Picks a room's avatar, or gives it a new one. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_topics_set
+  canonical_command: room.topics.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Gives a room just made its topics (New room, step 1). Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_map
+  canonical_command: room.map
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads the Room data map of the tables a room uses. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_copies_get
+  canonical_command: room.copies.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads who a change to a room's page or Explore reaches. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_copies_update
+  canonical_command: room.copies.update
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Gives people following a room its page and Explore as they are now. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_reset_mine
+  canonical_command: room.reset-mine
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Resets the caller's Ask to the room they were given. Any member may call it.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_join
+  canonical_command: room.join
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Joins a room the caller can edit. Builders only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_leave
+  canonical_command: room.leave
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Leaves a room the caller joined. Builders only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_table_change
+  canonical_command: room.table.change
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Uses a table of a room's data too, or stops using it. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_table_confirm
+  canonical_command: room.table.confirm
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Confirms a room's tables and puts it in Ask. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_table_history
+  canonical_command: room.table.history
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads what changed in a room's data, newest first. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_today_pick
+  canonical_command: room.today.pick
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lets the agent pick a room's Today blocks. The room's owner or builder only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_test_add_table
+  canonical_command: room.test-add-table
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Adds the table a room test offered, and tests again. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_test_questions_set
+  canonical_command: room.test-set-questions
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Changes the questions a room's test asks. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_test_use_table
+  canonical_command: room.test-use-table
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Tells a room to use one of its own tables for a question its test missed. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_dashboard_candidates
+  canonical_command: room.dashboard.candidates
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists dashboards that could go in a room and what adding each takes. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_dashboard_add
+  canonical_command: room.dashboard.add
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Puts a published dashboard in a room. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_dashboard_order
+  canonical_command: room.dashboard.order
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Orders a room's dashboards. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_dashboard_remove
+  canonical_command: room.dashboard.remove
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Takes a dashboard out of a room. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_dashboards_to_check
+  canonical_command: room.dashboard.to-check
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists rooms' dashboards that their people cannot open. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_dashboard_rooms
+  canonical_command: room.dashboard.rooms
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the rooms a dashboard is in or could go in. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_dashboard_topics
+  canonical_command: room.dashboard.topics
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the topics a dashboard is in or could go in. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_rule_groups
+  canonical_command: room.rules.groups
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Reads a room''s Rules tab: the rules for every room, then its own. Workspace owners only.'
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_rule_move
+  canonical_command: room.rules.move
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Moves a rule to every room, or to this room only. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_every_rules_set
+  canonical_command: room.rules.set-every
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Keeps the rules for every room, in order. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_builders_get
+  canonical_command: room.builders.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads who may build on a room's dashboards with their Ask agent. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_builders_set
+  canonical_command: room.builders.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lets everyone in a room, or chosen people, build on its dashboards. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_menu_get
+  canonical_command: room.menu.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads a room's Ask menu and how many keep their own. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_menu_set
+  canonical_command: room.menu.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Keeps a room's Ask menu. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_agent_settings_get
+  canonical_command: room.agent-settings.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Reads a room''s agent: its update, alerts and answer style. Workspace owners only.'
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_agent_settings_set
+  canonical_command: room.agent-settings.set
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Sets a room''s agent: its update email, alerts and answer style. Workspace owners only.'
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_asks_count
+  canonical_command: room.asks.count
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Counts how many people asked a room's Today for things, and how many asks. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_asks_reset
+  canonical_command: room.asks.reset
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Forgets everyone's Today asks in a room, so each is asked again. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_invites_get
+  canonical_command: room.invite.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads how a room takes members' invites, and its waiting asks. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_invite_mode_set
+  canonical_command: room.invite.set-mode
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Sets how a room takes members'' invites: ask, domain or off. Workspace owners only.'
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_invites_waiting
+  canonical_command: room.invite.waiting
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists every waiting ask to add someone to a room. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_invite_answer
+  canonical_command: room.invite.answer
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Adds the person a member asked to add, or declines. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_person_alerts_get
+  canonical_command: room.person-alert.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the alerts set up for people in a room. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_person_alerts_set_up
+  canonical_command: room.person-alert.set-up
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Sets up an alert for people in a room. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_person_alert_change
+  canonical_command: room.person-alert.change
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Changes an alert set up for someone in a room. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_person_alert_remove
+  canonical_command: room.person-alert.remove
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Removes an alert set up for someone in a room. Workspace owners only.
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_updates_get
+  canonical_command: room.updates.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Reads what a room sends the caller: its update email and its alerts. Anyone in the room may
+    call it.'
+- sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_updates_set
+  canonical_command: room.updates.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Stops or gets again a room's email or one of its alerts, for the caller. Anyone in the room may
+    call it.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.draft_list
+  canonical_command: workflow.draft.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the project's New workflow drafts (unfinished workflows saved from the New workflow page).
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.draft_get
+  canonical_command: workflow.draft.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Opens one New workflow draft: its saved page state and version.'
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.draft_save
+  canonical_command: workflow.draft.save
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Saves a New workflow draft; leave out expected_version to create it, give the version last read to update it.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.draft_delete
+  canonical_command: workflow.draft.delete
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Deletes a New workflow draft for good.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.file_matches
+  canonical_command: workflow.file-matches
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads which saved workflows a file or table can stand in for, best first; changes nothing and costs no AI.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.health_scores
+  canonical_command: workflow.health.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads the 0-100 health score and grade of each workflow the caller can see in the project.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.health_least
+  canonical_command: workflow.health.least
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the workspace's least healthy workflows across the projects the caller can open, worst first.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.people_list
+  canonical_command: workflow.people.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads the owner and watchers of every workflow in the project.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.audit_csv_all
+  canonical_command: workflow.audit-csv-all
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Downloads every workflow's audit trail in the project as one CSV (at most 10,000 rows, each with its workflow).
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.approval_list
+  canonical_command: workflow.approval.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the approval steps waiting in a workflow, with their rows and whether the caller may answer.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.approval_answer
+  canonical_command: workflow.approval.answer
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Approves an approval step (the run goes on) or rejects it (the run ends as failed); who answered and when is kept.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.audit
+  canonical_command: workflow.audit
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Reads a workflow''s audit trail, newest first: saves, runs, swaps, schedule and people changes, approvals.'
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.audit_csv
+  canonical_command: workflow.audit-csv
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Downloads a workflow's audit trail as CSV (at most 10,000 rows).
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.drop_start_get
+  canonical_command: workflow.drop-start.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads whether a workflow that runs when a file is dropped on it is paused.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.drop_start_set
+  canonical_command: workflow.drop-start.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Pauses or resumes a workflow that runs when a file is dropped on it.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.email_get
+  canonical_command: workflow.email.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Reads a workflow''s email-in: its address, allowed senders and the emails waiting.'
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.email_create
+  canonical_command: workflow.email.create
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Gives a workflow an email address, so a mailed file can start it.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.email_set
+  canonical_command: workflow.email.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Turns a workflow's email-in on or off.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.email_new
+  canonical_command: workflow.email.new
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Gives a workflow a new email address.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.email_sender_remove
+  canonical_command: workflow.email.sender-remove
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Stops taking a workflow's email from one sender.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.email_allow
+  canonical_command: workflow.email.allow
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Allows the sender of a held email.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.email_leave_out
+  canonical_command: workflow.email.leave-out
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Leaves a waiting email out, so it never runs the workflow.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.email_use
+  canonical_command: workflow.email.use
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Says which source each emailed file replaces.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.chart_feed_offer
+  canonical_command: workflow.feed-chart.offer
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Checks whether a chart of a dashboard may be pointed at this workflow's result (the dashboard's editors only).
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.chart_feed
+  canonical_command: workflow.feed-chart.point
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Points one chart of a dashboard at a view of this workflow: one new board version, then baked.'
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.for_each_get
+  canonical_command: workflow.for-each.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads the values a workflow runs for, one run each.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.for_each_set
+  canonical_command: workflow.for-each.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Sets the values a workflow runs for (one run per value), from a list or a view's column.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.for_each_delete
+  canonical_command: workflow.for-each.delete
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Stops running a workflow for each value.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.for_each_run
+  canonical_command: workflow.for-each.run
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Runs a workflow once for each of its for-each values.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.for_each_values
+  canonical_command: workflow.for-each.values
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists a column's values a workflow could run for.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.name_suggestion_get
+  canonical_command: workflow.name-suggestion.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads a better name for a workflow named after its file (name is null when none is offered).
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.name_suggestion_dismiss
+  canonical_command: workflow.name-suggestion.dismiss
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Says Not now: stops offering a name for this workflow.'
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.people_get
+  canonical_command: workflow.people.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads a workflow's owner and watchers, whether it needs a new owner and who may be picked.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.owner_set
+  canonical_command: workflow.people.owner
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Hands a workflow over to a project member who can see it.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.watcher_add
+  canonical_command: workflow.people.watch
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Adds a watcher to a workflow (watching twice is watching once).
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.watcher_remove
+  canonical_command: workflow.people.unwatch
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Stops a member watching a workflow.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.production_set
+  canonical_command: workflow.production.set
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Marks a workflow as in production (changes by others go through review) or takes the mark off.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.promote
+  canonical_command: workflow.promote
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Stages, on the original, the step changes that give it the copy's steps (a copy made by workflow duplicate); nothing is built until the original is saved.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.review_request
+  canonical_command: workflow.review.request
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Sends a production workflow's unsaved changes to its owner for review; the owner and watchers are told.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.review_apply
+  canonical_command: workflow.review.apply
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Applies a review request: Saves its changes that are still unsaved; whoever asked is told.'
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.review_decline
+  canonical_command: workflow.review.decline
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Declines a review request: its changes leave the unsaved changes and whoever asked is told, with the note.'
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.run_now
+  canonical_command: workflow.run-now
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Runs a workflow now.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.start
+  canonical_command: workflow.start
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Starts a workflow run, optionally with a signed callback to your URL when it ends.
+  secret_fields:
+  - callback_secret
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.run_summary_set
+  canonical_command: workflow.run-summary.set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Turns a workflow's run summaries on or off.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.run_with_file
+  canonical_command: workflow.run-with-file
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Runs a workflow with a file already in Mammoth: it takes the place of one source''s data, then the workflow runs.'
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.runs_compare
+  canonical_command: workflow.run.compare
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads two runs of a workflow side by side.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.run_email
+  canonical_command: workflow.run.email
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Emails the caller a run's report.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.run_slack
+  canonical_command: workflow.run.slack
+  alias_of: null
+  mutation_class: external_effect
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Slacks the caller a run's report.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.send_run_when_clear
+  canonical_command: workflow.send.run-when-clear
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Makes a send go out on every run again.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.send_run_when_set
+  canonical_command: workflow.send.run-when-set
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Makes a send go out only when a data check passed, or only when it failed.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.slack_me_get
+  canonical_command: workflow.slack-me
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads whether a run's report can go to the caller by Slack.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.version_list
+  canonical_command: workflow.version.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists a workflow's versions (each applied Save), newest first.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.version_diff
+  canonical_command: workflow.version.diff
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Says in words what two versions of a workflow differ by.
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.version_rename
+  canonical_command: workflow.version.rename
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Renames a workflow version (null clears its name).
+- sdk_symbol: mammoth.api.workflows.WorkflowsAPI.version_restore
+  canonical_command: workflow.version.restore
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Stages, as unsaved changes, the step changes that take a workflow back to a version; nothing is built until Save.
+- sdk_symbol: mammoth.api.workflow_templates.WorkflowTemplatesAPI.pack_list
+  canonical_command: workflow.pack.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Lists the workflow packs: bundles of catalog templates for one job.'
+- sdk_symbol: mammoth.api.workflow_templates.WorkflowTemplatesAPI.pack_plan
+  canonical_command: workflow.pack.plan
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Plans a pack on the project's tables; nothing is built.
+- sdk_symbol: mammoth.api.workflow_templates.WorkflowTemplatesAPI.page_list
+  canonical_command: workflow.page.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Lists the workflow pages (open one with workflow page start).
+- sdk_symbol: mammoth.api.workflow_templates.WorkflowTemplatesAPI.unshare
+  canonical_command: workflow.template.unshare
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Removes a shared workflow template.
+- sdk_symbol: mammoth.api.workflow_templates.WorkflowTemplatesAPI.share_check
+  canonical_command: workflow.template.share-check
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Checks what a workflow would become as a template, with the sample rows it would keep; shares nothing.
+- sdk_symbol: mammoth.api.workflow_templates.WorkflowTemplatesAPI.share
+  canonical_command: workflow.template.share
+  alias_of: null
+  mutation_class: high_impact
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Shares a workflow as a template for the project, the workspace or (after review) the public gallery.
+- sdk_symbol: mammoth.api.workflow_templates.WorkflowTemplatesAPI.settings_get
+  canonical_command: workflow.template.settings
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads the settings of each catalog template a workflow was built from, with the values its steps hold now.
+- sdk_symbol: mammoth.api.workflow_templates.WorkflowTemplatesAPI.settings_change
+  canonical_command: workflow.template.settings-change
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Proposes changes to the steps a template built (no new steps) as unsaved changes; Save builds them.
+- sdk_symbol: mammoth.api.workflow_describe.WorkflowDescribeAPI.kept_state
+  canonical_command: workflow.describe.kept
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Reads how a one-off kept in Data stands.
+- sdk_symbol: mammoth.api.workflow_describe.WorkflowDescribeAPI.merge
+  canonical_command: workflow.describe.merge
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Merges files as the free merge tool does and reads the result back; nothing is saved.
+- sdk_symbol: mammoth.api.workflow_describe.WorkflowDescribeAPI.merge_result
+  canonical_command: workflow.describe.merge-result
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Makes a merge's file at once.
+- sdk_symbol: mammoth.api.workflow_describe.WorkflowDescribeAPI.report_propose
+  canonical_command: workflow.describe.report-propose
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Proposes a report table from sample report files kept with describe sample; nothing is built.
+- sdk_symbol: mammoth.api.workflow_describe.WorkflowDescribeAPI.report_build
+  canonical_command: workflow.describe.report-build
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Makes a report table (and its folder and workflow) from a proposal.
+- sdk_symbol: mammoth.api.workflow_describe.WorkflowDescribeAPI.sample_from_file
+  canonical_command: workflow.describe.sample-from-file
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Keeps a Data Library file of the project to try a draft on.
 notes_on_dispositions:
 - 'DatasetsAPI.bulk_delete: "the SDK sends collection DELETE without target IDs. The command is forbidden
   until OpenAPI proves exact targets and a typed SDK request carries them" (BLOCKED[B08], and doc 09 states

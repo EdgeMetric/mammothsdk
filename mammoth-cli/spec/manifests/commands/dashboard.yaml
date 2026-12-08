@@ -1407,3 +1407,98 @@ commands:
 - command_id: dashboard.published.rows
   output_schema:
     ref: OpenObject
+- command_id: dashboard.published.explore.get
+  agent_example: mammoth dashboard published explore get my-board
+  known_restrictions: 'Signed-in readers only: 403 on public links, for anonymous callers and while the
+    board has row security on; 404 when the board has no Explore page. Positional is the board''s URL
+    slug.'
+- command_id: dashboard.published.explore.cards
+  agent_example: mammoth dashboard published explore cards my-board orders
+  known_restrictions: Positionals are the board's URL slug then the table key from `explore get`. Nothing
+    is saved; returns no cards when the reader switched card set-up off.
+- command_id: dashboard.published.explore.data
+  agent_example: 'mammoth dashboard published explore data my-board orders --input ''{"offset": 1, "limit":
+    50, "sort": "(amount:desc)"}'''
+  known_restrictions: Positionals are the URL slug then the table key. offset is one-indexed. A column
+    the reader may not explore is refused (400). Waits for the job.
+- command_id: dashboard.published.explore.download
+  agent_example: 'mammoth dashboard published explore download my-board orders --input ''{"format": "csv"}'''
+  known_restrictions: 403 when the editor switched downloads off. At most 500,000 rows. format is csv
+    (default) or xlsx. The result is a binary artifact.
+- command_id: dashboard.published.explore.highlights
+  agent_example: 'mammoth dashboard published explore highlights my-board orders --input ''{"breakdown":
+    "Region", "number": "Amount", "groups": [{"key": "North", "total": 1200}, {"key": "South", "total":
+    800}]}'''
+  known_restrictions: Only columns the board lets the reader see (400 otherwise). Nothing is saved.
+- command_id: dashboard.published.explore.metrics
+  agent_example: mammoth dashboard published explore metrics my-board orders
+  known_restrictions: Lists only metrics that read columns the reader may explore.
+- command_id: dashboard.published.explore.metric
+  agent_example: 'mammoth dashboard published explore metric my-board orders 15 --input ''{"condition":
+    {"Region": {"operator": "eq", "value": "North"}}}'''
+  known_restrictions: Positionals are the URL slug, the table key, then the metric id from `explore metrics`.
+    404 for a metric the reader may not see. Waits for the job.
+- command_id: dashboard.published.explore.panel.set
+  agent_example: 'mammoth dashboard published explore panel set my-board orders --input ''{"cards": [],
+    "height": 320}'''
+  known_restrictions: Saves the panel for this reader alone; the board and other readers are untouched.
+    404 for a table the board has no Explore for.
+- command_id: dashboard.published.explore.query
+  agent_example: 'mammoth dashboard published explore query my-board orders --input ''{"param": {"PIVOT":
+    {"GROUP_BY": [{"COLUMN": "Region", "INTERNAL_NAME": "region", "RESOLUTION": "AUTO"}], "SELECT": [{"AS":
+    "Count", "FUNCTION": "COUNT", "INTERNAL_NAME": "count"}]}}}'''
+  known_restrictions: Only a pivot or a count on columns the reader may explore; anything else is refused
+    (400). Waits for the job.
+- command_id: dashboard.live-chart.saved
+  agent_example: mammoth dashboard live-chart saved
+  known_restrictions: Lists the caller's own live charts in this workspace.
+- command_id: dashboard.live-chart.start-screen.get
+  agent_example: mammoth dashboard live-chart start-screen get
+  known_restrictions: Lists the caller's own Ask start screen.
+- command_id: dashboard.live-chart.start-screen.arrange
+  agent_example: 'mammoth dashboard live-chart start-screen arrange --input ''{"dashboard_ids": [12, 9,
+    31]}'''
+  known_restrictions: The list must hold every chart on the start screen exactly once (up to 200); 400
+    when it changed elsewhere.
+- command_id: dashboard.live-chart.start-screen.add
+  agent_example: mammoth dashboard live-chart start-screen add 12
+  known_restrictions: Own live charts only. Adds at the end; a chart already there stays where it is.
+- command_id: dashboard.live-chart.start-screen.remove
+  agent_example: mammoth dashboard live-chart start-screen remove 12
+  known_restrictions: Only takes the chart off the start screen; the chart, its link and its embeds stay.
+- command_id: dashboard.own-data.sheet
+  agent_example: 'mammoth dashboard own-data sheet 123 --input ''{"sheet": "Sales 2026"}'''
+  known_restrictions: Only while the run's status is choose_sheet (see `dashboard own-data status`, which
+    lists the sheets). 409 when the run is not waiting for a sheet, the sheet is not in the workbook,
+    or a newer upload replaced the run.
+- command_id: dashboard.source-connect.get
+  agent_example: mammoth dashboard source-connect get 123
+  known_restrictions: Returns source null for a board that did not come from a template with a connector.
+    Safe to poll.
+- command_id: dashboard.source-connect.choose
+  agent_example: mammoth dashboard source-connect choose 123 acct-1
+  known_restrictions: Positionals are the dashboard id then a choice id from the choices that `source-connect
+    get` lists.
+- command_id: dashboard.source-connect.dismiss
+  agent_example: mammoth dashboard source-connect dismiss 123
+  known_restrictions: Hides the offer on the board; it changes no data.
+- command_id: dashboard.source-connect.retry
+  agent_example: mammoth dashboard source-connect retry 123
+  known_restrictions: Use after the stage is failed.
+- command_id: dashboard.source-connect.sign-in
+  agent_example: mammoth dashboard source-connect sign-in 123
+  known_restrictions: Returns oauth_url to open in a browser; the browser's return finishes the connection
+    (no CLI step for that). 409 with the reason when the sign-in is not set up on this server.
+- command_id: dashboard.text-block.add
+  agent_example: 'mammoth dashboard text-block add 123 --input ''{"tile": "t-Eh6h-ImH", "text": "Source:
+    CRM export, March 2026", "kind": "source"}'''
+  known_restrictions: 'Editors only (403 otherwise). tile is an added figure''s id (the figure_id that
+    `dashboard figure add` returned). A tile shows one caption: refused when it already has one or the
+    page holds 12 text blocks. Text up to 1000 characters; kind is source (default) or caveat.'
+- command_id: dashboard.view-as.people
+  agent_example: mammoth dashboard view-as people 123
+  known_restrictions: Editors only.
+- command_id: dashboard.writing.start
+  agent_example: mammoth dashboard writing start 123
+  known_restrictions: queued false means the board already has its words or has no chart page. The words
+    land as a new draft version; viewers see nothing new at the Glance level.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, ValidationError
@@ -110,6 +111,16 @@ _AUTOMATION_STATUS_WIRE_VALUE = {
     "resume": "restore",
     "restore": "restore",
 }
+
+ERR_RUN_FILE_ID_POSITIVE = "`run_file_id` must be a positive integer, got {0}."
+ERR_EMAIL_ID_POSITIVE = "`email_id` must be a positive integer, got {0}."
+ERR_TRIGGER_ID_POSITIVE = "`trigger_id` must be a positive integer, got {0}."
+ERR_CHECKED_VALUES_TOO_MANY = "`values` can hold at most {0} entries, got {1}."
+ERR_DESTINATION_NAME_EMPTY = "`ds_name` must be a non-empty string."
+ERR_DESTINATION_FOLDER_CONFLICT = "Pass either `folder_resource_id` or `top_level=True`, not both."
+ERR_RECEIPTS_SINCE_EMPTY = "`since` must be a date-time such as 2026-12-01T00:00:00Z."
+#: The most values a person can check on one held file (the server's limit).
+CHECKED_VALUES_MAX = 60
 
 ERR_SCHEDULE_ID_POSITIVE = "`schedule_id` must be a positive integer, got {0}."
 ERR_SCHEDULE_PATCH_EMPTY = "`patch` must be a non-empty list of schedule patch operations."
@@ -808,4 +819,276 @@ class AutomationsAPI:
         """
         return await self._client._request_json(
             "DELETE", f"/workspaces/{self._ws()}/projects/{self._proj()}/schedules/{schedule_id}"
+        )
+
+    # ── Files held for their figures ─────────────────────────────
+
+    async def run_file_check(self, run_file_id: int) -> dict[str, Any]:
+        """Read what was taken off a file held because its figures do not add up.
+
+        Args:
+            run_file_id: ID of the held run file (from :meth:`runs`).
+
+        Returns:
+            Dict with ``run_file_id``, ``name``, ``destination_ds_id``, ``columns``, the
+            ``row`` that was read (column name to text), ``adds_up`` and ``why`` (what
+            does not add up) and ``document_url`` (the document to check it against).
+        """
+        if run_file_id <= 0:
+            raise MammothValidationError(ERR_RUN_FILE_ID_POSITIVE.format(run_file_id))
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{self._ws()}/projects/{self._proj()}"
+            f"/automations/run-files/{run_file_id}/check",
+        )
+
+    async def run_file_add_checked(
+        self, run_file_id: int, values: _list[str] | None = None
+    ) -> dict[str, Any]:
+        """Append a held file to its table, with the values a person checked.
+
+        Args:
+            run_file_id: ID of the held run file.
+            values: The checked values of the row, in column order (at most 60). Leave
+                it out to add the row as it was read.
+
+        Returns:
+            Dict with ``run_file_id`` and ``rows`` (rows added, when known).
+
+        Raises:
+            MammothValidationError: ``run_file_id`` is not positive, or ``values`` has
+                more than 60 entries.
+        """
+        if run_file_id <= 0:
+            raise MammothValidationError(ERR_RUN_FILE_ID_POSITIVE.format(run_file_id))
+        body: dict[str, Any] = {}
+        if values is not None:
+            if len(values) > CHECKED_VALUES_MAX:
+                raise MammothValidationError(
+                    ERR_CHECKED_VALUES_TOO_MANY.format(CHECKED_VALUES_MAX, len(values))
+                )
+            body["values"] = values
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{self._ws()}/projects/{self._proj()}"
+            f"/automations/run-files/{run_file_id}/check/add",
+            json=body,
+        )
+
+    async def run_file_leave_out(self, run_file_id: int) -> dict[str, Any]:
+        """Keep a held file out of its table and stop it waiting for a person.
+
+        Args:
+            run_file_id: ID of the held run file.
+
+        Returns:
+            Dict with ``run_file_id`` and ``rows``.
+        """
+        if run_file_id <= 0:
+            raise MammothValidationError(ERR_RUN_FILE_ID_POSITIVE.format(run_file_id))
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{self._ws()}/projects/{self._proj()}"
+            f"/automations/run-files/{run_file_id}/check/leave-out",
+        )
+
+    # ── Scheduled exports ────────────────────────────────────────
+
+    async def schedulable_exports(self) -> _list[dict[str, Any]]:
+        """List the project's live export steps that a Scheduled export can send.
+
+        Branch-outs are not listed: they only follow their pipeline.
+
+        Returns:
+            List of dicts, each with ``trigger_id``, ``name``, ``dataset_id``,
+            ``dataset_name``, ``dataview_id``, ``view_name``, ``handler_type``,
+            ``trigger_type``, ``status``, ``send_window`` and ``destination`` (the dataset a
+            Mammoth-dataset export makes, or null).
+        """
+        return await self._client._request_list(
+            "GET",
+            f"/workspaces/{self._ws()}/projects/{self._proj()}/automations/schedulable-exports",
+        )
+
+    async def schedulable_export_set_destination(
+        self,
+        trigger_id: int,
+        ds_name: str,
+        folder_resource_id: int | None = None,
+        top_level: bool = False,
+    ) -> dict[str, Any]:
+        """Name and place the dataset a Mammoth-dataset export step will make.
+
+        This works before the step's first run. Once the dataset exists, it is renamed and
+        moved itself.
+
+        Args:
+            trigger_id: ID of the export step (from :meth:`schedulable_exports`).
+            ds_name: The dataset's name (1 to 300 characters).
+            folder_resource_id: The folder to make it in. Left out, the folder is not sent.
+            top_level: Put it at the project's top level (sends a null folder).
+
+        Returns:
+            Dict with ``ds_id``, ``ds_name``, ``ds_resource_id``, ``folder_resource_id``,
+            ``follows_source_folder``, ``project_id`` and ``split``.
+
+        Raises:
+            MammothValidationError: ``trigger_id`` is not positive, ``ds_name`` is empty, or
+                both ``folder_resource_id`` and ``top_level`` are given.
+        """
+        if trigger_id <= 0:
+            raise MammothValidationError(ERR_TRIGGER_ID_POSITIVE.format(trigger_id))
+        if not ds_name or not ds_name.strip():
+            raise MammothValidationError(ERR_DESTINATION_NAME_EMPTY)
+        if top_level and folder_resource_id is not None:
+            raise MammothValidationError(ERR_DESTINATION_FOLDER_CONFLICT)
+        body: dict[str, Any] = {"ds_name": ds_name}
+        if folder_resource_id is not None:
+            body["folder_resource_id"] = folder_resource_id
+        elif top_level:
+            body["folder_resource_id"] = None
+        return await self._client._request_json(
+            "PATCH",
+            f"/workspaces/{self._ws()}/projects/{self._proj()}"
+            f"/automations/schedulable-exports/{trigger_id}/destination",
+            json=body,
+        )
+
+    # ── Receipts workflows ───────────────────────────────────────
+
+    async def receipts(
+        self,
+        automation_id: int,
+        limit: int | None = None,
+        offset: int | None = None,
+        status: str | None = None,
+        q: str | None = None,
+    ) -> dict[str, Any]:
+        """List a receipts workflow's receipts, newest first, a page at a time.
+
+        Args:
+            automation_id: ID of the receipts workflow.
+            limit: Most receipts to return (0-100; the server's default is 50).
+            offset: Receipts to skip.
+            status: Only receipts with this status.
+            q: Only receipts whose name or what was read off them matches this text.
+
+        Returns:
+            Dict with ``receipts``, ``counts`` (how many of each status, and all),
+            ``months`` and ``next_offset`` (null on the last page).
+        """
+        if automation_id <= 0:
+            raise MammothValidationError(ERR_AUTOMATION_ID_POSITIVE.format(automation_id))
+        if limit is not None and not 0 <= limit <= 100:
+            raise MammothValidationError(f"`limit` must be between 0 and 100, got {limit}.")
+        if offset is not None and offset < 0:
+            raise MammothValidationError(f"`offset` must be 0 or more, got {offset}.")
+        params = {"limit": limit, "offset": offset, "status": status, "q": q}
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{self._ws()}/projects/{self._proj()}"
+            f"/automations/{automation_id}/receipts",
+            params={k: v for k, v in params.items() if v is not None} or None,
+        )
+
+    async def receipts_summary(self, automation_id: int, since: datetime | str) -> dict[str, Any]:
+        """Show a receipts workflow's receipts at a glance.
+
+        Args:
+            automation_id: ID of the receipts workflow.
+            since: Start of the month's numbers, as a date-time (``2026-12-01T00:00:00Z``).
+
+        Returns:
+            Dict with the month's numbers since ``since``, the receipts held for a person
+            (the oldest five), the ``latest`` five, the total, ``first_at`` and the
+            ``batch`` still being read.
+        """
+        if automation_id <= 0:
+            raise MammothValidationError(ERR_AUTOMATION_ID_POSITIVE.format(automation_id))
+        stamp = since.isoformat() if isinstance(since, datetime) else since
+        if not stamp or not stamp.strip():
+            raise MammothValidationError(ERR_RECEIPTS_SINCE_EMPTY)
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{self._ws()}/projects/{self._proj()}"
+            f"/automations/{automation_id}/receipts/summary",
+            params={"since": stamp},
+        )
+
+    async def receipts_email(self, automation_id: int) -> dict[str, Any]:
+        """Read the address a receipts workflow takes receipts at, and the emails waiting.
+
+        This only reads: it makes no address.
+
+        Args:
+            automation_id: ID of the receipts workflow.
+
+        Returns:
+            Dict with ``address`` (null until made) and ``held``: the emails from senders
+            outside the workspace that wait for a person, oldest first, each with ``id``,
+            ``from_address``, ``subject`` and ``arrived_at``.
+        """
+        if automation_id <= 0:
+            raise MammothValidationError(ERR_AUTOMATION_ID_POSITIVE.format(automation_id))
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{self._ws()}/projects/{self._proj()}"
+            f"/automations/{automation_id}/receipts/email",
+        )
+
+    async def receipts_email_make(self, automation_id: int) -> dict[str, Any]:
+        """Make the address a receipts workflow takes receipts at, if it has none.
+
+        Args:
+            automation_id: ID of the receipts workflow.
+
+        Returns:
+            The same dict as :meth:`receipts_email`.
+        """
+        if automation_id <= 0:
+            raise MammothValidationError(ERR_AUTOMATION_ID_POSITIVE.format(automation_id))
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{self._ws()}/projects/{self._proj()}"
+            f"/automations/{automation_id}/receipts/email",
+        )
+
+    async def receipts_email_allow(self, automation_id: int, email_id: int) -> dict[str, Any]:
+        """Take a waiting email's sender from now on, and read all their waiting emails.
+
+        Args:
+            automation_id: ID of the receipts workflow.
+            email_id: ID of the waiting email (from :meth:`receipts_email`).
+
+        Returns:
+            The same dict as :meth:`receipts_email`, without the sender's emails.
+        """
+        if automation_id <= 0:
+            raise MammothValidationError(ERR_AUTOMATION_ID_POSITIVE.format(automation_id))
+        if email_id <= 0:
+            raise MammothValidationError(ERR_EMAIL_ID_POSITIVE.format(email_id))
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{self._ws()}/projects/{self._proj()}"
+            f"/automations/{automation_id}/receipts/email/{email_id}/allow",
+        )
+
+    async def receipts_email_leave_out(self, automation_id: int, email_id: int) -> dict[str, Any]:
+        """Leave a waiting email out: nothing of it is read, and it stops waiting.
+
+        Args:
+            automation_id: ID of the receipts workflow.
+            email_id: ID of the waiting email (from :meth:`receipts_email`).
+
+        Returns:
+            The same dict as :meth:`receipts_email`, without the email.
+        """
+        if automation_id <= 0:
+            raise MammothValidationError(ERR_AUTOMATION_ID_POSITIVE.format(automation_id))
+        if email_id <= 0:
+            raise MammothValidationError(ERR_EMAIL_ID_POSITIVE.format(email_id))
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{self._ws()}/projects/{self._proj()}"
+            f"/automations/{automation_id}/receipts/email/{email_id}/leave-out",
         )

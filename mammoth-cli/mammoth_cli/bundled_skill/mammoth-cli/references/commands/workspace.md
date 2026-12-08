@@ -14,6 +14,16 @@ Result: `WorkspaceAcceptInviteResult`; mutation `benign_mutation`, confirmation 
 
 Status on release: untried; no live run recorded.
 
+### `workspace.ai.get`
+
+Run: `mammoth workspace ai get`. Exact input fields: `mammoth schema get workspace.ai.get`.
+
+Example: `mammoth workspace ai get`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceAiGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `workspace.app-usage`
 
 Run: `mammoth workspace app-usage`. Exact input fields: `mammoth schema get workspace.app-usage`.
@@ -23,6 +33,16 @@ Example: `mammoth workspace app-usage`. Placeholders are illustrative; resolve I
 Result: `WorkspaceAppUsageResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
 Status on release: ran once on CLI 2.0.11 — Read-only sweep 2026-09-18: exit 0 on release with CLI 2.0.11; result keys: workspace. Single read only; no fixture variants, error envelopes, or write paths assessed.
+
+### `workspace.built-summary`
+
+Run: `mammoth workspace built-summary`. Exact input fields: `mammoth schema get workspace.built-summary`.
+
+Example: `mammoth workspace built-summary`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceBuiltSummaryResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
 
 ### `workspace.check-expression`
 
@@ -234,6 +254,46 @@ Result: `WorkspaceInviteUpdateRoleResult`; mutation `high_impact`, confirmation 
 
 Status on release: untried; no live run recorded.
 
+### `workspace.join-request.decide`
+
+Run: `mammoth workspace join-request decide`. Exact input fields: `mammoth schema get workspace.join-request.decide`.
+
+Example: `mammoth workspace join-request decide 9 --input '{"decision": "let_in"}' --output json --no-input --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `WorkspaceJoinRequestDecideResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.join-request.list`
+
+Run: `mammoth workspace join-request list`. Exact input fields: `mammoth schema get workspace.join-request.list`.
+
+Example: `mammoth workspace join-request list`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceJoinRequestListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.join-request.settings.get`
+
+Run: `mammoth workspace join-request settings get`. Exact input fields: `mammoth schema get workspace.join-request.settings.get`.
+
+Example: `mammoth workspace join-request settings get`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceJoinRequestSettingsGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.join-request.settings.set`
+
+Run: `mammoth workspace join-request settings set`. Exact input fields: `mammoth schema get workspace.join-request.settings.set`.
+
+Example: `mammoth workspace join-request settings set --input '{"enabled": true}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceJoinRequestSettingsSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `workspace.list`
 
 Run: `mammoth workspace list`. Exact input fields: `mammoth schema get workspace.list`.
@@ -294,6 +354,16 @@ Result: `WorkspaceOauthClientRevokeGrantResult`; mutation `high_impact`, confirm
 
 Status on release: untried; no live run recorded.
 
+### `workspace.own-project`
+
+Run: `mammoth workspace own-project`. Exact input fields: `mammoth schema get workspace.own-project`.
+
+Example: `mammoth workspace own-project`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceOwnProjectResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `workspace.reactivate`
 
 Run: `mammoth workspace reactivate`. Exact input fields: `mammoth schema get workspace.reactivate`.
@@ -301,6 +371,46 @@ Run: `mammoth workspace reactivate`. Exact input fields: `mammoth schema get wor
 Example: `mammoth workspace reactivate 123 --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `WorkspaceReactivateResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.role.create`
+
+Run: `mammoth workspace role create`. Exact input fields: `mammoth schema get workspace.role.create`.
+
+Example: `mammoth workspace role create --input '{"name": "Analyst", "scope": "workspace", "capabilities": ["get_activity_log"]}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceRoleCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.role.delete`
+
+Run: `mammoth workspace role delete`. Exact input fields: `mammoth schema get workspace.role.delete`.
+
+Example: `mammoth workspace role delete 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `WorkspaceRoleDeleteResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.role.list`
+
+Run: `mammoth workspace role list`. Exact input fields: `mammoth schema get workspace.role.list`.
+
+Example: `mammoth workspace role list`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceRoleListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.role.update`
+
+Run: `mammoth workspace role update`. Exact input fields: `mammoth schema get workspace.role.update`.
+
+Example: `mammoth workspace role update 12 --input '{"name": "Senior analyst", "capabilities": ["get_activity_log"]}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceRoleUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 
@@ -411,5 +521,65 @@ Run: `mammoth workspace user update-batch`. Exact input fields: `mammoth schema 
 Example: `mammoth workspace user update-batch --input '{"patches": [{"name": "Status"}]}' --yes`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `WorkspaceUserUpdateBatchResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.view-template.apply`
+
+Run: `mammoth workspace view-template apply`. Exact input fields: `mammoth schema get workspace.view-template.apply`.
+
+Example: `mammoth workspace view-template apply 55 --input '{"template_id": 3, "columns": {"Amount": "Sales amount"}, "joins": {"lookup": 77}}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceViewTemplateApplyResult`; mutation `benign_mutation`, confirmation `none`, wait policy `returns_job`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.view-template.check`
+
+Run: `mammoth workspace view-template check`. Exact input fields: `mammoth schema get workspace.view-template.check`.
+
+Example: `mammoth workspace view-template check 55 --input '{"template_id": 3}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceViewTemplateCheckResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.view-template.create`
+
+Run: `mammoth workspace view-template create`. Exact input fields: `mammoth schema get workspace.view-template.create`.
+
+Example: `mammoth workspace view-template create --input '{"name": "Clean sales", "dataview_id": 55, "visibility": "private"}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceViewTemplateCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.view-template.delete`
+
+Run: `mammoth workspace view-template delete`. Exact input fields: `mammoth schema get workspace.view-template.delete`.
+
+Example: `mammoth workspace view-template delete 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `WorkspaceViewTemplateDeleteResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.view-template.get`
+
+Run: `mammoth workspace view-template get`. Exact input fields: `mammoth schema get workspace.view-template.get`.
+
+Example: `mammoth workspace view-template get 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceViewTemplateGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.view-template.list`
+
+Run: `mammoth workspace view-template list`. Exact input fields: `mammoth schema get workspace.view-template.list`.
+
+Example: `mammoth workspace view-template list`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceViewTemplateListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
