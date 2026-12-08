@@ -6,9 +6,9 @@
     "sha256": "5155a9bc7c6c13e4fa8c2f1dcf2fac0f3a5af656e99401e71113a16720036456"
   },
   "master_spec": {
-    "file": "spec/openapi/master-20261109.json",
-    "source_sha": "154ddb559a8b3d33087cf18677f1b6548c740f2d",
-    "sha256": "099d3dd2aa8900c4e2bed1085e98bac7e40065c272bd9a32e9070241d5e5bed6"
+    "file": "spec/openapi/master-20261208.json",
+    "source_sha": "e9d5adc33c58747d94c73122a8c1a910e88297b3",
+    "sha256": "8551768374dfae4c4572073b0bb132661491e51947f3cb8dee16838e447137ae"
   },
   "commands": {
     "agent.access.today": {
@@ -17,10 +17,46 @@
         "GET /agents/access/today"
       ]
     },
+    "annotation.access": {
+      "server_status": "pending",
+      "routes": [
+        "GET /workspaces/{}/projects/{}/annotations/access"
+      ]
+    },
+    "annotation.comment.delete": {
+      "server_status": "pending",
+      "routes": [
+        "DELETE /workspaces/{}/projects/{}/annotations/{}/comments/{}"
+      ]
+    },
+    "annotation.comment.edit": {
+      "server_status": "pending",
+      "routes": [
+        "PATCH /workspaces/{}/projects/{}/annotations/{}/comments/{}"
+      ]
+    },
     "connector.connection.tables": {
       "server_status": "pending",
       "routes": [
         "GET /workspaces/{}/projects/{}/connector-drafts/connection-tables"
+      ]
+    },
+    "connector.version.by-code": {
+      "server_status": "pending",
+      "routes": [
+        "GET /workspaces/{}/projects/{}/connector-drafts/versions/by-code/{}"
+      ]
+    },
+    "connector.version.delete": {
+      "server_status": "pending",
+      "routes": [
+        "DELETE /workspaces/{}/projects/{}/connector-drafts/versions/{}/{}"
+      ]
+    },
+    "connector.version.list": {
+      "server_status": "pending",
+      "routes": [
+        "GET /workspaces/{}/projects/{}/connector-drafts/versions/{}"
       ]
     },
     "dataset.download": {
@@ -47,6 +83,12 @@
         "POST /workspaces/{}/projects/{}/connector-drafts/link-preview"
       ]
     },
+    "room.boards": {
+      "server_status": "pending",
+      "routes": [
+        "GET /agents/access/presets/{}/dashboards"
+      ]
+    },
     "room.create": {
       "server_status": "pending",
       "routes": [
@@ -71,10 +113,52 @@
         "GET /agents/access/presets"
       ]
     },
+    "room.publish": {
+      "server_status": "pending",
+      "routes": [
+        "POST /agents/access/presets/{}/publish"
+      ]
+    },
+    "room.retest": {
+      "server_status": "pending",
+      "routes": [
+        "POST /agents/access/presets/{}/test"
+      ]
+    },
+    "room.rules.add": {
+      "server_status": "pending",
+      "routes": [
+        "POST /agents/access/presets/{}/rules/add"
+      ]
+    },
+    "room.rules.list": {
+      "server_status": "pending",
+      "routes": [
+        "GET /agents/access/presets/{}/rules"
+      ]
+    },
+    "room.rules.set": {
+      "server_status": "pending",
+      "routes": [
+        "PUT /agents/access/presets/{}/rules"
+      ]
+    },
     "room.suggested-blocks": {
       "server_status": "pending",
       "routes": [
         "POST /agents/access/presets/suggested-blocks"
+      ]
+    },
+    "room.tables": {
+      "server_status": "pending",
+      "routes": [
+        "GET /agents/access/presets/{}/tables"
+      ]
+    },
+    "room.test": {
+      "server_status": "pending",
+      "routes": [
+        "GET /agents/access/presets/{}/test"
       ]
     },
     "room.try-block": {
@@ -83,10 +167,100 @@
         "POST /agents/access/presets/try-block"
       ]
     },
+    "room.unpublish": {
+      "server_status": "pending",
+      "routes": [
+        "POST /agents/access/presets/{}/unpublish"
+      ]
+    },
     "room.update": {
       "server_status": "pending",
       "routes": [
         "PUT /agents/access/presets/{}"
+      ]
+    },
+    "topic.add-board": {
+      "server_status": "pending",
+      "routes": [
+        "POST /agents/access/topics/{}/dashboards"
+      ]
+    },
+    "topic.add-table": {
+      "server_status": "pending",
+      "routes": [
+        "PUT /agents/access/topics/{}/tables"
+      ]
+    },
+    "topic.confirm": {
+      "server_status": "pending",
+      "routes": [
+        "POST /agents/access/topics/{}/tables/confirm"
+      ]
+    },
+    "topic.create": {
+      "server_status": "pending",
+      "routes": [
+        "POST /agents/access/topics"
+      ]
+    },
+    "topic.delete": {
+      "server_status": "pending",
+      "routes": [
+        "DELETE /agents/access/topics/{}"
+      ]
+    },
+    "topic.get": {
+      "server_status": "pending",
+      "routes": [
+        "GET /agents/access/topics/{}"
+      ]
+    },
+    "topic.list": {
+      "server_status": "pending",
+      "routes": [
+        "GET /agents/access/topics"
+      ]
+    },
+    "topic.remove-board": {
+      "server_status": "pending",
+      "routes": [
+        "DELETE /agents/access/topics/{}/dashboards/{}"
+      ]
+    },
+    "topic.remove-table": {
+      "server_status": "pending",
+      "routes": [
+        "PUT /agents/access/topics/{}/tables"
+      ]
+    },
+    "topic.room.add": {
+      "server_status": "pending",
+      "routes": [
+        "PUT /agents/access/topics/{}/rooms/{}"
+      ]
+    },
+    "topic.room.list": {
+      "server_status": "pending",
+      "routes": [
+        "GET /agents/access/presets/{}/topics"
+      ]
+    },
+    "topic.room.remove": {
+      "server_status": "pending",
+      "routes": [
+        "DELETE /agents/access/topics/{}/rooms/{}"
+      ]
+    },
+    "topic.tables": {
+      "server_status": "pending",
+      "routes": [
+        "GET /agents/access/topics/{}/tables"
+      ]
+    },
+    "topic.update": {
+      "server_status": "pending",
+      "routes": [
+        "PUT /agents/access/topics/{}"
       ]
     },
     "view.share": {
@@ -125,10 +299,28 @@
         "PUT /workspaces/{}/projects/{}/workflows/{}/after"
       ]
     },
+    "workflow.after.unset": {
+      "server_status": "pending",
+      "routes": [
+        "DELETE /workspaces/{}/projects/{}/workflows/{}/after"
+      ]
+    },
     "workflow.before-after": {
       "server_status": "pending",
       "routes": [
         "GET /workspaces/{}/projects/{}/workflows/{}/before-after"
+      ]
+    },
+    "workflow.delete": {
+      "server_status": "pending",
+      "routes": [
+        "POST /workspaces/{}/projects/{}/workflows/{}/delete"
+      ]
+    },
+    "workflow.delete-plan": {
+      "server_status": "pending",
+      "routes": [
+        "GET /workspaces/{}/projects/{}/workflows/{}/delete-plan"
       ]
     },
     "workflow.describe.build": {
@@ -215,16 +407,40 @@
         "GET /workspaces/{}/projects/{}/workflows/{}/runs"
       ]
     },
+    "workflow.run.result": {
+      "server_status": "pending",
+      "routes": [
+        "GET /workspaces/{}/projects/{}/workflows/{}/runs/{}/result"
+      ]
+    },
+    "workflow.run.status": {
+      "server_status": "pending",
+      "routes": [
+        "GET /workspaces/{}/projects/{}/workflows/{}/runs/{}"
+      ]
+    },
     "workflow.run.wait": {
       "server_status": "pending",
       "routes": [
         "GET /workspaces/{}/projects/{}/workflows/{}/runs"
       ]
     },
+    "workflow.runnable": {
+      "server_status": "pending",
+      "routes": [
+        "GET /workspaces/{}/projects/{}/workflows/runnable"
+      ]
+    },
     "workflow.schedule.set": {
       "server_status": "pending",
       "routes": [
         "PUT /workspaces/{}/projects/{}/workflows/{}/schedule"
+      ]
+    },
+    "workflow.schedule.unset": {
+      "server_status": "pending",
+      "routes": [
+        "DELETE /workspaces/{}/projects/{}/workflows/{}/schedule"
       ]
     },
     "workflow.sentence.dismiss-ask": {
@@ -327,6 +543,24 @@
       "server_status": "pending",
       "routes": [
         "GET /workspaces/{}/projects/{}/workflows/{}/views/{}/values"
+      ]
+    },
+    "workspace.email-settings.get": {
+      "server_status": "pending",
+      "routes": [
+        "GET /workspaces/{}/email-settings"
+      ]
+    },
+    "workspace.email-settings.kind.set": {
+      "server_status": "pending",
+      "routes": [
+        "PATCH /workspaces/{}/email-settings/kinds/{}"
+      ]
+    },
+    "workspace.email-settings.setup.set": {
+      "server_status": "pending",
+      "routes": [
+        "PATCH /workspaces/{}/email-settings/setups/{}/{}"
       ]
     },
     "workspace.segment.list": {
