@@ -17823,8 +17823,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth dashboard chat edit DASHBOARD_ID --help
-  agent_example: 'mammoth dashboard chat edit 123 --input ''{"body": {"params": {"prompt": "Summarize
-    revenue by region"}}}'''
+  agent_example: 'mammoth dashboard chat edit 123 --input ''{"body": {"params": {"active_page_id": "resource-123"}}}'''
   unit_tests:
   - UT-DASHBOARD-CHAT-EDIT
   contract_tests:
@@ -17998,7 +17997,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth dashboard context create --help
-  agent_example: 'mammoth dashboard context create --input ''{"body": {"params": {"name": "Revenue report"}}}'''
+  agent_example: 'mammoth dashboard context create --input ''{"body": {"params": {"background": "<background>"}}}'''
   unit_tests:
   - UT-DASHBOARD-CONTEXT-CREATE
   contract_tests:
@@ -18207,8 +18206,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth dashboard context update CONTEXT_ID --help
-  agent_example: 'mammoth dashboard context update resource-123 --input ''{"body": {"params": {"name":
-    "Revenue report"}}}'''
+  agent_example: 'mammoth dashboard context update resource-123 --input ''{"body": {"params": {"background":
+    "<background>"}}}'''
   unit_tests:
   - UT-DASHBOARD-CONTEXT-UPDATE
   contract_tests:
@@ -19346,8 +19345,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth dashboard figure-intent DASHBOARD_ID --help
-  agent_example: 'mammoth dashboard figure-intent 123 --input ''{"body": {"params": {"intent": "Summarize
-    revenue by region"}}}'''
+  agent_example: 'mammoth dashboard figure-intent 123 --input ''{"body": {"params": {"fields": {}}}}'''
   unit_tests:
   - UT-DASHBOARD-FIGURE-INTENT
   contract_tests:
@@ -19984,8 +19982,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth dashboard live-chart create --help
-  agent_example: 'mammoth dashboard live-chart create --input ''{"body": {"params": {"view_id": 1, "figure":
-    {}, "title": "Revenue report"}}}'''
+  agent_example: 'mammoth dashboard live-chart create --input ''{"body": {"params": {"figure": {}, "title":
+    "Revenue report", "view_id": 1}}}'''
   unit_tests:
   - UT-DASHBOARD-LIVE-CHART-CREATE
   contract_tests:
@@ -20764,8 +20762,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth dashboard page plan DASHBOARD_ID --help
-  agent_example: 'mammoth dashboard page plan 123 --input ''{"body": {"params": {"intent": "Summarize
-    revenue by region"}}}'''
+  agent_example: 'mammoth dashboard page plan 123 --input ''{"body": {"params": {"archetype": "<archetype>"}}}'''
   unit_tests:
   - UT-DASHBOARD-PAGE-PLAN
   contract_tests:
@@ -21000,7 +20997,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth dashboard pdf export DASHBOARD_ID --help
-  agent_example: 'mammoth dashboard pdf export 123 --input ''{"body": {"params": {"data": {}}}}'''
+  agent_example: 'mammoth dashboard pdf export 123 --input ''{"body": {"params": {"carousel": true}}}'''
   unit_tests:
   - UT-DASHBOARD-PDF-EXPORT
   contract_tests:
@@ -21769,7 +21766,7 @@ commands:
   secret_fields: []
   human_example: mammoth dashboard published pdf export URL --help
   agent_example: 'mammoth dashboard published pdf export https://example.com/data.csv --input ''{"body":
-    {"params": {"data": {}}}}'''
+    {"params": {"carousel": true}}}'''
   unit_tests:
   - UT-DASHBOARD-PUBLISHED-PDF-EXPORT
   contract_tests:
@@ -22994,7 +22991,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth dashboard signature create --help
-  agent_example: 'mammoth dashboard signature create --input ''{"body": {"params": {"name": "Revenue report"}}}'''
+  agent_example: 'mammoth dashboard signature create --input ''{"body": {"params": {"align": "<align>"}}}'''
   unit_tests:
   - UT-DASHBOARD-SIGNATURE-CREATE
   contract_tests:
@@ -23121,8 +23118,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth dashboard signature update SIGNATURE_ID --help
-  agent_example: 'mammoth dashboard signature update resource-123 --input ''{"body": {"params": {"name":
-    "Revenue report"}}}'''
+  agent_example: 'mammoth dashboard signature update resource-123 --input ''{"body": {"params": {"align":
+    "<align>"}}}'''
   unit_tests:
   - UT-DASHBOARD-SIGNATURE-UPDATE
   contract_tests:
@@ -23439,7 +23436,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth dashboard style custom create --help
-  agent_example: 'mammoth dashboard style custom create --input ''{"body": {"params": {"signals": {}}}}'''
+  agent_example: 'mammoth dashboard style custom create --input ''{"body": {"params": {"blurb": "<blurb>"}}}'''
   unit_tests:
   - UT-DASHBOARD-STYLE-CUSTOM-CREATE
   contract_tests:
@@ -23568,8 +23565,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth dashboard style custom update STYLE_ID --help
-  agent_example: 'mammoth dashboard style custom update resource-123 --input ''{"body": {"params": {"signals":
-    {}}}}'''
+  agent_example: 'mammoth dashboard style custom update resource-123 --input ''{"body": {"params": {"blurb":
+    "<blurb>"}}}'''
   unit_tests:
   - UT-DASHBOARD-STYLE-CUSTOM-UPDATE
   contract_tests:
@@ -58066,82 +58063,6 @@ commands:
   draft_test: null
   undo_test: null
   known_restrictions: Changes a custom role's name, description or capabilities.
-  reviewed_by: primary
-- command_id: workspace.segment.list
-  command_path: workspace segment list
-  disposition: command
-  alias_of: null
-  operation_ids: []
-  positionals: []
-  options: []
-  sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.segment_list
-  sdk_conversion: Call mammoth.api.workspaces.WorkspacesAPI.segment_list with validated request fields.
-  request_model: WorkspaceSegmentListRequest
-  result_model: WorkspaceSegmentListResult
-  mutation_class: benign_mutation
-  edits_target: false
-  undo:
-    strategy: irreversible
-    reason: Overwrites the workspace segment; the earlier value is not kept, so it cannot be restored.
-  data_out: false
-  confirmation: none
-  wait_policy: not_async
-  pagination_policy: none
-  acceptance_evidence: contract_only_high_impact
-  live_test: null
-  live_exemption_reason: Account or workspace mutation without a disposable fixture.
-  contract_fixture: null
-  required_fixture_guard: null
-  secret_fields: []
-  human_example: mammoth workspace segment list --help
-  agent_example: mammoth workspace segment list
-  unit_tests:
-  - UT-WORKSPACE-SEGMENT-LIST
-  contract_tests:
-  - CT-WORKSPACE-SEGMENT-LIST-HUMAN
-  - CT-WORKSPACE-SEGMENT-LIST-JSON
-  - CT-WORKSPACE-SEGMENT-LIST-ERROR
-  draft_test: null
-  undo_test: null
-  known_restrictions: null
-  reviewed_by: primary
-- command_id: workspace.segment.update
-  command_path: workspace segment update
-  disposition: command
-  alias_of: null
-  operation_ids: []
-  positionals: []
-  options: []
-  sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.segment_update
-  sdk_conversion: Call mammoth.api.workspaces.WorkspacesAPI.segment_update with validated request fields.
-  request_model: WorkspaceSegmentUpdateRequest
-  result_model: WorkspaceSegmentUpdateResult
-  mutation_class: benign_mutation
-  edits_target: true
-  undo:
-    strategy: irreversible
-    reason: Overwrites the workspace segment; the earlier value is not kept, so it cannot be restored.
-  data_out: false
-  confirmation: none
-  wait_policy: not_async
-  pagination_policy: none
-  acceptance_evidence: contract_only_high_impact
-  live_test: null
-  live_exemption_reason: Account or workspace mutation without a disposable fixture.
-  contract_fixture: null
-  required_fixture_guard: null
-  secret_fields: []
-  human_example: mammoth workspace segment update --help
-  agent_example: 'mammoth workspace segment update --input ''{"patch": [{"name": "Status"}]}'''
-  unit_tests:
-  - UT-WORKSPACE-SEGMENT-UPDATE
-  contract_tests:
-  - CT-WORKSPACE-SEGMENT-UPDATE-HUMAN
-  - CT-WORKSPACE-SEGMENT-UPDATE-JSON
-  - CT-WORKSPACE-SEGMENT-UPDATE-ERROR
-  draft_test: null
-  undo_test: null
-  known_restrictions: null
   reviewed_by: primary
 - command_id: workspace.storage-breakdown
   command_path: workspace storage-breakdown

@@ -17,6 +17,7 @@ belongs to callers (e.g. the CLI).
 
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
@@ -34,6 +35,10 @@ ERR_TASK_TYPE_EMPTY = "`task_type` must be a non-empty string."
 ERR_USER_ID_POSITIVE = "`user_id` must be a positive integer, got {0}."
 ERR_EMAIL_IDS_EMPTY = "`email_ids` must be a non-empty list of email addresses."
 ERR_SEGMENT_PATCH_EMPTY = "`patch` must be a non-empty list of patch operations."
+WARN_SEGMENTS_REMOVED = (
+    "The server no longer has split-test segments (/split-segments answers 404 since Split.io "
+    "was removed); segment_list and segment_update will be removed."
+)
 ERR_USER_PATCHES_EMPTY = "`patches` must be a non-empty list of patch operations."
 ERR_INVITE_IDS_EMPTY = "`invite_ids` must be a non-empty list of invite ids."
 ERR_INVITE_ID_POSITIVE = "invite ids must be positive integers, got {0!r}."
@@ -214,13 +219,18 @@ class WorkspacesAPI:
     async def segment_list(self) -> dict[str, Any]:
         """List split-test segments for the workspace.
 
+        Deprecated: the server removed split-test segments, so this call answers 404.
+
         Returns:
             Dict with the segments list.
         """
+        warnings.warn(WARN_SEGMENTS_REMOVED, DeprecationWarning, stacklevel=2)
         return await self._client._request_json("GET", f"/workspaces/{self._ws()}/split-segments")
 
     async def segment_update(self, patch: _list[dict[str, Any]]) -> dict[str, Any]:
         """Update split-test segments via JSON-patch operations.
+
+        Deprecated: the server removed split-test segments, so this call answers 404.
 
         Args:
             patch: Non-empty list of patch ops, each shaped like
@@ -232,6 +242,7 @@ class WorkspacesAPI:
         Raises:
             MammothValidationError: If ``patch`` is empty.
         """
+        warnings.warn(WARN_SEGMENTS_REMOVED, DeprecationWarning, stacklevel=2)
         if not patch:
             raise MammothValidationError(ERR_SEGMENT_PATCH_EMPTY)
         return await self._client._request_json(

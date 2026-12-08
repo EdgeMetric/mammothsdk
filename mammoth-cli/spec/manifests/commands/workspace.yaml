@@ -188,15 +188,6 @@ commands:
     ids:
       workspace_id: positional.0
     kind: object
-- command_id: workspace.segment.list
-  output_schema: openapi
-- command_id: workspace.segment.update
-  output_schema:
-    ref: WriteResult
-  readback:
-    command: workspace.segment.list
-    ids: {}
-    kind: object
 - command_id: workspace.storage-breakdown
   output_schema: openapi
 - command_id: workspace.update

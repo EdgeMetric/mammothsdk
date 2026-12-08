@@ -20,6 +20,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed (next mammoth-cli)
 - The pinned production spec is now the one the release server serves (2026-12-08), not the one from 2026-10-22. About 40 commands that were marked as not released yet, among them `workflow delete`, `workflow run status`, `topic ...` and `room rules ...`, are listed again where the CLI hides commands the server has not released (the hosted MCP server).
 
+### Deprecated (next mammoth-io)
+- `WorkspacesAPI.segment_list` and `segment_update` warn (`DeprecationWarning`): the server removed split-test segments with Split.io, and `/split-segments` answers 404 on prod and release.
+
+### Removed (next mammoth-cli)
+- `workspace segment list` and `workspace segment update`: their route is gone from the server (404 on prod and release).
+
 ### Fixed (next mammoth-io, next mammoth-cli)
 - `file multi-sheet-preview` (`FilesAPI.preview_multi_sheet`) waits for the preview again. The server now answers with a job (202) instead of the preview, and the SDK returned the job handle.
 

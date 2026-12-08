@@ -206,7 +206,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard chat edit`. Exact input fields: `mammoth schema get dashboard.chat.edit`.
 
-Example: `mammoth dashboard chat edit 123 --input '{"body": {"params": {"prompt": "Summarize revenue by region"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard chat edit 123 --input '{"body": {"params": {"active_page_id": "resource-123"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardChatEditResult`; mutation `benign_mutation`, confirmation `none`, wait policy `always_wait`.
 
@@ -396,7 +396,7 @@ Status on release: ran once on CLI 2.0.12 — Dashboard sweep 2026-09-18: exit 0
 
 Run: `mammoth dashboard figure-intent`. Exact input fields: `mammoth schema get dashboard.figure-intent`.
 
-Example: `mammoth dashboard figure-intent 123 --input '{"body": {"params": {"intent": "Summarize revenue by region"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard figure-intent 123 --input '{"body": {"params": {"fields": {}}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardFigureIntentResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -646,7 +646,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard page plan`. Exact input fields: `mammoth schema get dashboard.page.plan`.
 
-Example: `mammoth dashboard page plan 123 --input '{"body": {"params": {"intent": "Summarize revenue by region"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard page plan 123 --input '{"body": {"params": {"archetype": "<archetype>"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardPagePlanResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -696,7 +696,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard pdf export`. Exact input fields: `mammoth schema get dashboard.pdf.export`.
 
-Example: `mammoth dashboard pdf export 123 --input '{"body": {"params": {"data": {}}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard pdf export 123 --input '{"body": {"params": {"carousel": true}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Do not run: not supported — backend HTTP 400 4GENR001 requires params.data to be the browser-hydrated DashboardData map and states it cannot rebuild it from stored descriptors (dashboard sweep and Haiku e2e, 2026-09-18). The route works only with a client render pass.
 
@@ -784,7 +784,7 @@ Status on release: ran once on CLI 2.0.14 — dashboard re-verification 2026-09-
 
 Run: `mammoth dashboard signature create`. Exact input fields: `mammoth schema get dashboard.signature.create`.
 
-Example: `mammoth dashboard signature create --input '{"body": {"params": {"name": "Revenue report"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard signature create --input '{"body": {"params": {"align": "<align>"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardSignatureCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -814,7 +814,7 @@ Status on release: ran once on CLI 2.0.12 — Bounded release read succeeded wit
 
 Run: `mammoth dashboard signature update`. Exact input fields: `mammoth schema get dashboard.signature.update`.
 
-Example: `mammoth dashboard signature update resource-123 --input '{"body": {"params": {"name": "Revenue report"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard signature update resource-123 --input '{"body": {"params": {"align": "<align>"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardSignatureUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

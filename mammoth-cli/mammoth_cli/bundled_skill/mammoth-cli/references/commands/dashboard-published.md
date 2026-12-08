@@ -146,7 +146,7 @@ Status on release: observed blocker — blocked_missing_fixture: Same as dashboa
 
 Run: `mammoth dashboard published pdf export`. Exact input fields: `mammoth schema get dashboard.published.pdf.export`.
 
-Example: `mammoth dashboard published pdf export https://example.com/data.csv --input '{"body": {"params": {"data": {}}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard published pdf export https://example.com/data.csv --input '{"body": {"params": {"carousel": true}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardPublishedPdfExportResult`; mutation `benign_mutation`, confirmation `none`, wait policy `always_wait`.
 

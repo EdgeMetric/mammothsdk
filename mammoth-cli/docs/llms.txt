@@ -77,7 +77,7 @@
 - `view` (175 commands)
 - `webhook` (9 commands)
 - `workflow` (136 commands)
-- `workspace` (58 commands)
+- `workspace` (56 commands)
 
 ## Source
 

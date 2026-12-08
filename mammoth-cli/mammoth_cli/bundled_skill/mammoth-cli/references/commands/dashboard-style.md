@@ -6,7 +6,7 @@ Every command returns the standard JSON envelope. On nonzero exit, read the erro
 
 Run: `mammoth dashboard style custom create`. Exact input fields: `mammoth schema get dashboard.style.custom.create`.
 
-Example: `mammoth dashboard style custom create --input '{"body": {"params": {"signals": {}}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard style custom create --input '{"body": {"params": {"blurb": "<blurb>"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardStyleCustomCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -36,7 +36,7 @@ Status on release: ran once on CLI 2.0.12 — Bounded release read succeeded wit
 
 Run: `mammoth dashboard style custom update`. Exact input fields: `mammoth schema get dashboard.style.custom.update`.
 
-Example: `mammoth dashboard style custom update resource-123 --input '{"body": {"params": {"signals": {}}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard style custom update resource-123 --input '{"body": {"params": {"blurb": "<blurb>"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardStyleCustomUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

@@ -407,7 +407,6 @@ _SUBGROUP_DESCRIPTIONS = {
     "workspace export-hosts": "Read and set the hosts exports may send data to.",
     "workspace invite": "List, resend, revoke and delete workspace invites.",
     "workspace oauth-client": "Register, list, delete and revoke OAuth client grants.",
-    "workspace segment": "List and update workspace segments.",
     "workspace user": "Add, list, update and remove workspace users.",
 }
 

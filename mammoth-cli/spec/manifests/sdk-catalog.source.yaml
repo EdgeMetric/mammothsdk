@@ -5958,20 +5958,6 @@ sdk_methods:
   wait_policy: null
   pagination_policy: null
   openapi_operation_ids: []
-- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.segment_list
-  canonical_command: workspace.segment.list
-  alias_of: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
-  openapi_operation_ids: []
-- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.segment_update
-  canonical_command: workspace.segment.update
-  alias_of: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
-  openapi_operation_ids: []
 - sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.storage_breakdown
   canonical_command: workspace.storage-breakdown
   alias_of: null

@@ -151,8 +151,6 @@ S2_ROUTE_INVENTORY = frozenset(
         "workspace.list",
         "workspace.llm-task",
         "workspace.reactivate",
-        "workspace.segment.list",
-        "workspace.segment.update",
         "workspace.storage-breakdown",
         "workspace.update",
         "workspace.user.add",

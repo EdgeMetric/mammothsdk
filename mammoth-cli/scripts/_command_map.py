@@ -279,8 +279,6 @@ OVERRIDES: dict[str, str] = {
     "GetReports": "report.list",
     "GetAppUsage": "workspace.app-usage",
     "GetStorageBreakdown": "workspace.storage-breakdown",
-    "GetSegments": "workspace.segment.list",
-    "UpdateSegments": "workspace.segment.update",
     "RunLlmTask": "workspace.llm-task",
     "GenerateCheckExpression": "workspace.check-expression",
     # Workspaces + users.

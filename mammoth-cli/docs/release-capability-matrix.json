@@ -87,9 +87,7 @@
       "sdk_symbols": [
         "mammoth.api.workspaces.WorkspacesAPI.segment_list"
       ],
-      "commands": [
-        "workspace.segment.list"
-      ]
+      "commands": []
     },
     {
       "method": "PATCH",
@@ -99,9 +97,7 @@
       "sdk_symbols": [
         "mammoth.api.workspaces.WorkspacesAPI.segment_update"
       ],
-      "commands": [
-        "workspace.segment.update"
-      ]
+      "commands": []
     }
   ],
   "commands_without_route": [

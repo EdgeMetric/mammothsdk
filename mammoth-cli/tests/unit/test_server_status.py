@@ -128,7 +128,10 @@ def test_server_status_lookup_defaults_to_served(pending_manifest: None) -> None
 
 def test_the_pinned_prod_spec_is_the_production_server() -> None:
     meta = json.loads((derivation.OPENAPI_DIR / "metadata.json").read_text(encoding="utf-8"))
-    assert derivation.PROD_HOST in meta["source_url"]
+    # The release server stands for prod when prod's own spec cannot be fetched.
+    assert derivation.PROD_HOST in meta["source_url"] or (
+        derivation.RELEASE_HOST in meta["source_url"] and meta.get("provenance")
+    )
 
 
 def test_server_status_file_is_fresh() -> None:
@@ -184,7 +187,7 @@ def test_capability_entries_carry_the_status() -> None:
     by_command = {e["canonical_command"]: e for e in entries}
     assert by_command[SERVED]["server_status"] == "served"
     # Every entry is a prod operation, so none is pending; one the master snapshot dropped
-    # ahead of a release (workspace.segment) is removed_on_server.
+    # ahead of a release is removed_on_server.
     assert all(e["server_status"] in {None, "served", "removed_on_server"} for e in entries)
 
 

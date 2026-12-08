@@ -16,7 +16,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard live-chart create`. Exact input fields: `mammoth schema get dashboard.live-chart.create`.
 
-Example: `mammoth dashboard live-chart create --input '{"body": {"params": {"view_id": 1, "figure": {}, "title": "Revenue report"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard live-chart create --input '{"body": {"params": {"figure": {}, "title": "Revenue report", "view_id": 1}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardLiveChartCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `start_or_wait`.
 

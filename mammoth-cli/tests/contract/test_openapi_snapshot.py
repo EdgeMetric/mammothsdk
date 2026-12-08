@@ -248,7 +248,7 @@ def test_generated_dashboard_named_bodies_and_results_are_typed() -> None:
 def test_mixed_typed_untyped_response_accepts_arbitrary_object() -> None:
     """Review finding #4: a ``dict | Model`` return must honor its untyped branch.
 
-    ``style_derive`` is declared ``dict[str, Any] | DeriveStyleResponse`` but the
+    ``style_derive`` is declared ``DeriveStyleResponse | dict[str, Any]`` but the
     implementation always validated as ``DeriveStyleResponse``. A valid arbitrary
     (untyped) 201 body then failed with ``ValidationError``. The typed branch must
     still win when the payload matches the model; the raw object is returned only
@@ -257,7 +257,7 @@ def test_mixed_typed_untyped_response_accepts_arbitrary_object() -> None:
     from mammoth.api import dashboard_generated as generated
 
     signature = inspect.signature(generated.style_derive)
-    assert signature.return_annotation == "dict[str, Any] | DeriveStyleResponse"
+    assert signature.return_annotation == "DeriveStyleResponse | dict[str, Any]"
 
     def _owner(payload: object) -> object:
         return type(

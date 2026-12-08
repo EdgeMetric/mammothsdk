@@ -8146,7 +8146,7 @@ methods:
   reviewed_by: primary
 - sdk_symbol: mammoth.api.dashboards.DashboardsAPI.published_canvas
   implementation_origin: mammoth.api.dashboards.DashboardsAPI.published_canvas
-  signature: 'published_canvas(self: ''Any'', url: ''str'') -> ''CanvasResponse'''
+  signature: 'published_canvas(self: ''Any'', url: ''str'', preview_as: ''str | None'' = None) -> ''CanvasResponse'''
   openapi_operation_ids: []
   canonical_command: dashboard.published.canvas
   alias_of: null
@@ -8388,7 +8388,7 @@ methods:
 - sdk_symbol: mammoth.api.dashboards.DashboardsAPI.published_video_export
   implementation_origin: mammoth.api.dashboards.DashboardsAPI.published_video_export
   signature: 'published_video_export(self: ''Any'', url: ''str'', aspect: "Literal[''landscape'', ''square'',
-    ''portrait'', None] | None" = None) -> ''ObjectJobSchema | JobResponse'''
+    ''feed'', ''portrait'', None] | None" = None) -> ''ObjectJobSchema | JobResponse'''
   openapi_operation_ids: []
   canonical_command: dashboard.published.video.export
   alias_of: null
@@ -8400,8 +8400,8 @@ methods:
   reviewed_by: primary
 - sdk_symbol: mammoth.api.dashboards.DashboardsAPI.qa_ask
   implementation_origin: mammoth.api.dashboards.DashboardsAPI.qa_ask
-  signature: 'qa_ask(self: ''Any'', dashboard_id: ''int'', session_id: ''int'', body: ''AskSpec'') ->
-    ''ObjectJobSchema | JobResponse'''
+  signature: 'qa_ask(self: ''Any'', dashboard_id: ''int'', session_id: ''int'', body: ''apiv2_mmai_dashboards_v3_schema_AskSpec'')
+    -> ''ObjectJobSchema | JobResponse'''
   openapi_operation_ids: []
   canonical_command: dashboard.qa.ask
   alias_of: null
@@ -8894,7 +8894,8 @@ methods:
   reviewed_by: primary
 - sdk_symbol: mammoth.api.dashboards.DashboardsAPI.style_derive
   implementation_origin: mammoth.api.dashboards.DashboardsAPI.style_derive
-  signature: 'style_derive(self: ''Any'', body: ''DeriveStyleSpec'') -> ''dict[str, Any] | DeriveStyleResponse'''
+  signature: 'style_derive(self: ''Any'', body: ''DeriveStyleSpec'') -> ''DeriveStyleResponse | dict[str,
+    Any]'''
   openapi_operation_ids: []
   canonical_command: dashboard.style.derive
   alias_of: null
@@ -8942,8 +8943,8 @@ methods:
   reviewed_by: primary
 - sdk_symbol: mammoth.api.dashboards.DashboardsAPI.suggestion_list
   implementation_origin: mammoth.api.dashboards.DashboardsAPI.suggestion_list
-  signature: 'suggestion_list(self: ''Any'', dataview_id: ''int'', table_item_id: ''int | None'' = None)
-    -> ''ObjectJobSchema | JobResponse'''
+  signature: 'suggestion_list(self: ''Any'', dataview_id: ''int'', table_item_id: ''int | None'' = None,
+    warm: ''bool | None'' = None, angle: ''str | None'' = None) -> ''ObjectJobSchema | JobResponse'''
   openapi_operation_ids: []
   canonical_command: dashboard.suggestion.list
   alias_of: null
@@ -9330,7 +9331,7 @@ methods:
 - sdk_symbol: mammoth.api.dashboards.DashboardsAPI.video_export
   implementation_origin: mammoth.api.dashboards.DashboardsAPI.video_export
   signature: 'video_export(self: ''Any'', dashboard_id: ''int'', aspect: "Literal[''landscape'', ''square'',
-    ''portrait'', None] | None" = None) -> ''ObjectJobSchema | JobResponse'''
+    ''feed'', ''portrait'', None] | None" = None) -> ''ObjectJobSchema | JobResponse'''
   openapi_operation_ids: []
   canonical_command: dashboard.video.export
   alias_of: null
@@ -9343,7 +9344,7 @@ methods:
 - sdk_symbol: mammoth.api.dashboards.DashboardsAPI.video_state
   implementation_origin: mammoth.api.dashboards.DashboardsAPI.video_state
   signature: 'video_state(self: ''Any'', dashboard_id: ''int'', aspect: "Literal[''landscape'', ''square'',
-    ''portrait'', None] | None" = None) -> ''VideoStateResponse'''
+    ''feed'', ''portrait'', None] | None" = None) -> ''VideoStateResponse'''
   openapi_operation_ids: []
   canonical_command: dashboard.video-state
   alias_of: null
@@ -17447,9 +17448,9 @@ methods:
   implementation_origin: mammoth.api.workspaces.WorkspacesAPI.segment_list
   signature: segment_list(self) -> 'dict[str, Any]'
   openapi_operation_ids: []
-  canonical_command: workspace.segment.list
+  canonical_command: null
   alias_of: null
-  no_command_reason: null
+  no_command_reason: SDK-only helper; no reviewed CLI command.
   mutation_class: null
   wait_policy: null
   pagination_policy: null
@@ -17459,9 +17460,9 @@ methods:
   implementation_origin: mammoth.api.workspaces.WorkspacesAPI.segment_update
   signature: 'segment_update(self, patch: ''_list[dict[str, Any]]'') -> ''dict[str, Any]'''
   openapi_operation_ids: []
-  canonical_command: workspace.segment.update
+  canonical_command: null
   alias_of: null
-  no_command_reason: null
+  no_command_reason: SDK-only helper; no reviewed CLI command.
   mutation_class: null
   wait_policy: null
   pagination_policy: null

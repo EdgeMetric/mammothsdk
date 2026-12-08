@@ -35,14 +35,12 @@ def _only(server: RecordingServer) -> dict[str, Any]:
 # --- plain GET routes -------------------------------------------------------------------------
 
 
-async def test_home_summary_and_segment_list_hit_their_spec_routes(
+async def test_home_summary_hits_its_spec_route(
     server: RecordingServer, client: MammothClient  # noqa: F811
 ) -> None:
     await client.workspace.home_summary()
-    await client.workspace.segment_list()
     assert [(r["method"], r["path"], r["query"]) for r in server.requests] == [
         ("GET", f"{W}/home", {}),
-        ("GET", f"{W}/split-segments", {}),
     ]
 
 
@@ -63,20 +61,23 @@ async def test_segment_update_wraps_the_operations_in_patch(
     server: RecordingServer, client: MammothClient  # noqa: F811
 ) -> None:
     ops = [{"op": "replace", "path": "x", "value": 1}]
-    await client.workspace.segment_update(ops)
+    with pytest.warns(DeprecationWarning, match="no longer has split-test segments"):
+        await client.workspace.segment_update(ops)
     assert _only(server) == {
         "method": "PATCH",
         "path": f"{W}/split-segments",
         "query": {},
         "body": {"patch": ops},
     }
-    assert schema("SegmentsPatch")["required"] == ["patch"]
 
 
 async def test_segment_update_refuses_an_empty_patch(
     server: RecordingServer, client: MammothClient  # noqa: F811
 ) -> None:
-    with pytest.raises(MammothValidationError, match="`patch` must be a non-empty list"):
+    with (
+        pytest.warns(DeprecationWarning),
+        pytest.raises(MammothValidationError, match="`patch` must be a non-empty list"),
+    ):
         await client.workspace.segment_update([])
     assert server.requests == []
 

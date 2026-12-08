@@ -912,7 +912,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth dashboard chat attachment upload` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.chat_attachment_upload
   example: mammoth dashboard chat attachment upload 123 notes.pdf
 - `mammoth dashboard chat edit` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.chat_edit
-  example: mammoth dashboard chat edit 123 --input '{"body": {"params": {"prompt": "Summarize revenue by region"}}}'
+  example: mammoth dashboard chat edit 123 --input '{"body": {"params": {"active_page_id": "resource-123"}}}'
 - `mammoth dashboard chat history` [read/none] -> mammoth.api.dashboards.DashboardsAPI.chat_history
   example: mammoth dashboard chat history 123
 - `mammoth dashboard columns` [read/none] -> mammoth.api.dashboards.DashboardsAPI.column_roster
@@ -920,7 +920,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth dashboard context apply` [benign_mutation/confirm_target] -> mammoth.api.dashboards.DashboardsAPI.context_apply
   example: mammoth dashboard context apply 123 resource-123 --yes --confirm 123
 - `mammoth dashboard context create` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.context_create
-  example: mammoth dashboard context create --input '{"body": {"params": {"name": "Revenue report"}}}'
+  example: mammoth dashboard context create --input '{"body": {"params": {"background": "<background>"}}}'
 - `mammoth dashboard context delete` [destructive/prompt_or_yes] -> mammoth.api.dashboards.DashboardsAPI.context_delete
   example: mammoth dashboard context delete resource-123 --yes
 - `mammoth dashboard context extract` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.extract_context
@@ -930,7 +930,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth dashboard context review` [read/none] -> mammoth.api.dashboards.DashboardsAPI.context_review
   example: mammoth dashboard context review 123
 - `mammoth dashboard context update` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.context_update
-  example: mammoth dashboard context update resource-123 --input '{"body": {"params": {"name": "Revenue report"}}}'
+  example: mammoth dashboard context update resource-123 --input '{"body": {"params": {"background": "<background>"}}}'
 - `mammoth dashboard create-blank` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.create_blank
   example: mammoth dashboard create-blank --input '{"params": {"dataview_id": 1}}' --yes
 - `mammoth dashboard data draft` [read/none] -> mammoth.api.dashboards.DashboardsAPI.get_draft_data
@@ -990,7 +990,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth dashboard figure rows` [read/none] -> mammoth.api.dashboards.DashboardsAPI.figure_rows
   example: mammoth dashboard figure rows 123 --input '{"body": {"params": {"figure": "p1:add:t-Eh6h-ImH", "key": "West"}}}'
 - `mammoth dashboard figure-intent` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.figure_intent
-  example: mammoth dashboard figure-intent 123 --input '{"body": {"params": {"intent": "Summarize revenue by region"}}}'
+  example: mammoth dashboard figure-intent 123 --input '{"body": {"params": {"fields": {}}}}'
 - `mammoth dashboard filter add` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.canvas_save
   example: mammoth dashboard filter add 123 --input '{"field": "Status"}'
 - `mammoth dashboard filter list` [read/none] -> mammoth.api.dashboards.DashboardsAPI.canvas_get
@@ -1018,7 +1018,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth dashboard live-chart audience` [high_impact/confirm_target] -> mammoth.api.dashboards.DashboardsAPI.live_chart_audience
   example: mammoth dashboard live-chart audience 123 --input '{"body": {"params": {"audience": "workspace"}}}' --yes --confirm 123
 - `mammoth dashboard live-chart create` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.live_chart_create
-  example: mammoth dashboard live-chart create --input '{"body": {"params": {"view_id": 1, "figure": {}, "title": "Revenue report"}}}'
+  example: mammoth dashboard live-chart create --input '{"body": {"params": {"figure": {}, "title": "Revenue report", "view_id": 1}}}'
 - `mammoth dashboard live-chart get` [read/none] -> mammoth.api.dashboards.DashboardsAPI.live_chart_get
   example: mammoth dashboard live-chart get 123
 - `mammoth dashboard live-chart list` [read/none] -> mammoth.api.dashboards.DashboardsAPI.live_chart_list
@@ -1054,7 +1054,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth dashboard own-data status` [read/none] -> mammoth.api.dashboards.DashboardsAPI.own_data_status
   example: mammoth dashboard own-data status 123
 - `mammoth dashboard page plan` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.page_plan
-  example: mammoth dashboard page plan 123 --input '{"body": {"params": {"intent": "Summarize revenue by region"}}}'
+  example: mammoth dashboard page plan 123 --input '{"body": {"params": {"archetype": "<archetype>"}}}'
 - `mammoth dashboard pages add` [high_impact/confirm_target] -> mammoth.api.dashboards.DashboardsAPI.add_pages
   example: mammoth dashboard pages add 123 --input '{"body": {"params": {"pages": [{"title": "By region", "focus": {"measure": "Revenue", "dim": "Region", "kpis": [{"field": "Revenue", "agg": "sum", "label": "Revenue"}]}, "charts": [{"kind": "hbar", "title": "Revenue by region", "dim": "Region", "measure": "Revenue", "agg": "sum"}]}]}}}' --yes --confirm 123
 - `mammoth dashboard pbix-assess` [read/none] -> mammoth.api.dashboards.DashboardsAPI.attachment_assess
@@ -1062,7 +1062,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth dashboard pbix-intent` [read/none] -> mammoth.api.dashboards.DashboardsAPI.attachment_intent
   example: mammoth dashboard pbix-intent 123 456
 - `mammoth dashboard pdf export` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.pdf_export
-  example: mammoth dashboard pdf export 123 --input '{"body": {"params": {"data": {}}}}'
+  example: mammoth dashboard pdf export 123 --input '{"body": {"params": {"carousel": true}}}'
 - `mammoth dashboard pdf-artifact` [read/none] -> mammoth.api.dashboards.DashboardsAPI.pdf_artifact
   example: mammoth dashboard pdf-artifact 123 456
 - `mammoth dashboard published canvas` [read/none] -> mammoth.api.dashboards.DashboardsAPI.published_canvas
@@ -1092,7 +1092,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth dashboard published og-card` [read/none] -> mammoth.api.dashboards.DashboardsAPI.published_og_card
   example: mammoth dashboard published og-card https://example.com/data.csv
 - `mammoth dashboard published pdf export` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.published_pdf_export
-  example: mammoth dashboard published pdf export https://example.com/data.csv --input '{"body": {"params": {"data": {}}}}'
+  example: mammoth dashboard published pdf export https://example.com/data.csv --input '{"body": {"params": {"carousel": true}}}'
 - `mammoth dashboard published pdf-artifact` [read/none] -> mammoth.api.dashboards.DashboardsAPI.published_pdf_artifact
   example: mammoth dashboard published pdf-artifact https://example.com/data.csv 123
 - `mammoth dashboard published rows` [read/none] -> mammoth.api.dashboards.DashboardsAPI.published_rows
@@ -1148,13 +1148,13 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth dashboard share` [external_effect/yes_always] -> mammoth.api.dashboards.DashboardsAPI.share
   example: mammoth dashboard share 123 --input '{"type_of_auth": "mammoth"}' --yes
 - `mammoth dashboard signature create` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.signature_create
-  example: mammoth dashboard signature create --input '{"body": {"params": {"name": "Revenue report"}}}'
+  example: mammoth dashboard signature create --input '{"body": {"params": {"align": "<align>"}}}'
 - `mammoth dashboard signature delete` [destructive/prompt_or_yes] -> mammoth.api.dashboards.DashboardsAPI.signature_delete
   example: mammoth dashboard signature delete resource-123 --yes
 - `mammoth dashboard signature list` [read/none] -> mammoth.api.dashboards.DashboardsAPI.signature_list
   example: mammoth dashboard signature list
 - `mammoth dashboard signature update` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.signature_update
-  example: mammoth dashboard signature update resource-123 --input '{"body": {"params": {"name": "Revenue report"}}}'
+  example: mammoth dashboard signature update resource-123 --input '{"body": {"params": {"align": "<align>"}}}'
 - `mammoth dashboard source list` [read/none] -> mammoth.api.dashboards.DashboardsAPI.get_sources
   example: mammoth dashboard source list
 - `mammoth dashboard source-connect choose` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.source_connect_choose
@@ -1168,13 +1168,13 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth dashboard source-connect sign-in` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.source_connect_sign_in
   example: mammoth dashboard source-connect sign-in 123
 - `mammoth dashboard style custom create` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.style_custom_create
-  example: mammoth dashboard style custom create --input '{"body": {"params": {"signals": {}}}}'
+  example: mammoth dashboard style custom create --input '{"body": {"params": {"blurb": "<blurb>"}}}'
 - `mammoth dashboard style custom delete` [destructive/prompt_or_yes] -> mammoth.api.dashboards.DashboardsAPI.style_custom_delete
   example: mammoth dashboard style custom delete resource-123 --yes
 - `mammoth dashboard style custom list` [read/none] -> mammoth.api.dashboards.DashboardsAPI.style_custom_list
   example: mammoth dashboard style custom list
 - `mammoth dashboard style custom update` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.style_custom_update
-  example: mammoth dashboard style custom update resource-123 --input '{"body": {"params": {"signals": {}}}}'
+  example: mammoth dashboard style custom update resource-123 --input '{"body": {"params": {"blurb": "<blurb>"}}}'
 - `mammoth dashboard style default get` [read/none] -> mammoth.api.dashboards.DashboardsAPI.style_default_get
   example: mammoth dashboard style default get
 - `mammoth dashboard style default set` [benign_mutation/none] -> mammoth.api.dashboards.DashboardsAPI.style_default_set
@@ -2909,10 +2909,6 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth workspace role list
 - `mammoth workspace role update` [benign_mutation/none] -> mammoth.api.workspaces.WorkspacesAPI.role_update
   example: mammoth workspace role update 123 --input '{"name": "Analyst"}'
-- `mammoth workspace segment list` [benign_mutation/none] -> mammoth.api.workspaces.WorkspacesAPI.segment_list
-  example: mammoth workspace segment list
-- `mammoth workspace segment update` [benign_mutation/none] -> mammoth.api.workspaces.WorkspacesAPI.segment_update
-  example: mammoth workspace segment update --input '{"patch": [{"name": "Status"}]}'
 - `mammoth workspace storage-breakdown` [read/none] -> mammoth.api.workspaces.WorkspacesAPI.storage_breakdown
   example: mammoth workspace storage-breakdown
 - `mammoth workspace update` [high_impact/confirm_target] -> mammoth.api.workspace.WorkspaceAPI.update

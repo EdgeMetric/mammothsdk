@@ -1363,8 +1363,6 @@
   "workspace.role.delete": "Delete a custom role and the permissions it granted.",
   "workspace.role.list": "List the workspace's roles: the system roles and its custom ones.",
   "workspace.role.update": "Change a custom role's name, description or capabilities.",
-  "workspace.segment.list": "List split-test segments for the workspace.",
-  "workspace.segment.update": "Update split-test segments. 'patch' comes from '--input'.",
   "workspace.storage-breakdown": "Report a breakdown of storage usage for the workspace.",
   "workspace.update": "Patch workspace settings. High-impact: '--yes --confirm WORKSPACE_ID'.",
   "workspace.user.add": "Invite one or more users to the workspace. High-impact: '--yes'.",

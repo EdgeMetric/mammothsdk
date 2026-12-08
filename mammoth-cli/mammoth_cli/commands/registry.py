@@ -384,8 +384,6 @@ _TARGETS: dict[str, str] = {
         "mammoth_cli.commands.dashboard.generated:generated_dashboard"
     ),
     "workspace.reactivate": "mammoth_cli.commands.workspace:workspace_reactivate",
-    "workspace.segment.list": "mammoth_cli.commands.workspace:workspace_segment_list",
-    "workspace.segment.update": "mammoth_cli.commands.workspace:workspace_segment_update",
     "workspace.storage-breakdown": "mammoth_cli.commands.workspace:workspace_storage_breakdown",
     "workspace.update": "mammoth_cli.commands.workspace:workspace_update",
     "workspace.user.add": "mammoth_cli.commands.workspace:workspace_user_add",

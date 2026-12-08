@@ -414,26 +414,6 @@ Result: `WorkspaceRoleUpdateResult`; mutation `benign_mutation`, confirmation `n
 
 Status on release: untried; no live run recorded.
 
-### `workspace.segment.list`
-
-Run: `mammoth workspace segment list`. Exact input fields: `mammoth schema get workspace.segment.list`.
-
-Example: `mammoth workspace segment list`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `WorkspaceSegmentListResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `workspace.segment.update`
-
-Run: `mammoth workspace segment update`. Exact input fields: `mammoth schema get workspace.segment.update`.
-
-Example: `mammoth workspace segment update --input '{"patch": [{"name": "Status"}]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `WorkspaceSegmentUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
 ### `workspace.storage-breakdown`
 
 Run: `mammoth workspace storage-breakdown`. Exact input fields: `mammoth schema get workspace.storage-breakdown`.
