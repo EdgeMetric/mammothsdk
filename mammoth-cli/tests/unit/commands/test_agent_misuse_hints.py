@@ -26,7 +26,7 @@ from mammoth_cli.commands.view_ops import transforms as view_transforms
 from mammoth_cli.context.resolver import ExplicitLogin
 from mammoth_cli.errors.envelope import CliError
 from mammoth_cli.runtime import embedded
-from mammoth_cli.runtime.invocation import Invocation
+from mammoth_cli.runtime.invocation import Invocation, ResourceRef
 from mammoth_cli.runtime.strict import apply_input_aliases, validate_input_fields
 from mammoth_cli.services.mapping import map_sdk_exception
 from mammoth_cli.services.sql_check import explain_unknown_function
@@ -217,8 +217,8 @@ def test_add_sql_raises_the_explained_error(
         view_transforms.view_transform_add_sql(
             _inv(
                 "view.transform.add-sql",
-                project=180,
                 extra_args=["3"],
+                resource_ref=ResourceRef(dataset_id=122, view_id=3),
                 input_file=_input(tmp_path, {"query": "SELECT initcap(a) FROM t"}),
             )
         )
