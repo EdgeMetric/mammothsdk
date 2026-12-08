@@ -91,6 +91,40 @@ def test_a_weekday_the_date_does_not_fall_on_fails_loud() -> None:
     }
 
 
+#: Every weekday spelling read, with the day of August 2026 that weekday falls on.
+_WEEKDAY_FORMS = [
+    (form, day)
+    for forms, day in [
+        (("Mon", "Monday"), 3),
+        (("Tue", "Tues", "Tuesday"), 4),
+        (("Wed", "Wednesday"), 5),
+        (("Thu", "Thur", "Thurs", "Thursday"), 6),
+        (("Fri", "Friday"), 7),
+        (("Sat", "Saturday"), 8),
+        (("Sun", "Sunday"), 9),
+    ]
+    for form in forms
+]
+
+
+def _both_layouts(form: str, day: int) -> list[str]:
+    return [f"{form}, August {day}, 2026", f"{form} {day} August 2026"]
+
+
+@pytest.mark.parametrize(("form", "day"), _WEEKDAY_FORMS)
+def test_every_weekday_spelling_is_read_on_its_own_day(form: str, day: int) -> None:
+    for value in _both_layouts(form, day):
+        assert text_dates.parse_value(value, _format([value])) == date(2026, 8, day)
+
+
+@pytest.mark.parametrize(("form", "day"), _WEEKDAY_FORMS)
+def test_every_weekday_spelling_is_refused_on_another_day(form: str, day: int) -> None:
+    for value in _both_layouts(form, day + 1):
+        with pytest.raises(CliError) as caught:
+            text_dates.parse_value(value, _format([value]))
+        assert caught.value.details["date"] == f"2026-08-{day + 1:02d}"
+
+
 def test_a_weekday_ahead_of_a_numeric_date_is_not_read() -> None:
     with pytest.raises(CliError):
         _format(["Sat, 8/1/2026"])
