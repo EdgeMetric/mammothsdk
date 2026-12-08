@@ -623,6 +623,11 @@ if TYPE_CHECKING:
     from mammoth.api.agents import AgentsAPI
     from mammoth.api.ai import AIAPI
     from mammoth.api.annotations import AnnotationsAPI
+    from mammoth.api.ask_admin import AskAdminAPI
+    from mammoth.api.ask_data import AskDataAPI
+    from mammoth.api.ask_home import AskHomeAPI
+    from mammoth.api.ask_people import AskPeopleAPI
+    from mammoth.api.ask_rooms import AskRoomsAPI
     from mammoth.api.automations import AutomationsAPI
     from mammoth.api.batches import BatchesAPI
     from mammoth.api.billing import BillingAPI
@@ -716,6 +721,11 @@ SUB_CLIENTS: dict[str, tuple[str, str]] = {
     "workflow_templates": ("mammoth.api.workflow_templates", "WorkflowTemplatesAPI"),
     "workflow_triggers": ("mammoth.api.workflow_triggers", "WorkflowTriggersAPI"),
     "workflows": ("mammoth.api.workflows", "WorkflowsAPI"),
+    "ask_rooms": ("mammoth.api.ask_rooms", "AskRoomsAPI"),
+    "ask_people": ("mammoth.api.ask_people", "AskPeopleAPI"),
+    "ask_home": ("mammoth.api.ask_home", "AskHomeAPI"),
+    "ask_data": ("mammoth.api.ask_data", "AskDataAPI"),
+    "ask_admin": ("mammoth.api.ask_admin", "AskAdminAPI"),
     # ``workspaces`` (WorkspaceAPI) is the current-workspace CRUD seam kept
     # for backward compatibility; ``workspace`` (WorkspacesAPI) exposes the
     # workspace-collection, membership, invite, usage, and AI operations.
@@ -781,6 +791,11 @@ class MammothClient:
         parameters: ParametersAPI
         pipeline_versions: PipelineVersionsAPI
         snippets: SnippetsAPI
+        ask_rooms: AskRoomsAPI
+        ask_people: AskPeopleAPI
+        ask_home: AskHomeAPI
+        ask_data: AskDataAPI
+        ask_admin: AskAdminAPI
         support: SupportAPI
         templates: TemplatesAPI
         trash: TrashAPI
