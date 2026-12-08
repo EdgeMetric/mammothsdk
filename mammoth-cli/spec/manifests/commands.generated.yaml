@@ -39280,6 +39280,209 @@ commands:
   undo_test: null
   known_restrictions: Exact immutable workspace-ID confirmation, not --yes alone.
   reviewed_by: primary
+- command_id: workspace.email-group.create
+  command_path: workspace email-group create
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals: []
+  options: []
+  sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_group_create
+  sdk_conversion: Call mammoth.api.workspaces.WorkspacesAPI.email_group_create with validated request
+    fields.
+  request_model: WorkspaceEmailGroupCreateRequest
+  result_model: WorkspaceEmailGroupCreateResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: manual
+    command: workspace.email-group.delete
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: Account or workspace mutation without a disposable fixture.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth workspace email-group create --help
+  agent_example: 'mammoth workspace email-group create --input ''{"name": "Revenue report", "emails":
+    ["analyst@example.com"]}'''
+  unit_tests:
+  - UT-WORKSPACE-EMAIL-GROUP-CREATE
+  contract_tests:
+  - CT-WORKSPACE-EMAIL-GROUP-CREATE-HUMAN
+  - CT-WORKSPACE-EMAIL-GROUP-CREATE-JSON
+  - CT-WORKSPACE-EMAIL-GROUP-CREATE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Saves a list of emails as a group.
+  reviewed_by: primary
+- command_id: workspace.email-group.delete
+  command_path: workspace email-group delete
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: group_id
+    type: int
+    required: true
+    metavar: GROUP_ID
+    falls_back_to_field: null
+    help: ID of the group.
+  options: []
+  sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_group_delete
+  sdk_conversion: Call mammoth.api.workspaces.WorkspacesAPI.email_group_delete with validated request
+    fields.
+  request_model: WorkspaceEmailGroupDeleteRequest
+  result_model: WorkspaceEmailGroupDeleteResult
+  mutation_class: destructive
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Deletes the workspace email group permanently; Mammoth keeps no copy to restore.
+  data_out: false
+  confirmation: prompt_or_yes
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: Account or workspace mutation without a disposable fixture.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth workspace email-group delete GROUP_ID --help
+  agent_example: mammoth workspace email-group delete 123 --yes
+  unit_tests:
+  - UT-WORKSPACE-EMAIL-GROUP-DELETE
+  contract_tests:
+  - CT-WORKSPACE-EMAIL-GROUP-DELETE-HUMAN
+  - CT-WORKSPACE-EMAIL-GROUP-DELETE-JSON
+  - CT-WORKSPACE-EMAIL-GROUP-DELETE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Deletes an email group; invites already sent stay.
+  reviewed_by: primary
+- command_id: workspace.email-group.list
+  command_path: workspace email-group list
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals: []
+  options: []
+  sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_group_list
+  sdk_conversion: Call mammoth.api.workspaces.WorkspacesAPI.email_group_list with validated request fields.
+  request_model: WorkspaceEmailGroupListRequest
+  result_model: WorkspaceEmailGroupListResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-WORKSPACE-EMAIL-GROUP-LIST
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth workspace email-group list --help
+  agent_example: mammoth workspace email-group list
+  unit_tests:
+  - UT-WORKSPACE-EMAIL-GROUP-LIST
+  contract_tests:
+  - CT-WORKSPACE-EMAIL-GROUP-LIST-HUMAN
+  - CT-WORKSPACE-EMAIL-GROUP-LIST-JSON
+  - CT-WORKSPACE-EMAIL-GROUP-LIST-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: 'The workspace''s email groups: saved lists of emails to invite together.'
+  reviewed_by: primary
+- command_id: workspace.email-group.mark-used
+  command_path: workspace email-group mark-used
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals: []
+  options: []
+  sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_group_mark_used
+  sdk_conversion: Call mammoth.api.workspaces.WorkspacesAPI.email_group_mark_used with validated request
+    fields.
+  request_model: WorkspaceEmailGroupMarkUsedRequest
+  result_model: WorkspaceEmailGroupMarkUsedResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the workspace email group; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: Account or workspace mutation without a disposable fixture.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth workspace email-group mark-used --help
+  agent_example: 'mammoth workspace email-group mark-used --input ''{"group_ids": [1]}'''
+  unit_tests:
+  - UT-WORKSPACE-EMAIL-GROUP-MARK-USED
+  contract_tests:
+  - CT-WORKSPACE-EMAIL-GROUP-MARK-USED-HUMAN
+  - CT-WORKSPACE-EMAIL-GROUP-MARK-USED-JSON
+  - CT-WORKSPACE-EMAIL-GROUP-MARK-USED-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Records that an invite used these groups.
+  reviewed_by: primary
+- command_id: workspace.email-group.update
+  command_path: workspace email-group update
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: group_id
+    type: int
+    required: true
+    metavar: GROUP_ID
+    falls_back_to_field: null
+    help: ID of the group.
+  options: []
+  sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_group_update
+  sdk_conversion: Call mammoth.api.workspaces.WorkspacesAPI.email_group_update with validated request
+    fields.
+  request_model: WorkspaceEmailGroupUpdateRequest
+  result_model: WorkspaceEmailGroupUpdateResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the workspace email group; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: Account or workspace mutation without a disposable fixture.
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth workspace email-group update GROUP_ID --help
+  agent_example: mammoth workspace email-group update 123
+  unit_tests:
+  - UT-WORKSPACE-EMAIL-GROUP-UPDATE
+  contract_tests:
+  - CT-WORKSPACE-EMAIL-GROUP-UPDATE-HUMAN
+  - CT-WORKSPACE-EMAIL-GROUP-UPDATE-JSON
+  - CT-WORKSPACE-EMAIL-GROUP-UPDATE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Renames an email group or replaces its emails; only future invites change.
+  reviewed_by: primary
 - command_id: workspace.email-settings.get
   command_path: workspace email-settings get
   disposition: command

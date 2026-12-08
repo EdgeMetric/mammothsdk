@@ -2047,6 +2047,16 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth workspace current
 - `mammoth workspace delete` [high_impact/confirm_target] -> mammoth.api.workspace.WorkspaceAPI.delete
   example: mammoth workspace delete 123 --yes --confirm 123
+- `mammoth workspace email-group create` [benign_mutation/none] -> mammoth.api.workspaces.WorkspacesAPI.email_group_create
+  example: mammoth workspace email-group create --input '{"name": "Finance", "emails": ["a@example.com", "b@example.com"]}' --output json --no-input
+- `mammoth workspace email-group delete` [destructive/prompt_or_yes] -> mammoth.api.workspaces.WorkspacesAPI.email_group_delete
+  example: mammoth workspace email-group delete 123 --yes
+- `mammoth workspace email-group list` [read/none] -> mammoth.api.workspaces.WorkspacesAPI.email_group_list
+  example: mammoth workspace email-group list
+- `mammoth workspace email-group mark-used` [benign_mutation/none] -> mammoth.api.workspaces.WorkspacesAPI.email_group_mark_used
+  example: mammoth workspace email-group mark-used --input '{"group_ids": [12]}' --output json --no-input
+- `mammoth workspace email-group update` [benign_mutation/none] -> mammoth.api.workspaces.WorkspacesAPI.email_group_update
+  example: mammoth workspace email-group update 12 --input '{"name": "Finance team"}' --output json --no-input
 - `mammoth workspace email-settings get` [read/none] -> mammoth.api.workspaces.WorkspacesAPI.email_settings_get
   example: mammoth workspace email-settings get
 - `mammoth workspace email-settings kind set` [benign_mutation/prompt_or_yes] -> mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set

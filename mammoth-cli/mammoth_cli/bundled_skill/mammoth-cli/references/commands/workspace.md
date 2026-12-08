@@ -64,6 +64,56 @@ Result: `WorkspaceDeleteResult`; mutation `high_impact`, confirmation `confirm_t
 
 Status on release: untried; no live run recorded.
 
+### `workspace.email-group.create`
+
+Run: `mammoth workspace email-group create`. Exact input fields: `mammoth schema get workspace.email-group.create`.
+
+Example: `mammoth workspace email-group create --input '{"name": "Finance", "emails": ["a@example.com", "b@example.com"]}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceEmailGroupCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.email-group.delete`
+
+Run: `mammoth workspace email-group delete`. Exact input fields: `mammoth schema get workspace.email-group.delete`.
+
+Example: `mammoth workspace email-group delete 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `WorkspaceEmailGroupDeleteResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.email-group.list`
+
+Run: `mammoth workspace email-group list`. Exact input fields: `mammoth schema get workspace.email-group.list`.
+
+Example: `mammoth workspace email-group list`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceEmailGroupListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.email-group.mark-used`
+
+Run: `mammoth workspace email-group mark-used`. Exact input fields: `mammoth schema get workspace.email-group.mark-used`.
+
+Example: `mammoth workspace email-group mark-used --input '{"group_ids": [12]}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceEmailGroupMarkUsedResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `workspace.email-group.update`
+
+Run: `mammoth workspace email-group update`. Exact input fields: `mammoth schema get workspace.email-group.update`.
+
+Example: `mammoth workspace email-group update 12 --input '{"name": "Finance team"}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `WorkspaceEmailGroupUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `workspace.email-settings.get`
 
 Run: `mammoth workspace email-settings get`. Exact input fields: `mammoth schema get workspace.email-settings.get`.

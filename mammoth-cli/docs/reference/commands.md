@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.5.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 968.
+Total commands: 973.
 
 ## activity
 
@@ -9749,6 +9749,49 @@ Total commands: 968.
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.workspace.WorkspaceAPI.delete`
 - Agent example: `mammoth workspace delete 123 --yes --confirm 123`
+
+### `mammoth workspace email-group create`
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_group_create`
+- Agent example: `mammoth workspace email-group create --input '{"name": "Finance", "emails": ["a@example.com", "b@example.com"]}' --output json --no-input`
+
+### `mammoth workspace email-group delete`
+
+**Arguments**
+
+- `GROUP_ID` (int, required) — ID of the group.
+
+- Mutation class: `destructive`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_group_delete`
+- Agent example: `mammoth workspace email-group delete 123 --yes`
+
+### `mammoth workspace email-group list`
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_group_list`
+- Agent example: `mammoth workspace email-group list`
+
+### `mammoth workspace email-group mark-used`
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_group_mark_used`
+- Agent example: `mammoth workspace email-group mark-used --input '{"group_ids": [12]}' --output json --no-input`
+
+### `mammoth workspace email-group update`
+
+**Arguments**
+
+- `GROUP_ID` (int, required) — ID of the group.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_group_update`
+- Agent example: `mammoth workspace email-group update 12 --input '{"name": "Finance team"}' --output json --no-input`
 
 ### `mammoth workspace email-settings get`
 

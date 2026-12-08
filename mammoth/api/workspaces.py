@@ -47,6 +47,9 @@ ERR_EMAIL_SOURCE_INVALID = (
     "`source` must be one of digest, alert, email_update, automation, retention; got {0!r}."
 )
 ERR_EMAIL_KEY_EMPTY = "`key` must be a non-empty string."
+ERR_EMAIL_GROUP_EMPTY = "An email group needs a `name` and at least one email."
+ERR_EMAIL_GROUP_CHANGE_EMPTY = "Give `name`, `emails` or both to change an email group."
+ERR_EMAIL_GROUP_IDS_EMPTY = "`group_ids` must name at least one email group."
 
 #: What the email-settings routes accept (mvc-service ``api.email_settings``).
 EMAIL_SHOW_VALUES = ("mine", "everyone")
@@ -514,6 +517,104 @@ class WorkspacesAPI:
             "PATCH",
             f"/workspaces/{self._ws()}/email-settings/setups/{source}/{quote(str(key), safe='')}",
             json={"enabled": enabled},
+        )
+
+    # ── Email groups (saved invite lists) ────────────────────────────────────
+
+    async def email_group_list(self) -> dict[str, Any]:
+        """List the workspace's email groups: saved lists of emails to invite together.
+
+        Returns:
+            Dict ``{items}``; each group has ``id``, ``name``, ``emails``, ``can_edit``,
+            ``uses``, ``last_used_at`` and who made it.
+        """
+        return await self._client._request_json("GET", f"/workspaces/{self._ws()}/email-groups")
+
+    async def email_group_create(self, name: str, emails: _list[str]) -> dict[str, Any]:
+        """Save a list of emails as a group, to invite them together later.
+
+        Args:
+            name: The group's name.
+            emails: The group's email addresses.
+
+        Returns:
+            The new group, as :meth:`email_group_list` lists it.
+
+        Raises:
+            MammothValidationError: If ``name`` or ``emails`` is empty.
+        """
+        if not name or not emails:
+            raise MammothValidationError(ERR_EMAIL_GROUP_EMPTY)
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{self._ws()}/email-groups",
+            json={"name": name, "emails": list(emails)},
+        )
+
+    async def email_group_update(
+        self, group_id: int, name: str | None = None, emails: _list[str] | None = None
+    ) -> dict[str, Any]:
+        """Rename an email group or replace its emails.
+
+        Only future invites change: nobody's access moves with the group.
+
+        Args:
+            group_id: The group's id, from :meth:`email_group_list`.
+            name: The new name.
+            emails: The full new list of emails.
+
+        Returns:
+            The group after the change.
+
+        Raises:
+            MammothValidationError: If neither ``name`` nor ``emails`` is given.
+        """
+        if name is None and emails is None:
+            raise MammothValidationError(ERR_EMAIL_GROUP_CHANGE_EMPTY)
+        body: dict[str, Any] = {}
+        if name is not None:
+            body["name"] = name
+        if emails is not None:
+            body["emails"] = list(emails)
+        return await self._client._request_json(
+            "PATCH", f"/workspaces/{self._ws()}/email-groups/{int(group_id)}", json=body
+        )
+
+    async def email_group_delete(self, group_id: int) -> dict[str, Any]:
+        """Delete an email group. Invites already sent stay.
+
+        Args:
+            group_id: The group's id, from :meth:`email_group_list`.
+
+        Returns:
+            An empty dict (the server answers 204).
+        """
+        return await self._client._request_json(
+            "DELETE", f"/workspaces/{self._ws()}/email-groups/{int(group_id)}"
+        )
+
+    async def email_group_mark_used(
+        self, group_ids: _list[int], where: str | None = None
+    ) -> dict[str, Any]:
+        """Record that an invite used these email groups (it orders the groups by use).
+
+        Args:
+            group_ids: The groups the invite used.
+            where: Where the invite was sent from, as free text.
+
+        Returns:
+            An empty dict (the server answers 204).
+
+        Raises:
+            MammothValidationError: If ``group_ids`` is empty.
+        """
+        if not group_ids:
+            raise MammothValidationError(ERR_EMAIL_GROUP_IDS_EMPTY)
+        body: dict[str, Any] = {"group_ids": [int(g) for g in group_ids]}
+        if where is not None:
+            body["where"] = where
+        return await self._client._request_json(
+            "POST", f"/workspaces/{self._ws()}/email-groups/used", json=body
         )
 
     async def _invite_patch(self, op: str, path: str, value: Any) -> dict[str, Any]:

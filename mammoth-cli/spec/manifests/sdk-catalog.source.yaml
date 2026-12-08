@@ -7249,6 +7249,46 @@ sdk_methods:
   pagination_policy: none
   openapi_operation_ids: []
   notes: "Every automatic email you get or set up (kinds and set-up emails); show=everyone lists the whole workspace for admins."
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_group_list
+  canonical_command: workspace.email-group.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "The workspace's email groups: saved lists of emails to invite together."
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_group_create
+  canonical_command: workspace.email-group.create
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Saves a list of emails as a group."
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_group_update
+  canonical_command: workspace.email-group.update
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Renames an email group or replaces its emails; only future invites change."
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_group_delete
+  canonical_command: workspace.email-group.delete
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Deletes an email group; invites already sent stay."
+- sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_group_mark_used
+  canonical_command: workspace.email-group.mark-used
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Records that an invite used these groups."
 - sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set
   canonical_command: workspace.email-settings.kind.set
   alias_of: null

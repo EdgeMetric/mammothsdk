@@ -330,3 +330,9 @@ commands:
   agent_example: 'mammoth workspace export-hosts set --input ''{"restricted": true}'' --yes'
   known_restrictions: Sets which hosts exports may send data to for the whole workspace. Admins only.
     Needs --yes.
+- command_id: workspace.email-group.create
+  agent_example: 'mammoth workspace email-group create --input ''{"name": "Finance", "emails": ["a@example.com", "b@example.com"]}'' --output json --no-input'
+- command_id: workspace.email-group.update
+  agent_example: 'mammoth workspace email-group update 12 --input ''{"name": "Finance team"}'' --output json --no-input'
+- command_id: workspace.email-group.mark-used
+  agent_example: 'mammoth workspace email-group mark-used --input ''{"group_ids": [12]}'' --output json --no-input'

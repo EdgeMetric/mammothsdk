@@ -545,6 +545,36 @@
         "GET /workspaces/{}/projects/{}/workflows/{}/views/{}/values"
       ]
     },
+    "workspace.email-group.create": {
+      "server_status": "pending",
+      "routes": [
+        "POST /workspaces/{}/email-groups"
+      ]
+    },
+    "workspace.email-group.delete": {
+      "server_status": "pending",
+      "routes": [
+        "DELETE /workspaces/{}/email-groups/{}"
+      ]
+    },
+    "workspace.email-group.list": {
+      "server_status": "pending",
+      "routes": [
+        "GET /workspaces/{}/email-groups"
+      ]
+    },
+    "workspace.email-group.mark-used": {
+      "server_status": "pending",
+      "routes": [
+        "POST /workspaces/{}/email-groups/used"
+      ]
+    },
+    "workspace.email-group.update": {
+      "server_status": "pending",
+      "routes": [
+        "PATCH /workspaces/{}/email-groups/{}"
+      ]
+    },
     "workspace.email-settings.get": {
       "server_status": "pending",
       "routes": [

@@ -1,7 +1,7 @@
 # What is proven on release
 
 Generated from `docs/release-capability-matrix.json`; do not edit by hand.
-The CLI publishes 968 commands. 754 of them bind one of the 1001 API operations in the matrix; the remainder are local commands (`schema`, `auth`, `doctor`, `log`, ...) or typed variants that share an operation (`view transform *` commands submit through `view.task.add`, except `rename-columns` and `sort`, which set view display properties through `view.update`). 259 bound commands ran once successfully on release, 1 are not supported there, and the rest are untried. Untried is not broken: discover the contract with `mammoth schema get COMMAND_ID`, run it, and treat the structured error envelope as the answer. Use an untried command normally: confirm a write with the user first, check its result with a read afterwards, and never refuse a command only because it is untried.
+The CLI publishes 973 commands. 797 of them bind one of the 1298 API operations in the matrix; the remainder are local commands (`schema`, `auth`, `doctor`, `log`, ...) or typed variants that share an operation (`view transform *` commands submit through `view.task.add`, except `rename-columns` and `sort`, which set view display properties through `view.update`). 259 bound commands ran once successfully on release, 1 are not supported there, and the rest are untried. Untried is not broken: discover the contract with `mammoth schema get COMMAND_ID`, run it, and treat the structured error envelope as the answer. Use an untried command normally: confirm a write with the user first, check its result with a read afterwards, and never refuse a command only because it is untried.
 
 Status meanings:
 
@@ -22,27 +22,28 @@ The typed `view transform *` commands all submit through `view.task.add` (`renam
 | `dashboard` | 166 | 81 | 1 | 84 |
 | `support` | 117 | 9 | 0 | 108 |
 | `view` | 74 | 58 | 0 | 16 |
-| `workflow` | 56 | 9 | 0 | 47 |
+| `workflow` | 63 | 9 | 0 | 54 |
+| `connector` | 44 | 3 | 0 | 41 |
 | `agent` | 42 | 1 | 0 | 41 |
-| `connector` | 41 | 3 | 0 | 38 |
+| `workspace` | 33 | 5 | 0 | 28 |
 | `dataset` | 30 | 12 | 0 | 18 |
 | `billing` | 26 | 4 | 0 | 22 |
-| `workspace` | 25 | 5 | 0 | 20 |
 | `collection` | 21 | 0 | 0 | 21 |
 | `project` | 18 | 15 | 0 | 3 |
+| `room` | 16 | 0 | 0 | 16 |
 | `parameter` | 14 | 7 | 0 | 7 |
 | `automation` | 13 | 3 | 0 | 10 |
+| `topic` | 13 | 0 | 0 | 13 |
 | `browse` | 9 | 1 | 0 | 8 |
+| `annotation` | 8 | 1 | 0 | 7 |
 | `file` | 8 | 5 | 0 | 3 |
 | `folder` | 8 | 8 | 0 | 0 |
 | `snippet` | 8 | 6 | 0 | 2 |
 | `webhook` | 8 | 5 | 0 | 3 |
-| `room` | 7 | 0 | 0 | 7 |
 | `user` | 7 | 3 | 0 | 4 |
 | `addon` | 6 | 0 | 0 | 6 |
 | `batch` | 6 | 6 | 0 | 0 |
 | `ai` | 5 | 3 | 0 | 2 |
-| `annotation` | 5 | 1 | 0 | 4 |
 | `client-app` | 5 | 0 | 0 | 5 |
 | `notification` | 5 | 1 | 0 | 4 |
 | `schedule` | 5 | 0 | 0 | 5 |
