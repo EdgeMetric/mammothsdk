@@ -36,9 +36,9 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth support beta workspace remove`. Exact input fields: `mammoth schema get support.beta.workspace.remove`.
 
-Example: `mammoth support beta workspace remove 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth support beta workspace remove 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
-Result: `SupportBetaWorkspaceRemoveResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+Result: `SupportBetaWorkspaceRemoveResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 

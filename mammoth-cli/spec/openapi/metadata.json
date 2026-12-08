@@ -1,10 +1,12 @@
 {
   "api_version": "0.1.0",
-  "fetched_at": "2026-10-22T09:57:22.682338+00:00",
+  "content_from": "spec/openapi/master-20261208.json (mvc-service e9d5adc33c)",
+  "fetched_at": "2026-12-08T13:32:43.990149+00:00",
   "openapi_version": "3.1.0",
-  "operation_count": 756,
-  "path_count": 554,
-  "schema_count": 1432,
-  "sha256": "5155a9bc7c6c13e4fa8c2f1dcf2fac0f3a5af656e99401e71113a16720036456",
-  "source_url": "https://app.mammoth.io/api/v2/docs/openapi.json"
+  "operation_count": 1283,
+  "path_count": 990,
+  "provenance": "release.mammoth.io's /docs/openapi.json (fetched 2026-12-08 with a staff login) has 1140 operations, every one in master-20261208 with the same operationId; the 138 more in master are the /support, /subscription and template-admin routes /docs strips. release's staff /support/openapi.json answered 500, so the full spec is the master snapshot. Unauthenticated probes of app.mammoth.io the same day answered 401 (route served) for every route that snapshot adds over the 2026-10-22 pin.",
+  "schema_count": 2207,
+  "sha256": "8551768374dfae4c4572073b0bb132661491e51947f3cb8dee16838e447137ae",
+  "source_url": "https://release.mammoth.io/api/v2/docs/openapi.json"
 }

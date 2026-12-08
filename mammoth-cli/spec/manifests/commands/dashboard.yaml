@@ -1414,7 +1414,7 @@ commands:
   output_schema:
     ref: OpenObject
 - command_id: dashboard.published.explore.cards
-  known_restrictions: Positionals are the board's URL slug then the table key from `explore get`. Nothing
+  known_restrictions: Positionals are the board's URL slug then the table key from `dashboard published explore get`. Nothing
     is saved; returns no cards when the reader switched card set-up off.
   output_schema:
     ref: OpenObject
@@ -1437,7 +1437,7 @@ commands:
   output_schema:
     ref: OpenObject
 - command_id: dashboard.published.explore.metric
-  known_restrictions: Positionals are the URL slug, the table key, then the metric id from `explore metrics`.
+  known_restrictions: Positionals are the URL slug, the table key, then the metric id from `dashboard published explore metrics`.
     404 for a metric the reader may not see. Waits for the job.
   output_schema:
     ref: OpenObject
@@ -1495,7 +1495,7 @@ commands:
   output_schema:
     ref: OpenObject
 - command_id: dashboard.source-connect.choose
-  known_restrictions: Positionals are the dashboard id then a choice id from the choices that `source-connect
+  known_restrictions: Positionals are the dashboard id then a choice id from the choices that `dashboard source-connect
     get` lists.
   output_schema:
     ref: WriteResult

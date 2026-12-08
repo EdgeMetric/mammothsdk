@@ -58,7 +58,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workspace create`. Exact input fields: `mammoth schema get workspace.create`.
 
-Example: `mammoth workspace create --input '{"body": {}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workspace create --input '{"body": {"user_email": "analyst@example.com"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkspaceCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -420,7 +420,7 @@ Run: `mammoth workspace segment list`. Exact input fields: `mammoth schema get w
 
 Example: `mammoth workspace segment list`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
-Result: `WorkspaceSegmentListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+Result: `WorkspaceSegmentListResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 

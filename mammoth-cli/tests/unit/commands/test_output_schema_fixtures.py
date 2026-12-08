@@ -117,6 +117,7 @@ _EXEMPT: dict[str, str] = {
     "support.notification.posthog-key.set": (
         "reads the key from a private file the sample run does not have"
     ),
+    "agent.session.workflow.set": "needs a project from --project; the sample profile has none",
     "support.notification.slack-token.set": (
         "reads the token from a private file the sample run does not have"
     ),
@@ -896,6 +897,17 @@ _VERIFY = {
     "outcome": "settled",
 }
 _EXEMPT_RESULTS: dict[str, dict[str, Any]] = {
+    "agent.session.workflow.set": {
+        "workflow_id": 52,
+        "verify": {
+            "verified": True,
+            "state": "done",
+            "warnings": [],
+            "reason": None,
+            "needs_user": None,
+            "outcome": "settled",
+        },
+    },
     "support.notification.posthog-key.set": {
         "saved": True,
         "verify": {

@@ -17,6 +17,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `workspace email-group list/create/update/delete/mark-used` and `WorkspacesAPI.email_group_*`.
 - New optional parameters on existing calls: `agent access today` takes `room_page`, `ahead` and `preview_user_id`; `file upload` takes `add_once` and `replace`; `workflow describe start` takes `example_id` and `wanted`; `workflow before-after` takes `for_save`; `connector draft source list` takes `profile`; `workspace accept-invite` takes `landing_path` and returns `login_url`.
 
+### Changed (next mammoth-cli)
+- The pinned production spec is now the one the release server serves (2026-12-08), not the one from 2026-10-22. About 40 commands that were marked as not released yet, among them `workflow delete`, `workflow run status`, `topic ...` and `room rules ...`, are listed again where the CLI hides commands the server has not released (the hosted MCP server).
+
 ### Fixed (next mammoth-io, next mammoth-cli)
 - `file multi-sheet-preview` (`FilesAPI.preview_multi_sheet`) waits for the preview again. The server now answers with a job (202) instead of the preview, and the SDK returned the job handle.
 

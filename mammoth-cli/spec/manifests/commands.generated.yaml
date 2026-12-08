@@ -312,7 +312,8 @@ commands:
   command_path: agent access alert create
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CreateAgentAlert
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.alert_create
@@ -352,7 +353,8 @@ commands:
   command_path: agent access alert delete
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DeleteAgentAlert
   positionals:
   - name: alert_id
     type: str
@@ -396,7 +398,8 @@ commands:
   command_path: agent access alert draft
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DraftAgentAlert
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.alert_draft
@@ -431,7 +434,8 @@ commands:
   command_path: agent access alert list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListAgentAlerts
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.alert_list
@@ -465,7 +469,8 @@ commands:
   command_path: agent access alert pause
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PauseAgentAlert
   positionals:
   - name: alert_id
     type: str
@@ -510,7 +515,8 @@ commands:
   command_path: agent access alert preview
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PreviewAgentAlert
   positionals:
   - name: file_id
     type: int
@@ -551,7 +557,8 @@ commands:
   command_path: agent access alert update
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UpdateAgentAlert
   positionals:
   - name: alert_id
     type: str
@@ -597,7 +604,8 @@ commands:
   command_path: agent access analytics get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentAskAnalytics
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.analytics_get
@@ -632,7 +640,8 @@ commands:
   command_path: agent access analytics unanswered dismiss
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DismissAgentUnansweredQuestion
   positionals:
   - name: key
     type: str
@@ -679,7 +688,8 @@ commands:
   command_path: agent access analytics unanswered restore
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - RestoreAgentUnansweredQuestion
   positionals:
   - name: key
     type: str
@@ -725,7 +735,8 @@ commands:
   command_path: agent access analytics unanswered tell-mammoth
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - TellMammothAgentUnansweredQuestion
   positionals:
   - name: key
     type: str
@@ -771,7 +782,8 @@ commands:
   command_path: agent access analytics unanswered try
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - TryAgentUnansweredQuestion
   positionals:
   - name: key
     type: str
@@ -817,7 +829,8 @@ commands:
   command_path: agent access analytics unanswered try-get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetTriedAgentUnansweredQuestion
   positionals:
   - name: session_id
     type: str
@@ -857,7 +870,8 @@ commands:
   command_path: agent access analytics unanswered wait-for-data
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - WaitForDataAgentUnansweredQuestion
   positionals:
   - name: key
     type: str
@@ -904,7 +918,8 @@ commands:
   command_path: agent access announcement auto
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAskAnnouncementsAuto
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.announcements_auto_set
@@ -944,7 +959,8 @@ commands:
   command_path: agent access announcement change
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ChangeAskAnnouncement
   positionals:
   - name: announcement_id
     type: int
@@ -989,7 +1005,8 @@ commands:
   command_path: agent access announcement create
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CreateAskAnnouncement
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.announcement_create
@@ -1029,7 +1046,8 @@ commands:
   command_path: agent access announcement dismiss
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DismissAskAnnouncement
   positionals:
   - name: announcement_id
     type: int
@@ -1074,7 +1092,8 @@ commands:
   command_path: agent access announcement dismiss-mine
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DismissMyAskAnnouncement
   positionals:
   - name: card_id
     type: int
@@ -1119,7 +1138,8 @@ commands:
   command_path: agent access announcement list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListAskAnnouncements
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.announcements_list
@@ -1153,7 +1173,8 @@ commands:
   command_path: agent access announcement mine
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListMyAskAnnouncements
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.announcements_mine
@@ -1187,7 +1208,8 @@ commands:
   command_path: agent access announcement reach
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ReachOfAskAnnouncement
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.announcement_reach
@@ -1222,7 +1244,8 @@ commands:
   command_path: agent access announcement send
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SendAskAnnouncement
   positionals:
   - name: announcement_id
     type: int
@@ -1267,7 +1290,8 @@ commands:
   command_path: agent access announcement stop
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - StopAskAnnouncement
   positionals:
   - name: announcement_id
     type: int
@@ -1312,7 +1336,8 @@ commands:
   command_path: agent access ask-data discovery
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentAskDataDiscovery
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_discovery
@@ -1347,7 +1372,8 @@ commands:
   command_path: agent access ask-data files
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentAskDataFiles
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_files
@@ -1381,7 +1407,8 @@ commands:
   command_path: agent access ask-data folders
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentAskDataFolders
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_folders
@@ -1416,7 +1443,8 @@ commands:
   command_path: agent access ask-data get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentAskData
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_get
@@ -1451,7 +1479,8 @@ commands:
   command_path: agent access ask-data save
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SaveAgentAskData
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_save
@@ -1490,7 +1519,8 @@ commands:
   command_path: agent access ask-data table-change
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ChangeAgentYourRoomTable
   positionals:
   - name: file_id
     type: int
@@ -1534,7 +1564,8 @@ commands:
   command_path: agent access ask-data tables
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentYourRoomTables
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_tables
@@ -1568,7 +1599,8 @@ commands:
   command_path: agent access ask-data tables-confirm
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ConfirmAgentYourRoomTables
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_tables_confirm
@@ -1607,7 +1639,8 @@ commands:
   command_path: agent access ask-data welcome
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentAskWelcome
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.ask_data_welcome
@@ -1642,7 +1675,8 @@ commands:
   command_path: agent access asked dismiss-proposal
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DismissAgentProposal
   positionals:
   - name: key
     type: str
@@ -1686,7 +1720,8 @@ commands:
   command_path: agent access asked get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentAsked
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.asked_get
@@ -1721,7 +1756,8 @@ commands:
   command_path: agent access asked unverify
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UnverifyAgentAnswer
   positionals:
   - name: verified_id
     type: int
@@ -1765,7 +1801,8 @@ commands:
   command_path: agent access asked verify
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - VerifyAgentAnswer
   positionals:
   - name: session_id
     type: str
@@ -1858,7 +1895,8 @@ commands:
   command_path: agent access assistant digest
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAgentAssistantDigest
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.assistant_digest_set
@@ -1896,7 +1934,8 @@ commands:
   command_path: agent access assistant forget-fact
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ForgetAgentAssistantFact
   positionals:
   - name: fact_id
     type: str
@@ -1941,7 +1980,8 @@ commands:
   command_path: agent access assistant get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentAssistant
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.assistant_get
@@ -1975,7 +2015,8 @@ commands:
   command_path: agent access assistant keep-fact
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - KeepAgentAssistantFact
   positionals:
   - name: fact_id
     type: str
@@ -2019,7 +2060,8 @@ commands:
   command_path: agent access assistant main-room
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PickAgentAssistantMainRoom
   positionals:
   - name: room_id
     type: int
@@ -2064,7 +2106,8 @@ commands:
   command_path: agent access assistant person brief
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentPersonBrief
   positionals:
   - name: person_id
     type: int
@@ -2105,7 +2148,8 @@ commands:
   command_path: agent access assistant person brief-update
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UpdateAgentPersonBrief
   positionals:
   - name: person_id
     type: int
@@ -2150,7 +2194,8 @@ commands:
   command_path: agent access assistant person cancel-email-move
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CancelAgentPersonEmailMove
   positionals:
   - name: person_id
     type: int
@@ -2196,7 +2241,8 @@ commands:
   command_path: agent access assistant person digest
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAgentAssistantDigestOfPerson
   positionals:
   - name: person_id
     type: int
@@ -2241,7 +2287,8 @@ commands:
   command_path: agent access assistant person get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentAssistantOfPerson
   positionals:
   - name: person_id
     type: int
@@ -2282,7 +2329,8 @@ commands:
   command_path: agent access assistant person main-room
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAgentPersonMainRoom
   positionals:
   - name: person_id
     type: int
@@ -2333,7 +2381,8 @@ commands:
   command_path: agent access assistant person move-email
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - MoveAgentPersonEmail
   positionals:
   - name: person_id
     type: int
@@ -2380,7 +2429,8 @@ commands:
   command_path: agent access assistant person preview-block
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PreviewAgentPersonBlock
   positionals:
   - name: person_id
     type: int
@@ -2421,7 +2471,8 @@ commands:
   command_path: agent access assistant person summary-email
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentPersonSummaryEmail
   positionals:
   - name: person_id
     type: int
@@ -2462,7 +2513,8 @@ commands:
   command_path: agent access assistant person summary-email-test
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SendAgentPersonSummaryTest
   positionals:
   - name: person_id
     type: int
@@ -2508,7 +2560,8 @@ commands:
   command_path: agent access assistant person undo-change
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UndoAgentPersonChange
   positionals:
   - name: person_id
     type: int
@@ -2559,7 +2612,8 @@ commands:
   command_path: agent access assistant switch
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SwitchAgentAssistant
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.assistant_switch
@@ -2597,7 +2651,8 @@ commands:
   command_path: agent access assistant updates
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SwitchAgentAssistantUpdates
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.assistant_updates_switch
@@ -2636,7 +2691,8 @@ commands:
   command_path: agent access canvas addables
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListAgentCanvasAddables
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.canvas_addables
@@ -2671,7 +2727,8 @@ commands:
   command_path: agent access canvas create
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CreateAgentCanvas
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.canvas_create
@@ -2709,7 +2766,8 @@ commands:
   command_path: agent access canvas delete
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DeleteAgentCanvas
   positionals:
   - name: canvas_id
     type: int
@@ -2753,7 +2811,8 @@ commands:
   command_path: agent access canvas figure-add
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AddAgentCanvasFigure
   positionals:
   - name: canvas_id
     type: int
@@ -2804,7 +2863,8 @@ commands:
   command_path: agent access canvas get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentCanvas
   positionals:
   - name: canvas_id
     type: int
@@ -2844,7 +2904,8 @@ commands:
   command_path: agent access canvas list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListAgentCanvases
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.canvas_list
@@ -2878,7 +2939,8 @@ commands:
   command_path: agent access canvas objects-save
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SaveAgentCanvasObjects
   positionals:
   - name: canvas_id
     type: int
@@ -2924,7 +2986,8 @@ commands:
   command_path: agent access canvas rename
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ChangeAgentCanvas
   positionals:
   - name: canvas_id
     type: int
@@ -2968,7 +3031,8 @@ commands:
   command_path: agent access canvas snippet-add
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AddAgentCanvasSnippet
   positionals:
   - name: canvas_id
     type: int
@@ -3019,7 +3083,8 @@ commands:
   command_path: agent access canvas star
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - StarAgentCanvasFigure
   positionals:
   - name: canvas_id
     type: int
@@ -3069,7 +3134,8 @@ commands:
   command_path: agent access canvas stars
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListAgentCanvasStars
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.canvas_stars
@@ -3103,7 +3169,8 @@ commands:
   command_path: agent access canvas tile-add
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AddAgentCanvasTile
   positionals:
   - name: canvas_id
     type: int
@@ -3147,7 +3214,8 @@ commands:
   command_path: agent access chart-excel
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DownloadAgentChartExcel
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.chart_excel
@@ -3233,7 +3301,8 @@ commands:
   command_path: agent access chat chart edit
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - EditAgentChatChart
   positionals:
   - name: session_id
     type: str
@@ -3278,7 +3347,8 @@ commands:
   command_path: agent access chat chart list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListAgentChatChartEdits
   positionals:
   - name: session_id
     type: str
@@ -3318,7 +3388,8 @@ commands:
   command_path: agent access chat chart undo
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UndoAgentChatChartEdit
   positionals:
   - name: session_id
     type: str
@@ -3363,7 +3434,8 @@ commands:
   command_path: agent access chat share-people
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - FindAgentChatSharePeople
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.share_people
@@ -3397,7 +3469,8 @@ commands:
   command_path: agent access chat share get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentChatShare
   positionals:
   - name: session_id
     type: str
@@ -3437,7 +3510,8 @@ commands:
   command_path: agent access chat share refresh
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - RefreshAgentChatShare
   positionals:
   - name: session_id
     type: str
@@ -3482,7 +3556,8 @@ commands:
   command_path: agent access chat share set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAgentChatShare
   positionals:
   - name: session_id
     type: str
@@ -3527,7 +3602,8 @@ commands:
   command_path: agent access explore-list get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentExploreList
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.explore_list_get
@@ -3561,7 +3637,8 @@ commands:
   command_path: agent access explore-list save
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SaveAgentExploreList
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.explore_list_save
@@ -3600,7 +3677,8 @@ commands:
   command_path: agent access explore cards
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetUpAgentExploreCards
   positionals:
   - name: view_id
     type: int
@@ -3644,7 +3722,8 @@ commands:
   command_path: agent access explore display
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentExploreDisplay
   positionals:
   - name: view_id
     type: int
@@ -3685,7 +3764,8 @@ commands:
   command_path: agent access explore download
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DownloadAgentExploreRows
   positionals:
   - name: view_id
     type: int
@@ -3726,7 +3806,8 @@ commands:
   command_path: agent access explore files
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentExploreFiles
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.explore_files
@@ -3760,7 +3841,8 @@ commands:
   command_path: agent access explore highlights
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AgentExploreHighlights
   positionals:
   - name: view_id
     type: int
@@ -3802,7 +3884,8 @@ commands:
   command_path: agent access explore preview
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentExplorePreview
   positionals:
   - name: view_id
     type: int
@@ -3842,7 +3925,8 @@ commands:
   command_path: agent access explore questions
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentExploreQuestions
   positionals:
   - name: view_id
     type: int
@@ -3882,7 +3966,8 @@ commands:
   command_path: agent access file-reach
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentFileReach
   positionals:
   - name: file_id
     type: int
@@ -3923,7 +4008,8 @@ commands:
   command_path: agent access first-visit prepare
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PrepareAgentFirstVisit
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.first_visit_prepare
@@ -4037,7 +4123,8 @@ commands:
   command_path: agent access grant move-room
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - MoveGrantToRoom
   positionals:
   - name: grant_id
     type: int
@@ -4088,7 +4175,8 @@ commands:
   command_path: agent access grant previous
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetPreviousAgentGrant
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.grant_previous
@@ -4123,7 +4211,8 @@ commands:
   command_path: agent access grant remove-room
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - RemoveGrantFromRoom
   positionals:
   - name: grant_id
     type: int
@@ -4174,7 +4263,8 @@ commands:
   command_path: agent access grant reset-to-preset
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ResetGrantToPreset
   positionals:
   - name: grant_id
     type: int
@@ -4265,7 +4355,8 @@ commands:
   command_path: agent access grant send-invite
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SendAgentAccessInvite
   positionals:
   - name: grant_id
     type: int
@@ -4354,7 +4445,8 @@ commands:
   command_path: agent access grant welcome-draft
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DraftAgentWelcome
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.grant_welcome_draft
@@ -4390,7 +4482,8 @@ commands:
   command_path: agent access invite-preview
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PreviewAgentInvite
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.invite_preview
@@ -4425,7 +4518,8 @@ commands:
   command_path: agent access main-room get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetOtherMainRoom
   positionals:
   - name: room_id
     type: int
@@ -4466,7 +4560,8 @@ commands:
   command_path: agent access main-room pick
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PickMainRoom
   positionals:
   - name: room_id
     type: int
@@ -4546,7 +4641,8 @@ commands:
   command_path: agent access menu get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskMenu
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.menu_get
@@ -4580,7 +4676,8 @@ commands:
   command_path: agent access menu save
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SaveMyAskMenu
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.menu_save
@@ -4618,7 +4715,8 @@ commands:
   command_path: agent access my-agent get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetMyAgent
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.my_agent_get
@@ -4652,7 +4750,8 @@ commands:
   command_path: agent access my-agent guess
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GuessMyAgentFacts
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.my_agent_guess
@@ -4691,7 +4790,8 @@ commands:
   command_path: agent access my-agent prepare
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PrepareMyAgentAnswers
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.my_agent_prepare
@@ -4729,7 +4829,8 @@ commands:
   command_path: agent access my-agent tile add
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AddMyAgentTile
   positionals:
   - name: prepared_id
     type: int
@@ -4774,7 +4875,8 @@ commands:
   command_path: agent access my-agent tile add-verified
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AddMyAgentVerifiedTile
   positionals:
   - name: verified_id
     type: int
@@ -4820,7 +4922,8 @@ commands:
   command_path: agent access my-agent tile list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListMyAgentTileChoices
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.my_agent_tile_list
@@ -4854,7 +4957,8 @@ commands:
   command_path: agent access my-agent undo
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UndoMyAgentChange
   positionals:
   - name: change_id
     type: str
@@ -4899,7 +5003,8 @@ commands:
   command_path: agent access my-agent update
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UpdateMyAgent
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.my_agent_update
@@ -4937,7 +5042,8 @@ commands:
   command_path: agent access offer answer
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AnswerAgentOffer
   positionals:
   - name: fact_id
     type: str
@@ -4981,7 +5087,8 @@ commands:
   command_path: agent access offer next
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentNextOffer
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.offer_next
@@ -5051,7 +5158,8 @@ commands:
   command_path: agent access pin add
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PinAgentAnswer
   positionals:
   - name: session_id
     type: str
@@ -5103,7 +5211,8 @@ commands:
   command_path: agent access pin list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListAgentPins
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.pin_list
@@ -5137,7 +5246,8 @@ commands:
   command_path: agent access pin remove
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UnpinAgentAnswer
   positionals:
   - name: pin_id
     type: int
@@ -5181,7 +5291,8 @@ commands:
   command_path: agent access pin unwatch
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UnwatchAgentPin
   positionals:
   - name: pin_id
     type: int
@@ -5225,7 +5336,8 @@ commands:
   command_path: agent access pin watch
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - WatchAgentPin
   positionals:
   - name: pin_id
     type: int
@@ -5304,7 +5416,8 @@ commands:
   command_path: agent access report act
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ActOnAgentReport
   positionals:
   - name: report_id
     type: str
@@ -5348,7 +5461,8 @@ commands:
   command_path: agent access report list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListAgentReports
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_data.AskDataAPI.report_list
@@ -5591,7 +5705,8 @@ commands:
   command_path: agent access room-map
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentRoomMap
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.room_map
@@ -5626,7 +5741,8 @@ commands:
   command_path: agent access room dashboard-hidden
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAgentRoomDashboardHidden
   positionals:
   - name: room_id
     type: int
@@ -5678,7 +5794,8 @@ commands:
   command_path: agent access room dashboards
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentRoomDashboards
   positionals:
   - name: room_id
     type: int
@@ -5718,7 +5835,8 @@ commands:
   command_path: agent access room engagement
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentRoomEngagement
   positionals:
   - name: room_id
     type: int
@@ -5759,7 +5877,8 @@ commands:
   command_path: agent access room invite-ask
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AskToAddToRoom
   positionals:
   - name: room_id
     type: int
@@ -5805,7 +5924,8 @@ commands:
   command_path: agent access room invite-cancel
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CancelRoomInvite
   positionals:
   - name: room_id
     type: int
@@ -5856,7 +5976,8 @@ commands:
   command_path: agent access room people
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomPeople
   positionals:
   - name: room_id
     type: int
@@ -5897,7 +6018,8 @@ commands:
   command_path: agent access room split get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomSplit
   positionals:
   - name: room_id
     type: int
@@ -5937,7 +6059,8 @@ commands:
   command_path: agent access room split set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAskRoomSplitValues
   positionals:
   - name: room_id
     type: int
@@ -5983,7 +6106,8 @@ commands:
   command_path: agent access room split values
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListAskRoomSplitValues
   positionals:
   - name: room_id
     type: int
@@ -6023,7 +6147,8 @@ commands:
   command_path: agent access rules get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRules
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.rules_get
@@ -6057,7 +6182,8 @@ commands:
   command_path: agent access rules save
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SaveMyAskRules
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.rules_save
@@ -6169,7 +6295,8 @@ commands:
   command_path: agent access slack disconnect
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DisconnectAgentSlack
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.slack_disconnect
@@ -6207,7 +6334,8 @@ commands:
   command_path: agent access slack get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentSlack
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.slack_get
@@ -6241,7 +6369,8 @@ commands:
   command_path: agent access slack link-code
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CreateAgentSlackLinkCode
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.slack_link_code_create
@@ -6281,7 +6410,8 @@ commands:
   command_path: agent access slack resolve-waiting
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ResolveAgentSlackWaiting
   positionals:
   - name: waiting_id
     type: int
@@ -6326,7 +6456,8 @@ commands:
   command_path: agent access start-over
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - StartAskOver
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.start_over
@@ -6366,7 +6497,8 @@ commands:
   command_path: agent access start-screen chart
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PutChartOnAgentStartScreen
   positionals:
   - name: session_id
     type: str
@@ -6418,7 +6550,8 @@ commands:
   command_path: agent access today
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentTodayPage
   positionals: []
   options: []
   sdk_symbol: mammoth.api.agents.AgentsAPI.access_today
@@ -6453,7 +6586,8 @@ commands:
   command_path: agent access today ask
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AskAboutTodayPage
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_ask
@@ -6492,7 +6626,8 @@ commands:
   command_path: agent access today asks about
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - TodayRoomAbout
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_asks_about
@@ -6526,7 +6661,8 @@ commands:
   command_path: agent access today asks get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetTodayAsks
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_asks_get
@@ -6560,7 +6696,8 @@ commands:
   command_path: agent access today asks ideas
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - TodayAskIdeas
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_asks_ideas
@@ -6594,7 +6731,8 @@ commands:
   command_path: agent access today asks request
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - RequestTodayAskData
   positionals:
   - name: ask_id
     type: str
@@ -6638,7 +6776,8 @@ commands:
   command_path: agent access today asks reset
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ResetYourTodayAsks
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_asks_reset
@@ -6676,7 +6815,8 @@ commands:
   command_path: agent access today asks reword
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - RewordTodayAsk
   positionals:
   - name: ask_id
     type: str
@@ -6721,7 +6861,8 @@ commands:
   command_path: agent access today asks save
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SaveTodayAsks
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_asks_save
@@ -6759,7 +6900,8 @@ commands:
   command_path: agent access today asks skip
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SkipTodayAsks
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_asks_skip
@@ -6798,7 +6940,8 @@ commands:
   command_path: agent access today block check
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CheckTodayBlock
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_block_check
@@ -6838,7 +6981,8 @@ commands:
   command_path: agent access today block explore
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ExploreTodayBlockChart
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_block_explore
@@ -6873,7 +7017,8 @@ commands:
   command_path: agent access today block follow-ups
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - TodayBlockFollowUps
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_block_follow_ups
@@ -6908,7 +7053,8 @@ commands:
   command_path: agent access today block preview
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PreviewTodayBlock
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_block_preview
@@ -6943,7 +7089,8 @@ commands:
   command_path: agent access today block suggest
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SuggestTodayBlocks
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_block_suggest
@@ -6977,7 +7124,8 @@ commands:
   command_path: agent access today fact forget
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ForgetTodayFact
   positionals:
   - name: fact_id
     type: str
@@ -7022,7 +7170,8 @@ commands:
   command_path: agent access today issue get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetRoomDigestIssue
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_issue_get
@@ -7056,7 +7205,8 @@ commands:
   command_path: agent access today issue list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListRoomDigestIssues
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_issue_list
@@ -7090,7 +7240,8 @@ commands:
   command_path: agent access today seen
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - MarkTodaySeen
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.today_seen
@@ -7163,7 +7314,8 @@ commands:
   command_path: agent access usage
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentAskUsage
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.usage_get
@@ -7197,7 +7349,8 @@ commands:
   command_path: agent access welcome
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentWelcome
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.welcome_get
@@ -7232,7 +7385,8 @@ commands:
   command_path: agent access your-data
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentYourData
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_home.AskHomeAPI.your_data_get
@@ -8139,7 +8293,8 @@ commands:
   command_path: agent session connector-handoff cancel
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CancelConnectorHandoff
   positionals:
   - name: session_id
     type: str
@@ -8184,7 +8339,8 @@ commands:
   command_path: agent session connector-handoff continue
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ContinueConnectorHandoff
   positionals:
   - name: session_id
     type: str
@@ -8231,7 +8387,8 @@ commands:
   command_path: agent session connector-handoff create
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CreateConnectorHandoff
   positionals:
   - name: session_id
     type: str
@@ -8285,7 +8442,8 @@ commands:
   command_path: agent session connector-handoff get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetConnectorHandoff
   positionals:
   - name: session_id
     type: str
@@ -8533,7 +8691,8 @@ commands:
   command_path: agent session workflow keep-tables
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - KeepAgentSessionWorkflowTables
   positionals:
   - name: session_id
     type: str
@@ -8585,7 +8744,8 @@ commands:
   command_path: agent session workflow list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListAgentSessionWorkflows
   positionals:
   - name: session_id
     type: str
@@ -8625,7 +8785,8 @@ commands:
   command_path: agent session workflow say
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SayAgentSessionWorkflowLine
   positionals:
   - name: session_id
     type: str
@@ -8677,7 +8838,8 @@ commands:
   command_path: agent session workflow set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PutAgentSessionWorkflow
   positionals:
   - name: session_id
     type: str
@@ -8712,8 +8874,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent session workflow set SESSION_ID OFFER_ID --help
-  agent_example: 'mammoth agent session workflow set resource-123 resource-123 --input ''{"project_id":
-    12, "workflow_id": 52}'''
+  agent_example: 'mammoth agent session workflow set resource-123 resource-123 --input ''{"workflow_id":
+    52}'''
   unit_tests:
   - UT-AGENT-SESSION-WORKFLOW-SET
   contract_tests:
@@ -8775,7 +8937,8 @@ commands:
   command_path: agent turn need
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - RecordAgentTurnNeed
   positionals:
   - name: session_id
     type: str
@@ -9124,7 +9287,7 @@ commands:
   disposition: command
   alias_of: null
   operation_ids:
-  - AddComment
+  - WorkflowAnnotationAddComment
   positionals:
   - name: annotation_id
     type: int
@@ -9915,7 +10078,8 @@ commands:
   command_path: automation receipts email allow
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AllowReceiptsEmailSender
   positionals:
   - name: automation_id
     type: int
@@ -9967,7 +10131,8 @@ commands:
   command_path: automation receipts email get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAutomationReceiptsEmail
   positionals:
   - name: automation_id
     type: int
@@ -10008,7 +10173,8 @@ commands:
   command_path: automation receipts email leave-out
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - LeaveOutReceiptsEmail
   positionals:
   - name: automation_id
     type: int
@@ -10059,7 +10225,8 @@ commands:
   command_path: automation receipts email make
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - MakeAutomationReceiptsEmail
   positionals:
   - name: automation_id
     type: int
@@ -10105,7 +10272,8 @@ commands:
   command_path: automation receipts list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAutomationReceipts
   positionals:
   - name: automation_id
     type: int
@@ -10146,7 +10314,8 @@ commands:
   command_path: automation receipts summary
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAutomationReceiptsSummary
   positionals:
   - name: automation_id
     type: int
@@ -10369,7 +10538,8 @@ commands:
   command_path: automation run-file add-checked
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AddCheckedRunFile
   positionals:
   - name: run_file_id
     type: int
@@ -10416,7 +10586,8 @@ commands:
   command_path: automation run-file check
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetHeldRead
   positionals:
   - name: run_file_id
     type: int
@@ -10457,7 +10628,8 @@ commands:
   command_path: automation run-file leave-out
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - LeaveOutRunFile
   positionals:
   - name: run_file_id
     type: int
@@ -10544,7 +10716,8 @@ commands:
   command_path: automation schedulable-export list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetSchedulableExports
   positionals: []
   options: []
   sdk_symbol: mammoth.api.automations.AutomationsAPI.schedulable_exports
@@ -10580,7 +10753,8 @@ commands:
   command_path: automation schedulable-export set-destination
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetExportDestination
   positionals:
   - name: trigger_id
     type: int
@@ -14413,7 +14587,8 @@ commands:
   command_path: connector connection pick-table
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PickConnectionTable
   positionals:
   - name: connection_key
     type: str
@@ -15180,7 +15355,8 @@ commands:
   command_path: connector draft script-handoff cancel
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CancelConnectorDraftScriptHandoff
   positionals:
   - name: draft_id
     type: int
@@ -15225,7 +15401,8 @@ commands:
   command_path: connector draft script-handoff create
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CreateConnectorDraftScriptHandoff
   positionals:
   - name: draft_id
     type: int
@@ -15273,7 +15450,8 @@ commands:
   command_path: connector draft script-handoff get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetConnectorDraftScriptHandoff
   positionals:
   - name: draft_id
     type: int
@@ -15315,7 +15493,8 @@ commands:
   command_path: connector draft source first-rows
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ReadConnectorDraftSourceFirstRows
   positionals:
   - name: draft_id
     type: int
@@ -15363,7 +15542,8 @@ commands:
   command_path: connector draft source interpret
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - InterpretConnectorDraftSource
   positionals:
   - name: draft_id
     type: int
@@ -15415,7 +15595,8 @@ commands:
   command_path: connector draft source interpretation-preview
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PreviewConnectorDraftSourceInterpretation
   positionals:
   - name: draft_id
     type: int
@@ -15608,7 +15789,8 @@ commands:
   command_path: connector draft source stack add
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - StackConnectorDraftSource
   positionals:
   - name: draft_id
     type: int
@@ -15661,7 +15843,8 @@ commands:
   command_path: connector draft source stack list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListConnectorDraftSameHeaderTabs
   positionals:
   - name: draft_id
     type: int
@@ -15709,7 +15892,8 @@ commands:
   command_path: connector draft source stack remove
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UnstackConnectorDraftSource
   positionals:
   - name: draft_id
     type: int
@@ -15761,7 +15945,8 @@ commands:
   command_path: connector draft spec get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetConnectorDraftSpec
   positionals:
   - name: draft_id
     type: int
@@ -15848,7 +16033,8 @@ commands:
   command_path: connector ds-config augment
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AugmentDsConfig
   positionals:
   - name: connector_key
     type: str
@@ -16393,7 +16579,8 @@ commands:
   command_path: connector version by-code
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetConnectorVersionByCode
   positionals:
   - name: code_id
     type: int
@@ -16434,7 +16621,8 @@ commands:
   command_path: connector version delete
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DeleteConnectorVersion
   positionals:
   - name: connector_slug
     type: str
@@ -16485,7 +16673,8 @@ commands:
   command_path: connector version list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListConnectorVersions
   positionals:
   - name: connector_slug
     type: str
@@ -16527,7 +16716,8 @@ commands:
   command_path: connector version spec get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetConnectorVersionSpec
   positionals:
   - name: connector_slug
     type: str
@@ -19940,7 +20130,8 @@ commands:
   command_path: dashboard live-chart saved
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetSavedLiveCharts
   positionals: []
   options: []
   sdk_symbol: mammoth.api.dashboards.DashboardsAPI.live_chart_saved_list
@@ -19976,7 +20167,8 @@ commands:
   command_path: dashboard live-chart start-screen add
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PutOnStartScreen
   positionals:
   - name: dashboard_id
     type: int
@@ -20024,7 +20216,8 @@ commands:
   command_path: dashboard live-chart start-screen arrange
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ArrangeStartScreen
   positionals: []
   options: []
   sdk_symbol: mammoth.api.dashboards.DashboardsAPI.live_chart_start_screen_arrange
@@ -20066,7 +20259,8 @@ commands:
   command_path: dashboard live-chart start-screen get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetStartScreen
   positionals: []
   options: []
   sdk_symbol: mammoth.api.dashboards.DashboardsAPI.live_chart_start_screen_get
@@ -20101,7 +20295,8 @@ commands:
   command_path: dashboard live-chart start-screen remove
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - TakeOffStartScreen
   positionals:
   - name: dashboard_id
     type: int
@@ -20401,7 +20596,8 @@ commands:
   command_path: dashboard own-data sheet
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ChooseOwnDataSheet
   positionals:
   - name: dashboard_id
     type: int
@@ -21000,7 +21196,8 @@ commands:
   command_path: dashboard published explore cards
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ExploreCards
   positionals:
   - name: url
     type: str
@@ -21048,7 +21245,8 @@ commands:
   command_path: dashboard published explore data
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ExploreData
   positionals:
   - name: url
     type: str
@@ -21096,7 +21294,8 @@ commands:
   command_path: dashboard published explore download
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ExploreDownload
   positionals:
   - name: url
     type: str
@@ -21144,7 +21343,8 @@ commands:
   command_path: dashboard published explore get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - Explore
   positionals:
   - name: url
     type: str
@@ -21187,7 +21387,8 @@ commands:
   command_path: dashboard published explore highlights
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ExploreHighlights
   positionals:
   - name: url
     type: str
@@ -21236,7 +21437,8 @@ commands:
   command_path: dashboard published explore metric
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ExploreMetric
   positionals:
   - name: url
     type: str
@@ -21290,7 +21492,8 @@ commands:
   command_path: dashboard published explore metrics
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ExploreMetrics
   positionals:
   - name: url
     type: str
@@ -21337,7 +21540,8 @@ commands:
   command_path: dashboard published explore panel set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ExplorePanel
   positionals:
   - name: url
     type: str
@@ -21392,7 +21596,8 @@ commands:
   command_path: dashboard published explore query
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ExploreQuery
   positionals:
   - name: url
     type: str
@@ -22932,7 +23137,8 @@ commands:
   command_path: dashboard source-connect choose
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ChooseSourceAccount
   positionals:
   - name: dashboard_id
     type: int
@@ -22985,7 +23191,8 @@ commands:
   command_path: dashboard source-connect dismiss
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DismissSourceConnect
   positionals:
   - name: dashboard_id
     type: int
@@ -23032,7 +23239,8 @@ commands:
   command_path: dashboard source-connect get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetSourceConnect
   positionals:
   - name: dashboard_id
     type: int
@@ -23074,7 +23282,8 @@ commands:
   command_path: dashboard source-connect retry
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - RetrySourceConnect
   positionals:
   - name: dashboard_id
     type: int
@@ -23121,7 +23330,8 @@ commands:
   command_path: dashboard source-connect sign-in
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - StartSourceSignIn
   positionals:
   - name: dashboard_id
     type: int
@@ -24563,7 +24773,8 @@ commands:
   command_path: dashboard text-block add
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AddTextBlock
   positionals:
   - name: dashboard_id
     type: int
@@ -24873,7 +25084,8 @@ commands:
   command_path: dashboard view-as people
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetViewAsPeople
   positionals:
   - name: dashboard_id
     type: int
@@ -25010,7 +25222,8 @@ commands:
   command_path: dashboard writing start
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostWriting
   positionals:
   - name: dashboard_id
     type: int
@@ -25057,7 +25270,8 @@ commands:
   command_path: dataset accounts get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetDatasetAccounts
   positionals:
   - name: dataset_id
     type: int
@@ -25098,7 +25312,8 @@ commands:
   command_path: dataset accounts set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetDatasetAccounts
   positionals:
   - name: dataset_id
     type: int
@@ -25356,7 +25571,8 @@ commands:
   command_path: dataset check answer
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AnswerDatasetCheck
   positionals:
   - name: dataset_id
     type: int
@@ -25401,7 +25617,8 @@ commands:
   command_path: dataset check get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetDatasetCheck
   positionals:
   - name: dataset_id
     type: int
@@ -25442,7 +25659,8 @@ commands:
   command_path: dataset check list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetProjectChecks
   positionals: []
   options: []
   sdk_symbol: mammoth.api.datasets.DatasetsAPI.checks_get
@@ -25477,7 +25695,8 @@ commands:
   command_path: dataset check rows
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetDatasetCheckRows
   positionals:
   - name: dataset_id
     type: int
@@ -25518,7 +25737,8 @@ commands:
   command_path: dataset check run
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - RunDatasetCheck
   positionals:
   - name: dataset_id
     type: int
@@ -25563,7 +25783,8 @@ commands:
   command_path: dataset check switch
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SwitchDatasetCheck
   positionals:
   - name: dataset_id
     type: int
@@ -25608,7 +25829,8 @@ commands:
   command_path: dataset check switch-many
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SwitchProjectChecks
   positionals: []
   options: []
   sdk_symbol: mammoth.api.datasets.DatasetsAPI.checks_switch
@@ -27121,7 +27343,8 @@ commands:
   command_path: file apply-formula-drafts
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ApplyFileFormulaDrafts
   positionals:
   - name: file_id
     type: int
@@ -27466,7 +27689,8 @@ commands:
   command_path: file read-same-way start
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ReadAllFilesSameWay
   positionals: []
   options: []
   sdk_symbol: mammoth.api.files.FilesAPI.read_same_way_start
@@ -27508,7 +27732,8 @@ commands:
   command_path: file read-same-way stop
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - StopReadingFilesSameWay
   positionals:
   - name: file_id
     type: int
@@ -30094,7 +30319,8 @@ commands:
   command_path: room agent-settings get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomAgentSettings
   positionals:
   - name: room_id
     type: int
@@ -30135,7 +30361,8 @@ commands:
   command_path: room agent-settings set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAskRoomAgentSettings
   positionals:
   - name: room_id
     type: int
@@ -30181,7 +30408,8 @@ commands:
   command_path: room asks count
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomAsksCount
   positionals:
   - name: room_id
     type: int
@@ -30222,7 +30450,8 @@ commands:
   command_path: room asks reset
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ResetAskRoomAsks
   positionals:
   - name: room_id
     type: int
@@ -30267,7 +30496,8 @@ commands:
   command_path: room avatar set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAskPresetAvatar
   positionals:
   - name: room_id
     type: int
@@ -30311,7 +30541,8 @@ commands:
   command_path: room block
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AskPresetBlock
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_block
@@ -30345,7 +30576,8 @@ commands:
   command_path: room boards
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomDashboards
   positionals:
   - name: room_id
     type: int
@@ -30385,7 +30617,8 @@ commands:
   command_path: room builders get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomBuilders
   positionals:
   - name: room_id
     type: int
@@ -30426,7 +30659,8 @@ commands:
   command_path: room builders set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAskRoomBuilders
   positionals:
   - name: room_id
     type: int
@@ -30471,7 +30705,8 @@ commands:
   command_path: room copies get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskPresetCopies
   positionals:
   - name: room_id
     type: int
@@ -30511,7 +30746,8 @@ commands:
   command_path: room copies update
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UpdateAskPresetCopies
   positionals:
   - name: room_id
     type: int
@@ -30556,7 +30792,8 @@ commands:
   command_path: room create
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CreateAskPreset
   positionals: []
   options: []
   sdk_symbol: mammoth.api.agents.AgentsAPI.room_create
@@ -30594,7 +30831,8 @@ commands:
   command_path: room dashboard add
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AddAskRoomDashboard
   positionals:
   - name: room_id
     type: int
@@ -30645,7 +30883,8 @@ commands:
   command_path: room dashboard candidates
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomDashboardCandidates
   positionals:
   - name: room_id
     type: int
@@ -30687,7 +30926,8 @@ commands:
   command_path: room dashboard order
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - OrderAskRoomDashboards
   positionals:
   - name: room_id
     type: int
@@ -30731,7 +30971,8 @@ commands:
   command_path: room dashboard remove
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - RemoveAskRoomDashboard
   positionals:
   - name: room_id
     type: int
@@ -30782,7 +31023,8 @@ commands:
   command_path: room dashboard rooms
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetDashboardAskRooms
   positionals:
   - name: dashboard_id
     type: int
@@ -30822,7 +31064,8 @@ commands:
   command_path: room dashboard to-check
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomDashboardsToCheck
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_dashboards_to_check
@@ -30857,7 +31100,8 @@ commands:
   command_path: room dashboard topics
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetDashboardAskTopics
   positionals:
   - name: dashboard_id
     type: int
@@ -30898,7 +31142,8 @@ commands:
   command_path: room delete
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DeleteAskPreset
   positionals:
   - name: room_id
     type: int
@@ -30942,7 +31187,8 @@ commands:
   command_path: room discovery
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskPresetDiscovery
   positionals:
   - name: room_id
     type: int
@@ -30982,7 +31228,8 @@ commands:
   command_path: room duplicate
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DuplicateAskPreset
   positionals:
   - name: room_id
     type: int
@@ -31026,7 +31273,8 @@ commands:
   command_path: room file-columns
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AskPresetFileColumns
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_file_columns
@@ -31060,7 +31308,8 @@ commands:
   command_path: room files
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AskPresetFiles
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_files
@@ -31094,7 +31343,8 @@ commands:
   command_path: room get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskPreset
   positionals:
   - name: room_id
     type: int
@@ -31134,7 +31384,8 @@ commands:
   command_path: room invite answer
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AnswerRoomInvite
   positionals:
   - name: invite_id
     type: int
@@ -31178,7 +31429,8 @@ commands:
   command_path: room invite get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomInvites
   positionals:
   - name: room_id
     type: int
@@ -31219,7 +31471,8 @@ commands:
   command_path: room invite set-mode
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAskRoomInviteMode
   positionals:
   - name: room_id
     type: int
@@ -31263,7 +31516,8 @@ commands:
   command_path: room invite waiting
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListWaitingRoomInvites
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_invites_waiting
@@ -31297,7 +31551,8 @@ commands:
   command_path: room join
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - JoinAskRoom
   positionals:
   - name: room_id
     type: int
@@ -31341,7 +31596,8 @@ commands:
   command_path: room keep-value
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - KeepAskPresetValue
   positionals:
   - name: room_id
     type: int
@@ -31385,7 +31641,8 @@ commands:
   command_path: room leave
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - LeaveAskRoom
   positionals:
   - name: room_id
     type: int
@@ -31429,7 +31686,8 @@ commands:
   command_path: room list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListAskPresets
   positionals: []
   options: []
   sdk_symbol: mammoth.api.agents.AgentsAPI.room_list
@@ -31463,7 +31721,8 @@ commands:
   command_path: room map
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomMap
   positionals:
   - name: room_id
     type: int
@@ -31503,7 +31762,8 @@ commands:
   command_path: room menu get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomMenu
   positionals:
   - name: room_id
     type: int
@@ -31543,7 +31803,8 @@ commands:
   command_path: room menu set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAskRoomMenu
   positionals:
   - name: room_id
     type: int
@@ -31587,7 +31848,8 @@ commands:
   command_path: room person-alert change
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ChangeAskRoomPersonAlert
   positionals:
   - name: room_id
     type: int
@@ -31645,7 +31907,8 @@ commands:
   command_path: room person-alert list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomPersonAlerts
   positionals:
   - name: room_id
     type: int
@@ -31686,7 +31949,8 @@ commands:
   command_path: room person-alert remove
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - RemoveAskRoomPersonAlert
   positionals:
   - name: room_id
     type: int
@@ -31743,7 +32007,8 @@ commands:
   command_path: room person-alert set-up
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetUpAskRoomPersonAlerts
   positionals:
   - name: room_id
     type: int
@@ -31788,7 +32053,8 @@ commands:
   command_path: room publish
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PublishAskPreset
   positionals:
   - name: room_id
     type: int
@@ -31832,7 +32098,8 @@ commands:
   command_path: room read-too set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAskPresetReadToo
   positionals:
   - name: room_id
     type: int
@@ -31883,7 +32150,8 @@ commands:
   command_path: room reset-mine
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ResetMyAskToPreset
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_reset_mine
@@ -31921,7 +32189,8 @@ commands:
   command_path: room retest
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - TestAskPresetAgain
   positionals:
   - name: room_id
     type: int
@@ -31965,7 +32234,8 @@ commands:
   command_path: room rules add
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AddAskRoomHouseRule
   positionals:
   - name: room_id
     type: int
@@ -32010,7 +32280,8 @@ commands:
   command_path: room rules groups
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomRuleGroups
   positionals:
   - name: room_id
     type: int
@@ -32051,7 +32322,8 @@ commands:
   command_path: room rules list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomHouseRules
   positionals:
   - name: room_id
     type: int
@@ -32091,7 +32363,8 @@ commands:
   command_path: room rules move
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - MoveAskRoomRule
   positionals:
   - name: room_id
     type: int
@@ -32142,7 +32415,8 @@ commands:
   command_path: room rules set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAskRoomHouseRules
   positionals:
   - name: room_id
     type: int
@@ -32187,7 +32461,8 @@ commands:
   command_path: room rules set-every
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAskEveryRoomRules
   positionals:
   - name: room_id
     type: int
@@ -32232,7 +32507,8 @@ commands:
   command_path: room split
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SplitAskPreset
   positionals:
   - name: room_id
     type: int
@@ -32282,7 +32558,8 @@ commands:
   command_path: room split-folders
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListPresetSplitFolders
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_split_folders
@@ -32316,7 +32593,8 @@ commands:
   command_path: room suggested-blocks
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AskPresetSuggestedBlocks
   positionals: []
   options: []
   sdk_symbol: mammoth.api.agents.AgentsAPI.room_suggested_blocks
@@ -32350,7 +32628,8 @@ commands:
   command_path: room suggestions
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AskPresetSuggestions
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_suggestions
@@ -32385,7 +32664,8 @@ commands:
   command_path: room table change
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ChangeAskRoomTable
   positionals:
   - name: room_id
     type: int
@@ -32435,7 +32715,8 @@ commands:
   command_path: room table confirm
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ConfirmAskRoomTables
   positionals:
   - name: room_id
     type: int
@@ -32480,7 +32761,8 @@ commands:
   command_path: room table history
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomDataHistory
   positionals:
   - name: room_id
     type: int
@@ -32520,7 +32802,8 @@ commands:
   command_path: room tables
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomTables
   positionals:
   - name: room_id
     type: int
@@ -32560,7 +32843,8 @@ commands:
   command_path: room test
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskPresetTest
   positionals:
   - name: room_id
     type: int
@@ -32600,7 +32884,8 @@ commands:
   command_path: room test-add-table
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AddAskPresetTestTable
   positionals:
   - name: room_id
     type: int
@@ -32650,7 +32935,8 @@ commands:
   command_path: room test-set-questions
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAskPresetTestQuestions
   positionals:
   - name: room_id
     type: int
@@ -32695,7 +32981,8 @@ commands:
   command_path: room test-use-table
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UseAskPresetTable
   positionals:
   - name: room_id
     type: int
@@ -32746,7 +33033,8 @@ commands:
   command_path: room today pick
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PickAskPresetTodayBlocks
   positionals:
   - name: room_id
     type: int
@@ -32790,7 +33078,8 @@ commands:
   command_path: room topics set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAskRoomTopics
   positionals:
   - name: room_id
     type: int
@@ -32834,7 +33123,8 @@ commands:
   command_path: room try-block
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AskPresetTryBlock
   positionals: []
   options: []
   sdk_symbol: mammoth.api.agents.AgentsAPI.room_try_block
@@ -32868,7 +33158,8 @@ commands:
   command_path: room unpublish
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UnpublishAskPreset
   positionals:
   - name: room_id
     type: int
@@ -32912,7 +33203,8 @@ commands:
   command_path: room update
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UpdateAskPreset
   positionals:
   - name: room_id
     type: int
@@ -32956,7 +33248,8 @@ commands:
   command_path: room updates get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomUpdates
   positionals:
   - name: room_id
     type: int
@@ -32997,7 +33290,8 @@ commands:
   command_path: room updates set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAskRoomUpdates
   positionals:
   - name: room_id
     type: int
@@ -33899,7 +34193,8 @@ commands:
   command_path: support beta feature set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SupportBetaSetFeature
   positionals:
   - name: feature_id
     type: int
@@ -33943,7 +34238,8 @@ commands:
   command_path: support beta list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SupportBetaProgram
   positionals: []
   options: []
   sdk_symbol: mammoth.api.support.SupportAPI.beta_list
@@ -33977,7 +34273,8 @@ commands:
   command_path: support beta workspace add
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SupportBetaAddWorkspace
   positionals: []
   options: []
   sdk_symbol: mammoth.api.support.SupportAPI.beta_workspace_add
@@ -34016,7 +34313,8 @@ commands:
   command_path: support beta workspace remove
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SupportBetaRemoveWorkspace
   positionals:
   - name: workspace_id
     type: int
@@ -35700,7 +35998,8 @@ commands:
   command_path: support notification editors set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SupportNotificationsEditors
   positionals: []
   options: []
   sdk_symbol: mammoth.api.support.SupportAPI.notification_editors_set
@@ -35741,7 +36040,8 @@ commands:
   command_path: support notification list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SupportNotifications
   positionals: []
   options: []
   sdk_symbol: mammoth.api.support.SupportAPI.notification_list
@@ -35775,7 +36075,8 @@ commands:
   command_path: support notification posthog-key remove
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SupportNotificationsRemovePostHogKey
   positionals: []
   options: []
   sdk_symbol: mammoth.api.support.SupportAPI.notification_posthog_key_remove
@@ -35815,7 +36116,8 @@ commands:
   command_path: support notification posthog-key set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SupportNotificationsPostHogKey
   positionals: []
   options: []
   sdk_symbol: mammoth.api.support.SupportAPI.notification_posthog_key_set
@@ -35856,7 +36158,8 @@ commands:
   command_path: support notification route save
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SupportNotificationsSaveRoute
   positionals:
   - name: key
     type: str
@@ -35902,7 +36205,8 @@ commands:
   command_path: support notification sends
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SupportNotificationsSends
   positionals: []
   options: []
   sdk_symbol: mammoth.api.support.SupportAPI.notification_sends
@@ -35936,7 +36240,8 @@ commands:
   command_path: support notification slack-token remove
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SupportNotificationsRemoveSlackToken
   positionals: []
   options: []
   sdk_symbol: mammoth.api.support.SupportAPI.notification_slack_token_remove
@@ -35976,7 +36281,8 @@ commands:
   command_path: support notification slack-token set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SupportNotificationsSlackToken
   positionals: []
   options: []
   sdk_symbol: mammoth.api.support.SupportAPI.notification_slack_token_set
@@ -36017,7 +36323,8 @@ commands:
   command_path: support notification test
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SupportNotificationsTest
   positionals:
   - name: key
     type: str
@@ -36062,7 +36369,8 @@ commands:
   command_path: support notification tools-key create
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SupportNotificationsToolsKey
   positionals: []
   options: []
   sdk_symbol: mammoth.api.support.SupportAPI.notification_tools_key_create
@@ -38597,7 +38905,8 @@ commands:
   command_path: support workflow-template review
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ReviewTemplate
   positionals:
   - name: template_id
     type: int
@@ -38643,7 +38952,8 @@ commands:
   command_path: support workflow-template review-list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListSubmitted
   positionals: []
   options: []
   sdk_symbol: mammoth.api.support.SupportAPI.workflow_template_review_list
@@ -38719,7 +39029,8 @@ commands:
   command_path: support workspace ai get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkspaceAiSupport
   positionals:
   - name: workspace_id
     type: int
@@ -38759,7 +39070,8 @@ commands:
   command_path: support workspace ai report
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkspaceAiReportSupport
   positionals:
   - name: workspace_id
     type: int
@@ -38799,7 +39111,8 @@ commands:
   command_path: support workspace ai set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetWorkspaceAiSupport
   positionals:
   - name: workspace_id
     type: int
@@ -38936,7 +39249,8 @@ commands:
   command_path: support workspace cancel-deletion
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CancelWorkspaceDeletion
   positionals:
   - name: workspace_id
     type: int
@@ -39163,7 +39477,8 @@ commands:
   command_path: support workspace delete-now
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DeleteWorkspaceNow
   positionals:
   - name: workspace_id
     type: int
@@ -39758,7 +40073,8 @@ commands:
   command_path: support workspace user-activity
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SupportWorkspaceUserActivity
   positionals:
   - name: workspace_id
     type: int
@@ -40179,7 +40495,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth template update TEMPLATE_ID --help
-  agent_example: 'mammoth template update 123 --input ''{"body": {"name": "Revenue report"}}'''
+  agent_example: 'mammoth template update 123 --input ''{"body": {"description": "Quarterly revenue summary"}}'''
   unit_tests:
   - UT-TEMPLATE-UPDATE
   contract_tests:
@@ -40194,7 +40510,8 @@ commands:
   command_path: topic add-board
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AddAskTopicBoard
   positionals:
   - name: topic_id
     type: int
@@ -40245,7 +40562,8 @@ commands:
   command_path: topic add-table
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ChangeAskTopicTable
   positionals:
   - name: topic_id
     type: int
@@ -40296,7 +40614,8 @@ commands:
   command_path: topic board-choices
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListAskTopicBoardChoices
   positionals:
   - name: topic_id
     type: int
@@ -40337,7 +40656,8 @@ commands:
   command_path: topic confirm
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ConfirmAskTopicTables
   positionals:
   - name: topic_id
     type: int
@@ -40381,7 +40701,8 @@ commands:
   command_path: topic create
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CreateAskTopic
   positionals: []
   options: []
   sdk_symbol: mammoth.api.agents.AgentsAPI.topic_create
@@ -40419,7 +40740,8 @@ commands:
   command_path: topic delete
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DeleteAskTopic
   positionals:
   - name: topic_id
     type: int
@@ -40463,7 +40785,8 @@ commands:
   command_path: topic draft
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DraftAskTopic
   positionals: []
   options: []
   sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.topic_draft
@@ -40497,7 +40820,8 @@ commands:
   command_path: topic get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskTopic
   positionals:
   - name: topic_id
     type: int
@@ -40537,7 +40861,8 @@ commands:
   command_path: topic history
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskTopicHistory
   positionals:
   - name: topic_id
     type: int
@@ -40577,7 +40902,8 @@ commands:
   command_path: topic list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListAskTopics
   positionals: []
   options: []
   sdk_symbol: mammoth.api.agents.AgentsAPI.topic_list
@@ -40611,7 +40937,8 @@ commands:
   command_path: topic map
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskTopicMap
   positionals:
   - name: topic_id
     type: int
@@ -40651,7 +40978,8 @@ commands:
   command_path: topic remove-board
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - RemoveAskTopicBoard
   positionals:
   - name: topic_id
     type: int
@@ -40751,7 +41079,8 @@ commands:
   command_path: topic room add
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AddAskTopicToRoom
   positionals:
   - name: topic_id
     type: int
@@ -40802,7 +41131,8 @@ commands:
   command_path: topic room list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskRoomTopics
   positionals:
   - name: room_id
     type: int
@@ -40842,7 +41172,8 @@ commands:
   command_path: topic room remove
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - RemoveAskTopicFromRoom
   positionals:
   - name: topic_id
     type: int
@@ -40892,7 +41223,8 @@ commands:
   command_path: topic split
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskTopicSplit
   positionals:
   - name: topic_id
     type: int
@@ -40932,7 +41264,8 @@ commands:
   command_path: topic tables
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskTopicTables
   positionals:
   - name: topic_id
     type: int
@@ -40972,7 +41305,8 @@ commands:
   command_path: topic update
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - EditAskTopic
   positionals:
   - name: topic_id
     type: int
@@ -41167,7 +41501,8 @@ commands:
   command_path: user agent-email ask get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAskEmailHome
   positionals: []
   options: []
   sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_ask_get
@@ -41202,7 +41537,8 @@ commands:
   command_path: user agent-email ask set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAskEmailWorkspace
   positionals:
   - name: workspace_id
     type: int
@@ -41247,7 +41583,8 @@ commands:
   command_path: user agent-email get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetAgentEmailProfile
   positionals: []
   options: []
   sdk_symbol: mammoth.api.user_profile.UserProfileAPI.agent_email_get
@@ -41282,7 +41619,8 @@ commands:
   command_path: user agent-email set-workspace
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SetAgentEmailWorkspace
   positionals:
   - name: workspace_id
     type: int
@@ -41486,7 +41824,8 @@ commands:
   command_path: user join-request create
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - AskToJoin
   positionals: []
   options: []
   sdk_symbol: mammoth.api.user_profile.UserProfileAPI.join_request_create
@@ -41526,7 +41865,8 @@ commands:
   command_path: user join-suggestion get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - JoinSuggestion
   positionals: []
   options: []
   sdk_symbol: mammoth.api.user_profile.UserProfileAPI.join_suggestion_get
@@ -41678,7 +42018,8 @@ commands:
   command_path: user verification-email send
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SendVerificationEmailAgain
   positionals: []
   options: []
   sdk_symbol: mammoth.api.user_profile.UserProfileAPI.verification_email_send
@@ -42848,7 +43189,8 @@ commands:
   command_path: view data-check failing-condition
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetDataCheckFailingCondition
   positionals:
   - name: dataset_id
     type: int
@@ -44751,7 +45093,8 @@ commands:
   command_path: view export live-link fetches
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListLiveLinkFetches
   positionals:
   - name: dataview_id
     type: int
@@ -44798,7 +45141,8 @@ commands:
   command_path: view export live-link get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetLiveLink
   positionals:
   - name: dataview_id
     type: int
@@ -44845,7 +45189,8 @@ commands:
   command_path: view export live-link key
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetLiveLinkKey
   positionals:
   - name: dataview_id
     type: int
@@ -44892,7 +45237,8 @@ commands:
   command_path: view export live-link rotate
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - RotateLiveLink
   positionals:
   - name: dataview_id
     type: int
@@ -44943,7 +45289,8 @@ commands:
   command_path: view export live-link update
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PatchLiveLink
   positionals:
   - name: dataview_id
     type: int
@@ -45407,7 +45754,8 @@ commands:
   command_path: view export published-table drop
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DropPublishedTable
   positionals:
   - name: dataview_id
     type: int
@@ -45453,7 +45801,8 @@ commands:
   command_path: view export published-table list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListPublishedTables
   positionals:
   - name: dataview_id
     type: int
@@ -45869,7 +46218,8 @@ commands:
   command_path: view export timing
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetExportsTiming
   positionals:
   - name: dataview_id
     type: int
@@ -46198,7 +46548,8 @@ commands:
   command_path: view my-display update
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PatchMyDisplay
   positionals:
   - name: dataset_id
     type: int
@@ -46524,7 +46875,8 @@ commands:
   command_path: view pipeline join-key dismiss
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DismissFlaggedJoin
   positionals:
   - name: dataview_id
     type: int
@@ -46576,7 +46928,8 @@ commands:
   command_path: view pipeline join-key list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListFlaggedJoins
   positionals:
   - name: dataview_id
     type: int
@@ -46662,7 +47015,8 @@ commands:
   command_path: view pipeline trigger list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListPipelineTriggers
   positionals:
   - name: dataview_id
     type: int
@@ -46703,7 +47057,8 @@ commands:
   command_path: view pipeline trigger split
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetTriggerSplit
   positionals:
   - name: dataview_id
     type: int
@@ -46750,7 +47105,8 @@ commands:
   command_path: view pipeline trigger split-column-values
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListSplitColumnValues
   positionals:
   - name: dataview_id
     type: int
@@ -46791,7 +47147,8 @@ commands:
   command_path: view pipeline trigger split-columns
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListSplitColumns
   positionals:
   - name: dataview_id
     type: int
@@ -46971,7 +47328,8 @@ commands:
   command_path: view rooms-reached
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetRoomsReached
   positionals:
   - name: dataset_id
     type: int
@@ -47018,7 +47376,8 @@ commands:
   command_path: view share
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ViewLinkCreate
   positionals:
   - name: view_id
     type: int
@@ -47062,7 +47421,8 @@ commands:
   command_path: view share settings get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ViewLinkRead
   positionals:
   - name: view_id
     type: int
@@ -47102,7 +47462,8 @@ commands:
   command_path: view share settings set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ViewLinkSettings
   positionals:
   - name: view_id
     type: int
@@ -47231,7 +47592,8 @@ commands:
   command_path: view step-left-out
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetDataviewStepLeftOut
   positionals:
   - name: dataset_id
     type: int
@@ -47278,7 +47640,8 @@ commands:
   command_path: view step-row-counts
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetDataviewStepRowCounts
   positionals:
   - name: dataset_id
     type: int
@@ -47372,7 +47735,8 @@ commands:
   command_path: view tally-check
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CheckTallyFile
   positionals:
   - name: dataset_id
     type: int
@@ -49930,7 +50294,8 @@ commands:
   command_path: webhook test-row
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SendWebhookTestRow
   positionals:
   - name: webhook_id
     type: int
@@ -50159,7 +50524,8 @@ commands:
   command_path: workflow approval answer
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostWorkflowApproval
   positionals:
   - name: workflow_id
     type: int
@@ -50211,7 +50577,8 @@ commands:
   command_path: workflow approval list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkflowApprovals
   positionals:
   - name: workflow_id
     type: int
@@ -50348,7 +50715,8 @@ commands:
   command_path: workflow audit
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkflowAudit
   positionals:
   - name: workflow_id
     type: int
@@ -50389,7 +50757,8 @@ commands:
   command_path: workflow audit-csv
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkflowAuditCsv
   positionals:
   - name: workflow_id
     type: int
@@ -50429,7 +50798,8 @@ commands:
   command_path: workflow audit-csv-all
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkflowsAuditCsv
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workflows.WorkflowsAPI.audit_csv_all
@@ -50869,6 +51239,7 @@ commands:
   alias_of: null
   operation_ids:
   - DeleteWorkflow
+  - DeleteWorkflowWithItems
   positionals:
   - name: workflow_id
     type: int
@@ -50912,7 +51283,8 @@ commands:
   command_path: workflow delete-plan
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetDeletePlan
   positionals:
   - name: workflow_id
     type: int
@@ -51116,7 +51488,8 @@ commands:
   command_path: workflow describe kept
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - KeptOneOffState
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workflow_describe.WorkflowDescribeAPI.kept_state
@@ -51151,7 +51524,8 @@ commands:
   command_path: workflow describe merge
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - MergeFiles
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workflow_describe.WorkflowDescribeAPI.merge
@@ -51186,7 +51560,8 @@ commands:
   command_path: workflow describe merge-result
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - MakeMergeResult
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workflow_describe.WorkflowDescribeAPI.merge_result
@@ -51226,7 +51601,8 @@ commands:
   command_path: workflow describe report-build
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - BuildReportTable
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workflow_describe.WorkflowDescribeAPI.report_build
@@ -51266,7 +51642,8 @@ commands:
   command_path: workflow describe report-propose
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ProposeReportTable
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workflow_describe.WorkflowDescribeAPI.report_propose
@@ -51343,7 +51720,8 @@ commands:
   command_path: workflow describe sample-from-file
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - KeepDescribeSampleFromFile
   positionals:
   - name: file_id
     type: int
@@ -51466,7 +51844,8 @@ commands:
   command_path: workflow draft delete
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DeleteDraft
   positionals:
   - name: draft_id
     type: str
@@ -51510,7 +51889,8 @@ commands:
   command_path: workflow draft get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetDraft
   positionals:
   - name: draft_id
     type: str
@@ -51550,7 +51930,8 @@ commands:
   command_path: workflow draft list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListDrafts
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workflows.WorkflowsAPI.draft_list
@@ -51585,7 +51966,8 @@ commands:
   command_path: workflow draft save
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - SaveDraft
   positionals:
   - name: draft_id
     type: str
@@ -51630,7 +52012,8 @@ commands:
   command_path: workflow drop-start get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkflowDropStart
   positionals:
   - name: workflow_id
     type: int
@@ -51670,7 +52053,8 @@ commands:
   command_path: workflow drop-start set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PutWorkflowDropStart
   positionals:
   - name: workflow_id
     type: int
@@ -51759,7 +52143,8 @@ commands:
   command_path: workflow email allow
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostWorkflowEmailAllow
   positionals:
   - name: workflow_id
     type: int
@@ -51809,7 +52194,8 @@ commands:
   command_path: workflow email create
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostWorkflowEmail
   positionals:
   - name: workflow_id
     type: int
@@ -51853,7 +52239,8 @@ commands:
   command_path: workflow email get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkflowEmail
   positionals:
   - name: workflow_id
     type: int
@@ -51893,7 +52280,8 @@ commands:
   command_path: workflow email leave-out
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostWorkflowEmailLeaveOut
   positionals:
   - name: workflow_id
     type: int
@@ -51943,7 +52331,8 @@ commands:
   command_path: workflow email new
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostWorkflowEmailNew
   positionals:
   - name: workflow_id
     type: int
@@ -51987,7 +52376,8 @@ commands:
   command_path: workflow email sender-remove
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostWorkflowEmailSenderRemove
   positionals:
   - name: workflow_id
     type: int
@@ -52031,7 +52421,8 @@ commands:
   command_path: workflow email set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PutWorkflowEmail
   positionals:
   - name: workflow_id
     type: int
@@ -52075,7 +52466,8 @@ commands:
   command_path: workflow email use
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostWorkflowEmailUse
   positionals:
   - name: workflow_id
     type: int
@@ -52126,7 +52518,8 @@ commands:
   command_path: workflow feed-chart offer
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetChartFeedOffer
   positionals:
   - name: workflow_id
     type: int
@@ -52173,7 +52566,8 @@ commands:
   command_path: workflow feed-chart point
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PointChart
   positionals:
   - name: workflow_id
     type: int
@@ -52236,7 +52630,8 @@ commands:
   command_path: workflow file-matches
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostWorkflowFileMatches
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workflows.WorkflowsAPI.file_matches
@@ -52271,7 +52666,8 @@ commands:
   command_path: workflow for-each delete
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DeleteWorkflowForEach
   positionals:
   - name: workflow_id
     type: int
@@ -52315,7 +52711,8 @@ commands:
   command_path: workflow for-each get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkflowForEach
   positionals:
   - name: workflow_id
     type: int
@@ -52355,7 +52752,8 @@ commands:
   command_path: workflow for-each run
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostWorkflowForEachRun
   positionals:
   - name: workflow_id
     type: int
@@ -52399,7 +52797,8 @@ commands:
   command_path: workflow for-each set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PutWorkflowForEach
   positionals:
   - name: workflow_id
     type: int
@@ -52444,7 +52843,8 @@ commands:
   command_path: workflow for-each values
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkflowForEachValues
   positionals:
   - name: workflow_id
     type: int
@@ -52611,7 +53011,8 @@ commands:
   command_path: workflow health least
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetLeastHealthyWorkflows
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workflows.WorkflowsAPI.health_least
@@ -52646,7 +53047,8 @@ commands:
   command_path: workflow health list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkflowHealthScores
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workflows.WorkflowsAPI.health_scores
@@ -52896,7 +53298,8 @@ commands:
   command_path: workflow name-suggestion dismiss
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DeleteWorkflowNameSuggestion
   positionals:
   - name: workflow_id
     type: int
@@ -52942,7 +53345,8 @@ commands:
   command_path: workflow name-suggestion get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkflowNameSuggestion
   positionals:
   - name: workflow_id
     type: int
@@ -52983,7 +53387,8 @@ commands:
   command_path: workflow pack list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListPacks
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workflow_templates.WorkflowTemplatesAPI.pack_list
@@ -53018,7 +53423,8 @@ commands:
   command_path: workflow pack plan
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PlanPack
   positionals:
   - name: key
     type: str
@@ -53059,7 +53465,8 @@ commands:
   command_path: workflow page list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListWorkflowPages
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workflow_templates.WorkflowTemplatesAPI.page_list
@@ -53142,7 +53549,8 @@ commands:
   command_path: workflow people get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkflowPeople
   positionals:
   - name: workflow_id
     type: int
@@ -53183,7 +53591,8 @@ commands:
   command_path: workflow people list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkflowsPeople
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workflows.WorkflowsAPI.people_list
@@ -53217,7 +53626,8 @@ commands:
   command_path: workflow people owner
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PutWorkflowOwner
   positionals:
   - name: workflow_id
     type: int
@@ -53267,7 +53677,8 @@ commands:
   command_path: workflow people unwatch
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DeleteWorkflowWatcher
   positionals:
   - name: workflow_id
     type: int
@@ -53317,7 +53728,8 @@ commands:
   command_path: workflow people watch
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PutWorkflowWatcher
   positionals:
   - name: workflow_id
     type: int
@@ -53367,7 +53779,8 @@ commands:
   command_path: workflow production set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PutWorkflowProduction
   positionals:
   - name: workflow_id
     type: int
@@ -53412,7 +53825,8 @@ commands:
   command_path: workflow promote
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PromoteWorkflowCopy
   positionals:
   - name: workflow_id
     type: int
@@ -53544,7 +53958,8 @@ commands:
   command_path: workflow review apply
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostReviewApply
   positionals:
   - name: workflow_id
     type: int
@@ -53595,7 +54010,8 @@ commands:
   command_path: workflow review decline
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostReviewDecline
   positionals:
   - name: workflow_id
     type: int
@@ -53646,7 +54062,8 @@ commands:
   command_path: workflow review request
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostWorkflowReview
   positionals:
   - name: workflow_id
     type: int
@@ -53691,7 +54108,8 @@ commands:
   command_path: workflow run-now
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostWorkflowRunNow
   positionals:
   - name: workflow_id
     type: int
@@ -53735,7 +54153,8 @@ commands:
   command_path: workflow run-summary set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PutWorkflowRunSummary
   positionals:
   - name: workflow_id
     type: int
@@ -53779,7 +54198,8 @@ commands:
   command_path: workflow run-with-file
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostWorkflowRunWithFile
   positionals:
   - name: workflow_id
     type: int
@@ -53830,7 +54250,8 @@ commands:
   command_path: workflow run compare
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkflowRunsCompare
   positionals:
   - name: workflow_id
     type: int
@@ -53870,7 +54291,8 @@ commands:
   command_path: workflow run email
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostWorkflowRunEmail
   positionals:
   - name: workflow_id
     type: int
@@ -54009,7 +54431,8 @@ commands:
   command_path: workflow run slack
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostWorkflowRunSlack
   positionals:
   - name: workflow_id
     type: int
@@ -54483,7 +54906,8 @@ commands:
   command_path: workflow send run-when-clear
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DeleteSendRunWhen
   positionals:
   - name: workflow_id
     type: int
@@ -54533,7 +54957,8 @@ commands:
   command_path: workflow send run-when-set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PutSendRunWhen
   positionals:
   - name: workflow_id
     type: int
@@ -54675,7 +55100,8 @@ commands:
   command_path: workflow slack-me
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkflowSlackMe
   positionals:
   - name: workflow_id
     type: int
@@ -54715,7 +55141,8 @@ commands:
   command_path: workflow start
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - PostWorkflowStart
   positionals:
   - name: workflow_id
     type: int
@@ -55376,7 +55803,8 @@ commands:
   command_path: workflow template settings
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ReadTemplateSettings
   positionals:
   - name: workflow_id
     type: int
@@ -55418,7 +55846,8 @@ commands:
   command_path: workflow template settings-change
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ChangeTemplateSettings
   positionals:
   - name: workflow_id
     type: int
@@ -55465,7 +55894,8 @@ commands:
   command_path: workflow template share
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ShareTemplate
   positionals:
   - name: workflow_id
     type: int
@@ -55512,7 +55942,8 @@ commands:
   command_path: workflow template share-check
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CheckShareTemplate
   positionals:
   - name: workflow_id
     type: int
@@ -55554,7 +55985,8 @@ commands:
   command_path: workflow template unshare
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UnshareTemplate
   positionals:
   - name: template_id
     type: int
@@ -55694,7 +56126,8 @@ commands:
   command_path: workflow version diff
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkflowVersionsDiff
   positionals:
   - name: workflow_id
     type: int
@@ -55734,7 +56167,8 @@ commands:
   command_path: workflow version list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkflowVersions
   positionals:
   - name: workflow_id
     type: int
@@ -55774,7 +56208,8 @@ commands:
   command_path: workflow version rename
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - RenameWorkflowVersion
   positionals:
   - name: workflow_id
     type: int
@@ -55818,7 +56253,8 @@ commands:
   command_path: workflow version restore
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - RestoreWorkflowVersion
   positionals:
   - name: workflow_id
     type: int
@@ -56009,7 +56445,8 @@ commands:
   command_path: workspace ai get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetWorkspaceAi
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.ai_get
@@ -56079,7 +56516,8 @@ commands:
   command_path: workspace built-summary
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetBuiltSummary
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.built_summary
@@ -56178,7 +56616,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth workspace create --help
-  agent_example: 'mammoth workspace create --input ''{"body": {}}'''
+  agent_example: 'mammoth workspace create --input ''{"body": {"user_email": "analyst@example.com"}}'''
   unit_tests:
   - UT-WORKSPACE-CREATE
   contract_tests:
@@ -56274,7 +56712,8 @@ commands:
   command_path: workspace email-group create
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CreateEmailGroup
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_group_create
@@ -56314,7 +56753,8 @@ commands:
   command_path: workspace email-group delete
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DeleteEmailGroup
   positionals:
   - name: group_id
     type: int
@@ -56359,7 +56799,8 @@ commands:
   command_path: workspace email-group list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListEmailGroups
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_group_list
@@ -56393,7 +56834,8 @@ commands:
   command_path: workspace email-group mark-used
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - MarkEmailGroupsUsed
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_group_mark_used
@@ -56432,7 +56874,8 @@ commands:
   command_path: workspace email-group update
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UpdateEmailGroup
   positionals:
   - name: group_id
     type: int
@@ -56477,7 +56920,8 @@ commands:
   command_path: workspace email-settings get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ReadEmailSettings
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.email_settings_get
@@ -56513,7 +56957,8 @@ commands:
   command_path: workspace email-settings kind set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ChangeEmailKind
   positionals:
   - name: kind
     type: str
@@ -56560,7 +57005,8 @@ commands:
   command_path: workspace email-settings setup set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ChangeEmailSetup
   positionals:
   - name: source
     type: str
@@ -56955,7 +57401,8 @@ commands:
   command_path: workspace join-request decide
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DecideJoinRequest
   positionals:
   - name: join_request_id
     type: int
@@ -57000,7 +57447,8 @@ commands:
   command_path: workspace join-request list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListJoinRequests
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.join_request_list
@@ -57034,7 +57482,8 @@ commands:
   command_path: workspace join-request settings get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ReadJoinRequestSettings
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.join_request_settings_get
@@ -57069,7 +57518,8 @@ commands:
   command_path: workspace join-request settings set
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ChangeJoinRequestSettings
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.join_request_settings_set
@@ -57373,7 +57823,8 @@ commands:
   command_path: workspace own-project
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GiveOwnProject
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.own_project
@@ -57456,7 +57907,8 @@ commands:
   command_path: workspace role create
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CreateRole
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.role_create
@@ -57494,7 +57946,8 @@ commands:
   command_path: workspace role delete
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DeleteRole
   positionals:
   - name: role_id
     type: int
@@ -57538,7 +57991,8 @@ commands:
   command_path: workspace role list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListRoles
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.role_list
@@ -57572,7 +58026,8 @@ commands:
   command_path: workspace role update
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - UpdateRole
   positionals:
   - name: role_id
     type: int
@@ -57616,22 +58071,25 @@ commands:
   command_path: workspace segment list
   disposition: command
   alias_of: null
-  operation_ids:
-  - GetSegments
+  operation_ids: []
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.segment_list
   sdk_conversion: Call mammoth.api.workspaces.WorkspacesAPI.segment_list with validated request fields.
   request_model: WorkspaceSegmentListRequest
   result_model: WorkspaceSegmentListResult
-  mutation_class: read
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the workspace segment; the earlier value is not kept, so it cannot be restored.
   data_out: false
   confirmation: none
   wait_policy: not_async
-  pagination_policy: single_page
-  acceptance_evidence: live_read_only
-  live_test: LT-WORKSPACE-SEGMENT-LIST
-  live_exemption_reason: null
+  pagination_policy: none
+  acceptance_evidence: contract_only_high_impact
+  live_test: null
+  live_exemption_reason: Account or workspace mutation without a disposable fixture.
   contract_fixture: null
   required_fixture_guard: null
   secret_fields: []
@@ -57651,8 +58109,7 @@ commands:
   command_path: workspace segment update
   disposition: command
   alias_of: null
-  operation_ids:
-  - UpdateSegments
+  operation_ids: []
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.segment_update
@@ -58057,7 +58514,8 @@ commands:
   command_path: workspace view-template apply
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ApplyViewTemplate
   positionals:
   - name: dataview_id
     type: int
@@ -58102,7 +58560,8 @@ commands:
   command_path: workspace view-template check
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CheckViewTemplate
   positionals:
   - name: dataview_id
     type: int
@@ -58143,7 +58602,8 @@ commands:
   command_path: workspace view-template create
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - CreateViewTemplate
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.view_template_create
@@ -58182,7 +58642,8 @@ commands:
   command_path: workspace view-template delete
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - DeleteViewTemplate
   positionals:
   - name: template_id
     type: int
@@ -58227,7 +58688,8 @@ commands:
   command_path: workspace view-template get
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - GetViewTemplate
   positionals:
   - name: template_id
     type: int
@@ -58267,7 +58729,8 @@ commands:
   command_path: workspace view-template list
   disposition: command
   alias_of: null
-  operation_ids: []
+  operation_ids:
+  - ListViewTemplates
   positionals: []
   options: []
   sdk_symbol: mammoth.api.workspaces.WorkspacesAPI.view_template_list

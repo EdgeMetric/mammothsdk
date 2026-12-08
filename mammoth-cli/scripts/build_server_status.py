@@ -52,6 +52,9 @@ from generate_release_capability_matrix import (  # noqa: E402
 OUTPUT = CLI_ROOT / "spec" / "manifests" / "server-status.json"
 PROD_SPEC = OPENAPI_DIR / "openapi.json"
 PROD_HOST = "app.mammoth.io"
+#: The pre-production server, on the release build; its spec stands for prod when prod's own
+#: spec cannot be fetched (see spec/openapi/metadata.json `provenance`).
+RELEASE_HOST = "release.mammoth.io"
 
 Route = tuple[str, str]
 
@@ -83,7 +86,7 @@ def derive() -> dict[str, Any]:
     """The full ``server-status.json`` document."""
     prod_meta_path = PROD_SPEC.with_name("metadata.json")
     prod_meta = json.loads(prod_meta_path.read_text(encoding="utf-8"))
-    if PROD_HOST not in str(prod_meta.get("source_url")):
+    if not any(host in str(prod_meta.get("source_url")) for host in (PROD_HOST, RELEASE_HOST)):
         raise SystemExit(f"{PROD_SPEC.name} is not the production spec: {prod_meta}")
     prod_routes = _routes(spec_operations(json.loads(PROD_SPEC.read_text(encoding="utf-8"))))
     master_path = current_spec_path()

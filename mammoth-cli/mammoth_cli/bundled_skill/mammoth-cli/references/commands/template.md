@@ -46,7 +46,7 @@ Status on release: ran once on CLI 2.0.18 — fixture-lifecycle sweep 2026-09-19
 
 Run: `mammoth template update`. Exact input fields: `mammoth schema get template.update`.
 
-Example: `mammoth template update 123 --input '{"body": {"name": "Revenue report"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth template update 123 --input '{"body": {"description": "Quarterly revenue summary"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `TemplateUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

@@ -156,9 +156,9 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room dashboard remove`. Exact input fields: `mammoth schema get room.dashboard.remove`.
 
-Example: `mammoth room dashboard remove 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room dashboard remove 123 456 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
-Result: `RoomDashboardRemoveResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+Result: `RoomDashboardRemoveResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 

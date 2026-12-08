@@ -1993,7 +1993,7 @@ Total commands: 1386.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.session_workflow_set`
-- Agent example: `mammoth agent session workflow set resource-123 resource-123 --input '{"project_id": 12, "workflow_id": 52}'`
+- Agent example: `mammoth agent session workflow set resource-123 resource-123 --input '{"workflow_id": 52}'`
 
 ### `mammoth agent turn cancel`
 
@@ -7451,9 +7451,9 @@ Total commands: 1386.
 - `DASHBOARD_ID` (int, required) — ID of the dashboard.
 
 - Mutation class: `benign_mutation`
-- Confirmation: `none`
+- Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_dashboard_remove`
-- Agent example: `mammoth room dashboard remove 123 456`
+- Agent example: `mammoth room dashboard remove 123 456 --yes`
 
 ### `mammoth room dashboard rooms`
 
@@ -8276,9 +8276,9 @@ Total commands: 1386.
 - `WORKSPACE_ID` (int, required) — ID of the workspace.
 
 - Mutation class: `benign_mutation`
-- Confirmation: `none`
+- Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.support.SupportAPI.beta_workspace_remove`
-- Agent example: `mammoth support beta workspace remove 123`
+- Agent example: `mammoth support beta workspace remove 123 --yes`
 
 ### `mammoth support billing cancel-subscription`
 
@@ -9719,7 +9719,7 @@ Total commands: 1386.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.templates.TemplatesAPI.update`
-- Agent example: `mammoth template update 123 --input '{"body": {"name": "Revenue report"}}'`
+- Agent example: `mammoth template update 123 --input '{"body": {"description": "Quarterly revenue summary"}}'`
 
 ## token
 
@@ -13721,7 +13721,7 @@ Total commands: 1386.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.create`
-- Agent example: `mammoth workspace create --input '{"body": {}}'`
+- Agent example: `mammoth workspace create --input '{"body": {"user_email": "analyst@example.com"}}'`
 
 ### `mammoth workspace current`
 
@@ -14029,7 +14029,7 @@ Total commands: 1386.
 
 ### `mammoth workspace segment list`
 
-- Mutation class: `read`
+- Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.segment_list`
 - Agent example: `mammoth workspace segment list`

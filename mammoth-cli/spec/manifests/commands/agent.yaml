@@ -668,7 +668,7 @@ commands:
     ref: WriteResult
   no_readback: no CLI read command shows what this write changes
 - command_id: agent.access.analytics.unanswered.try-get
-  known_restrictions: Workspace managers only; only the caller's own tries. SESSION_ID comes from `unanswered
+  known_restrictions: Workspace managers only; only the caller's own tries. SESSION_ID comes from `agent access analytics unanswered
     try`.
   output_schema:
     ref: OpenObject
@@ -740,7 +740,7 @@ commands:
   output_schema:
     ref: OpenObject
 - command_id: agent.access.announcement.create
-  known_restrictions: Workspace owners only. Kept as a draft until `announcement send`. 400 when none
+  known_restrictions: Workspace owners only. Kept as a draft until `agent access announcement send`. 400 when none
     of room_ids is a live room.
   output_schema:
     ref: WriteResult
@@ -760,7 +760,7 @@ commands:
 - command_id: agent.access.announcement.send
   known_restrictions: 'Workspace owners only. Everyone in its rooms gets it once: by email where the room
     lets members ask by email and they did not say no updates, and on Today. Cannot be unsent. 409 for
-    one already sent or put away. Check `announcement reach` first. Needs --yes.'
+    one already sent or put away. Check `agent access announcement reach` first. Needs --yes.'
   output_schema:
     ref: WriteResult
   readback:
@@ -910,7 +910,7 @@ commands:
   known_restrictions: 'Never an edit in place: the new address is invited to the person''s rooms at their
     level, and once it accepts, their assistant settings move to it and the old account''s rooms here
     end. 400 for their own address, one already with access here, or while another move waits. 403 unless
-    the caller is the person, an owner, or built one of their rooms. Undo with `person cancel-email-move`
+    the caller is the person, an owner, or built one of their rooms. Undo with `agent access assistant person cancel-email-move`
     before it accepts.'
   output_schema:
     ref: WriteResult

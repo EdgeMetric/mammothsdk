@@ -436,7 +436,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth agent session workflow say` [benign_mutation/none] -> mammoth.api.agents.AgentsAPI.session_workflow_say
   example: mammoth agent session workflow say resource-123 resource-123 --input '{"text": "Quarterly revenue summary"}'
 - `mammoth agent session workflow set` [benign_mutation/none] -> mammoth.api.agents.AgentsAPI.session_workflow_set
-  example: mammoth agent session workflow set resource-123 resource-123 --input '{"project_id": 12, "workflow_id": 52}'
+  example: mammoth agent session workflow set resource-123 resource-123 --input '{"workflow_id": 52}'
 - `mammoth agent turn cancel` [benign_mutation/none] -> mammoth.api.agents.AgentsAPI.turn_cancel
   example: mammoth agent turn cancel resource-123
 - `mammoth agent turn need` [external_effect/yes_always] -> mammoth.api.agents.AgentsAPI.turn_need
@@ -1607,8 +1607,8 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth room dashboard candidates 123
 - `mammoth room dashboard order` [benign_mutation/none] -> mammoth.api.ask_rooms.AskRoomsAPI.room_dashboard_order
   example: mammoth room dashboard order 123 --input '{"dashboard_ids": [1]}'
-- `mammoth room dashboard remove` [benign_mutation/none] -> mammoth.api.ask_rooms.AskRoomsAPI.room_dashboard_remove
-  example: mammoth room dashboard remove 123 456
+- `mammoth room dashboard remove` [benign_mutation/prompt_or_yes] -> mammoth.api.ask_rooms.AskRoomsAPI.room_dashboard_remove
+  example: mammoth room dashboard remove 123 456 --yes
 - `mammoth room dashboard rooms` [read/none] -> mammoth.api.ask_rooms.AskRoomsAPI.room_dashboard_rooms
   example: mammoth room dashboard rooms 123
 - `mammoth room dashboard to-check` [read/none] -> mammoth.api.ask_rooms.AskRoomsAPI.room_dashboards_to_check
@@ -1787,8 +1787,8 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth support beta list
 - `mammoth support beta workspace add` [benign_mutation/none] -> mammoth.api.support.SupportAPI.beta_workspace_add
   example: mammoth support beta workspace add --input '{"workspace_ids": [1]}'
-- `mammoth support beta workspace remove` [benign_mutation/none] -> mammoth.api.support.SupportAPI.beta_workspace_remove
-  example: mammoth support beta workspace remove 123
+- `mammoth support beta workspace remove` [benign_mutation/prompt_or_yes] -> mammoth.api.support.SupportAPI.beta_workspace_remove
+  example: mammoth support beta workspace remove 123 --yes
 - `mammoth support billing cancel-subscription` [high_impact/confirm_target] -> mammoth.api.support.SupportAPI.billing_cancel_subscription
   example: mammoth support billing cancel-subscription 123 --input '{"when": "period_end"}' --yes --confirm 123
 - `mammoth support billing change-plan` [high_impact/confirm_target] -> mammoth.api.support.SupportAPI.billing_change_plan
@@ -2071,7 +2071,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth template list` [read/none] -> mammoth.api.templates.TemplatesAPI.list
   example: mammoth template list
 - `mammoth template update` [benign_mutation/none] -> mammoth.api.templates.TemplatesAPI.update
-  example: mammoth template update 123 --input '{"body": {"name": "Revenue report"}}'
+  example: mammoth template update 123 --input '{"body": {"description": "Quarterly revenue summary"}}'
 
 ## token
 
@@ -2838,7 +2838,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth workspace check-expression` [benign_mutation/none] -> mammoth.api.workspaces.WorkspacesAPI.check_expression
   example: mammoth workspace check-expression --input '{"body": {"intent": "Summarize revenue by region"}}'
 - `mammoth workspace create` [benign_mutation/none] -> mammoth.api.workspaces.WorkspacesAPI.create
-  example: mammoth workspace create --input '{"body": {}}'
+  example: mammoth workspace create --input '{"body": {"user_email": "analyst@example.com"}}'
 - `mammoth workspace current` [read/none] -> mammoth.api.workspace.WorkspaceAPI.current
   example: mammoth workspace current
 - `mammoth workspace delete` [high_impact/confirm_target] -> mammoth.api.workspace.WorkspaceAPI.delete
@@ -2909,7 +2909,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth workspace role list
 - `mammoth workspace role update` [benign_mutation/none] -> mammoth.api.workspaces.WorkspacesAPI.role_update
   example: mammoth workspace role update 123 --input '{"name": "Analyst"}'
-- `mammoth workspace segment list` [read/none] -> mammoth.api.workspaces.WorkspacesAPI.segment_list
+- `mammoth workspace segment list` [benign_mutation/none] -> mammoth.api.workspaces.WorkspacesAPI.segment_list
   example: mammoth workspace segment list
 - `mammoth workspace segment update` [benign_mutation/none] -> mammoth.api.workspaces.WorkspacesAPI.segment_update
   example: mammoth workspace segment update --input '{"patch": [{"name": "Status"}]}'

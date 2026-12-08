@@ -624,7 +624,7 @@ _EXAMPLE_INPUT_HINTS: dict[str, dict[str, Any]] = {
     "agent.access.canvas.rename": {"name": "Q3 board"},
     "agent.access.menu.save": {"reset": True},
     "agent.access.my-agent.update": {"shown_name": "Revenue helper"},
-    "agent.session.workflow.set": {"project_id": 12, "workflow_id": 52},
+    "agent.session.workflow.set": {"workflow_id": 52},
     "room.agent-settings.set": {"members_ask_by_email": True},
     "room.builders.set": {"everyone": True},
     "room.menu.set": {"today": True},

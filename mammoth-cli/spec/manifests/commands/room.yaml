@@ -294,6 +294,8 @@ commands:
   no_readback: no CLI read command shows what this write changes
 - command_id: room.dashboard.remove
   known_restrictions: Writes. The tables the dashboard brought in stay.
+  confirmation: prompt_or_yes
+  agent_example: mammoth room dashboard remove 123 456 --yes
   output_schema:
     ref: OpenObjectList
   no_readback: no CLI read command shows what this write changes
