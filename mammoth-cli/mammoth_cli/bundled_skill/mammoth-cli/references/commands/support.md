@@ -6,7 +6,7 @@ Every command returns the standard JSON envelope. On nonzero exit, read the erro
 
 Run: `mammoth support beta feature set`. Exact input fields: `mammoth schema get support.beta.feature.set`.
 
-Example: `mammoth support beta feature set 7 --input '{"is_beta": true}' --output json --no-input --yes --confirm 7`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth support beta feature set 123 --input '{"is_beta": true}' --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `SupportBetaFeatureSetResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
@@ -26,7 +26,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth support beta workspace add`. Exact input fields: `mammoth schema get support.beta.workspace.add`.
 
-Example: `mammoth support beta workspace add --input '{"workspace_ids": [101, 102], "reason": "Pilot"}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth support beta workspace add --input '{"workspace_ids": [1]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `SupportBetaWorkspaceAddResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -36,7 +36,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth support beta workspace remove`. Exact input fields: `mammoth schema get support.beta.workspace.remove`.
 
-Example: `mammoth support beta workspace remove 101 --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth support beta workspace remove 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `SupportBetaWorkspaceRemoveResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -416,7 +416,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth support notification editors set`. Exact input fields: `mammoth schema get support.notification.editors.set`.
 
-Example: `mammoth support notification editors set --input '{"emails": ["a@example.com"]}' --output json --no-input --yes`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth support notification editors set --input '{"emails": ["analyst@example.com"]}' --yes`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `SupportNotificationEditorsSetResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
@@ -446,9 +446,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth support notification posthog-key set`. Exact input fields: `mammoth schema get support.notification.posthog-key.set`.
 
-Example: `mammoth support notification posthog-key set --input /private/path/request.json --output json --no-input --yes`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Secret fields: pass the body as `--input FILE` (mode 0600); never inline.
+Example: `mammoth support notification posthog-key set --input '{"secret": "replace-with-secret"}' --yes`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `SupportNotificationPosthogKeySetResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
@@ -458,7 +456,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth support notification route save`. Exact input fields: `mammoth schema get support.notification.route.save`.
 
-Example: `mammoth support notification route save signup --input '{"enabled": true, "detail": "full", "places": []}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth support notification route save Status --input '{"enabled": true, "detail": "full"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `SupportNotificationRouteSaveResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -488,9 +486,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth support notification slack-token set`. Exact input fields: `mammoth schema get support.notification.slack-token.set`.
 
-Example: `mammoth support notification slack-token set --input /private/path/request.json --output json --no-input --yes`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Secret fields: pass the body as `--input FILE` (mode 0600); never inline.
+Example: `mammoth support notification slack-token set --input '{"token": "replace-with-secret"}' --yes`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `SupportNotificationSlackTokenSetResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
@@ -500,7 +496,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth support notification test`. Exact input fields: `mammoth schema get support.notification.test`.
 
-Example: `mammoth support notification test signup --output json --no-input --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth support notification test Status --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `SupportNotificationTestResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -1090,7 +1086,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth support workflow-template review`. Exact input fields: `mammoth schema get support.workflow-template.review`.
 
-Example: `mammoth support workflow-template review 15 --input '{"decision": "approved"}' --output json --no-input --yes --confirm 15`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth support workflow-template review 123 --input '{"decision": "approved"}' --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `SupportWorkflowTemplateReviewResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 

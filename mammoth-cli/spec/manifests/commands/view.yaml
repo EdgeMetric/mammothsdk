@@ -2091,55 +2091,99 @@ commands:
   no_readback: returns the link after the change
   known_restrictions: 'Changes what readers of the view''s public link get. Input, at least one of: "columns" (display names readers may see), "all_columns" true (show every column again), "downloads" (true or false), "up_to_date" (follow the view''s refreshes, or hold). A column or download change re-bakes the link and goes live by itself; "settled" false in the result means it is still baking, and view share (no change) waits for it. Always asks, or needs --yes. The view must already have a link (view share). Password and who-may-open are not settings of the link: use dashboard share with its dashboard_id.'
 - command_id: view.my-display.update
-  agent_example: 'mammoth view my-display update 12 345 --input ''{"display_properties": {"EXPLORE_PANEL":
-    {"cards": []}}}'''
   known_restrictions: 'Per-user: only the caller sees it. Only EXPLORE_PANEL and the whitespace keys are
     accepted; a shared display key is a 400.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: view.step-left-out
-  agent_example: 'mammoth view step-left-out 12 345 --input ''{"sequence": 3, "columns": "column_abc,column_def",
-    "limit": 10}'''
   known_restrictions: sequence is the pipeline step (> 0) and columns are comma-separated internal names.
     Only works for a step that view step-row-counts marks lists_left_out; at most 50 rows in all (skip
     0 to 49, limit 1 to 50).
+  output_schema:
+    ref: OpenObject
 - command_id: view.rooms-reached
-  agent_example: 'mammoth view rooms-reached 12 345 --input ''{"reads": [678]}'''
   known_restrictions: reads lists the view ids a join or lookup step would read. The answer is empty when
     nothing would be hidden.
+  output_schema:
+    ref: OpenObjectList
 - command_id: view.tally-check
-  agent_example: 'mammoth view tally-check 12 345 --input ''{"map": {"date": "column_a", "voucher_number":
-    "column_b", "ledger": "column_c", "amount": "column_d", "dr_cr": "column_e"}}'''
   known_restrictions: Read-only dry run (a POST that changes nothing); reads at most one Excel sheet of
     rows. Optional sequence (pipeline step) and condition (grid filter).
+  output_schema:
+    ref: OpenObject
 - command_id: view.export.live-link.update
-  agent_example: 'mammoth view export live-link update 345 678 --input ''{"access": "key", "keep_old_for":
-    "day"}'' --yes --confirm 345'
   known_restrictions: 'Fields: access (open or key), enabled, expires_at (ISO 8601), clear_expiry, keep_old_for
     (none, day, week), new_key. Send only what changes. Changing an old public file link first gives it
     a Mammoth address. Anyone who can set up the view''s exports may call it.'
+  output_schema:
+    ref: WriteResult
+  no_readback: its read shows the link's secret key; the reply already carries what changed
 - command_id: view.export.live-link.key
   known_restrictions: 'Returns a secret: anyone holding the key can read the exported data. Only people
     who can set up the view''s exports may call it; the key is empty for an open link. Do not paste the
     output into a shared channel.'
+  output_schema:
+    ref: OpenObject
 - command_id: view.export.live-link.rotate
-  agent_example: 'mammoth view export live-link rotate 345 678 --input ''{"keep_old_for": "day"}'' --yes
-    --confirm 345'
   known_restrictions: The old address stops after keep_old_for (none, day or week; default none), so readers
     lose access at once with none.
+  output_schema:
+    ref: WriteResult
+  no_readback: its read shows the link's secret key; the reply already carries what changed
 - command_id: view.export.published-table.drop
-  agent_example: 'mammoth view export published-table drop 345 --input ''{"published_table": "sales_2026"}''
-    --yes'
   known_restrictions: Deletes the table and its data for good from the project's managed Postgres database;
     the table is project-wide, not tied to the view named. List the names with view export published-table
     list first.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: view.export.published-table.list
+    ids:
+      dataview_id: positional.0
+    kind: object
 - command_id: view.pipeline.trigger.split-column-values
-  agent_example: 'mammoth view pipeline trigger split-column-values 345 --input ''{"internal_name": "column_abc",
-    "sequence": 4}'''
   known_restrictions: 'internal_name is the column''s internal name (from split-columns). condition may
     be a JSON object: values are counted only over rows that meet it.'
+  output_schema:
+    ref: OpenObject
 - command_id: view.pipeline.trigger.split-columns
-  agent_example: 'mammoth view pipeline trigger split-columns 345 --input ''{"sequence": 4}'''
   known_restrictions: sequence is the pipeline step the export sits at (latest data when left out); condition
     may be a JSON object.
+  output_schema:
+    ref: OpenObject
 - command_id: view.pipeline.trigger.list
-  agent_example: 'mammoth view pipeline trigger list 345 --input ''{"include_dashboards": true, "include_pipeline_gates":
-    true}'''
+  output_schema:
+    ref: OpenObject
+- command_id: view.data-check.failing-condition
+  output_schema:
+    ref: OpenObject
+- command_id: view.export.live-link.fetches
+  output_schema:
+    ref: OpenObject
+- command_id: view.export.live-link.get
+  output_schema:
+    ref: OpenObject
+- command_id: view.export.published-table.list
+  output_schema:
+    ref: OpenObject
+- command_id: view.export.timing
+  output_schema:
+    ref: OpenObject
+- command_id: view.pipeline.join-key.dismiss
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: view.pipeline.join-key.list
+    ids:
+      dataview_id: positional.0
+    kind: object
+- command_id: view.pipeline.join-key.list
+  output_schema:
+    ref: OpenObject
+- command_id: view.pipeline.trigger.split
+  output_schema:
+    ref: OpenObject
+- command_id: view.step-row-counts
+  output_schema:
+    ref: OpenObject

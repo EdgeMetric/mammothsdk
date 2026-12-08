@@ -58,7 +58,13 @@ commands:
       webhook_id: positional.0
     kind: object
 - command_id: webhook.test-row
-  agent_example: mammoth webhook test-row 77 --output json --no-input --yes
   known_restrictions: Pushes a sample row into the webhook's dataset with the webhook's own secret; it
     waits like any push, refresh the dataset to add it now. The delivery shows in `webhook deliveries`
     marked as a test.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: webhook.get
+    ids:
+      webhook_id: positional.0
+    kind: object

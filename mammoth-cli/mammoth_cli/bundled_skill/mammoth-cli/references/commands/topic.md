@@ -66,7 +66,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth topic draft`. Exact input fields: `mammoth schema get topic.draft`.
 
-Example: `mammoth topic draft --input '{"file_ids": [101, 102]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth topic draft --input '{"file_ids": [1]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `TopicDraftResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 

@@ -568,7 +568,7 @@ Status on release: ran once on CLI 2.0.21 — ergonomics sweep 2026-09-19: exit 
 
 Run: `mammoth view my-display update`. Exact input fields: `mammoth schema get view.my-display.update`.
 
-Example: `mammoth view my-display update 12 345 --input '{"display_properties": {"EXPLORE_PANEL": {"cards": []}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth view my-display update 123 456 --input '{"display_properties": {"name": "Status"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `ViewMyDisplayUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -678,7 +678,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth view pipeline trigger list`. Exact input fields: `mammoth schema get view.pipeline.trigger.list`.
 
-Example: `mammoth view pipeline trigger list 345 --input '{"include_dashboards": true, "include_pipeline_gates": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth view pipeline trigger list 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `ViewPipelineTriggerListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -698,7 +698,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth view pipeline trigger split-column-values`. Exact input fields: `mammoth schema get view.pipeline.trigger.split-column-values`.
 
-Example: `mammoth view pipeline trigger split-column-values 345 --input '{"internal_name": "column_abc", "sequence": 4}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth view pipeline trigger split-column-values 123 --input '{"internal_name": "Revenue report"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `ViewPipelineTriggerSplitColumnValuesResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -708,7 +708,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth view pipeline trigger split-columns`. Exact input fields: `mammoth schema get view.pipeline.trigger.split-columns`.
 
-Example: `mammoth view pipeline trigger split-columns 345 --input '{"sequence": 4}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth view pipeline trigger split-columns 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `ViewPipelineTriggerSplitColumnsResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -748,7 +748,7 @@ Status on release: ran once on CLI 2.0.14 — write sweep 2026-09-18: exit 0 on 
 
 Run: `mammoth view rooms-reached`. Exact input fields: `mammoth schema get view.rooms-reached`.
 
-Example: `mammoth view rooms-reached 12 345 --input '{"reads": [678]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth view rooms-reached 123 456 --input '{"reads": [1]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `ViewRoomsReachedResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -808,7 +808,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth view step-left-out`. Exact input fields: `mammoth schema get view.step-left-out`.
 
-Example: `mammoth view step-left-out 12 345 --input '{"sequence": 3, "columns": "column_abc,column_def", "limit": 10}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth view step-left-out 123 456 --input '{"sequence": 1, "columns": "Status"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `ViewStepLeftOutResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -838,7 +838,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth view tally-check`. Exact input fields: `mammoth schema get view.tally-check`.
 
-Example: `mammoth view tally-check 12 345 --input '{"map": {"date": "column_a", "voucher_number": "column_b", "ledger": "column_c", "amount": "column_d", "dr_cr": "column_e"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth view tally-check 123 456 --input '{"map": {"name": "Status"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `ViewTallyCheckResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 

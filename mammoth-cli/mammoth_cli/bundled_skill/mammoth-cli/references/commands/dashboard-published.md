@@ -36,7 +36,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard published explore cards`. Exact input fields: `mammoth schema get dashboard.published.explore.cards`.
 
-Example: `mammoth dashboard published explore cards my-board orders`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard published explore cards https://example.com/data.csv Status`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardPublishedExploreCardsResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -46,7 +46,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard published explore data`. Exact input fields: `mammoth schema get dashboard.published.explore.data`.
 
-Example: `mammoth dashboard published explore data my-board orders --input '{"offset": 1, "limit": 50, "sort": "(amount:desc)"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard published explore data https://example.com/data.csv Status`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardPublishedExploreDataResult`; mutation `read`, confirmation `none`, wait policy `always_wait`.
 
@@ -56,7 +56,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard published explore download`. Exact input fields: `mammoth schema get dashboard.published.explore.download`.
 
-Example: `mammoth dashboard published explore download my-board orders --input '{"format": "csv"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard published explore download https://example.com/data.csv Status`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardPublishedExploreDownloadResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -66,7 +66,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard published explore get`. Exact input fields: `mammoth schema get dashboard.published.explore.get`.
 
-Example: `mammoth dashboard published explore get my-board`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard published explore get https://example.com/data.csv`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardPublishedExploreGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -76,7 +76,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard published explore highlights`. Exact input fields: `mammoth schema get dashboard.published.explore.highlights`.
 
-Example: `mammoth dashboard published explore highlights my-board orders --input '{"breakdown": "Region", "number": "Amount", "groups": [{"key": "North", "total": 1200}, {"key": "South", "total": 800}]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard published explore highlights https://example.com/data.csv Status --input '{"breakdown": "Region", "groups": [{"name": "Status"}], "number": "Amount"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardPublishedExploreHighlightsResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -86,7 +86,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard published explore metric`. Exact input fields: `mammoth schema get dashboard.published.explore.metric`.
 
-Example: `mammoth dashboard published explore metric my-board orders 15 --input '{"condition": {"Region": {"operator": "eq", "value": "North"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard published explore metric https://example.com/data.csv Status 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardPublishedExploreMetricResult`; mutation `read`, confirmation `none`, wait policy `always_wait`.
 
@@ -96,7 +96,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard published explore metrics`. Exact input fields: `mammoth schema get dashboard.published.explore.metrics`.
 
-Example: `mammoth dashboard published explore metrics my-board orders`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard published explore metrics https://example.com/data.csv Status`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardPublishedExploreMetricsResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -106,7 +106,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard published explore panel set`. Exact input fields: `mammoth schema get dashboard.published.explore.panel.set`.
 
-Example: `mammoth dashboard published explore panel set my-board orders --input '{"cards": [], "height": 320}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard published explore panel set https://example.com/data.csv Status --input '{"cards": [{"name": "Status"}]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardPublishedExplorePanelSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -116,7 +116,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard published explore query`. Exact input fields: `mammoth schema get dashboard.published.explore.query`.
 
-Example: `mammoth dashboard published explore query my-board orders --input '{"param": {"PIVOT": {"GROUP_BY": [{"COLUMN": "Region", "INTERNAL_NAME": "region", "RESOLUTION": "AUTO"}], "SELECT": [{"AS": "Count", "FUNCTION": "COUNT", "INTERNAL_NAME": "count"}]}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard published explore query https://example.com/data.csv Status --input '{"param": {"name": "Status"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardPublishedExploreQueryResult`; mutation `read`, confirmation `none`, wait policy `always_wait`.
 

@@ -86,7 +86,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth file read-same-way start`. Exact input fields: `mammoth schema get file.read-same-way.start`.
 
-Example: `mammoth file read-same-way start --input '{"file_ids": [501, 502, 503], "destination_dataset_ids": [88]}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth file read-same-way start --input '{"file_ids": [1], "destination_dataset_ids": [1]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `FileReadSameWayStartResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -96,7 +96,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth file read-same-way stop`. Exact input fields: `mammoth schema get file.read-same-way.stop`.
 
-Example: `mammoth file read-same-way stop 501 --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth file read-same-way stop 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `FileReadSameWayStopResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

@@ -107,15 +107,25 @@ commands:
     ids: {}
     kind: object
 - command_id: file.read-same-way.start
-  agent_example: 'mammoth file read-same-way start --input ''{"file_ids": [501, 502, 503], "destination_dataset_ids":
-    [88]}'' --output json --no-input'
   known_restrictions: 1-500 PDFs or photos waiting for their tables, read one after another in name order;
     a file still opening is left out. Each file's `read_same_way` field says how its read ended. Stop
     a run with `file read-same-way stop`.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: file.read-same-way.stop
-  agent_example: mammoth file read-same-way stop 501 --output json --no-input
   known_restrictions: '`file_id` is any file of the run (its `read_same_way.group_id`). Files still waiting
     go back to Data unread; the file being read finishes.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: file.apply-formula-drafts
   known_restrictions: Runs in the background; the answer lists the views being applied, read each to see
     it finish.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: file.get
+    ids:
+      file_id: positional.0
+    kind: object

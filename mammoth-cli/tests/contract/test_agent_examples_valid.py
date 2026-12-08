@@ -74,6 +74,11 @@ _TARGET_RESOLVED_AT_RUN_TIME = frozenset(
         "user.change-password",
         "user.delete-account",
         "workspace.user.update-batch",
+        "agent.access.announcement.auto",
+        "support.notification.editors.set",
+        "support.notification.posthog-key.set",
+        "support.notification.slack-token.set",
+        "support.notification.tools-key.create",
     }
 )
 

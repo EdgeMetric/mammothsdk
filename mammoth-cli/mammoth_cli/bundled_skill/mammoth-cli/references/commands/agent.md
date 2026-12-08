@@ -206,7 +206,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth agent session connector-handoff cancel`. Exact input fields: `mammoth schema get agent.session.connector-handoff.cancel`.
 
-Example: `mammoth agent session connector-handoff cancel SESSION_ID`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth agent session connector-handoff cancel resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AgentSessionConnectorHandoffCancelResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -216,7 +216,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth agent session connector-handoff continue`. Exact input fields: `mammoth schema get agent.session.connector-handoff.continue`.
 
-Example: `mammoth agent session connector-handoff continue SESSION_ID`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth agent session connector-handoff continue resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AgentSessionConnectorHandoffContinueResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -226,7 +226,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth agent session connector-handoff create`. Exact input fields: `mammoth schema get agent.session.connector-handoff.create`.
 
-Example: `mammoth agent session connector-handoff create SESSION_ID cred-1 --input '{"email": "ana@example.com"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth agent session connector-handoff create resource-123 resource-123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `AgentSessionConnectorHandoffCreateResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -236,7 +236,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth agent session connector-handoff get`. Exact input fields: `mammoth schema get agent.session.connector-handoff.get`.
 
-Example: `mammoth agent session connector-handoff get SESSION_ID`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth agent session connector-handoff get resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AgentSessionConnectorHandoffGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -308,7 +308,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth agent session workflow keep-tables`. Exact input fields: `mammoth schema get agent.session.workflow.keep-tables`.
 
-Example: `mammoth agent session workflow keep-tables SESSION_ID OFFER_ID`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth agent session workflow keep-tables resource-123 resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AgentSessionWorkflowKeepTablesResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -318,7 +318,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth agent session workflow list`. Exact input fields: `mammoth schema get agent.session.workflow.list`.
 
-Example: `mammoth agent session workflow list SESSION_ID`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth agent session workflow list resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AgentSessionWorkflowListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -328,7 +328,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth agent session workflow say`. Exact input fields: `mammoth schema get agent.session.workflow.say`.
 
-Example: `mammoth agent session workflow say SESSION_ID OFFER_ID --input '{"text": "Saved 2 tables from invoice-march.pdf", "warn": false}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth agent session workflow say resource-123 resource-123 --input '{"text": "Quarterly revenue summary"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AgentSessionWorkflowSayResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -338,7 +338,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth agent session workflow set`. Exact input fields: `mammoth schema get agent.session.workflow.set`.
 
-Example: `mammoth agent session workflow set SESSION_ID OFFER_ID --input '{"project_id": 12, "workflow_id": 77}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth agent session workflow set resource-123 resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AgentSessionWorkflowSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -358,7 +358,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth agent turn need`. Exact input fields: `mammoth schema get agent.turn.need`.
 
-Example: `mammoth agent turn need SESSION_ID TURN_ID --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth agent turn need resource-123 resource-123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `AgentTurnNeedResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 

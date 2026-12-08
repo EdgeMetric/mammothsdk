@@ -88,7 +88,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workspace email-group create`. Exact input fields: `mammoth schema get workspace.email-group.create`.
 
-Example: `mammoth workspace email-group create --input '{"name": "Finance", "emails": ["a@example.com", "b@example.com"]}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workspace email-group create --input '{"name": "Revenue report", "emails": ["analyst@example.com"]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkspaceEmailGroupCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -118,7 +118,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workspace email-group mark-used`. Exact input fields: `mammoth schema get workspace.email-group.mark-used`.
 
-Example: `mammoth workspace email-group mark-used --input '{"group_ids": [12]}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workspace email-group mark-used --input '{"group_ids": [1]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkspaceEmailGroupMarkUsedResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -128,7 +128,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workspace email-group update`. Exact input fields: `mammoth schema get workspace.email-group.update`.
 
-Example: `mammoth workspace email-group update 12 --input '{"name": "Finance team"}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workspace email-group update 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkspaceEmailGroupUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -258,7 +258,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workspace join-request decide`. Exact input fields: `mammoth schema get workspace.join-request.decide`.
 
-Example: `mammoth workspace join-request decide 9 --input '{"decision": "let_in"}' --output json --no-input --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth workspace join-request decide 123 --input '{"decision": "let_in"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `WorkspaceJoinRequestDecideResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -288,7 +288,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workspace join-request settings set`. Exact input fields: `mammoth schema get workspace.join-request.settings.set`.
 
-Example: `mammoth workspace join-request settings set --input '{"enabled": true}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workspace join-request settings set --input '{"enabled": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkspaceJoinRequestSettingsSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -378,7 +378,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workspace role create`. Exact input fields: `mammoth schema get workspace.role.create`.
 
-Example: `mammoth workspace role create --input '{"name": "Analyst", "scope": "workspace", "capabilities": ["get_activity_log"]}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workspace role create --input '{"name": "Revenue report", "scope": "workspace"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkspaceRoleCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -408,7 +408,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workspace role update`. Exact input fields: `mammoth schema get workspace.role.update`.
 
-Example: `mammoth workspace role update 12 --input '{"name": "Senior analyst", "capabilities": ["get_activity_log"]}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workspace role update 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkspaceRoleUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -528,7 +528,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workspace view-template apply`. Exact input fields: `mammoth schema get workspace.view-template.apply`.
 
-Example: `mammoth workspace view-template apply 55 --input '{"template_id": 3, "columns": {"Amount": "Sales amount"}, "joins": {"lookup": 77}}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workspace view-template apply 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkspaceViewTemplateApplyResult`; mutation `benign_mutation`, confirmation `none`, wait policy `returns_job`.
 
@@ -538,7 +538,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workspace view-template check`. Exact input fields: `mammoth schema get workspace.view-template.check`.
 
-Example: `mammoth workspace view-template check 55 --input '{"template_id": 3}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workspace view-template check 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkspaceViewTemplateCheckResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -548,7 +548,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workspace view-template create`. Exact input fields: `mammoth schema get workspace.view-template.create`.
 
-Example: `mammoth workspace view-template create --input '{"name": "Clean sales", "dataview_id": 55, "visibility": "private"}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workspace view-template create --input '{"name": "Revenue report"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkspaceViewTemplateCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

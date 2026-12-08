@@ -533,440 +533,1014 @@ commands:
       session_id: positional.0
     kind: object
 - command_id: agent.access.grant.previous
-  agent_example: 'mammoth agent access grant previous --input ''{"email": "ana@example.com"}'''
   known_restrictions: Returns null (shown as a null response) when the person holds a grant now or never
     held one.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.grant.welcome-draft
-  agent_example: 'mammoth agent access grant welcome-draft --input ''{"items": [{"project_id": 12}]}'''
   known_restrictions: Managers only. The agent writes the draft, so it can take a few seconds. Nothing
     is saved.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.grant.reset-to-preset
-  agent_example: mammoth agent access grant reset-to-preset 45 --yes --confirm 45
   known_restrictions: Workspace owners only. The person's page, Explore and canvases are copied in again,
     so their own edits to those are replaced.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.grant.list
+    ids: {}
+    kind: object
 - command_id: agent.access.grant.move-room
-  agent_example: mammoth agent access grant move-room 45 7 --yes --confirm 45
   known_restrictions: Workspace owners only. Positionals are the grant id then the room id. 404 for a
     room of another workspace or a deleted one. Their page, Explore and canvases are copied in again.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.grant.list
+    ids: {}
+    kind: object
 - command_id: agent.access.grant.remove-room
-  agent_example: mammoth agent access grant remove-room 45 7 --yes
   known_restrictions: Workspace owners only. Positionals are the grant id then the room id. Their access
     ends when it was their only room; 404 for a room they are not in.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.grant.list
+    ids: {}
+    kind: object
 - command_id: agent.access.grant.send-invite
-  agent_example: mammoth agent access grant send-invite 45 --yes
   known_restrictions: Sends a real email. Returns null when there is no held invite to send.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.grant.list
+    ids: {}
+    kind: object
 - command_id: agent.access.invite-preview
-  agent_example: 'mammoth agent access invite-preview --input ''{"email": "ana@example.com", "room_id":
-    7, "note": "Welcome"}'''
   known_restrictions: Only for someone who may give the room's data. Nothing is sent or saved. main_room
     is "keep" or "this".
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.main-room.get
-  agent_example: 'mammoth agent access main-room get 7 --input ''{"email": "ana@example.com"}'''
   known_restrictions: Returns null when there is nothing to ask (one room, it is already that room, or
     the caller is neither the person nor a workspace owner).
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.main-room.pick
-  agent_example: 'mammoth agent access main-room pick 7 --input ''{"email": "ana@example.com"}'' --yes'
   known_restrictions: The person themselves or a workspace owner. 400 unless the person is in the room.
+  output_schema:
+    ref: WriteResult
+  no_readback: the read command for this needs ids or input this write does not take
 - command_id: agent.access.file-reach
   known_restrictions: Managers only. Returns null when nobody outside asks about the file's project.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.room-map
   known_restrictions: No model is called; the prep words were written when the room's tables were confirmed.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.room.engagement
-  agent_example: 'mammoth agent access room engagement 7 --input ''{"days": 14}'''
   known_restrictions: Workspace managers only. days is 1 to 365 (server default 30).
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.room.dashboard-hidden
-  agent_example: 'mammoth agent access room dashboard-hidden 7 31 --input ''{"hidden": true}'''
   known_restrictions: Changes only the caller's own Dashboards list; the dashboard stays in the room.
     Returns the room's dashboards.
+  output_schema:
+    ref: OpenObjectList
+  no_readback: no CLI read command shows what this write changes
 - command_id: agent.access.room.invite-ask
-  agent_example: 'mammoth agent access room invite-ask 7 --input ''{"email": "ana@example.com", "reason":
-    "Works on the EU accounts"}'' --yes'
   known_restrictions: Anyone in the room. Result is added or waiting (the builder is emailed). 409 ROOMINV001
     already in the room, ROOMINV002 already waiting, ROOMINV003 invites off; 400 ROOMINV004 bad email.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: agent.access.room.invite-cancel
-  agent_example: mammoth agent access room invite-cancel 7 19 --yes
   known_restrictions: Only your own waiting ask (ids are under mine in room people). 409 ROOMINV005 once
     the builder has answered it.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: agent.access.room.people
   known_restrictions: Anyone in the room; 403 for anyone not in it. People are names only.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.room.split.set
-  agent_example: 'mammoth agent access room split set 7 --input ''{"email": "ana@example.com", "values":
-    {"region": ["EU", "UK"]}}'' --yes'
   known_restrictions: Each split column maps to a list of values or to "all". Read the columns with room
     split get and the choices with room split values.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.room.split.get
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: agent.access.room.split.values
-  agent_example: 'mammoth agent access room split values 7 --input ''{"column": "region"}'''
+  output_schema:
+    ref: OpenObjectList
 - command_id: agent.access.analytics.get
   known_restrictions: Workspace managers only. Optional days (1 to 365) and people_only.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.analytics.unanswered.dismiss
-  agent_example: 'mammoth agent access analytics unanswered dismiss KEY --input ''{"question": "What was
-    revenue last year?", "reason": "hide"}'''
   known_restrictions: 'Workspace managers only. reason is hide (hidden until missed 3 more times), not_here
     (hidden for good and room_id is required: the room gets a house rule that it lacks that data), fixed
     or done. Undo with `agent access analytics unanswered restore`; a house rule it added stays.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: agent.access.analytics.unanswered.restore
   known_restrictions: Workspace managers only. A house rule added by a not_here dismissal stays.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: agent.access.analytics.unanswered.tell-mammoth
   known_restrictions: Workspace managers only. Sends an email to Mammoth's team; the result's sent says
     whether it went.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: agent.access.analytics.unanswered.try
   known_restrictions: Workspace managers who build the room's data only. Starts paid model work in a new
     preview chat. Read the result with `agent access analytics unanswered try-get SESSION_ID`.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: agent.access.analytics.unanswered.try-get
   known_restrictions: Workspace managers only; only the caller's own tries. SESSION_ID comes from `unanswered
     try`.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.analytics.unanswered.wait-for-data
   known_restrictions: Workspace managers only. Each person who asked it (but the caller) is answered again
     in their chat once the file has the months, and the question leaves Needs you until missed again.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: agent.access.asked.get
   known_restrictions: Managers only. Members are counted, never named.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.asked.dismiss-proposal
   known_restrictions: Managers only.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.asked.get
+    ids: {}
+    kind: object
 - command_id: agent.access.asked.verify
-  agent_example: 'mammoth agent access asked verify SESSION_ID TURN_ID --input ''{"question": "Revenue
-    by month", "keys": ["KEY"]}'''
   known_restrictions: Managers who can edit the project the answer reads from. Undo with `agent access
     asked unverify`.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.asked.get
+    ids: {}
+    kind: object
 - command_id: agent.access.asked.unverify
   known_restrictions: Managers only. The answer stops being a template on each asker's data.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.asked.get
+    ids: {}
+    kind: object
 - command_id: agent.access.slack.disconnect
   known_restrictions: Managers only. Ask in Slack stops working for the workspace until Slack is connected
     again.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.slack.get
+    ids: {}
+    kind: object
 - command_id: agent.access.slack.link-code
   known_restrictions: For a Slack that hides emails. The caller sends `@Mammoth link <code>` in a Slack
     DM and is answered as themselves from then on. The code is single use and expires.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.slack.get
+    ids: {}
+    kind: object
 - command_id: agent.access.slack.resolve-waiting
-  agent_example: 'mammoth agent access slack resolve-waiting 12 --input ''{"action": "give"}'' --yes'
   known_restrictions: Managers only. action is give or decline. Give lets the person ask in Slack and
     may reply to them there; WAITING_ID comes from `agent access slack get`.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.slack.get
+    ids: {}
+    kind: object
 - command_id: agent.access.announcement.list
   known_restrictions: Workspace owners only. Listing first makes Mammoth's new drafts (assistant intro,
     each capability shipped in the last 60 days).
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.announcement.create
-  agent_example: 'mammoth agent access announcement create --input ''{"subject": "New in Ask", "body":
-    "You can now ask by email.", "room_ids": [12], "repeat": null}'''
   known_restrictions: Workspace owners only. Kept as a draft until `announcement send`. 400 when none
     of room_ids is a live room.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.announcement.list
+    ids: {}
+    kind: object
 - command_id: agent.access.announcement.change
-  agent_example: 'mammoth agent access announcement change 12 --input ''{"subject": "New in Ask", "body":
-    "You can now ask by email.", "room_ids": [12]}'''
   known_restrictions: Workspace owners only. The whole draft is replaced, so give subject, body and room_ids.
     409 for one already sent or put away.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.announcement.list
+    ids: {}
+    kind: object
 - command_id: agent.access.announcement.send
   known_restrictions: 'Workspace owners only. Everyone in its rooms gets it once: by email where the room
     lets members ask by email and they did not say no updates, and on Today. Cannot be unsent. 409 for
     one already sent or put away. Check `announcement reach` first. Needs --yes.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.announcement.list
+    ids: {}
+    kind: object
 - command_id: agent.access.announcement.stop
   known_restrictions: Workspace owners only.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.announcement.list
+    ids: {}
+    kind: object
 - command_id: agent.access.announcement.dismiss
   known_restrictions: Workspace owners only.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.announcement.list
+    ids: {}
+    kind: object
 - command_id: agent.access.announcement.reach
-  agent_example: 'mammoth agent access announcement reach --input ''{"room_ids": [12]}'''
   known_restrictions: Workspace owners only. A POST that only counts; it sends nothing.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.announcement.auto
-  agent_example: 'mammoth agent access announcement auto --input ''{"on": true}'' --yes'
   known_restrictions: Workspace owners only. On, each of Mammoth's drafts is emailed to its rooms 2 days
     after it is made, sent for the caller.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.announcement.list
+    ids: {}
+    kind: object
 - command_id: agent.access.announcement.dismiss-mine
   known_restrictions: 404 for a card that is not the caller's.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.announcement.list
+    ids: {}
+    kind: object
 - command_id: agent.access.assistant.switch
-  agent_example: 'mammoth agent access assistant switch --input ''{"on": true}'''
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.assistant.get
+    ids: {}
+    kind: object
 - command_id: agent.access.assistant.digest
-  agent_example: 'mammoth agent access assistant digest --input ''{"schedule": "weekly", "day": "monday",
-    "hour": 8}'''
   known_restrictions: 'The digest is also the Today page: schedule off is no email and no Today page.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.assistant.get
+    ids: {}
+    kind: object
 - command_id: agent.access.assistant.forget-fact
   known_restrictions: 404 when the caller has no such fact. FACT_ID comes from `agent access assistant
     get`.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.assistant.get
+    ids: {}
+    kind: object
 - command_id: agent.access.assistant.keep-fact
   known_restrictions: 404 when the caller has no such fact.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.assistant.get
+    ids: {}
+    kind: object
 - command_id: agent.access.assistant.main-room
-  agent_example: mammoth agent access assistant main-room 12
   known_restrictions: 400 when the caller is not in that room.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.assistant.get
+    ids: {}
+    kind: object
 - command_id: agent.access.assistant.updates
-  agent_example: 'mammoth agent access assistant updates --input ''{"on": true}'''
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.assistant.get
+    ids: {}
+    kind: object
 - command_id: agent.access.assistant.person.get
   known_restrictions: 403 unless the caller is the person, an owner, or built one of the rooms the person
     is in.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.assistant.person.preview-block
-  agent_example: 'mammoth agent access assistant person preview-block 42 --input ''{"about": "Revenue
-    this week", "shape": "words"}'''
   known_restrictions: 403 unless the caller is the person, an owner, or built one of the rooms the person
     is in. A POST that only previews.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.assistant.person.brief
   known_restrictions: 403 unless the caller is the person, an owner, or built one of their rooms.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.assistant.person.brief-update
-  agent_example: 'mammoth agent access assistant person brief-update 42 --input ''{"answer_style": "balanced"}'''
   known_restrictions: A field left out stays; lists are given whole. The last change wins and both pages
     say who made it. Stopping all their email is the person's alone. 403 unless the caller is the person,
     an owner, or built one of their rooms. Undo with `agent access assistant person undo-change`.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.assistant.person.get
+    ids:
+      person_id: positional.0
+    kind: object
 - command_id: agent.access.assistant.person.undo-change
   known_restrictions: 404 for a change no longer in their history. 403 unless the caller is the person,
     an owner, or built one of their rooms.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.assistant.person.get
+    ids:
+      person_id: positional.0
+    kind: object
 - command_id: agent.access.assistant.person.digest
-  agent_example: 'mammoth agent access assistant person digest 42 --input ''{"schedule": "daily", "hour":
-    8}'''
   known_restrictions: The same setting as the person's own; the last change wins and their page says who
     made it. 403 unless the caller is the person, an owner, or built one of the rooms the person is in.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.assistant.person.get
+    ids:
+      person_id: positional.0
+    kind: object
 - command_id: agent.access.assistant.person.main-room
-  agent_example: mammoth agent access assistant person main-room 42 12
   known_restrictions: 400 when the person is not in that room. 403 unless the caller is the person, an
     owner, or built one of their rooms.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.assistant.person.get
+    ids:
+      person_id: positional.0
+    kind: object
 - command_id: agent.access.assistant.person.move-email
-  agent_example: 'mammoth agent access assistant person move-email 42 --input ''{"email": "new@example.com"}''
-    --yes'
   known_restrictions: 'Never an edit in place: the new address is invited to the person''s rooms at their
     level, and once it accepts, their assistant settings move to it and the old account''s rooms here
     end. 400 for their own address, one already with access here, or while another move waits. 403 unless
     the caller is the person, an owner, or built one of their rooms. Undo with `person cancel-email-move`
     before it accepts.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.assistant.person.get
+    ids:
+      person_id: positional.0
+    kind: object
 - command_id: agent.access.assistant.person.cancel-email-move
   known_restrictions: 404 with no move waiting. 403 unless the caller is the person, an owner, or built
     one of their rooms.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.assistant.person.get
+    ids:
+      person_id: positional.0
+    kind: object
 - command_id: agent.access.assistant.person.summary-email
   known_restrictions: Empty with a reason when they are in no room or it has nothing yet.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.assistant.person.summary-email-test
   known_restrictions: Sends an email to the caller, never to the person. 400 when it has nothing to send
     yet.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.assistant.person.get
+    ids:
+      person_id: positional.0
+    kind: object
 - command_id: agent.access.welcome
   known_restrictions: Read-only. A manager of AI Agent settings may pass preview_user_id to read another
     person's welcome; anyone else gets 403. Without a grant the answer is null.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.start-over
-  agent_example: 'mammoth agent access start-over --input ''{"delete_chats": false, "delete_snippets":
-    false}'' --yes'
   known_restrictions: Writes, for good. Acts on the caller's own Ask home only. Chats and snippets are
     deleted too unless delete_chats / delete_snippets are false; pass both false to keep them.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: agent.access.start-screen.chart
-  agent_example: 'mammoth agent access start-screen chart session-abc message-def --input ''{"chart_index":
-    0}'' --yes'
   known_restrictions: Writes. The chart's file must be one the caller can read now (403 otherwise). Answers
     a dashboard_id and a job_id to wait on (null when already live).
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: agent.access.my-agent.get
   known_restrictions: Read-only. A manager of AI Agent settings may pass preview_user_id to read another
     person's; anyone else gets 403.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.my-agent.update
-  agent_example: 'mammoth agent access my-agent update --input ''{"words": "I run EMEA sales.", "answer_style":
-    "charts"}'' --yes'
   known_restrictions: Writes. Only the fields given change; a field cannot be set to null from here. Each
     change shows in the changes list and can be undone with agent access my-agent undo. A manager of AI
     Agent settings may pass preview_user_id.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.my-agent.get
+    ids: {}
+    kind: object
 - command_id: agent.access.my-agent.undo
-  agent_example: mammoth agent access my-agent undo change-abc --yes
   known_restrictions: Writes. Take the change id from agent access my-agent get (changes).
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.my-agent.get
+    ids: {}
+    kind: object
 - command_id: agent.access.my-agent.guess
   known_restrictions: Writes. Does nothing when no guess is due.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.my-agent.get
+    ids: {}
+    kind: object
 - command_id: agent.access.my-agent.tile.add-verified
-  agent_example: mammoth agent access my-agent tile add-verified 123 --yes
   known_restrictions: Writes. Answers the caller's pins after the add. Take the id from agent access my-agent
     tile list.
+  output_schema:
+    ref: OpenObjectList
+  readback:
+    command: agent.access.my-agent.tile.list
+    ids: {}
+    kind: object
 - command_id: agent.access.my-agent.tile.add
-  agent_example: mammoth agent access my-agent tile add 123 --yes
   known_restrictions: Writes. Answers the caller's pins after the add. Take the id from agent access my-agent
     tile list.
+  output_schema:
+    ref: OpenObjectList
+  readback:
+    command: agent.access.my-agent.tile.list
+    ids: {}
+    kind: object
 - command_id: agent.access.offer.answer
-  agent_example: 'mammoth agent access offer answer fact-abc --input ''{"keep": true}'' --yes'
   known_restrictions: Writes. Take the fact id from agent access offer next.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: agent.access.pin.add
-  agent_example: 'mammoth agent access pin add session-abc turn-def --input ''{"title": "Revenue by region"}''
-    --yes'
   known_restrictions: Writes. The title is 1 to 200 characters.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.pin.list
+    ids: {}
+    kind: object
 - command_id: agent.access.pin.remove
-  agent_example: mammoth agent access pin remove 123 --yes
   known_restrictions: Writes. Removes only the caller's own pin.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.pin.list
+    ids: {}
+    kind: object
 - command_id: agent.access.pin.watch
-  agent_example: 'mammoth agent access pin watch 123 --input ''{"op": "above", "value": 1000, "channel":
-    "email"}'' --yes'
   known_restrictions: Writes. channel is email or slack (default email); op is changes, above or below
     (default changes); value is the number for above and below.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.pin.list
+    ids: {}
+    kind: object
 - command_id: agent.access.pin.unwatch
-  agent_example: mammoth agent access pin unwatch 123 --yes
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.pin.list
+    ids: {}
+    kind: object
 - command_id: agent.access.today.ask
-  agent_example: 'mammoth agent access today ask --input ''{"question": "Why did revenue fall in March?"}''
-    --yes'
   known_restrictions: Writes. Opens a new Ask chat and answers its session_id. The question is 3 to 200
     characters.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.today
+    ids: {}
+    kind: object
 - command_id: agent.access.today.fact.forget
-  agent_example: mammoth agent access today fact forget fact-abc --yes
   known_restrictions: Writes. Undo it with agent access my-agent undo and the change id the answer carries.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: agent.access.today.block.preview
-  agent_example: 'mammoth agent access today block preview --input ''{"about": "Revenue this month against
-    last month", "shape": "chart"}'''
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.today.block.check
-  agent_example: 'mammoth agent access today block check --input ''{"about": "Revenue this month against
-    last month"}'' --yes'
   known_restrictions: Writes. 403 for someone who only reads data shared with them.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: agent.access.today.block.explore
-  agent_example: 'mammoth agent access today block explore --input ''{"block": {"about": "Revenue by month",
-    "shape": "chart"}, "by": "region"}'''
   known_restrictions: Read-only. found is false while the block has no kept query that draws a chart.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.today.block.follow-ups
-  agent_example: 'mammoth agent access today block follow-ups --input ''{"about": "Revenue this month
-    against last month"}'''
+  output_schema:
+    ref: OpenObjectList
 - command_id: agent.access.today.block.suggest
-  agent_example: 'mammoth agent access today block suggest --input ''{"current": [{"about": "Revenue this
-    month"}]}'''
   known_restrictions: Read-only. current lists the blocks already on the page (up to 12).
+  output_schema:
+    ref: OpenObjectList
 - command_id: agent.access.today.asks.get
   known_restrictions: Read-only. A room's owner may pass preview_user_id to read that person's asks (Viewing
     as).
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.today.asks.save
-  agent_example: 'mammoth agent access today asks save --input ''{"texts": ["Revenue by region", "Top
-    customers"]}'' --yes'
   known_restrictions: Writes. Each ask is 3 to 200 characters.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.today.asks.get
+    ids: {}
+    kind: object
 - command_id: agent.access.today.asks.reset
   known_restrictions: Writes. Drops the caller's saved asks.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.today.asks.get
+    ids: {}
+    kind: object
 - command_id: agent.access.today.asks.request
-  agent_example: mammoth agent access today asks request ask-abc --yes
   known_restrictions: Writes, and tells the room's owners. Take the ask id from agent access today asks
     get.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.today.asks.get
+    ids: {}
+    kind: object
 - command_id: agent.access.today.asks.reword
-  agent_example: 'mammoth agent access today asks reword ask-abc --input ''{"text": "Revenue by region
-    this quarter"}'' --yes'
   known_restrictions: Writes. The text is 3 to 200 characters.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.today.asks.get
+    ids: {}
+    kind: object
 - command_id: agent.access.today.issue.get
-  agent_example: 'mammoth agent access today issue get --input ''{"no": 3}'''
   known_restrictions: Read-only. no is the issue number from agent access today issue list.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.menu.save
-  agent_example: 'mammoth agent access menu save --input ''{"menu": {"order": ["chats", "today"], "snippets":
-    false}}'' --yes'
   known_restrictions: Writes. order lists today, chats, explore, dashboards and snippets. Pass reset true
     instead of menu to see the room's menu again.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.menu.get
+    ids: {}
+    kind: object
 - command_id: agent.access.rules.get
   known_restrictions: 'Read-only. Your room has no house rules: its rules are the person''s own. A room''s
     owner may pass preview_user_id to read that person''s rules (Viewing as).'
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.rules.save
-  agent_example: 'mammoth agent access rules save --input ''{"rules": ["Show money in EUR."]}'' --yes'
   known_restrictions: Writes. Up to 30 rules; an empty list clears them. A rule that says the opposite
     of a house rule is kept, marked with the house rule that wins.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.rules.get
+    ids: {}
+    kind: object
 - command_id: agent.access.ask-data.save
-  agent_example: 'mammoth agent access ask-data save --input ''{"files": [101, 102], "projects": [7],
-    "explore_cards": true}'''
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.ask-data.get
+    ids: {}
+    kind: object
 - command_id: agent.access.ask-data.table-change
-  agent_example: 'mammoth agent access ask-data table-change 101 --input ''{"use": true}'''
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.ask-data.get
+    ids: {}
+    kind: object
 - command_id: agent.access.explore.download
-  agent_example: 'mammoth agent access explore download 4567 --input ''{"format": "csv", "condition":
-    null}'''
   known_restrictions: Binary download. Needs Explore-level row access and the workspace's downloads on
     (403 otherwise); at most 500,000 rows.
+  output_schema:
+    ref: BinaryArtifact
 - command_id: agent.access.explore.highlights
-  agent_example: 'mammoth agent access explore highlights 4567 --input ''{"breakdown": "Region", "number":
-    "Revenue", "groups": [{"key": "East", "total": 120.5}, {"key": "West", "total": 80}]}'''
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.explore-list.save
-  agent_example: 'mammoth agent access explore-list save --input ''{"add": [101], "remove": [102]}'''
+  output_schema:
+    ref: OpenObjectList
+  readback:
+    command: agent.access.explore-list.get
+    ids: {}
+    kind: object
 - command_id: agent.access.canvas.create
-  agent_example: 'mammoth agent access canvas create --input ''{"name": "Weekly numbers"}'''
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.canvas.list
+    ids: {}
+    kind: object
 - command_id: agent.access.canvas.rename
-  agent_example: 'mammoth agent access canvas rename 12 --input ''{"name": "Weekly numbers v2"}'''
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.canvas.get
+    ids:
+      canvas_id: positional.0
+    kind: object
 - command_id: agent.access.canvas.figure-add
-  agent_example: 'mammoth agent access canvas figure-add 12 4567 --input ''{"title": "Revenue by region",
-    "figure": {"kind": "bar"}}'''
   known_restrictions: The figure is the chat chart's source.figure (an added figure without its id); read
     it from the chat.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.canvas.get
+    ids:
+      canvas_id: positional.0
+    kind: object
 - command_id: agent.access.canvas.objects-save
-  agent_example: 'mammoth agent access canvas objects-save 12 --input ''{"base_version": 3, "objects":
-    [{"id": "o1", "kind": "text", "x": 0, "y": 0, "w": 200, "h": 80, "z": 1, "text": "Notes"}]}'''
   known_restrictions: 'Sends the whole document: read the canvas first and pass its objects_version as
     base_version. 409 when someone saved since.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.canvas.get
+    ids:
+      canvas_id: positional.0
+    kind: object
 - command_id: agent.access.canvas.snippet-add
-  agent_example: 'mammoth agent access canvas snippet-add 12 session-123 --input ''{"text": "Revenue rose
-    8% in March."}'''
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.canvas.get
+    ids:
+      canvas_id: positional.0
+    kind: object
 - command_id: agent.access.canvas.star
-  agent_example: 'mammoth agent access canvas star 12 fig-1 --input ''{"on": true}'''
   known_restrictions: 'Home holds four stars across the caller''s canvases: a fifth takes the oldest off.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.canvas.get
+    ids:
+      canvas_id: positional.0
+    kind: object
 - command_id: agent.access.canvas.tile-add
-  agent_example: 'mammoth agent access canvas tile-add 12 --input ''{"kind": "chart", "ref": 55, "size":
-    "m"}'''
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.canvas.get
+    ids:
+      canvas_id: positional.0
+    kind: object
 - command_id: agent.access.chat.chart.edit
-  agent_example: 'mammoth agent access chat chart edit session-123 --input ''{"chart": "msg-1:0", "view_id":
-    4567, "title": "Revenue by region", "figure": {"kind": "bar"}}'''
   known_restrictions: The caller's own chats only. 400 when the caller cannot read the chart's file or
     the chat holds its most edited charts.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.chat.chart.list
+    ids:
+      session_id: positional.0
+    kind: object
 - command_id: agent.access.chat.chart.undo
-  agent_example: 'mammoth agent access chat chart undo session-123 --input ''{"chart": "msg-1:0"}'' --yes'
   known_restrictions: Nothing to undo is not an error.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.chat.chart.list
+    ids:
+      session_id: positional.0
+    kind: object
 - command_id: agent.access.chat.share.set
-  agent_example: 'mammoth agent access chat share set session-123 --input ''{"access": "people", "people":
-    [42, 43]}'' --yes'
   known_restrictions: Chat owner only. access is workspace (anyone in the workspace with the link), people
     (only the user ids listed; find them with `agent access chat share-people`) or off.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.chat.share.get
+    ids:
+      session_id: positional.0
+    kind: object
 - command_id: agent.access.chat.share.get
   known_restrictions: Chat owner only. Prints nothing useful (null) when the chat was never shared.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.chat.share.refresh
   known_restrictions: Chat owner only.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.chat.share.get
+    ids:
+      session_id: positional.0
+    kind: object
 - command_id: agent.access.chart-excel
-  agent_example: 'mammoth agent access chart-excel --input ''{"title": "Revenue by region", "columns":
-    [{"key": "region", "label": "Region", "kind": "text"}, {"key": "revenue", "label": "Revenue", "kind":
-    "number"}], "rows": [{"region": "East", "revenue": 120.5}], "chart": {"kind": "bar", "category": "region",
-    "series": ["revenue"]}}'''
   known_restrictions: Binary download (Excel workbook). The server only formats the table sent; a percent
     column holds fractions.
+  output_schema:
+    ref: BinaryArtifact
 - command_id: agent.access.alert.create
-  agent_example: 'mammoth agent access alert create --input ''{"when": "Tell me if weekly revenue falls
-    by 10%", "condition": {"file_id": 101, "date_column": "Order date", "column": "Revenue", "fn": "sum",
-    "grain": "week", "rule": "falls_by", "amount": 10, "unit": "percent"}, "channels": ["email"]}'' --yes'
   known_restrictions: Run `agent access alert draft` first to get a condition from a sentence.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.alert.list
+    ids: {}
+    kind: object
 - command_id: agent.access.alert.draft
-  agent_example: 'mammoth agent access alert draft --input ''{"intent": "Tell me if weekly revenue falls
-    by 10%"}'''
   known_restrictions: '422 when there is nothing to watch. Keeps nothing: confirm with `agent access alert
     create`.'
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.alert.preview
-  agent_example: 'mammoth agent access alert preview 101 --input ''{"date_column": "Order date", "column":
-    "Revenue", "rule": "falls_by", "amount": 10}'''
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.alert.update
-  agent_example: 'mammoth agent access alert update alert-123 --input ''{"when": "Tell me if weekly revenue
-    falls by 15%", "condition": {"file_id": 101, "date_column": "Order date", "column": "Revenue", "rule":
-    "falls_by", "amount": 15}}'' --yes'
   known_restrictions: 'Replaces the whole alert: send when and condition again.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.alert.list
+    ids: {}
+    kind: object
 - command_id: agent.access.alert.pause
-  agent_example: 'mammoth agent access alert pause alert-123 --input ''{"days": 7}'''
   known_restrictions: days is 1 to 90; 0 resumes the alert.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.alert.list
+    ids: {}
+    kind: object
 - command_id: agent.access.report.act
-  agent_example: 'mammoth agent access report act report-123 --input ''{"action": "pause"}'' --yes'
   known_restrictions: action is start, pause, resume or stop. Acts on the caller's own reports.
+  output_schema:
+    ref: OpenObjectList
+  readback:
+    command: agent.access.report.list
+    ids: {}
+    kind: object
 - command_id: agent.access.ask-data.get
   known_restrictions: A manager of AI Agent settings may pass preview_user_id to read another person's;
     anyone else gets 403.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.ask-data.discovery
   known_restrictions: 'Answers working while a worker sorts the tables: ask again in a few seconds.'
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.ask-data.tables
   known_restrictions: 'Answers working while the AI sorts the tables: ask again in a few seconds.'
+  output_schema:
+    ref: OpenObject
 - command_id: agent.access.explore.preview
   known_restrictions: Rows only for someone who may read the file's rows. A manager of AI Agent settings
     may pass preview_user_id.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.session.connector-handoff.get
-  agent_example: mammoth agent session connector-handoff get SESSION_ID
   known_restrictions: Session owner only. Never returns the link itself.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.session.connector-handoff.create
-  agent_example: 'mammoth agent session connector-handoff create SESSION_ID cred-1 --input ''{"email":
-    "ana@example.com"}'' --yes'
   known_restrictions: Session owner only. Positionals are the session id then the credential card's widget
     id. Replaces any earlier link. With email (and send_email on, the default) Mammoth sends the person
     a real email with the link.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: agent.session.connector-handoff.cancel
-  agent_example: mammoth agent session connector-handoff cancel SESSION_ID
   known_restrictions: Session owner only. A new link can be made afterwards.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.session.connector-handoff.get
+    ids:
+      session_id: positional.0
+    kind: object
 - command_id: agent.session.connector-handoff.continue
-  agent_example: mammoth agent session connector-handoff continue SESSION_ID
   known_restrictions: Session owner only. 409 when the link is not done or the chat was already carried
     on. Returns the new turn_id.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.session.connector-handoff.get
+    ids:
+      session_id: positional.0
+    kind: object
 - command_id: agent.turn.need
-  agent_example: mammoth agent turn need SESSION_ID TURN_ID --yes
   known_restrictions: Session owner only. Emails the Mammoth team once; a second call changes nothing.
     404 when the chat has no trace for the turn.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: agent.session.workflow.list
-  agent_example: mammoth agent session workflow list SESSION_ID
   known_restrictions: Chat creator only.
+  output_schema:
+    ref: OpenObject
 - command_id: agent.session.workflow.set
-  agent_example: 'mammoth agent session workflow set SESSION_ID OFFER_ID --input ''{"project_id": 12,
-    "workflow_id": 77}'''
   known_restrictions: Chat creator only. Positionals are the session id then the offer id. project_id
     is required (it may come from --project); fields left out keep their value. frame is at most 64 KB
     as JSON.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.session.workflow.list
+    ids:
+      session_id: positional.0
+    kind: object
 - command_id: agent.session.workflow.keep-tables
-  agent_example: mammoth agent session workflow keep-tables SESSION_ID OFFER_ID
   known_restrictions: Chat creator only. Safe to repeat; returns how many files were released.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.session.workflow.list
+    ids:
+      session_id: positional.0
+    kind: object
 - command_id: agent.session.workflow.say
-  agent_example: 'mammoth agent session workflow say SESSION_ID OFFER_ID --input ''{"text": "Saved 2 tables
-    from invoice-march.pdf", "warn": false}'''
   known_restrictions: Chat creator only. text is 1 to 600 characters; next holds at most 2 quick replies.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.session.workflow.list
+    ids:
+      session_id: positional.0
+    kind: object
+- command_id: agent.access.alert.delete
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.alert.list
+    ids: {}
+    kind: object
+- command_id: agent.access.alert.list
+  output_schema:
+    ref: OpenObjectList
+- command_id: agent.access.announcement.mine
+  output_schema:
+    ref: OpenObjectList
+- command_id: agent.access.ask-data.files
+  output_schema:
+    ref: OpenObjectList
+- command_id: agent.access.ask-data.folders
+  output_schema:
+    ref: OpenObject
+- command_id: agent.access.ask-data.tables-confirm
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.ask-data.get
+    ids: {}
+    kind: object
+- command_id: agent.access.ask-data.welcome
+  output_schema:
+    ref: OpenObject
+- command_id: agent.access.assistant.get
+  output_schema:
+    ref: OpenObject
+- command_id: agent.access.canvas.addables
+  output_schema:
+    ref: OpenObject
+- command_id: agent.access.canvas.delete
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.canvas.list
+    ids: {}
+    kind: object
+- command_id: agent.access.canvas.get
+  output_schema:
+    ref: OpenObject
+- command_id: agent.access.canvas.list
+  output_schema:
+    ref: OpenObjectList
+- command_id: agent.access.canvas.stars
+  output_schema:
+    ref: OpenObjectList
+- command_id: agent.access.chat.chart.list
+  output_schema:
+    ref: OpenObject
+- command_id: agent.access.chat.share-people
+  output_schema:
+    ref: OpenObjectList
+- command_id: agent.access.explore-list.get
+  output_schema:
+    ref: OpenObjectList
+- command_id: agent.access.explore.cards
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: agent.access.explore.display
+  output_schema:
+    ref: OpenObject
+- command_id: agent.access.explore.files
+  output_schema:
+    ref: OpenObjectList
+- command_id: agent.access.explore.questions
+  output_schema:
+    ref: OpenObject
+- command_id: agent.access.first-visit.prepare
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: agent.access.menu.get
+  output_schema:
+    ref: OpenObject
+- command_id: agent.access.my-agent.prepare
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.my-agent.get
+    ids: {}
+    kind: object
+- command_id: agent.access.my-agent.tile.list
+  output_schema:
+    ref: OpenObjectList
+- command_id: agent.access.offer.next
+  output_schema:
+    ref: OpenObject
+- command_id: agent.access.pin.list
+  output_schema:
+    ref: OpenObjectList
+- command_id: agent.access.report.list
+  output_schema:
+    ref: OpenObjectList
+- command_id: agent.access.room.dashboards
+  output_schema:
+    ref: OpenObjectList
+- command_id: agent.access.room.split.get
+  output_schema:
+    ref: OpenObject
+- command_id: agent.access.slack.get
+  output_schema:
+    ref: OpenObject
+- command_id: agent.access.today.asks.about
+  output_schema:
+    ref: OpenObject
+- command_id: agent.access.today.asks.ideas
+  output_schema:
+    ref: OpenObjectList
+- command_id: agent.access.today.asks.skip
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.today.asks.get
+    ids: {}
+    kind: object
+- command_id: agent.access.today.issue.list
+  output_schema:
+    ref: OpenObjectList
+- command_id: agent.access.today.seen
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: agent.access.today
+    ids: {}
+    kind: object
+- command_id: agent.access.usage
+  output_schema:
+    ref: OpenObject
+- command_id: agent.access.your-data
+  output_schema:
+    ref: OpenObject

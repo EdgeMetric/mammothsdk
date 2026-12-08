@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "task": "C2/S5 exports-connectors",
-  "route_count": 93,
+  "route_count": 113,
   "families": {
-    "view_export": 33,
-    "connector": 44,
+    "view_export": 41,
+    "connector": 55,
     "external-key": 4,
-    "webhook": 7
+    "webhook": 8
   },
   "routes": [
     {
@@ -5156,6 +5156,916 @@
         "method": "POST",
         "path": "/workspaces/{workspace}/projects/{project}/connector-drafts/{draft_id}/sources/{source_id}/preview",
         "body": "json:limit",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "connector.connection.pick-table",
+      "sdk_symbol": "mammoth.api.connector_drafts.ConnectorDraftsAPI.pick_connection_table",
+      "field_destinations": {
+        "connection_key": {
+          "source": "positional",
+          "destination": "connection_key",
+          "wire": "path_or_context"
+        },
+        "path": {
+          "source": "input",
+          "destination": "path",
+          "wire": "sdk_argument"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "POST",
+        "path": "/workspaces/{workspace}/projects/{project}/connector-drafts/connection-tables",
+        "body": "json:path",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "connector.draft.script-handoff.cancel",
+      "sdk_symbol": "mammoth.api.connector_drafts.ConnectorDraftsAPI.script_handoff_cancel",
+      "field_destinations": {
+        "draft_id": {
+          "source": "positional",
+          "destination": "draft_id",
+          "wire": "path_or_context"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "DELETE",
+        "path": "/workspaces/{workspace}/projects/{project}/connector-drafts/{draft_id}/script-handoff",
+        "body": "none",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "connector.draft.script-handoff.create",
+      "sdk_symbol": "mammoth.api.connector_drafts.ConnectorDraftsAPI.script_handoff_create",
+      "field_destinations": {
+        "draft_id": {
+          "source": "positional",
+          "destination": "draft_id",
+          "wire": "path_or_context"
+        },
+        "email": {
+          "source": "input",
+          "destination": "email",
+          "wire": "sdk_argument"
+        },
+        "send_email": {
+          "source": "input",
+          "destination": "send_email",
+          "wire": "sdk_argument"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "POST",
+        "path": "/workspaces/{workspace}/projects/{project}/connector-drafts/{draft_id}/script-handoff",
+        "body": "json:email,send_email",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "connector.draft.script-handoff.get",
+      "sdk_symbol": "mammoth.api.connector_drafts.ConnectorDraftsAPI.script_handoff_get",
+      "field_destinations": {
+        "draft_id": {
+          "source": "positional",
+          "destination": "draft_id",
+          "wire": "path_or_context"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "GET",
+        "path": "/workspaces/{workspace}/projects/{project}/connector-drafts/{draft_id}/script-handoff",
+        "body": "none",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "connector.draft.source.first-rows",
+      "sdk_symbol": "mammoth.api.connector_drafts.ConnectorDraftsAPI.source_first_rows",
+      "field_destinations": {
+        "draft_id": {
+          "source": "positional",
+          "destination": "draft_id",
+          "wire": "path_or_context"
+        },
+        "source_id": {
+          "source": "positional",
+          "destination": "source_id",
+          "wire": "path_or_context"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "GET",
+        "path": "/workspaces/{workspace}/projects/{project}/connector-drafts/{draft_id}/sources/{source_id}/first-rows",
+        "body": "none",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "connector.draft.source.interpret",
+      "sdk_symbol": "mammoth.api.connector_drafts.ConnectorDraftsAPI.source_interpret",
+      "field_destinations": {
+        "draft_id": {
+          "source": "positional",
+          "destination": "draft_id",
+          "wire": "path_or_context"
+        },
+        "source_id": {
+          "source": "positional",
+          "destination": "source_id",
+          "wire": "path_or_context"
+        },
+        "structure_map": {
+          "source": "input",
+          "destination": "structure_map",
+          "wire": "sdk_argument"
+        },
+        "preview_rows": {
+          "source": "input",
+          "destination": "preview_rows",
+          "wire": "sdk_argument"
+        },
+        "has_more_rows": {
+          "source": "input",
+          "destination": "has_more_rows",
+          "wire": "sdk_argument"
+        },
+        "total_row_count": {
+          "source": "input",
+          "destination": "total_row_count",
+          "wire": "sdk_argument"
+        },
+        "user_instruction": {
+          "source": "input",
+          "destination": "user_instruction",
+          "wire": "sdk_argument"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "PUT",
+        "path": "/workspaces/{workspace}/projects/{project}/connector-drafts/{draft_id}/sources/{source_id}/interpretation",
+        "body": "json:structure_map,preview_rows,has_more_rows,total_row_count,user_instruction",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "connector.draft.source.interpretation-preview",
+      "sdk_symbol": "mammoth.api.connector_drafts.ConnectorDraftsAPI.source_interpretation_preview",
+      "field_destinations": {
+        "draft_id": {
+          "source": "positional",
+          "destination": "draft_id",
+          "wire": "path_or_context"
+        },
+        "source_id": {
+          "source": "positional",
+          "destination": "source_id",
+          "wire": "path_or_context"
+        },
+        "user_instruction": {
+          "source": "input",
+          "destination": "user_instruction",
+          "wire": "sdk_argument"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "POST",
+        "path": "/workspaces/{workspace}/projects/{project}/connector-drafts/{draft_id}/sources/{source_id}/interpretation-preview",
+        "body": "json:user_instruction",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "connector.draft.source.stack.add",
+      "sdk_symbol": "mammoth.api.connector_drafts.ConnectorDraftsAPI.source_stack_add",
+      "field_destinations": {
+        "draft_id": {
+          "source": "positional",
+          "destination": "draft_id",
+          "wire": "path_or_context"
+        },
+        "source_id": {
+          "source": "positional",
+          "destination": "source_id",
+          "wire": "path_or_context"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "PUT",
+        "path": "/workspaces/{workspace}/projects/{project}/connector-drafts/{draft_id}/sources/{source_id}/stack",
+        "body": "none",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "connector.draft.source.stack.list",
+      "sdk_symbol": "mammoth.api.connector_drafts.ConnectorDraftsAPI.source_stack_list",
+      "field_destinations": {
+        "draft_id": {
+          "source": "positional",
+          "destination": "draft_id",
+          "wire": "path_or_context"
+        },
+        "source_id": {
+          "source": "positional",
+          "destination": "source_id",
+          "wire": "path_or_context"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "GET",
+        "path": "/workspaces/{workspace}/projects/{project}/connector-drafts/{draft_id}/sources/{source_id}/stack",
+        "body": "none",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "connector.draft.source.stack.remove",
+      "sdk_symbol": "mammoth.api.connector_drafts.ConnectorDraftsAPI.source_stack_remove",
+      "field_destinations": {
+        "draft_id": {
+          "source": "positional",
+          "destination": "draft_id",
+          "wire": "path_or_context"
+        },
+        "source_id": {
+          "source": "positional",
+          "destination": "source_id",
+          "wire": "path_or_context"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "DELETE",
+        "path": "/workspaces/{workspace}/projects/{project}/connector-drafts/{draft_id}/sources/{source_id}/stack",
+        "body": "none",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "connector.ds-config.augment",
+      "sdk_symbol": "mammoth.api.connectors.ConnectorsAPI.augment_ds_config",
+      "field_destinations": {
+        "connector_key": {
+          "source": "positional",
+          "destination": "connector_key",
+          "wire": "path_or_context"
+        },
+        "connection_key": {
+          "source": "positional",
+          "destination": "connection_key",
+          "wire": "path_or_context"
+        },
+        "spec": {
+          "source": "input",
+          "destination": "spec",
+          "wire": "sdk_argument"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "POST",
+        "path": "/workspaces/{workspace}/projects/{project}/connectors/{connector_key}/connections/{connection_key}",
+        "body": "json:spec",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "view.export.live-link.fetches",
+      "sdk_symbol": "mammoth.api.exports.ExportsAPI.live_link_fetches",
+      "field_destinations": {
+        "dataview_id": {
+          "source": "positional",
+          "destination": "dataview_id",
+          "wire": "path_or_context"
+        },
+        "export_id": {
+          "source": "positional",
+          "destination": "export_id",
+          "wire": "path_or_context"
+        },
+        "dataset_id": {
+          "source": "input",
+          "destination": "dataset_id",
+          "wire": "sdk_argument"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "GET",
+        "path": "/workspaces/{workspace}/projects/{project}/datasets/{dataset_id}/dataviews/{dataview_id}/pipeline/exports/{export_id}/live-link/fetches",
+        "body": "query:dataset_id",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "view.export.live-link.get",
+      "sdk_symbol": "mammoth.api.exports.ExportsAPI.live_link_get",
+      "field_destinations": {
+        "dataview_id": {
+          "source": "positional",
+          "destination": "dataview_id",
+          "wire": "path_or_context"
+        },
+        "export_id": {
+          "source": "positional",
+          "destination": "export_id",
+          "wire": "path_or_context"
+        },
+        "dataset_id": {
+          "source": "input",
+          "destination": "dataset_id",
+          "wire": "sdk_argument"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "GET",
+        "path": "/workspaces/{workspace}/projects/{project}/datasets/{dataset_id}/dataviews/{dataview_id}/pipeline/exports/{export_id}/live-link",
+        "body": "query:dataset_id",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "view.export.live-link.key",
+      "sdk_symbol": "mammoth.api.exports.ExportsAPI.live_link_key",
+      "field_destinations": {
+        "dataview_id": {
+          "source": "positional",
+          "destination": "dataview_id",
+          "wire": "path_or_context"
+        },
+        "export_id": {
+          "source": "positional",
+          "destination": "export_id",
+          "wire": "path_or_context"
+        },
+        "dataset_id": {
+          "source": "input",
+          "destination": "dataset_id",
+          "wire": "sdk_argument"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "GET",
+        "path": "/workspaces/{workspace}/projects/{project}/datasets/{dataset_id}/dataviews/{dataview_id}/pipeline/exports/{export_id}/live-link/key",
+        "body": "query:dataset_id",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "view.export.live-link.rotate",
+      "sdk_symbol": "mammoth.api.exports.ExportsAPI.live_link_rotate",
+      "field_destinations": {
+        "dataview_id": {
+          "source": "positional",
+          "destination": "dataview_id",
+          "wire": "path_or_context"
+        },
+        "export_id": {
+          "source": "positional",
+          "destination": "export_id",
+          "wire": "path_or_context"
+        },
+        "keep_old_for": {
+          "source": "input",
+          "destination": "keep_old_for",
+          "wire": "sdk_argument"
+        },
+        "dataset_id": {
+          "source": "input",
+          "destination": "dataset_id",
+          "wire": "sdk_argument"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "POST",
+        "path": "/workspaces/{workspace}/projects/{project}/datasets/{dataset_id}/dataviews/{dataview_id}/pipeline/exports/{export_id}/live-link/rotate",
+        "body": "json:keep_old_for,dataset_id",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "view.export.live-link.update",
+      "sdk_symbol": "mammoth.api.exports.ExportsAPI.live_link_update",
+      "field_destinations": {
+        "dataview_id": {
+          "source": "positional",
+          "destination": "dataview_id",
+          "wire": "path_or_context"
+        },
+        "export_id": {
+          "source": "positional",
+          "destination": "export_id",
+          "wire": "path_or_context"
+        },
+        "access": {
+          "source": "input",
+          "destination": "access",
+          "wire": "sdk_argument"
+        },
+        "enabled": {
+          "source": "input",
+          "destination": "enabled",
+          "wire": "sdk_argument"
+        },
+        "expires_at": {
+          "source": "input",
+          "destination": "expires_at",
+          "wire": "sdk_argument"
+        },
+        "clear_expiry": {
+          "source": "input",
+          "destination": "clear_expiry",
+          "wire": "sdk_argument"
+        },
+        "keep_old_for": {
+          "source": "input",
+          "destination": "keep_old_for",
+          "wire": "sdk_argument"
+        },
+        "new_key": {
+          "source": "input",
+          "destination": "new_key",
+          "wire": "sdk_argument"
+        },
+        "dataset_id": {
+          "source": "input",
+          "destination": "dataset_id",
+          "wire": "sdk_argument"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "PATCH",
+        "path": "/workspaces/{workspace}/projects/{project}/datasets/{dataset_id}/dataviews/{dataview_id}/pipeline/exports/{export_id}/live-link",
+        "body": "json:access,enabled,expires_at,clear_expiry,keep_old_for,new_key,dataset_id",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "view.export.published-table.drop",
+      "sdk_symbol": "mammoth.api.exports.ExportsAPI.published_table_drop",
+      "field_destinations": {
+        "dataview_id": {
+          "source": "positional",
+          "destination": "dataview_id",
+          "wire": "path_or_context"
+        },
+        "published_table": {
+          "source": "input",
+          "destination": "published_table",
+          "wire": "sdk_argument"
+        },
+        "dataset_id": {
+          "source": "input",
+          "destination": "dataset_id",
+          "wire": "sdk_argument"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "DELETE",
+        "path": "/workspaces/{workspace}/projects/{project}/datasets/{dataset_id}/dataviews/{dataview_id}/publish-to-db/tables/{published_table}",
+        "body": "json:published_table,dataset_id",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "view.export.published-table.list",
+      "sdk_symbol": "mammoth.api.exports.ExportsAPI.published_tables_list",
+      "field_destinations": {
+        "dataview_id": {
+          "source": "positional",
+          "destination": "dataview_id",
+          "wire": "path_or_context"
+        },
+        "dataset_id": {
+          "source": "input",
+          "destination": "dataset_id",
+          "wire": "sdk_argument"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "GET",
+        "path": "/workspaces/{workspace}/projects/{project}/datasets/{dataset_id}/dataviews/{dataview_id}/publish-to-db/tables",
+        "body": "query:dataset_id",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "view.export.timing",
+      "sdk_symbol": "mammoth.api.exports.ExportsAPI.timing",
+      "field_destinations": {
+        "dataview_id": {
+          "source": "positional",
+          "destination": "dataview_id",
+          "wire": "path_or_context"
+        },
+        "dataset_id": {
+          "source": "input",
+          "destination": "dataset_id",
+          "wire": "sdk_argument"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "GET",
+        "path": "/workspaces/{workspace}/projects/{project}/datasets/{dataset_id}/dataviews/{dataview_id}/pipeline/exports/timing",
+        "body": "query:dataset_id",
+        "checks": [
+          "method",
+          "path",
+          "body"
+        ]
+      },
+      "dropped_field_sentinel": "__s5_dropped_field__",
+      "wire_verification": {
+        "status": "unverified",
+        "executed_controls": [],
+        "planned_controls": [
+          "exact_sdk_symbol",
+          "field_consumption",
+          "wire_method_path_body",
+          "reject_dropped_field"
+        ]
+      }
+    },
+    {
+      "command_id": "webhook.test-row",
+      "sdk_symbol": "mammoth.api.webhooks.WebhooksAPI.test_row",
+      "field_destinations": {
+        "webhook_id": {
+          "source": "positional",
+          "destination": "webhook_id",
+          "wire": "path_or_context"
+        }
+      },
+      "context_destinations": {
+        "project_id": "resolved project where applicable",
+        "workspace_id": "resolved auth workspace"
+      },
+      "wire": {
+        "method": "POST",
+        "path": "/workspaces/{workspace}/projects/{project}/webhooks/{webhook_id}/test-row",
+        "body": "none",
         "checks": [
           "method",
           "path",

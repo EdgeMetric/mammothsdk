@@ -202,7 +202,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth view export live-link rotate`. Exact input fields: `mammoth schema get view.export.live-link.rotate`.
 
-Example: `mammoth view export live-link rotate 345 678 --input '{"keep_old_for": "day"}' --yes --confirm 345`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth view export live-link rotate 123 456 --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `ViewExportLiveLinkRotateResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
@@ -212,7 +212,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth view export live-link update`. Exact input fields: `mammoth schema get view.export.live-link.update`.
 
-Example: `mammoth view export live-link update 345 678 --input '{"access": "key", "keep_old_for": "day"}' --yes --confirm 345`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth view export live-link update 123 456 --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `ViewExportLiveLinkUpdateResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
@@ -312,7 +312,7 @@ Status on release: CLI defect fixed, untried since — CLI defect fixed in 2.0.1
 
 Run: `mammoth view export published-table drop`. Exact input fields: `mammoth schema get view.export.published-table.drop`.
 
-Example: `mammoth view export published-table drop 345 --input '{"published_table": "sales_2026"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth view export published-table drop 123 --input '{"published_table": "sales_2026"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `ViewExportPublishedTableDropResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
 

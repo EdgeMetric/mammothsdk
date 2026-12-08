@@ -508,25 +508,63 @@ commands:
       stacked_files: {type: integer}
       skipped: {type: integer}
 - command_id: dataset.check.switch-many
-  agent_example: 'mammoth dataset check switch-many --input ''{"dataset_ids": [12, 13], "on": true}'''
   known_restrictions: Up to 200 datasets per call; trashed datasets and datasets of other projects are
     skipped (the reply lists the ones switched).
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: dataset.check.list
+    ids: {}
+    kind: object
 - command_id: dataset.accounts.set
-  agent_example: 'mammoth dataset accounts set 12 --input ''{"mode": "picked", "connection_keys": ["conn_a",
-    "conn_b"], "pull_now": false}'''
   known_restrictions: mode is all, picked or off. picked needs connection_keys (from dataset accounts
     get). pull_now defaults to true and starts a pull.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: dataset.accounts.get
+    ids:
+      dataset_id: positional.0
+    kind: object
 - command_id: dataset.check.answer
-  agent_example: 'mammoth dataset check answer 12 --input ''{"action": "leave", "fingerprint": "<fingerprint
-    from dataset check get>"}'''
   known_restrictions: action is one of leave, leave_all, reopen, keep_checking, fix, fix_all, undo_fix,
     bring_in, took, undo_tidy. A fix adds a step to the view's pipeline; on a production workflow's table
     only its owner or a project admin may do it (403 otherwise).
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: dataset.check.get
+    ids:
+      dataset_id: positional.0
+    kind: object
 - command_id: dataset.check.rows
-  agent_example: 'mammoth dataset check rows 12 --input ''{"fingerprint": "<fingerprint from dataset check
-    get>", "limit": 10}'''
   known_restrictions: limit is 1 to 25 (default 5) and offset 0 to 100000. blanked true returns the cells
     a numbers_as_text or mixed_dates fix would leave blank.
+  output_schema:
+    ref: OpenObject
 - command_id: dataset.check.switch
-  agent_example: 'mammoth dataset check switch 12 --input ''{"on": false}'''
   known_restrictions: Off keeps the answers and any steps made from them; on queues a check.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: dataset.check.get
+    ids:
+      dataset_id: positional.0
+    kind: object
+- command_id: dataset.accounts.get
+  output_schema:
+    ref: OpenObject
+- command_id: dataset.check.get
+  output_schema:
+    ref: OpenObject
+- command_id: dataset.check.list
+  output_schema:
+    ref: OpenObject
+- command_id: dataset.check.run
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: dataset.check.get
+    ids:
+      dataset_id: positional.0
+    kind: object

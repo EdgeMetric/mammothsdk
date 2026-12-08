@@ -587,218 +587,432 @@ commands:
     1 with invalid_signature when the signature does not hold.'
   reviewed_by: primary
 - command_id: workflow.draft.get
-  agent_example: mammoth workflow draft get 7f0c2a9e-3b1d-4c5e-9a41-2d6f8b0e1c73
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.draft.save
-  agent_example: 'mammoth workflow draft save 7f0c2a9e-3b1d-4c5e-9a41-2d6f8b0e1c73 --input ''{"state":
-    {"text": "Match payouts to the bank feed"}}'''
   known_restrictions: '409 when someone else saved since (expected_version is stale) or when the draft
     exists and no expected_version is given. Input: {state: object, expected_version?: int}.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.draft.get
+    ids:
+      draft_id: positional.0
+    kind: object
 - command_id: workflow.draft.delete
-  agent_example: mammoth workflow draft delete 7f0c2a9e-3b1d-4c5e-9a41-2d6f8b0e1c73 --yes
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.draft.list
+    ids: {}
+    kind: object
 - command_id: workflow.file-matches
-  agent_example: 'mammoth workflow file-matches --input ''{"file_object_id": 812}'''
   known_restrictions: 'Input: {dataset_id?: int, file_object_id?: int}; give one. fits can run with the
     file, near have columns new, renamed or missing (open the workflow).'
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.health.least
-  agent_example: 'mammoth workflow health least --input ''{"limit": 5}'''
   known_restrictions: 'Input (optional): {limit: 1-50}. Workflows with nothing to score, or at full marks,
     are left out.'
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.audit-csv-all
-  agent_example: 'mammoth workflow audit-csv-all --input ''{"kinds": "save,run"}'''
   known_restrictions: 'Input (optional): {from_time: ISO time, to_time: ISO time (not included), kinds:
     comma-separated of save, run, approval, swap, schedule, people, production, sent_once}. The CSV comes
     back as a binary artifact.'
+  output_schema:
+    ref: BinaryArtifact
 - command_id: workflow.approval.list
-  agent_example: mammoth workflow approval list 41
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.approval.answer
-  agent_example: 'mammoth workflow approval answer 41 7 --input ''{"decision": "approve", "note": "Rows
-    checked"}'' --yes --confirm 41'
   known_restrictions: 'Only the owner, a project admin or a watcher who can edit the table. 403 for anyone
     else, 409 when someone answered first. Input: {decision: approve|reject, note?: string}.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.approval.list
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.audit
-  agent_example: 'mammoth workflow audit 41 --input ''{"kinds": "run,approval", "limit": 20}'''
   known_restrictions: 'Input (optional): {from_time, to_time, kinds, cursor (the previous page''s next_cursor),
     limit: 1-200}. History goes back as far as the plan keeps the activity log.'
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.audit-csv
-  agent_example: 'mammoth workflow audit-csv 41 --input ''{"from_time": "2026-12-01T00:00:00Z"}'''
   known_restrictions: 'Input (optional): {from_time, to_time, kinds}. The CSV comes back as a binary artifact;
     the X-Audit-Cut header that says more rows matched is not returned.'
+  output_schema:
+    ref: BinaryArtifact
 - command_id: workflow.drop-start.get
-  agent_example: mammoth workflow drop-start get 41
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.drop-start.set
-  agent_example: 'mammoth workflow drop-start set 41 --input ''{"paused": true}'''
   known_restrictions: 'While paused, no door runs the workflow for a new file and run-with-file is refused
     (409). 409 for a workflow that does not start from a dropped file. Input: {paused: bool}.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.drop-start.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.email.get
-  agent_example: mammoth workflow email get 41
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.email.create
-  agent_example: mammoth workflow email create 41
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: workflow.email.set
-  agent_example: 'mammoth workflow email set 41 --input ''{"on": true}'''
   known_restrictions: 'Input: {on: bool}.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.email.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.email.new
-  agent_example: mammoth workflow email new 41 --yes --confirm 41
   known_restrictions: People who still mail the old address should be told; check email get for what the
     old address does now.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.email.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.email.sender-remove
-  agent_example: 'mammoth workflow email sender-remove 41 --input ''{"sender": "ana@example.com"}'' --yes'
   known_restrictions: 'Input: {sender: email address}.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.email.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.email.allow
-  agent_example: mammoth workflow email allow 41 12
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.email.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.email.leave-out
-  agent_example: mammoth workflow email leave-out 41 12
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.email.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.email.use
-  agent_example: 'mammoth workflow email use 41 12 --input ''{"picks": [101]}'' --yes --confirm 41'
   known_restrictions: 'Input: {picks: [source id or name, one per emailed file, 1-20]}; email get lists
     the choices.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.email.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.feed-chart.offer
-  agent_example: mammoth workflow feed-chart offer 41 30
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.feed-chart.point
-  agent_example: mammoth workflow feed-chart point 41 30 chart-1 55
   known_restrictions: 'The caller must be able to edit the dashboard and see the view. Positionals: workflow
     id, dashboard id, chart (figure) id, view id.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: workflow.for-each.get
-  agent_example: mammoth workflow for-each get 41
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.for-each.set
-  agent_example: 'mammoth workflow for-each set 41 --input ''{"name": "region", "values": ["north", "south"]}'''
   known_restrictions: 'Input: {name: string, values?: [up to 100 strings], view_id?: int, column?: string,
     param_type?: TEXT|NUMERIC|DATE, on_schedule?: bool, send_to?: [up to 50]}.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.for-each.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.for-each.delete
-  agent_example: mammoth workflow for-each delete 41 --yes
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: workflow.for-each.run
-  agent_example: mammoth workflow for-each run 41 --yes
   known_restrictions: Starts one run per value; each run's emails and sends go out as usual.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.for-each.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.for-each.values
-  agent_example: 'mammoth workflow for-each values 41 55 --input ''{"column": "Region"}'''
   known_restrictions: 'Input: {view_id: int, column: string}.'
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.name-suggestion.get
-  agent_example: mammoth workflow name-suggestion get 41
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.name-suggestion.dismiss
-  agent_example: mammoth workflow name-suggestion dismiss 41
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.name-suggestion.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.people.get
-  agent_example: mammoth workflow people get 41
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.people.owner
-  agent_example: mammoth workflow people owner 41 18 --yes --confirm 41
   known_restrictions: Its owner or a project admin only (403 for anyone else, 422 for someone who cannot
     be picked).
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.people.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.people.watch
-  agent_example: mammoth workflow people watch 41 18
   known_restrictions: Anyone may watch it themselves; its owner or a project admin may add any member
     who can see it.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.people.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.people.unwatch
-  agent_example: mammoth workflow people unwatch 41 18
   known_restrictions: Anyone may stop watching it themselves; its owner or a project admin may remove
     any watcher.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.people.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.production.set
-  agent_example: 'mammoth workflow production set 41 --input ''{"on": true}'' --yes --confirm 41'
   known_restrictions: 'Its owner or a project admin only (403 for anyone else). In production, Save, undo,
     a table swap and schedule changes are refused to everyone else, who use workflow review request. Input:
     {on: bool}.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: workflow.promote
-  agent_example: mammoth workflow promote 41
   known_restrictions: 422 when this workflow is not such a copy or the original already has its steps.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.review.request
-  agent_example: 'mammoth workflow review request 41 --input ''{"note": "New region filter"}'' --yes'
   known_restrictions: '409 when the workflow is not in production, 422 when no changes are left. Input
     (optional): {keys: [pending change keys], note: string}.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: workflow.review.apply
-  agent_example: mammoth workflow review apply 41 rev-1 --yes --confirm 41
   known_restrictions: 'Its owner or a project admin only. The Save runs in the background; poll workflow
     get. Input (optional): {expected_version: int}.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: workflow.review.decline
-  agent_example: 'mammoth workflow review decline 41 rev-1 --input ''{"note": "Not this quarter"}'' --yes'
   known_restrictions: 'Its owner or a project admin only. Input (optional): {note: string}.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: workflow.run-now
-  agent_example: mammoth workflow run-now 41 --yes
   known_restrictions: Same route as workflow run start without wait or callback; a workflow already running
     is named, not started twice.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.start
-  agent_example: 'mammoth workflow start 41 --input ''{"callback_url": "https://hooks.example.com/mammoth/runs"}''
-    --yes --reveal'
   known_restrictions: 'Input (optional): {callback_url: public https URL}. With it, callback_secret comes
     back once (shown only with --reveal); verify the callback with workflow verify-callback.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.run-summary.set
-  agent_example: 'mammoth workflow run-summary set 41 --input ''{"on": true}'''
   known_restrictions: 'Input: {on: bool}.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: workflow.run-with-file
-  agent_example: 'mammoth workflow run-with-file 41 101 --input ''{"file_object_id": 812}'' --yes'
   known_restrictions: 'Input: {file_object_id?: int, dataset_id?: int}; give one. A near match is refused
     (409): open the workflow instead. 409 too while a drop-started workflow is paused. Takes ids, not
     a local path: upload first (file upload).'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.get
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.run.compare
-  agent_example: 'mammoth workflow run compare 41 --input ''{"a": "run-1", "b": "last_week"}'''
   known_restrictions: 'Input: {a: run id or name, b?: run id or name (default last_week)}.'
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.run.email
-  agent_example: mammoth workflow run email 41 run-1 --yes
   known_restrictions: Sends to the caller only.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.run.list
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.run.slack
-  agent_example: mammoth workflow run slack 41 run-1 --yes
   known_restrictions: Sends to the caller only; workflow slack-me says whether it can go.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.run.list
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.send.run-when-clear
-  agent_example: mammoth workflow send run-when-clear 41 9
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: workflow.send.run-when-set
-  agent_example: 'mammoth workflow send run-when-set 41 9 --input ''{"outcome": "failed", "check_id":
-    9}'''
   known_restrictions: 'A send that waits on a failure is the alert and goes out even when that check stopped
     the run. Input: {outcome: passed|failed, check_id?: int (omit for every check on the view)}.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: workflow.slack-me
-  agent_example: mammoth workflow slack-me 41
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.version.list
-  agent_example: mammoth workflow version list 41
   known_restrictions: 503 while versions are not kept on the server.
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.version.diff
-  agent_example: 'mammoth workflow version diff 41 --input ''{"from_version": 3, "to_version": 5}'''
   known_restrictions: 'Input: {from_version: int, to_version: int}.'
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.version.rename
-  agent_example: 'mammoth workflow version rename 41 --input ''{"number": 5, "name": "Before the region
-    split"}'''
   known_restrictions: 'Input: {number: int, name: string|null}.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.version.list
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.version.restore
-  agent_example: 'mammoth workflow version restore 41 --input ''{"number": 3}'''
   known_restrictions: 'Input: {number: int}. 422 when there is nothing to put back.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.version.list
+    ids:
+      workflow_id: positional.0
+    kind: object
 - command_id: workflow.pack.plan
-  agent_example: 'mammoth workflow pack plan sales-pack --input ''{"tables": {"sales": {"main": 4521}}}'''
   known_restrictions: 'Input (optional): {tables: {template key: {input key: dataset id}}, answers: {template
     key: {input key: {role key: column}}}}. The tables you leave out get the project''s best fit.'
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.template.unshare
-  agent_example: mammoth workflow template unshare 6 --yes
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.template.list
+    ids: {}
+    kind: object
 - command_id: workflow.template.share-check
-  agent_example: 'mammoth workflow template share-check 41 --input ''{"name": "Payout match"}'''
   known_restrictions: 'Input (optional): {name}. Its samples_token goes to template share when samples
     are kept.'
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.template.share
-  agent_example: 'mammoth workflow template share 41 --input ''{"name": "Payout match", "level": "project",
-    "with_samples": false}'' --yes --confirm 41'
   known_restrictions: 'Input: {name: 1-200 chars, level: project|workspace|public, with_samples?: bool
     (default true), samples_confirmed?: bool, samples_token?: string}. workspace and public with samples
     need samples_confirmed and the samples_token from template share-check.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.template.list
+    ids: {}
+    kind: object
 - command_id: workflow.template.settings
-  agent_example: mammoth workflow template settings 41
+  output_schema:
+    ref: OpenObjectList
 - command_id: workflow.template.settings-change
-  agent_example: 'mammoth workflow template settings-change 41 --input ''{"index": 0, "settings": {"threshold":
-    10}}'''
   known_restrictions: 'Input: {index: int (the template''s place in canvas_state.templates), settings:
     {key: new value}}.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.template.list
+    ids: {}
+    kind: object
 - command_id: workflow.describe.kept
-  agent_example: 'mammoth workflow describe kept --input ''{"keep": "k-1"}'''
   known_restrictions: 'Input: {keep: string}; the id comes from describe build or report-build.'
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.describe.merge
-  agent_example: 'mammoth workflow describe merge --input ''{"dataset_ids": [812, 815], "name": "All payouts"}'''
   known_restrictions: 'Input: {dataset_ids: [2-50 ids], name: 1-120 chars, file?: excel|csv, renames?:
     {dataset id: {own column: into column}}}.'
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.describe.merge-result
-  agent_example: 'mammoth workflow describe merge-result --input ''{"dataset_ids": [812, 815], "name":
-    "All payouts", "file": "csv"}'''
   known_restrictions: Same input as describe merge. The server answers 202.
+  output_schema:
+    ref: WriteResult
+  no_readback: the read command for this needs ids or input this write does not take
 - command_id: workflow.describe.report-propose
-  agent_example: 'mammoth workflow describe report-propose --input ''{"samples": ["s-1"]}'''
   known_restrictions: 'Input: {samples: [1-3 sample ids]}.'
+  output_schema:
+    ref: OpenObject
 - command_id: workflow.describe.report-build
-  agent_example: 'mammoth workflow describe report-build --input ''{"name": "Weekly sales", "folder":
-    "Sales reports", "samples": ["s-1"], "report_schema": {}}'''
   known_restrictions: 'Input: {name, folder, folder_id?, proposed_samples?, and either tables: [{name,
     report_schema, samples}] or report_schema + samples for one table}. Edit the proposal''s report_schema
     (rename or leave out columns) before building.'
+  output_schema:
+    ref: WriteResult
+  no_readback: the read command for this needs ids or input this write does not take
 - command_id: workflow.describe.sample-from-file
-  agent_example: mammoth workflow describe sample-from-file 812
   known_restrictions: 'Input: {file_id: int}. For a local file use workflow describe sample.'
+  output_schema:
+    ref: WriteResult
+  no_readback: the read command for this needs ids or input this write does not take
+- command_id: workflow.draft.list
+  output_schema:
+    ref: OpenObjectList
+- command_id: workflow.health.list
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.pack.list
+  output_schema:
+    ref: OpenObjectList
+- command_id: workflow.page.list
+  output_schema:
+    ref: OpenObjectList
+- command_id: workflow.people.list
+  output_schema:
+    ref: OpenObject

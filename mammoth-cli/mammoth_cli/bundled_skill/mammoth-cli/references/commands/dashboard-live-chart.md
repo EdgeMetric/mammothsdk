@@ -66,7 +66,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard live-chart start-screen add`. Exact input fields: `mammoth schema get dashboard.live-chart.start-screen.add`.
 
-Example: `mammoth dashboard live-chart start-screen add 12`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard live-chart start-screen add 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardLiveChartStartScreenAddResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -76,7 +76,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard live-chart start-screen arrange`. Exact input fields: `mammoth schema get dashboard.live-chart.start-screen.arrange`.
 
-Example: `mammoth dashboard live-chart start-screen arrange --input '{"dashboard_ids": [12, 9, 31]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard live-chart start-screen arrange --input '{"dashboard_ids": [1]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardLiveChartStartScreenArrangeResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -96,7 +96,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard live-chart start-screen remove`. Exact input fields: `mammoth schema get dashboard.live-chart.start-screen.remove`.
 
-Example: `mammoth dashboard live-chart start-screen remove 12`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard live-chart start-screen remove 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardLiveChartStartScreenRemoveResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

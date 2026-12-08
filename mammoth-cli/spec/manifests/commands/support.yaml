@@ -876,66 +876,122 @@ commands:
     A project with an unfinished move resumes that move.
 - command_id: support.beta.list
   known_restrictions: Platform admin only.
+  output_schema:
+    ref: OpenObject
 - command_id: support.beta.feature.set
-  agent_example: 'mammoth support beta feature set 7 --input ''{"is_beta": true}'' --output json --no-input
-    --yes --confirm 7'
   known_restrictions: Platform admin only.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: support.beta.workspace.add
-  agent_example: 'mammoth support beta workspace add --input ''{"workspace_ids": [101, 102], "reason":
-    "Pilot"}'' --output json --no-input'
   known_restrictions: Platform admin only. Takes workspace_ids (a list); older servers took a single workspace_id.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: support.beta.workspace.remove
-  agent_example: mammoth support beta workspace remove 101 --output json --no-input
   known_restrictions: Platform admin only.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: support.workspace.cancel-deletion
   known_restrictions: Admin only. Refused for a workspace that is not scheduled for deletion.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: support.workspace.get
+    ids:
+      workspace_id: positional.0
+    kind: object
 - command_id: support.workspace.delete-now
   known_restrictions: 'Admin only. Irreversible. Refused for a workspace that is not scheduled for deletion,
     or while a cold archive run works on it. Answers 202: the drop runs after.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: support.workspace.list
+    ids: {}
+    kind: object
 - command_id: support.workspace.user-activity
   known_restrictions: Platform admin only.
+  output_schema:
+    ref: OpenObject
 - command_id: support.workspace.ai.get
   known_restrictions: Mammoth tech admins only.
+  output_schema:
+    ref: OpenObject
 - command_id: support.workspace.ai.set
-  agent_example: 'mammoth support workspace ai set 101 --input ''{"mode": "off"}'' --output json --no-input
-    --yes --confirm 101'
   known_restrictions: Mammoth tech admins only. locked_off follows the customer's agreement; only this
     route sets or lifts it.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: support.workspace.ai.get
+    ids:
+      workspace_id: positional.0
+    kind: object
 - command_id: support.workspace.ai.report
-  agent_example: 'mammoth support workspace ai report 101 --input ''{"output_path": "ai-report.pdf"}''
-    --output json --no-input'
   known_restrictions: Mammoth tech admins only. Writes a PDF (default workspace-<id>-ai-report.pdf).
+  output_schema:
+    ref: BinaryArtifact
 - command_id: support.notification.list
   known_restrictions: Platform staff only. Shows which secrets are set, never their values.
+  output_schema:
+    ref: OpenObject
 - command_id: support.notification.editors.set
-  agent_example: 'mammoth support notification editors set --input ''{"emails": ["a@example.com"]}'' --output
-    json --no-input --yes'
   known_restrictions: 'Replaces the whole list: leaving yourself out removes your own edit right.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: support.notification.route.save
-  agent_example: 'mammoth support notification route save signup --input ''{"enabled": true, "detail":
-    "full", "places": []}'' --output json --no-input'
   known_restrictions: Needs the notification editor right.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: support.notification.test
-  agent_example: mammoth support notification test signup --output json --no-input --yes
   known_restrictions: Posts real messages to the listed Slack channels and addresses.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: support.notification.list
+    ids: {}
+    kind: object
 - command_id: support.notification.tools-key.create
   known_restrictions: 'Secret: the key is returned once and is not shown again. Keep it out of logs.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: support.notification.posthog-key.set
-  agent_example: mammoth support notification posthog-key set --input /private/path/request.json --output
-    json --no-input --yes
+  known_restrictions: 'Secret: the key is sent in the request body; keep it out of shell history and logs.'
   secret_fields:
   - secret
-  known_restrictions: 'Secret: the key is sent in the request body; keep it out of shell history and logs.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: support.notification.slack-token.set
-  agent_example: mammoth support notification slack-token set --input /private/path/request.json --output
-    json --no-input --yes
-  secret_fields:
-  - token
   known_restrictions: 'Secret: the token is sent in the request body; keep it out of shell history and
     logs.'
+  secret_fields:
+  - token
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: support.workflow-template.review-list
   known_restrictions: Platform admin only.
+  output_schema:
+    ref: OpenObjectList
 - command_id: support.workflow-template.review
-  agent_example: 'mammoth support workflow-template review 15 --input ''{"decision": "approved"}'' --output
-    json --no-input --yes --confirm 15'
   known_restrictions: Platform admin only. An approved template shows in the public gallery.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: support.notification.posthog-key.remove
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: support.notification.sends
+  output_schema:
+    ref: OpenObject
+- command_id: support.notification.slack-token.remove
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes

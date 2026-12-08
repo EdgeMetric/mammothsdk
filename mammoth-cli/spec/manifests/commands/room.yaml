@@ -126,148 +126,339 @@ commands:
     ids: {room_id: positional.0}
     kind: object
 - command_id: room.files
-  agent_example: 'mammoth room files --input ''{"items": [{"project_id": 12}]}'''
+  output_schema:
+    ref: OpenObjectList
 - command_id: room.file-columns
-  agent_example: 'mammoth room file-columns --input ''{"items": [{"project_id": 12}], "file_id": 345}'''
   known_restrictions: Read-only. Pass items (the room's data) and file_id as input fields; optionally
     view_id. 404 for a file the room's data does not reach.
+  output_schema:
+    ref: OpenObjectList
 - command_id: room.suggestions
-  agent_example: 'mammoth room suggestions --input ''{"items": [{"project_id": 12}], "name": "Sales"}'''
   known_restrictions: 'Read-only; saves nothing. Not ready while a worker task works it out: run it again
     in a few seconds.'
+  output_schema:
+    ref: OpenObject
 - command_id: room.block
-  agent_example: 'mammoth room block --input ''{"items": [{"project_id": 12}], "block": {"about": "Revenue
-    by month", "shape": "chart"}}'''
   known_restrictions: 'Read-only; saves nothing. state is writing while a worker task answers: run it
     again in a few seconds.'
+  output_schema:
+    ref: OpenObject
 - command_id: room.discovery
   known_restrictions: 'Read-only. Reads working while a worker task sorts the tables: run it again in
     a few seconds.'
+  output_schema:
+    ref: OpenObject
 - command_id: room.read-too.set
-  agent_example: 'mammoth room read-too set 123 345 --input ''{"read": true}'' --yes'
   known_restrictions: Writes. Only a table the room's discovery set aside. Everyone given the room reads
     it as a key table.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: room.split
-  agent_example: mammoth room split 123 456 --yes --confirm 123
   known_restrictions: Writes. Each value gets a member room reading the room's other data plus its own
     folder. A room that people follow cannot be split.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.get
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: room.keep-value
   known_restrictions: Writes. Run it on a member room of a split whose value is no longer in the column.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.get
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: room.duplicate
-  agent_example: 'mammoth room duplicate 123 --input ''{"name": "Sales copy", "bring": {"today": false}}''
-    --yes'
   known_restrictions: Writes. The copy is a draft; nobody follows it and no row scope comes. bring ticks
     the parts to copy (tables, today, dashboards, rules, alerts_email, menu; all by default).
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.list
+    ids: {}
+    kind: object
 - command_id: room.avatar.set
-  agent_example: 'mammoth room avatar set 123 --input ''{"avatar": {"seed": "sales", "hue": 4}}'' --yes'
   known_restrictions: Writes. Without an avatar the room gets a new one on the hue the workspace uses
     least. hue is 0 to 11.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: room.topics.set
-  agent_example: 'mammoth room topics set 123 --input ''{"topic_ids": [7, 9]}'' --yes'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: room.map
   known_restrictions: Read-only; no model is called.
+  output_schema:
+    ref: OpenObject
 - command_id: room.copies.update
   known_restrictions: Writes to every follower. Everyone following the room gets its page and Explore
     as they are now, except where they changed their own. Canvases stay as copied.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.copies.get
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: room.reset-mine
   known_restrictions: Writes. The caller's page, Explore and canvases go back to the room as it is now
     and their own changes are lost; chats stay.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.list
+    ids: {}
+    kind: object
 - command_id: room.join
   known_restrictions: Writes. Updates and alerts of the room then reach the caller and their questions
     count. 403 for a guest; 404 for a room the caller cannot edit, a draft, or one that is gone.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.get
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: room.leave
   known_restrictions: Writes. Succeeds also when the caller was not in the room.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.list
+    ids: {}
+    kind: object
 - command_id: room.table.change
-  agent_example: 'mammoth room table change 123 345 --input ''{"use": true}'' --yes'
   known_restrictions: Writes. A draft until the room is confirmed (room table confirm); once it is, everyone
     in the room is given the change now. Optional asked (the question it is for) and drop_boards.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: room.table.confirm
   known_restrictions: Writes. Everyone in the room is given only these tables, and its Today page is prepared
     from them.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: room.today.pick
   known_restrictions: Writes. Picks three to five blocks from the room's confirmed tables and prepares
     them for everyone in it; the room comes back at once with page_state updating. 409 when the room's
     tables are not confirmed.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: room.test-add-table
-  agent_example: mammoth room test-add-table 123 345 --yes
   known_restrictions: Writes. The server may answer null (no test yet). The room is asked its questions
     again in a worker task (202); read the result a few seconds later with room test.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.get
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: room.test-set-questions
-  agent_example: 'mammoth room test-set-questions 123 --input ''{"questions": ["What was revenue last
-    month?"]}'' --yes'
   known_restrictions: Writes. Questions it still asks keep their last result; all are asked again in a
     worker task. 409 when the room was never tested.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.get
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: room.test-use-table
-  agent_example: 'mammoth room test-use-table 123 345 --input ''{"question": "What was revenue last month?"}''
-    --yes'
   known_restrictions: Writes. Every read of the room's files then says the table is for that question;
     the room is asked its questions again in a worker task.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.get
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: room.dashboard.add
-  agent_example: 'mammoth room dashboard add 123 456 --input ''{"add_tables": true}'' --yes'
   known_restrictions: Writes. Refused with the table names when the dashboard reads tables of the room's
     data the room does not use, unless add_tables is true.
+  output_schema:
+    ref: OpenObjectList
+  no_readback: no CLI read command shows what this write changes
 - command_id: room.dashboard.order
-  agent_example: 'mammoth room dashboard order 123 --input ''{"dashboard_ids": [456, 457]}'' --yes'
+  output_schema:
+    ref: OpenObjectList
+  no_readback: no CLI read command shows what this write changes
 - command_id: room.dashboard.remove
   known_restrictions: Writes. The tables the dashboard brought in stay.
+  output_schema:
+    ref: OpenObjectList
+  no_readback: no CLI read command shows what this write changes
 - command_id: room.dashboard.to-check
   known_restrictions: 'Read-only. Each dashboard reads a table its room does not use: add the tables,
     or take the dashboard out of the room.'
+  output_schema:
+    ref: OpenObjectList
 - command_id: room.dashboard.rooms
   known_restrictions: Read-only. Optional draft (true) judges each room against the dashboard's draft.
+  output_schema:
+    ref: OpenObjectList
 - command_id: room.rules.move
-  agent_example: 'mammoth room rules move 123 r_abc --input ''{"to": "every"}'' --yes --confirm 123'
   known_restrictions: 'Writes. To every: the same words leave every room that keeps them. To room: the
     rule leaves the rules for every room.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.rules.list
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: room.rules.set-every
-  agent_example: 'mammoth room rules set-every 123 --input ''{"rules": ["Show money in EUR."]}'' --yes
-    --confirm 123'
   known_restrictions: Writes to every room. Replaces the whole list of rules for every room (a rule left
     out is deleted; an empty list clears them), and every room's page is prepared again. The room id only
     picks which room's Rules tab comes back.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.rules.list
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: room.builders.set
-  agent_example: 'mammoth room builders set 123 --input ''{"emails": ["a@example.com"]}'' --yes'
   known_restrictions: 'Writes. One choice: everyone, or chosen people. A field left out goes back to its
     default, so emails alone means only these people and everyone true alone clears the list. 400 for
     an email that is not in the room.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.builders.get
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: room.menu.set
-  agent_example: 'mammoth room menu set 123 --input ''{"order": ["today", "chats", "dashboards"], "snippets":
-    false}'' --yes'
   known_restrictions: Writes. Reads the current menu and changes only the fields given. People who keep
     their own menu are left as they are.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.menu.get
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: room.agent-settings.set
-  agent_example: 'mammoth room agent-settings set 123 --input ''{"update": {"schedule": "weekly", "day":
-    0, "hour": 8}, "answer_style": "balanced"}'' --yes'
   known_restrictions: Writes. The update mails the room's Today to everyone in the room and each alert
     mails the same people. Reads the current settings and changes only the fields given (update keys are
     merged), because the server saves the whole object. 400 for an alert that watches no table of the
     room.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.agent-settings.get
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: room.asks.reset
   known_restrictions: Writes. Every person's Today asks in the room are forgotten.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
 - command_id: room.invite.set-mode
-  agent_example: 'mammoth room invite set-mode 123 --input ''{"mode": "ask"}'' --yes'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.invite.get
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: room.invite.answer
-  agent_example: 'mammoth room invite answer 77 --input ''{"add": true}'' --yes'
   known_restrictions: Writes and emails. add true invites the person as an owner's room invite does, added
     by the asker; the asker is emailed either way. 409 ROOMINV005 when the ask is no longer waiting.
+  output_schema:
+    ref: WriteResult
+  no_readback: the read command for this needs ids or input this write does not take
 - command_id: room.person-alert.set-up
-  agent_example: 'mammoth room person-alert set-up 123 --input ''{"user_ids": [5], "alert": {"when": "Revenue
-    falls by 10% in a week", "condition": {"file_id": 345, "date_column": "Date", "column": "Revenue",
-    "rule": "falls_by", "amount": 10}}}'' --yes'
   known_restrictions: Writes. Each person gets their own copy, theirs to edit, pause or remove; nobody
     is emailed. People already holding the most alerts are skipped and named in full. 400 for a table
     the room does not use, 404 for someone not in the room.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.person-alert.list
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: room.person-alert.change
-  agent_example: 'mammoth room person-alert change 123 5 al_abc --input ''{"when": "Revenue falls by 20%
-    in a week", "condition": {"file_id": 345, "date_column": "Date", "rule": "falls_by", "amount": 20}}''
-    --yes'
   known_restrictions: Writes. The person sees the change; either side may edit and the last save wins.
     Send the whole alert (when and condition are required).
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.person-alert.list
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: room.person-alert.remove
   known_restrictions: Writes. Also clears an alert the person removed from the builder's list.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.person-alert.list
+    ids:
+      room_id: positional.0
+    kind: object
 - command_id: room.updates.get
   known_restrictions: 403 for someone not in the room.
+  output_schema:
+    ref: OpenObject
 - command_id: room.updates.set
-  agent_example: 'mammoth room updates set 123 --input ''{"email": false}'' --yes'
   known_restrictions: Writes the caller's own sends only. Any of email, stop_alert and resume_alert (an
     alert id). 400 for an alert the room does not have.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: room.updates.get
+    ids:
+      room_id: positional.0
+    kind: object
+- command_id: room.agent-settings.get
+  output_schema:
+    ref: OpenObject
+- command_id: room.asks.count
+  output_schema:
+    ref: OpenObject
+- command_id: room.builders.get
+  output_schema:
+    ref: OpenObject
+- command_id: room.copies.get
+  output_schema:
+    ref: OpenObject
+- command_id: room.dashboard.candidates
+  output_schema:
+    ref: OpenObjectList
+- command_id: room.dashboard.topics
+  output_schema:
+    ref: OpenObject
+- command_id: room.invite.get
+  output_schema:
+    ref: OpenObject
+- command_id: room.invite.waiting
+  output_schema:
+    ref: OpenObjectList
+- command_id: room.menu.get
+  output_schema:
+    ref: OpenObject
+- command_id: room.person-alert.list
+  output_schema:
+    ref: OpenObjectList
+- command_id: room.rules.groups
+  output_schema:
+    ref: OpenObject
+- command_id: room.split-folders
+  output_schema:
+    ref: OpenObjectList
+- command_id: room.table.history
+  output_schema:
+    ref: OpenObject

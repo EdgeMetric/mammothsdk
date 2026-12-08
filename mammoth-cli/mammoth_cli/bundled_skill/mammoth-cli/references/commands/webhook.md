@@ -76,7 +76,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth webhook test-row`. Exact input fields: `mammoth schema get webhook.test-row`.
 
-Example: `mammoth webhook test-row 77 --output json --no-input --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth webhook test-row 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `WebhookTestRowResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 

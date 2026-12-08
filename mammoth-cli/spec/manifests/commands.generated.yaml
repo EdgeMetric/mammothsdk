@@ -335,8 +335,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access alert create --help
-  agent_example: 'mammoth agent access alert create --input ''{"when": "<when>", "condition": {"name":
-    "Status"}}'' --yes'
+  agent_example: 'mammoth agent access alert create --input ''{"when": "Tell me if weekly revenue falls
+    by 10%", "condition": {"name": "Status"}}'' --yes'
   unit_tests:
   - UT-AGENT-ACCESS-ALERT-CREATE
   contract_tests:
@@ -580,8 +580,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access alert update ALERT_ID --help
-  agent_example: 'mammoth agent access alert update resource-123 --input ''{"when": "<when>", "condition":
-    {"name": "Status"}}'' --yes'
+  agent_example: 'mammoth agent access alert update resource-123 --input ''{"when": "Tell me if weekly
+    revenue falls by 15%", "condition": {"name": "Status"}}'' --yes'
   unit_tests:
   - UT-AGENT-ACCESS-ALERT-UPDATE
   contract_tests:
@@ -663,7 +663,7 @@ commands:
   secret_fields: []
   human_example: mammoth agent access analytics unanswered dismiss KEY --help
   agent_example: 'mammoth agent access analytics unanswered dismiss Status --input ''{"question": "Summarize
-    revenue by region", "reason": "<reason>"}'''
+    revenue by region", "reason": "hide"}'''
   unit_tests:
   - UT-AGENT-ACCESS-ANALYTICS-UNANSWERED-DISMISS
   contract_tests:
@@ -973,7 +973,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access announcement change ANNOUNCEMENT_ID --help
-  agent_example: 'mammoth agent access announcement change 123 --input ''{"subject": "<subject>", "body":
+  agent_example: 'mammoth agent access announcement change 123 --input ''{"subject": "New in Ask", "body":
     "Quarterly revenue summary", "room_ids": [1]}'''
   unit_tests:
   - UT-AGENT-ACCESS-ANNOUNCEMENT-CHANGE
@@ -1013,7 +1013,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access announcement create --help
-  agent_example: 'mammoth agent access announcement create --input ''{"subject": "<subject>", "body":
+  agent_example: 'mammoth agent access announcement create --input ''{"subject": "New in Ask", "body":
     "Quarterly revenue summary", "room_ids": [1]}'''
   unit_tests:
   - UT-AGENT-ACCESS-ANNOUNCEMENT-CREATE
@@ -2405,7 +2405,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access assistant person preview-block PERSON_ID --help
-  agent_example: 'mammoth agent access assistant person preview-block 123 --input ''{"about": "<about>"}'''
+  agent_example: 'mammoth agent access assistant person preview-block 123 --input ''{"about": "Revenue
+    this week"}'''
   unit_tests:
   - UT-AGENT-ACCESS-ASSISTANT-PERSON-PREVIEW-BLOCK
   contract_tests:
@@ -3131,7 +3132,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access canvas tile-add CANVAS_ID --help
-  agent_example: 'mammoth agent access canvas tile-add 123 --input ''{"kind": "<kind>", "ref": 1}'''
+  agent_example: 'mammoth agent access canvas tile-add 123 --input ''{"kind": "chart", "ref": 1}'''
   unit_tests:
   - UT-AGENT-ACCESS-CANVAS-TILE-ADD
   contract_tests:
@@ -3261,7 +3262,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access chat chart edit SESSION_ID --help
-  agent_example: 'mammoth agent access chat chart edit resource-123 --input ''{"chart": "<chart>", "view_id":
+  agent_example: 'mammoth agent access chat chart edit resource-123 --input ''{"chart": "msg-1:0", "view_id":
     1, "figure": {"name": "Status"}, "title": "Revenue report"}'''
   unit_tests:
   - UT-AGENT-ACCESS-CHAT-CHART-EDIT
@@ -3347,7 +3348,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access chat chart undo SESSION_ID --help
-  agent_example: 'mammoth agent access chat chart undo resource-123 --input ''{"chart": "<chart>"}'' --yes'
+  agent_example: 'mammoth agent access chat chart undo resource-123 --input ''{"chart": "msg-1:0"}'' --yes'
   unit_tests:
   - UT-AGENT-ACCESS-CHAT-CHART-UNDO
   contract_tests:
@@ -3510,8 +3511,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access chat share set SESSION_ID --help
-  agent_example: 'mammoth agent access chat share set resource-123 --input ''{"access": "<access>"}''
-    --yes'
+  agent_example: 'mammoth agent access chat share set resource-123 --input ''{"access": "people"}'' --yes'
   unit_tests:
   - UT-AGENT-ACCESS-CHAT-SHARE-SET
   contract_tests:
@@ -3785,8 +3785,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access explore highlights VIEW_ID --help
-  agent_example: 'mammoth agent access explore highlights 123 --input ''{"breakdown": "<breakdown>", "number":
-    "<number>", "groups": [{"name": "Status"}]}'''
+  agent_example: 'mammoth agent access explore highlights 123 --input ''{"breakdown": "Region", "number":
+    "Revenue", "groups": [{"name": "Status"}]}'''
   unit_tests:
   - UT-AGENT-ACCESS-EXPLORE-HIGHLIGHTS
   contract_tests:
@@ -5333,7 +5333,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access report act REPORT_ID --help
-  agent_example: 'mammoth agent access report act resource-123 --input ''{"action": "<action>"}'' --yes'
+  agent_example: 'mammoth agent access report act resource-123 --input ''{"action": "pause"}'' --yes'
   unit_tests:
   - UT-AGENT-ACCESS-REPORT-ACT
   contract_tests:
@@ -6080,7 +6080,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access rules save --help
-  agent_example: 'mammoth agent access rules save --input ''{"rules": ["<rule>"]}'''
+  agent_example: 'mammoth agent access rules save --input ''{"rules": ["Show money in EUR."]}'''
   unit_tests:
   - UT-AGENT-ACCESS-RULES-SAVE
   contract_tests:
@@ -6311,7 +6311,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access slack resolve-waiting WAITING_ID --help
-  agent_example: 'mammoth agent access slack resolve-waiting 123 --input ''{"action": "<action>"}'' --yes'
+  agent_example: 'mammoth agent access slack resolve-waiting 123 --input ''{"action": "give"}'' --yes'
   unit_tests:
   - UT-AGENT-ACCESS-SLACK-RESOLVE-WAITING
   contract_tests:
@@ -6821,7 +6821,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access today block check --help
-  agent_example: 'mammoth agent access today block check --input ''{"about": "<about>"}'''
+  agent_example: 'mammoth agent access today block check --input ''{"about": "Revenue this month against
+    last month"}'''
   unit_tests:
   - UT-AGENT-ACCESS-TODAY-BLOCK-CHECK
   contract_tests:
@@ -6891,7 +6892,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access today block follow-ups --help
-  agent_example: 'mammoth agent access today block follow-ups --input ''{"about": "<about>"}'''
+  agent_example: 'mammoth agent access today block follow-ups --input ''{"about": "Revenue this month
+    against last month"}'''
   unit_tests:
   - UT-AGENT-ACCESS-TODAY-BLOCK-FOLLOW-UPS
   contract_tests:
@@ -6925,7 +6927,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access today block preview --help
-  agent_example: 'mammoth agent access today block preview --input ''{"about": "<about>"}'''
+  agent_example: 'mammoth agent access today block preview --input ''{"about": "Revenue this month against
+    last month"}'''
   unit_tests:
   - UT-AGENT-ACCESS-TODAY-BLOCK-PREVIEW
   contract_tests:
@@ -10168,7 +10171,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth automation receipts summary AUTOMATION_ID --help
-  agent_example: 'mammoth automation receipts summary 123 --input ''{"since": "<since>"}'''
+  agent_example: 'mammoth automation receipts summary 123 --input ''{"since": "2026-12-01T00:00:00Z"}'''
   unit_tests:
   - UT-AUTOMATION-RECEIPTS-SUMMARY
   contract_tests:
@@ -15444,7 +15447,7 @@ commands:
   secret_fields: []
   human_example: mammoth connector draft source interpretation-preview DRAFT_ID SOURCE_ID --help
   agent_example: 'mammoth connector draft source interpretation-preview 123 resource-123 --input ''{"user_instruction":
-    "<user_instruction>"}'''
+    "The header is on row 3; ignore the totals row"}'''
   unit_tests:
   - UT-CONNECTOR-DRAFT-SOURCE-INTERPRETATION-PREVIEW
   contract_tests:
@@ -21216,7 +21219,7 @@ commands:
   secret_fields: []
   human_example: mammoth dashboard published explore highlights URL KEY --help
   agent_example: 'mammoth dashboard published explore highlights https://example.com/data.csv Status --input
-    ''{"breakdown": "<breakdown>", "groups": [{"name": "Status"}], "number": "<number>"}'''
+    ''{"breakdown": "Region", "groups": [{"name": "Status"}], "number": "Amount"}'''
   unit_tests:
   - UT-DASHBOARD-PUBLISHED-EXPLORE-HIGHLIGHTS
   contract_tests:
@@ -24590,7 +24593,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth dashboard text-block add DASHBOARD_ID --help
-  agent_example: 'mammoth dashboard text-block add 123 --input ''{"tile": "<tile>", "text": "Quarterly
+  agent_example: 'mammoth dashboard text-block add 123 --input ''{"tile": "t-Eh6h-ImH", "text": "Quarterly
     revenue summary"}'''
   unit_tests:
   - UT-DASHBOARD-TEXT-BLOCK-ADD
@@ -25123,7 +25126,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth dataset accounts set DATASET_ID --help
-  agent_example: 'mammoth dataset accounts set 123 --input ''{"mode": "<mode>"}'''
+  agent_example: 'mammoth dataset accounts set 123 --input ''{"mode": "picked"}'''
   unit_tests:
   - UT-DATASET-ACCOUNTS-SET
   contract_tests:
@@ -25381,7 +25384,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth dataset check answer DATASET_ID --help
-  agent_example: 'mammoth dataset check answer 123 --input ''{"action": "<action>"}'''
+  agent_example: 'mammoth dataset check answer 123 --input ''{"action": "leave", "fingerprint": "a1b2c3d4e5f6"}'''
   unit_tests:
   - UT-DATASET-CHECK-ANSWER
   contract_tests:
@@ -25498,7 +25501,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth dataset check rows DATASET_ID --help
-  agent_example: 'mammoth dataset check rows 123 --input ''{"fingerprint": "<fingerprint>"}'''
+  agent_example: 'mammoth dataset check rows 123 --input ''{"fingerprint": "a1b2c3d4e5f6"}'''
   unit_tests:
   - UT-DATASET-CHECK-ROWS
   contract_tests:
@@ -31244,7 +31247,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth room invite set-mode ROOM_ID --help
-  agent_example: 'mammoth room invite set-mode 123 --input ''{"mode": "<mode>"}'''
+  agent_example: 'mammoth room invite set-mode 123 --input ''{"mode": "ask"}'''
   unit_tests:
   - UT-ROOM-INVITE-SET-MODE
   contract_tests:
@@ -31625,8 +31628,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth room person-alert change ROOM_ID USER_ID ALERT_ID --help
-  agent_example: 'mammoth room person-alert change 123 456 resource-123 --input ''{"when": "<when>", "condition":
-    {"name": "Status"}}'''
+  agent_example: 'mammoth room person-alert change 123 456 resource-123 --input ''{"when": "Revenue falls
+    by 20% in a week", "condition": {"name": "Status"}}'''
   unit_tests:
   - UT-ROOM-PERSON-ALERT-CHANGE
   contract_tests:
@@ -32122,7 +32125,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth room rules move ROOM_ID RULE_ID --help
-  agent_example: 'mammoth room rules move 123 resource-123 --input ''{"to": "<to>"}'' --yes --confirm
+  agent_example: 'mammoth room rules move 123 resource-123 --input ''{"to": "every"}'' --yes --confirm
     123'
   unit_tests:
   - UT-ROOM-RULES-MOVE
@@ -32212,7 +32215,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth room rules set-every ROOM_ID --help
-  agent_example: 'mammoth room rules set-every 123 --input ''{"rules": ["<rule>"]}'' --yes --confirm 123'
+  agent_example: 'mammoth room rules set-every 123 --input ''{"rules": ["Show money in EUR."]}'' --yes
+    --confirm 123'
   unit_tests:
   - UT-ROOM-RULES-SET-EVERY
   contract_tests:
@@ -35882,7 +35886,7 @@ commands:
   secret_fields: []
   human_example: mammoth support notification route save KEY --help
   agent_example: 'mammoth support notification route save Status --input ''{"enabled": true, "detail":
-    "<detail>"}'''
+    "full"}'''
   unit_tests:
   - UT-SUPPORT-NOTIFICATION-ROUTE-SAVE
   contract_tests:
@@ -38622,8 +38626,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth support workflow-template review TEMPLATE_ID --help
-  agent_example: 'mammoth support workflow-template review 123 --input ''{"decision": "<decision>"}''
-    --yes --confirm 123'
+  agent_example: 'mammoth support workflow-template review 123 --input ''{"decision": "approved"}'' --yes
+    --confirm 123'
   unit_tests:
   - UT-SUPPORT-WORKFLOW-TEMPLATE-REVIEW
   contract_tests:
@@ -38823,8 +38827,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth support workspace ai set WORKSPACE_ID --help
-  agent_example: 'mammoth support workspace ai set 123 --input ''{"mode": "<mode>"}'' --yes --confirm
-    123'
+  agent_example: 'mammoth support workspace ai set 123 --input ''{"mode": "off"}'' --yes --confirm 123'
   unit_tests:
   - UT-SUPPORT-WORKSPACE-AI-SET
   contract_tests:
@@ -41188,7 +41191,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth user agent-email address add --help
-  agent_example: 'mammoth user agent-email address add --input ''{"address": "<address>"}'' --yes'
+  agent_example: 'mammoth user agent-email address add --input ''{"address": "me@example.com"}'' --yes'
   unit_tests:
   - UT-USER-AGENT-EMAIL-ADDRESS-ADD
   contract_tests:
@@ -41537,7 +41540,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth user agent-email unlink --help
-  agent_example: 'mammoth user agent-email unlink --input ''{"address": "<address>"}'''
+  agent_example: 'mammoth user agent-email unlink --input ''{"address": "me@example.com"}'''
   unit_tests:
   - UT-USER-AGENT-EMAIL-UNLINK
   contract_tests:
@@ -45661,7 +45664,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth view export published-table drop DATAVIEW_ID --help
-  agent_example: 'mammoth view export published-table drop 123 --input ''{"published_table": "<published_table>"}''
+  agent_example: 'mammoth view export published-table drop 123 --input ''{"published_table": "sales_2026"}''
     --yes'
   unit_tests:
   - UT-VIEW-EXPORT-PUBLISHED-TABLE-DROP
@@ -50419,8 +50422,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth workflow approval answer WORKFLOW_ID CHECKPOINT_ID --help
-  agent_example: 'mammoth workflow approval answer 123 456 --input ''{"decision": "<decision>"}'' --yes
-    --confirm 123'
+  agent_example: 'mammoth workflow approval answer 123 456 --input ''{"decision": "approve"}'' --yes --confirm
+    123'
   unit_tests:
   - UT-WORKFLOW-APPROVAL-ANSWER
   contract_tests:
@@ -51361,7 +51364,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth workflow describe kept --help
-  agent_example: 'mammoth workflow describe kept --input ''{"keep": "<keep>"}'''
+  agent_example: 'mammoth workflow describe kept --input ''{"keep": "k-1"}'''
   unit_tests:
   - UT-WORKFLOW-DESCRIBE-KEPT
   contract_tests:
@@ -51476,7 +51479,7 @@ commands:
   secret_fields: []
   human_example: mammoth workflow describe report-build --help
   agent_example: 'mammoth workflow describe report-build --input ''{"name": "Revenue report", "folder":
-    "<folder>"}'''
+    "Sales reports"}'''
   unit_tests:
   - UT-WORKFLOW-DESCRIBE-REPORT-BUILD
   contract_tests:
@@ -51511,7 +51514,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth workflow describe report-propose --help
-  agent_example: 'mammoth workflow describe report-propose --input ''{"samples": ["<sample>"]}'''
+  agent_example: 'mammoth workflow describe report-propose --input ''{"samples": ["s-1"]}'''
   unit_tests:
   - UT-WORKFLOW-DESCRIBE-REPORT-PROPOSE
   contract_tests:
@@ -52241,7 +52244,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth workflow email sender-remove WORKFLOW_ID --help
-  agent_example: 'mammoth workflow email sender-remove 123 --input ''{"sender": "<sender>"}'' --yes'
+  agent_example: 'mammoth workflow email sender-remove 123 --input ''{"sender": "ana@example.com"}'' --yes'
   unit_tests:
   - UT-WORKFLOW-EMAIL-SENDER-REMOVE
   contract_tests:
@@ -52336,8 +52339,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth workflow email use WORKFLOW_ID EMAIL_ID --help
-  agent_example: 'mammoth workflow email use 123 456 --input ''{"picks": ["<pick>"]}'' --yes --confirm
-    123'
+  agent_example: 'mammoth workflow email use 123 456 --input ''{"picks": [101]}'' --yes --confirm 123'
   unit_tests:
   - UT-WORKFLOW-EMAIL-USE
   contract_tests:
@@ -54081,7 +54083,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth workflow run compare WORKFLOW_ID --help
-  agent_example: 'mammoth workflow run compare 123 --input ''{"a": "<a>"}'''
+  agent_example: 'mammoth workflow run compare 123 --input ''{"a": "run-1"}'''
   unit_tests:
   - UT-WORKFLOW-RUN-COMPARE
   contract_tests:
@@ -54794,7 +54796,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth workflow send run-when-set WORKFLOW_ID TRIGGER_ID --help
-  agent_example: 'mammoth workflow send run-when-set 123 456 --input ''{"outcome": "<outcome>"}'''
+  agent_example: 'mammoth workflow send run-when-set 123 456 --input ''{"outcome": "failed"}'''
   unit_tests:
   - UT-WORKFLOW-SEND-RUN-WHEN-SET
   contract_tests:
@@ -55721,7 +55723,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth workflow template share WORKFLOW_ID --help
-  agent_example: 'mammoth workflow template share 123 --input ''{"name": "Revenue report", "level": "<level>"}''
+  agent_example: 'mammoth workflow template share 123 --input ''{"name": "Revenue report", "level": "project"}''
     --yes --confirm 123'
   unit_tests:
   - UT-WORKFLOW-TEMPLATE-SHARE
@@ -57211,7 +57213,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth workspace join-request decide JOIN_REQUEST_ID --help
-  agent_example: 'mammoth workspace join-request decide 123 --input ''{"decision": "<decision>"}'' --yes'
+  agent_example: 'mammoth workspace join-request decide 123 --input ''{"decision": "let_in"}'' --yes'
   unit_tests:
   - UT-WORKSPACE-JOIN-REQUEST-DECIDE
   contract_tests:
@@ -57705,7 +57707,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth workspace role create --help
-  agent_example: 'mammoth workspace role create --input ''{"name": "Revenue report", "scope": "<scope>"}'''
+  agent_example: 'mammoth workspace role create --input ''{"name": "Revenue report", "scope": "workspace"}'''
   unit_tests:
   - UT-WORKSPACE-ROLE-CREATE
   contract_tests:

@@ -148,10 +148,21 @@ commands:
   output_schema: {ref: OpenObject}
   known_restrictions: Workspace owners only. A room's topics, each with the tables it gives.
 - command_id: topic.draft
-  agent_example: 'mammoth topic draft --input ''{"file_ids": [101, 102]}'''
   known_restrictions: The AI writes the name and sentence, so it can take a few seconds. Nothing is saved;
     pass the result to topic create. file_ids is 1 to 500 tables.
+  output_schema:
+    ref: OpenObject
 - command_id: topic.history
   known_restrictions: Workspace owners only.
+  output_schema:
+    ref: OpenObject
 - command_id: topic.map
   known_restrictions: Workspace owners only. No model is called.
+  output_schema:
+    ref: OpenObject
+- command_id: topic.board-choices
+  output_schema:
+    ref: OpenObjectList
+- command_id: topic.split
+  output_schema:
+    ref: OpenObject

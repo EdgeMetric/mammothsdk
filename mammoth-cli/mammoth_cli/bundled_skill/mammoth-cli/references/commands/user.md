@@ -6,7 +6,7 @@ Every command returns the standard JSON envelope. On nonzero exit, read the erro
 
 Run: `mammoth user agent-email address add`. Exact input fields: `mammoth schema get user.agent-email.address.add`.
 
-Example: `mammoth user agent-email address add --input '{"address": "me@example.com"}' --output json --no-input --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth user agent-email address add --input '{"address": "me@example.com"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `UserAgentEmailAddressAddResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -26,7 +26,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth user agent-email ask set`. Exact input fields: `mammoth schema get user.agent-email.ask.set`.
 
-Example: `mammoth user agent-email ask set 12 --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth user agent-email ask set 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `UserAgentEmailAskSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -46,7 +46,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth user agent-email link`. Exact input fields: `mammoth schema get user.agent-email.link`.
 
-Example: `mammoth user agent-email link --input '{"code": "abc123", "workspace_id": 12, "project_id": 34}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth user agent-email link --input '{"code": "Quarterly revenue summary"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `UserAgentEmailLinkResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -56,7 +56,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth user agent-email link-preview`. Exact input fields: `mammoth schema get user.agent-email.link-preview`.
 
-Example: `mammoth user agent-email link-preview --input '{"code": "abc123"}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth user agent-email link-preview --input '{"code": "Quarterly revenue summary"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `UserAgentEmailLinkPreviewResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -66,7 +66,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth user agent-email set-workspace`. Exact input fields: `mammoth schema get user.agent-email.set-workspace`.
 
-Example: `mammoth user agent-email set-workspace 12 --input '{"project_id": 34}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth user agent-email set-workspace 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `UserAgentEmailSetWorkspaceResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -76,7 +76,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth user agent-email signer-confirm`. Exact input fields: `mammoth schema get user.agent-email.signer-confirm`.
 
-Example: `mammoth user agent-email signer-confirm --input '{"code": "abc123", "yes": true}' --output json --no-input --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth user agent-email signer-confirm --input '{"code": "Quarterly revenue summary", "yes": true}' --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `UserAgentEmailSignerConfirmResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -86,7 +86,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth user agent-email signer-preview`. Exact input fields: `mammoth schema get user.agent-email.signer-preview`.
 
-Example: `mammoth user agent-email signer-preview --input '{"code": "abc123"}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth user agent-email signer-preview --input '{"code": "Quarterly revenue summary"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `UserAgentEmailSignerPreviewResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -96,7 +96,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth user agent-email unlink`. Exact input fields: `mammoth schema get user.agent-email.unlink`.
 
-Example: `mammoth user agent-email unlink --input '{"address": "me@example.com"}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth user agent-email unlink --input '{"address": "me@example.com"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `UserAgentEmailUnlinkResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

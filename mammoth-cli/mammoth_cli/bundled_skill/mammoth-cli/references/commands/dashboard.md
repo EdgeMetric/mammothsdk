@@ -616,7 +616,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth dashboard own-data sheet`. Exact input fields: `mammoth schema get dashboard.own-data.sheet`.
 
-Example: `mammoth dashboard own-data sheet 123 --input '{"sheet": "Sales 2026"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard own-data sheet 123 --input '{"sheet": "Sheet1"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardOwnDataSheetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `always_wait`.
 
@@ -824,7 +824,7 @@ Status on release: ran once on CLI 2.0.12 — Dashboard sweep 2026-09-18: exit 0
 
 Run: `mammoth dashboard source-connect choose`. Exact input fields: `mammoth schema get dashboard.source-connect.choose`.
 
-Example: `mammoth dashboard source-connect choose 123 acct-1`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard source-connect choose 123 resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardSourceConnectChooseResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -984,7 +984,7 @@ Status on release: observed blocker — skipped_out_of_scope: BRIEF instructs ru
 
 Run: `mammoth dashboard text-block add`. Exact input fields: `mammoth schema get dashboard.text-block.add`.
 
-Example: `mammoth dashboard text-block add 123 --input '{"tile": "t-Eh6h-ImH", "text": "Source: CRM export, March 2026", "kind": "source"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth dashboard text-block add 123 --input '{"tile": "t-Eh6h-ImH", "text": "Quarterly revenue summary"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardTextBlockAddResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

@@ -73,7 +73,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.alert_create`
-- Agent example: `mammoth agent access alert create --input '{"when": "Tell me if weekly revenue falls by 10%", "condition": {"file_id": 101, "date_column": "Order date", "column": "Revenue", "fn": "sum", "grain": "week", "rule": "falls_by", "amount": 10, "unit": "percent"}, "channels": ["email"]}' --yes`
+- Agent example: `mammoth agent access alert create --input '{"when": "Tell me if weekly revenue falls by 10%", "condition": {"name": "Status"}}' --yes`
 
 ### `mammoth agent access alert delete`
 
@@ -91,7 +91,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.alert_draft`
-- Agent example: `mammoth agent access alert draft --input '{"intent": "Tell me if weekly revenue falls by 10%"}'`
+- Agent example: `mammoth agent access alert draft`
 
 ### `mammoth agent access alert list`
 
@@ -109,7 +109,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.alert_pause`
-- Agent example: `mammoth agent access alert pause alert-123 --input '{"days": 7}'`
+- Agent example: `mammoth agent access alert pause resource-123 --input '{"days": 1}'`
 
 ### `mammoth agent access alert preview`
 
@@ -120,7 +120,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.alert_preview`
-- Agent example: `mammoth agent access alert preview 101 --input '{"date_column": "Order date", "column": "Revenue", "rule": "falls_by", "amount": 10}'`
+- Agent example: `mammoth agent access alert preview 123 --input '{"date_column": "Status"}'`
 
 ### `mammoth agent access alert update`
 
@@ -131,7 +131,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.alert_update`
-- Agent example: `mammoth agent access alert update alert-123 --input '{"when": "Tell me if weekly revenue falls by 15%", "condition": {"file_id": 101, "date_column": "Order date", "column": "Revenue", "rule": "falls_by", "amount": 15}}' --yes`
+- Agent example: `mammoth agent access alert update resource-123 --input '{"when": "Tell me if weekly revenue falls by 15%", "condition": {"name": "Status"}}' --yes`
 
 ### `mammoth agent access analytics get`
 
@@ -149,7 +149,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_admin.AskAdminAPI.unanswered_dismiss`
-- Agent example: `mammoth agent access analytics unanswered dismiss KEY --input '{"question": "What was revenue last year?", "reason": "hide"}'`
+- Agent example: `mammoth agent access analytics unanswered dismiss Status --input '{"question": "Summarize revenue by region", "reason": "hide"}'`
 
 ### `mammoth agent access analytics unanswered restore`
 
@@ -222,14 +222,14 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_admin.AskAdminAPI.announcement_change`
-- Agent example: `mammoth agent access announcement change 12 --input '{"subject": "New in Ask", "body": "You can now ask by email.", "room_ids": [12]}'`
+- Agent example: `mammoth agent access announcement change 123 --input '{"subject": "New in Ask", "body": "Quarterly revenue summary", "room_ids": [1]}'`
 
 ### `mammoth agent access announcement create`
 
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_admin.AskAdminAPI.announcement_create`
-- Agent example: `mammoth agent access announcement create --input '{"subject": "New in Ask", "body": "You can now ask by email.", "room_ids": [12], "repeat": null}'`
+- Agent example: `mammoth agent access announcement create --input '{"subject": "New in Ask", "body": "Quarterly revenue summary", "room_ids": [1]}'`
 
 ### `mammoth agent access announcement dismiss`
 
@@ -272,7 +272,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_admin.AskAdminAPI.announcement_reach`
-- Agent example: `mammoth agent access announcement reach --input '{"room_ids": [12]}'`
+- Agent example: `mammoth agent access announcement reach --input '{"room_ids": [1]}'`
 
 ### `mammoth agent access announcement send`
 
@@ -329,7 +329,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.ask_data_save`
-- Agent example: `mammoth agent access ask-data save --input '{"files": [101, 102], "projects": [7], "explore_cards": true}'`
+- Agent example: `mammoth agent access ask-data save`
 
 ### `mammoth agent access ask-data table-change`
 
@@ -340,7 +340,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.ask_data_table_change`
-- Agent example: `mammoth agent access ask-data table-change 101 --input '{"use": true}'`
+- Agent example: `mammoth agent access ask-data table-change 123 --input '{"use": true}'`
 
 ### `mammoth agent access ask-data tables`
 
@@ -402,7 +402,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_admin.AskAdminAPI.answer_verify`
-- Agent example: `mammoth agent access asked verify SESSION_ID TURN_ID --input '{"question": "Revenue by month", "keys": ["KEY"]}'`
+- Agent example: `mammoth agent access asked verify resource-123 resource-123 --input '{"question": "Summarize revenue by region", "keys": ["Status"]}'`
 
 ### `mammoth agent access askers`
 
@@ -420,7 +420,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_admin.AskAdminAPI.assistant_digest_set`
-- Agent example: `mammoth agent access assistant digest --input '{"schedule": "weekly", "day": "monday", "hour": 8}'`
+- Agent example: `mammoth agent access assistant digest`
 
 ### `mammoth agent access assistant forget-fact`
 
@@ -460,7 +460,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_admin.AskAdminAPI.assistant_main_room_set`
-- Agent example: `mammoth agent access assistant main-room 12`
+- Agent example: `mammoth agent access assistant main-room 123`
 
 ### `mammoth agent access assistant person brief`
 
@@ -482,7 +482,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_admin.AskAdminAPI.person_brief_update`
-- Agent example: `mammoth agent access assistant person brief-update 42 --input '{"answer_style": "balanced"}'`
+- Agent example: `mammoth agent access assistant person brief-update 123`
 
 ### `mammoth agent access assistant person cancel-email-move`
 
@@ -504,7 +504,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_admin.AskAdminAPI.person_digest_set`
-- Agent example: `mammoth agent access assistant person digest 42 --input '{"schedule": "daily", "hour": 8}'`
+- Agent example: `mammoth agent access assistant person digest 123`
 
 ### `mammoth agent access assistant person get`
 
@@ -527,7 +527,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_admin.AskAdminAPI.person_main_room_set`
-- Agent example: `mammoth agent access assistant person main-room 42 12`
+- Agent example: `mammoth agent access assistant person main-room 123 456`
 
 ### `mammoth agent access assistant person move-email`
 
@@ -538,7 +538,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.ask_admin.AskAdminAPI.person_email_move`
-- Agent example: `mammoth agent access assistant person move-email 42 --input '{"email": "new@example.com"}' --yes`
+- Agent example: `mammoth agent access assistant person move-email 123 --input '{"email": "analyst@example.com"}' --yes`
 
 ### `mammoth agent access assistant person preview-block`
 
@@ -549,7 +549,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_admin.AskAdminAPI.person_block_preview`
-- Agent example: `mammoth agent access assistant person preview-block 42 --input '{"about": "Revenue this week", "shape": "words"}'`
+- Agent example: `mammoth agent access assistant person preview-block 123 --input '{"about": "Revenue this week"}'`
 
 ### `mammoth agent access assistant person summary-email`
 
@@ -611,7 +611,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.canvas_create`
-- Agent example: `mammoth agent access canvas create --input '{"name": "Weekly numbers"}'`
+- Agent example: `mammoth agent access canvas create --input '{"name": "Revenue report"}'`
 
 ### `mammoth agent access canvas delete`
 
@@ -634,7 +634,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.canvas_figure_add`
-- Agent example: `mammoth agent access canvas figure-add 12 4567 --input '{"title": "Revenue by region", "figure": {"kind": "bar"}}'`
+- Agent example: `mammoth agent access canvas figure-add 123 456 --input '{"figure": {"name": "Status"}, "title": "Revenue report"}'`
 
 ### `mammoth agent access canvas get`
 
@@ -663,7 +663,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.canvas_objects_save`
-- Agent example: `mammoth agent access canvas objects-save 12 --input '{"base_version": 3, "objects": [{"id": "o1", "kind": "text", "x": 0, "y": 0, "w": 200, "h": 80, "z": 1, "text": "Notes"}]}'`
+- Agent example: `mammoth agent access canvas objects-save 123 --input '{"base_version": 1, "objects": [{"name": "Status"}]}'`
 
 ### `mammoth agent access canvas rename`
 
@@ -674,7 +674,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.canvas_rename`
-- Agent example: `mammoth agent access canvas rename 12 --input '{"name": "Weekly numbers v2"}'`
+- Agent example: `mammoth agent access canvas rename 123`
 
 ### `mammoth agent access canvas snippet-add`
 
@@ -686,7 +686,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.canvas_snippet_add`
-- Agent example: `mammoth agent access canvas snippet-add 12 session-123 --input '{"text": "Revenue rose 8% in March."}'`
+- Agent example: `mammoth agent access canvas snippet-add 123 resource-123 --input '{"text": "Quarterly revenue summary"}'`
 
 ### `mammoth agent access canvas star`
 
@@ -698,7 +698,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.canvas_star`
-- Agent example: `mammoth agent access canvas star 12 fig-1 --input '{"on": true}'`
+- Agent example: `mammoth agent access canvas star 123 resource-123 --input '{"on": true}'`
 
 ### `mammoth agent access canvas stars`
 
@@ -716,7 +716,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.canvas_tile_add`
-- Agent example: `mammoth agent access canvas tile-add 12 --input '{"kind": "chart", "ref": 55, "size": "m"}'`
+- Agent example: `mammoth agent access canvas tile-add 123 --input '{"kind": "chart", "ref": 1}'`
 
 ### `mammoth agent access chart save`
 
@@ -735,7 +735,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.chart_excel`
-- Agent example: `mammoth agent access chart-excel --input '{"title": "Revenue by region", "columns": [{"key": "region", "label": "Region", "kind": "text"}, {"key": "revenue", "label": "Revenue", "kind": "number"}], "rows": [{"region": "East", "revenue": 120.5}], "chart": {"kind": "bar", "category": "region", "series": ["revenue"]}}'`
+- Agent example: `mammoth agent access chart-excel --input '{"title": "Revenue report", "columns": [{"name": "Status"}], "rows": [{"name": "Status"}]}'`
 
 ### `mammoth agent access chat chart edit`
 
@@ -746,7 +746,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.chat_chart_edit`
-- Agent example: `mammoth agent access chat chart edit session-123 --input '{"chart": "msg-1:0", "view_id": 4567, "title": "Revenue by region", "figure": {"kind": "bar"}}'`
+- Agent example: `mammoth agent access chat chart edit resource-123 --input '{"chart": "msg-1:0", "view_id": 1, "figure": {"name": "Status"}, "title": "Revenue report"}'`
 
 ### `mammoth agent access chat chart list`
 
@@ -768,7 +768,7 @@ Total commands: 1392.
 - Mutation class: `destructive`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.chat_chart_undo`
-- Agent example: `mammoth agent access chat chart undo session-123 --input '{"chart": "msg-1:0"}' --yes`
+- Agent example: `mammoth agent access chat chart undo resource-123 --input '{"chart": "msg-1:0"}' --yes`
 
 ### `mammoth agent access chat share get`
 
@@ -801,7 +801,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.chat_share_set`
-- Agent example: `mammoth agent access chat share set session-123 --input '{"access": "people", "people": [42, 43]}' --yes`
+- Agent example: `mammoth agent access chat share set resource-123 --input '{"access": "people"}' --yes`
 
 ### `mammoth agent access chat share-people`
 
@@ -841,7 +841,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.explore_download`
-- Agent example: `mammoth agent access explore download 4567 --input '{"format": "csv", "condition": null}'`
+- Agent example: `mammoth agent access explore download 123`
 
 ### `mammoth agent access explore files`
 
@@ -859,7 +859,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.explore_highlights`
-- Agent example: `mammoth agent access explore highlights 4567 --input '{"breakdown": "Region", "number": "Revenue", "groups": [{"key": "East", "total": 120.5}, {"key": "West", "total": 80}]}'`
+- Agent example: `mammoth agent access explore highlights 123 --input '{"breakdown": "Region", "number": "Revenue", "groups": [{"name": "Status"}]}'`
 
 ### `mammoth agent access explore preview`
 
@@ -895,7 +895,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.explore_list_save`
-- Agent example: `mammoth agent access explore-list save --input '{"add": [101], "remove": [102]}'`
+- Agent example: `mammoth agent access explore-list save`
 
 ### `mammoth agent access file-reach`
 
@@ -939,14 +939,14 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.ask_people.AskPeopleAPI.grant_room_move`
-- Agent example: `mammoth agent access grant move-room 45 7 --yes --confirm 45`
+- Agent example: `mammoth agent access grant move-room 123 456 --yes --confirm 123`
 
 ### `mammoth agent access grant previous`
 
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_people.AskPeopleAPI.grant_previous`
-- Agent example: `mammoth agent access grant previous --input '{"email": "ana@example.com"}'`
+- Agent example: `mammoth agent access grant previous --input '{"email": "analyst@example.com"}'`
 
 ### `mammoth agent access grant remove-room`
 
@@ -958,7 +958,7 @@ Total commands: 1392.
 - Mutation class: `destructive`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.ask_people.AskPeopleAPI.grant_room_remove`
-- Agent example: `mammoth agent access grant remove-room 45 7 --yes`
+- Agent example: `mammoth agent access grant remove-room 123 456 --yes`
 
 ### `mammoth agent access grant reset-to-preset`
 
@@ -969,7 +969,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.ask_people.AskPeopleAPI.grant_reset_to_preset`
-- Agent example: `mammoth agent access grant reset-to-preset 45 --yes --confirm 45`
+- Agent example: `mammoth agent access grant reset-to-preset 123 --yes --confirm 123`
 
 ### `mammoth agent access grant revoke`
 
@@ -991,7 +991,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.ask_people.AskPeopleAPI.grant_send_invite`
-- Agent example: `mammoth agent access grant send-invite 45 --yes`
+- Agent example: `mammoth agent access grant send-invite 123 --yes`
 
 ### `mammoth agent access grant update`
 
@@ -1009,14 +1009,14 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_people.AskPeopleAPI.grant_welcome_draft`
-- Agent example: `mammoth agent access grant welcome-draft --input '{"items": [{"project_id": 12}]}'`
+- Agent example: `mammoth agent access grant welcome-draft --input '{"items": [{"name": "Status"}]}'`
 
 ### `mammoth agent access invite-preview`
 
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_people.AskPeopleAPI.invite_preview`
-- Agent example: `mammoth agent access invite-preview --input '{"email": "ana@example.com", "room_id": 7, "note": "Welcome"}'`
+- Agent example: `mammoth agent access invite-preview --input '{"email": "analyst@example.com"}'`
 
 ### `mammoth agent access main-room get`
 
@@ -1027,7 +1027,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_people.AskPeopleAPI.main_room_get`
-- Agent example: `mammoth agent access main-room get 7 --input '{"email": "ana@example.com"}'`
+- Agent example: `mammoth agent access main-room get 123 --input '{"email": "analyst@example.com"}'`
 
 ### `mammoth agent access main-room pick`
 
@@ -1038,7 +1038,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_people.AskPeopleAPI.main_room_pick`
-- Agent example: `mammoth agent access main-room pick 7 --input '{"email": "ana@example.com"}' --yes`
+- Agent example: `mammoth agent access main-room pick 123 --input '{"email": "analyst@example.com"}'`
 
 ### `mammoth agent access me`
 
@@ -1059,7 +1059,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.menu_save`
-- Agent example: `mammoth agent access menu save --input '{"menu": {"order": ["chats", "today"], "snippets": false}}' --yes`
+- Agent example: `mammoth agent access menu save`
 
 ### `mammoth agent access my-agent get`
 
@@ -1091,7 +1091,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.my_agent_tile_add`
-- Agent example: `mammoth agent access my-agent tile add 123 --yes`
+- Agent example: `mammoth agent access my-agent tile add 123`
 
 ### `mammoth agent access my-agent tile add-verified`
 
@@ -1102,7 +1102,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.my_agent_tile_add_verified`
-- Agent example: `mammoth agent access my-agent tile add-verified 123 --yes`
+- Agent example: `mammoth agent access my-agent tile add-verified 123`
 
 ### `mammoth agent access my-agent tile list`
 
@@ -1120,14 +1120,14 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.my_agent_change_undo`
-- Agent example: `mammoth agent access my-agent undo change-abc --yes`
+- Agent example: `mammoth agent access my-agent undo resource-123`
 
 ### `mammoth agent access my-agent update`
 
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.my_agent_update`
-- Agent example: `mammoth agent access my-agent update --input '{"words": "I run EMEA sales.", "answer_style": "charts"}' --yes`
+- Agent example: `mammoth agent access my-agent update`
 
 ### `mammoth agent access offer answer`
 
@@ -1138,7 +1138,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.offer_answer`
-- Agent example: `mammoth agent access offer answer fact-abc --input '{"keep": true}' --yes`
+- Agent example: `mammoth agent access offer answer resource-123 --input '{"keep": true}'`
 
 ### `mammoth agent access offer next`
 
@@ -1164,7 +1164,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.pin_add`
-- Agent example: `mammoth agent access pin add session-abc turn-def --input '{"title": "Revenue by region"}' --yes`
+- Agent example: `mammoth agent access pin add resource-123 resource-123 --input '{"title": "Revenue report"}'`
 
 ### `mammoth agent access pin list`
 
@@ -1193,7 +1193,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.pin_unwatch`
-- Agent example: `mammoth agent access pin unwatch 123 --yes`
+- Agent example: `mammoth agent access pin unwatch 123`
 
 ### `mammoth agent access pin watch`
 
@@ -1204,7 +1204,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.pin_watch`
-- Agent example: `mammoth agent access pin watch 123 --input '{"op": "above", "value": 1000, "channel": "email"}' --yes`
+- Agent example: `mammoth agent access pin watch 123`
 
 ### `mammoth agent access reach`
 
@@ -1222,7 +1222,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.report_act`
-- Agent example: `mammoth agent access report act report-123 --input '{"action": "pause"}' --yes`
+- Agent example: `mammoth agent access report act resource-123 --input '{"action": "pause"}' --yes`
 
 ### `mammoth agent access report list`
 
@@ -1288,7 +1288,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_people.AskPeopleAPI.room_dashboard_hidden`
-- Agent example: `mammoth agent access room dashboard-hidden 7 31 --input '{"hidden": true}'`
+- Agent example: `mammoth agent access room dashboard-hidden 123 456 --input '{"hidden": true}'`
 
 ### `mammoth agent access room dashboards`
 
@@ -1310,7 +1310,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_people.AskPeopleAPI.room_engagement`
-- Agent example: `mammoth agent access room engagement 7 --input '{"days": 14}'`
+- Agent example: `mammoth agent access room engagement 123`
 
 ### `mammoth agent access room invite-ask`
 
@@ -1321,7 +1321,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.ask_people.AskPeopleAPI.room_invite_ask`
-- Agent example: `mammoth agent access room invite-ask 7 --input '{"email": "ana@example.com", "reason": "Works on the EU accounts"}' --yes`
+- Agent example: `mammoth agent access room invite-ask 123 --input '{"email": "analyst@example.com"}' --yes`
 
 ### `mammoth agent access room invite-cancel`
 
@@ -1333,7 +1333,7 @@ Total commands: 1392.
 - Mutation class: `destructive`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.ask_people.AskPeopleAPI.room_invite_cancel`
-- Agent example: `mammoth agent access room invite-cancel 7 19 --yes`
+- Agent example: `mammoth agent access room invite-cancel 123 456 --yes`
 
 ### `mammoth agent access room people`
 
@@ -1366,7 +1366,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_people.AskPeopleAPI.room_split_set`
-- Agent example: `mammoth agent access room split set 7 --input '{"email": "ana@example.com", "values": {"region": ["EU", "UK"]}}' --yes`
+- Agent example: `mammoth agent access room split set 123 --input '{"email": "analyst@example.com", "values": {"name": "Status"}}'`
 
 ### `mammoth agent access room split values`
 
@@ -1377,7 +1377,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_people.AskPeopleAPI.room_split_values`
-- Agent example: `mammoth agent access room split values 7 --input '{"column": "region"}'`
+- Agent example: `mammoth agent access room split values 123 --input '{"column": "Status"}'`
 
 ### `mammoth agent access room-map`
 
@@ -1398,7 +1398,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.rules_save`
-- Agent example: `mammoth agent access rules save --input '{"rules": ["Show money in EUR."]}' --yes`
+- Agent example: `mammoth agent access rules save --input '{"rules": ["Show money in EUR."]}'`
 
 ### `mammoth agent access settings get`
 
@@ -1444,14 +1444,14 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.ask_admin.AskAdminAPI.slack_waiting_resolve`
-- Agent example: `mammoth agent access slack resolve-waiting 12 --input '{"action": "give"}' --yes`
+- Agent example: `mammoth agent access slack resolve-waiting 123 --input '{"action": "give"}' --yes`
 
 ### `mammoth agent access start-over`
 
 - Mutation class: `destructive`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.start_over`
-- Agent example: `mammoth agent access start-over --input '{"delete_chats": false, "delete_snippets": false}' --yes`
+- Agent example: `mammoth agent access start-over --yes`
 
 ### `mammoth agent access start-screen chart`
 
@@ -1463,7 +1463,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.start_screen_chart`
-- Agent example: `mammoth agent access start-screen chart session-abc message-def --input '{"chart_index": 0}' --yes`
+- Agent example: `mammoth agent access start-screen chart resource-123 'Summarize revenue by region' --input '{"chart_index": 1}'`
 
 ### `mammoth agent access today`
 
@@ -1477,7 +1477,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.today_ask`
-- Agent example: `mammoth agent access today ask --input '{"question": "Why did revenue fall in March?"}' --yes`
+- Agent example: `mammoth agent access today ask --input '{"question": "Summarize revenue by region"}'`
 
 ### `mammoth agent access today asks about`
 
@@ -1509,7 +1509,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.today_ask_request`
-- Agent example: `mammoth agent access today asks request ask-abc --yes`
+- Agent example: `mammoth agent access today asks request resource-123 --yes`
 
 ### `mammoth agent access today asks reset`
 
@@ -1527,14 +1527,14 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.today_ask_reword`
-- Agent example: `mammoth agent access today asks reword ask-abc --input '{"text": "Revenue by region this quarter"}' --yes`
+- Agent example: `mammoth agent access today asks reword resource-123 --input '{"text": "Quarterly revenue summary"}'`
 
 ### `mammoth agent access today asks save`
 
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.today_asks_save`
-- Agent example: `mammoth agent access today asks save --input '{"texts": ["Revenue by region", "Top customers"]}' --yes`
+- Agent example: `mammoth agent access today asks save --input '{"texts": ["Quarterly revenue summary"]}'`
 
 ### `mammoth agent access today asks skip`
 
@@ -1548,14 +1548,14 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.today_block_check`
-- Agent example: `mammoth agent access today block check --input '{"about": "Revenue this month against last month"}' --yes`
+- Agent example: `mammoth agent access today block check --input '{"about": "Revenue this month against last month"}'`
 
 ### `mammoth agent access today block explore`
 
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.today_block_explore`
-- Agent example: `mammoth agent access today block explore --input '{"block": {"about": "Revenue by month", "shape": "chart"}, "by": "region"}'`
+- Agent example: `mammoth agent access today block explore --input '{"block": {"name": "Status"}}'`
 
 ### `mammoth agent access today block follow-ups`
 
@@ -1569,14 +1569,14 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.today_block_preview`
-- Agent example: `mammoth agent access today block preview --input '{"about": "Revenue this month against last month", "shape": "chart"}'`
+- Agent example: `mammoth agent access today block preview --input '{"about": "Revenue this month against last month"}'`
 
 ### `mammoth agent access today block suggest`
 
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.today_block_suggest`
-- Agent example: `mammoth agent access today block suggest --input '{"current": [{"about": "Revenue this month"}]}'`
+- Agent example: `mammoth agent access today block suggest`
 
 ### `mammoth agent access today fact forget`
 
@@ -1587,14 +1587,14 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.today_fact_forget`
-- Agent example: `mammoth agent access today fact forget fact-abc --yes`
+- Agent example: `mammoth agent access today fact forget resource-123`
 
 ### `mammoth agent access today issue get`
 
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.today_issue_get`
-- Agent example: `mammoth agent access today issue get --input '{"no": 3}'`
+- Agent example: `mammoth agent access today issue get --input '{"no": 1}'`
 
 ### `mammoth agent access today issue list`
 
@@ -1850,7 +1850,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.session_connector_handoff_cancel`
-- Agent example: `mammoth agent session connector-handoff cancel SESSION_ID`
+- Agent example: `mammoth agent session connector-handoff cancel resource-123`
 
 ### `mammoth agent session connector-handoff continue`
 
@@ -1861,7 +1861,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.session_connector_handoff_continue`
-- Agent example: `mammoth agent session connector-handoff continue SESSION_ID`
+- Agent example: `mammoth agent session connector-handoff continue resource-123`
 
 ### `mammoth agent session connector-handoff create`
 
@@ -1873,7 +1873,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.session_connector_handoff_create`
-- Agent example: `mammoth agent session connector-handoff create SESSION_ID cred-1 --input '{"email": "ana@example.com"}' --yes`
+- Agent example: `mammoth agent session connector-handoff create resource-123 resource-123 --yes`
 
 ### `mammoth agent session connector-handoff get`
 
@@ -1884,7 +1884,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.session_connector_handoff_get`
-- Agent example: `mammoth agent session connector-handoff get SESSION_ID`
+- Agent example: `mammoth agent session connector-handoff get resource-123`
 
 ### `mammoth agent session credentials`
 
@@ -1958,7 +1958,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.session_workflow_keep_tables`
-- Agent example: `mammoth agent session workflow keep-tables SESSION_ID OFFER_ID`
+- Agent example: `mammoth agent session workflow keep-tables resource-123 resource-123`
 
 ### `mammoth agent session workflow list`
 
@@ -1969,7 +1969,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.session_workflow_list`
-- Agent example: `mammoth agent session workflow list SESSION_ID`
+- Agent example: `mammoth agent session workflow list resource-123`
 
 ### `mammoth agent session workflow say`
 
@@ -1981,7 +1981,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.session_workflow_say`
-- Agent example: `mammoth agent session workflow say SESSION_ID OFFER_ID --input '{"text": "Saved 2 tables from invoice-march.pdf", "warn": false}'`
+- Agent example: `mammoth agent session workflow say resource-123 resource-123 --input '{"text": "Quarterly revenue summary"}'`
 
 ### `mammoth agent session workflow set`
 
@@ -1993,7 +1993,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.session_workflow_set`
-- Agent example: `mammoth agent session workflow set SESSION_ID OFFER_ID --input '{"project_id": 12, "workflow_id": 77}'`
+- Agent example: `mammoth agent session workflow set resource-123 resource-123`
 
 ### `mammoth agent turn cancel`
 
@@ -2016,7 +2016,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.turn_need`
-- Agent example: `mammoth agent turn need SESSION_ID TURN_ID --yes`
+- Agent example: `mammoth agent turn need resource-123 resource-123 --yes`
 
 ### `mammoth agent turn rate`
 
@@ -2326,7 +2326,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.automations.AutomationsAPI.receipts`
-- Agent example: `mammoth automation receipts list 301 --input '{"limit": 20, "status": "needs_you", "q": "invoice"}' --output json`
+- Agent example: `mammoth automation receipts list 123`
 
 ### `mammoth automation receipts summary`
 
@@ -2337,7 +2337,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.automations.AutomationsAPI.receipts_summary`
-- Agent example: `mammoth automation receipts summary 301 --input '{"since": "2026-12-01T00:00:00Z"}' --output json`
+- Agent example: `mammoth automation receipts summary 123 --input '{"since": "2026-12-01T00:00:00Z"}'`
 
 ### `mammoth automation restore`
 
@@ -2403,7 +2403,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.automations.AutomationsAPI.run_file_add_checked`
-- Agent example: `mammoth automation run-file add-checked 812 --input '{"values": ["INV-1042", "2026-11-30", "1250.00"]}' --output json --no-input`
+- Agent example: `mammoth automation run-file add-checked 123`
 
 ### `mammoth automation run-file check`
 
@@ -2414,7 +2414,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.automations.AutomationsAPI.run_file_check`
-- Agent example: `mammoth automation run-file check 812 --output json`
+- Agent example: `mammoth automation run-file check 123`
 
 ### `mammoth automation run-file leave-out`
 
@@ -2454,7 +2454,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.automations.AutomationsAPI.schedulable_export_set_destination`
-- Agent example: `mammoth automation schedulable-export set-destination 55 --input '{"ds_name": "Monthly sales", "folder_resource_id": 9021}' --output json --no-input`
+- Agent example: `mammoth automation schedulable-export set-destination 123 --input '{"ds_name": "Revenue report"}'`
 
 ### `mammoth automation trash`
 
@@ -3375,7 +3375,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.connector_drafts.ConnectorDraftsAPI.pick_connection_table`
-- Agent example: `mammoth connector connection pick-table conn_8f2a --input '{"path": "public.orders"}' --output json --no-input`
+- Agent example: `mammoth connector connection pick-table prod-warehouse --input '{"path": "./sales.csv"}'`
 
 ### `mammoth connector connection query`
 
@@ -3564,7 +3564,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.connector_drafts.ConnectorDraftsAPI.script_handoff_create`
-- Agent example: `mammoth connector draft script-handoff create 12 --input '{"email": "admin@example.com", "send_email": true}' --output json --no-input --yes`
+- Agent example: `mammoth connector draft script-handoff create 123 --yes`
 
 ### `mammoth connector draft script-handoff get`
 
@@ -3599,7 +3599,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.connector_drafts.ConnectorDraftsAPI.source_interpret`
-- Agent example: `mammoth connector draft source interpret 12 s3 --input '{"structure_map": {"header_row": 3}, "user_instruction": "The header is on row 3", "total_row_count": 480}' --output json --no-input`
+- Agent example: `mammoth connector draft source interpret 123 resource-123`
 
 ### `mammoth connector draft source interpretation-preview`
 
@@ -3611,7 +3611,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.connector_drafts.ConnectorDraftsAPI.source_interpretation_preview`
-- Agent example: `mammoth connector draft source interpretation-preview 12 s3 --input '{"user_instruction": "The header is on row 3; ignore the totals row"}' --output json --no-input`
+- Agent example: `mammoth connector draft source interpretation-preview 123 resource-123 --input '{"user_instruction": "The header is on row 3; ignore the totals row"}'`
 
 ### `mammoth connector draft source join-candidates`
 
@@ -3716,7 +3716,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.connectors.ConnectorsAPI.augment_ds_config`
-- Agent example: `mammoth connector ds-config augment salesforce conn_8f2a --input '{"spec": {"object": "Opportunity"}}' --output json --no-input`
+- Agent example: `mammoth connector ds-config augment postgres prod-warehouse --input '{"spec": {"name": "Status"}}'`
 
 ### `mammoth connector ds-config create`
 
@@ -4728,14 +4728,14 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.live_chart_start_screen_add`
-- Agent example: `mammoth dashboard live-chart start-screen add 12`
+- Agent example: `mammoth dashboard live-chart start-screen add 123`
 
 ### `mammoth dashboard live-chart start-screen arrange`
 
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.live_chart_start_screen_arrange`
-- Agent example: `mammoth dashboard live-chart start-screen arrange --input '{"dashboard_ids": [12, 9, 31]}'`
+- Agent example: `mammoth dashboard live-chart start-screen arrange --input '{"dashboard_ids": [1]}'`
 
 ### `mammoth dashboard live-chart start-screen get`
 
@@ -4753,7 +4753,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.live_chart_start_screen_remove`
-- Agent example: `mammoth dashboard live-chart start-screen remove 12`
+- Agent example: `mammoth dashboard live-chart start-screen remove 123`
 
 ### `mammoth dashboard live-chart usage`
 
@@ -4826,7 +4826,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.own_data_sheet_choose`
-- Agent example: `mammoth dashboard own-data sheet 123 --input '{"sheet": "Sales 2026"}'`
+- Agent example: `mammoth dashboard own-data sheet 123 --input '{"sheet": "Sheet1"}'`
 
 ### `mammoth dashboard own-data start`
 
@@ -4961,7 +4961,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.published_explore_cards`
-- Agent example: `mammoth dashboard published explore cards my-board orders`
+- Agent example: `mammoth dashboard published explore cards https://example.com/data.csv Status`
 
 ### `mammoth dashboard published explore data`
 
@@ -4973,7 +4973,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.published_explore_data`
-- Agent example: `mammoth dashboard published explore data my-board orders --input '{"offset": 1, "limit": 50, "sort": "(amount:desc)"}'`
+- Agent example: `mammoth dashboard published explore data https://example.com/data.csv Status`
 
 ### `mammoth dashboard published explore download`
 
@@ -4985,7 +4985,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.published_explore_download`
-- Agent example: `mammoth dashboard published explore download my-board orders --input '{"format": "csv"}'`
+- Agent example: `mammoth dashboard published explore download https://example.com/data.csv Status`
 
 ### `mammoth dashboard published explore get`
 
@@ -4996,7 +4996,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.published_explore_get`
-- Agent example: `mammoth dashboard published explore get my-board`
+- Agent example: `mammoth dashboard published explore get https://example.com/data.csv`
 
 ### `mammoth dashboard published explore highlights`
 
@@ -5008,7 +5008,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.published_explore_highlights`
-- Agent example: `mammoth dashboard published explore highlights my-board orders --input '{"breakdown": "Region", "number": "Amount", "groups": [{"key": "North", "total": 1200}, {"key": "South", "total": 800}]}'`
+- Agent example: `mammoth dashboard published explore highlights https://example.com/data.csv Status --input '{"breakdown": "Region", "groups": [{"name": "Status"}], "number": "Amount"}'`
 
 ### `mammoth dashboard published explore metric`
 
@@ -5021,7 +5021,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.published_explore_metric`
-- Agent example: `mammoth dashboard published explore metric my-board orders 15 --input '{"condition": {"Region": {"operator": "eq", "value": "North"}}}'`
+- Agent example: `mammoth dashboard published explore metric https://example.com/data.csv Status 123`
 
 ### `mammoth dashboard published explore metrics`
 
@@ -5033,7 +5033,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.published_explore_metrics`
-- Agent example: `mammoth dashboard published explore metrics my-board orders`
+- Agent example: `mammoth dashboard published explore metrics https://example.com/data.csv Status`
 
 ### `mammoth dashboard published explore panel set`
 
@@ -5045,7 +5045,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.published_explore_panel_set`
-- Agent example: `mammoth dashboard published explore panel set my-board orders --input '{"cards": [], "height": 320}'`
+- Agent example: `mammoth dashboard published explore panel set https://example.com/data.csv Status --input '{"cards": [{"name": "Status"}]}'`
 
 ### `mammoth dashboard published explore query`
 
@@ -5057,7 +5057,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.published_explore_query`
-- Agent example: `mammoth dashboard published explore query my-board orders --input '{"param": {"PIVOT": {"GROUP_BY": [{"COLUMN": "Region", "INTERNAL_NAME": "region", "RESOLUTION": "AUTO"}], "SELECT": [{"AS": "Count", "FUNCTION": "COUNT", "INTERNAL_NAME": "count"}]}}}'`
+- Agent example: `mammoth dashboard published explore query https://example.com/data.csv Status --input '{"param": {"name": "Status"}}'`
 
 ### `mammoth dashboard published og-card`
 
@@ -5443,7 +5443,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.source_connect_choose`
-- Agent example: `mammoth dashboard source-connect choose 123 acct-1`
+- Agent example: `mammoth dashboard source-connect choose 123 resource-123`
 
 ### `mammoth dashboard source-connect dismiss`
 
@@ -5795,7 +5795,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dashboards.DashboardsAPI.text_block_add`
-- Agent example: `mammoth dashboard text-block add 123 --input '{"tile": "t-Eh6h-ImH", "text": "Source: CRM export, March 2026", "kind": "source"}'`
+- Agent example: `mammoth dashboard text-block add 123 --input '{"tile": "t-Eh6h-ImH", "text": "Quarterly revenue summary"}'`
 
 ### `mammoth dashboard trash`
 
@@ -5925,7 +5925,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.datasets.DatasetsAPI.accounts_set`
-- Agent example: `mammoth dataset accounts set 12 --input '{"mode": "picked", "connection_keys": ["conn_a", "conn_b"], "pull_now": false}'`
+- Agent example: `mammoth dataset accounts set 123 --input '{"mode": "picked"}'`
 
 ### `mammoth dataset batch-data`
 
@@ -5984,7 +5984,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.datasets.DatasetsAPI.check_answer`
-- Agent example: `mammoth dataset check answer 12 --input '{"action": "leave", "fingerprint": "<fingerprint from dataset check get>"}'`
+- Agent example: `mammoth dataset check answer 123 --input '{"action": "leave", "fingerprint": "a1b2c3d4e5f6"}'`
 
 ### `mammoth dataset check get`
 
@@ -6013,7 +6013,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.datasets.DatasetsAPI.check_rows`
-- Agent example: `mammoth dataset check rows 12 --input '{"fingerprint": "<fingerprint from dataset check get>", "limit": 10}'`
+- Agent example: `mammoth dataset check rows 123 --input '{"fingerprint": "a1b2c3d4e5f6"}'`
 
 ### `mammoth dataset check run`
 
@@ -6035,14 +6035,14 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.datasets.DatasetsAPI.check_switch`
-- Agent example: `mammoth dataset check switch 12 --input '{"on": false}'`
+- Agent example: `mammoth dataset check switch 123 --input '{"on": true}'`
 
 ### `mammoth dataset check switch-many`
 
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.datasets.DatasetsAPI.checks_switch`
-- Agent example: `mammoth dataset check switch-many --input '{"dataset_ids": [12, 13], "on": true}'`
+- Agent example: `mammoth dataset check switch-many --input '{"dataset_ids": [1], "on": true}'`
 
 ### `mammoth dataset column-stats`
 
@@ -6513,7 +6513,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.files.FilesAPI.read_same_way_start`
-- Agent example: `mammoth file read-same-way start --input '{"file_ids": [501, 502, 503], "destination_dataset_ids": [88]}' --output json --no-input`
+- Agent example: `mammoth file read-same-way start --input '{"file_ids": [1], "destination_dataset_ids": [1]}'`
 
 ### `mammoth file read-same-way stop`
 
@@ -6524,7 +6524,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.files.FilesAPI.read_same_way_stop`
-- Agent example: `mammoth file read-same-way stop 501 --output json --no-input`
+- Agent example: `mammoth file read-same-way stop 123`
 
 ### `mammoth file set-password`
 
@@ -7305,7 +7305,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_agent_settings_set`
-- Agent example: `mammoth room agent-settings set 123 --input '{"update": {"schedule": "weekly", "day": 0, "hour": 8}, "answer_style": "balanced"}' --yes`
+- Agent example: `mammoth room agent-settings set 123 --yes`
 
 ### `mammoth room asks count`
 
@@ -7338,14 +7338,14 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_avatar_set`
-- Agent example: `mammoth room avatar set 123 --input '{"avatar": {"seed": "sales", "hue": 4}}' --yes`
+- Agent example: `mammoth room avatar set 123`
 
 ### `mammoth room block`
 
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_block`
-- Agent example: `mammoth room block --input '{"items": [{"project_id": 12}], "block": {"about": "Revenue by month", "shape": "chart"}}'`
+- Agent example: `mammoth room block --input '{"items": [{"name": "Status"}], "block": {"name": "Status"}}'`
 
 ### `mammoth room boards`
 
@@ -7378,7 +7378,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_builders_set`
-- Agent example: `mammoth room builders set 123 --input '{"emails": ["a@example.com"]}' --yes`
+- Agent example: `mammoth room builders set 123`
 
 ### `mammoth room copies get`
 
@@ -7419,7 +7419,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_dashboard_add`
-- Agent example: `mammoth room dashboard add 123 456 --input '{"add_tables": true}' --yes`
+- Agent example: `mammoth room dashboard add 123 456`
 
 ### `mammoth room dashboard candidates`
 
@@ -7441,7 +7441,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_dashboard_order`
-- Agent example: `mammoth room dashboard order 123 --input '{"dashboard_ids": [456, 457]}' --yes`
+- Agent example: `mammoth room dashboard order 123 --input '{"dashboard_ids": [1]}'`
 
 ### `mammoth room dashboard remove`
 
@@ -7515,21 +7515,21 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_duplicate`
-- Agent example: `mammoth room duplicate 123 --input '{"name": "Sales copy", "bring": {"today": false}}' --yes`
+- Agent example: `mammoth room duplicate 123 --input '{"name": "Revenue report"}'`
 
 ### `mammoth room file-columns`
 
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_file_columns`
-- Agent example: `mammoth room file-columns --input '{"items": [{"project_id": 12}], "file_id": 345}'`
+- Agent example: `mammoth room file-columns --input '{"items": [{"name": "Status"}], "file_id": 1}'`
 
 ### `mammoth room files`
 
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_files`
-- Agent example: `mammoth room files --input '{"items": [{"project_id": 12}]}'`
+- Agent example: `mammoth room files --input '{"items": [{"name": "Status"}]}'`
 
 ### `mammoth room get`
 
@@ -7551,7 +7551,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_invite_answer`
-- Agent example: `mammoth room invite answer 77 --input '{"add": true}' --yes`
+- Agent example: `mammoth room invite answer 123 --input '{"add": true}' --yes`
 
 ### `mammoth room invite get`
 
@@ -7573,7 +7573,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_invite_mode_set`
-- Agent example: `mammoth room invite set-mode 123 --input '{"mode": "ask"}' --yes`
+- Agent example: `mammoth room invite set-mode 123 --input '{"mode": "ask"}'`
 
 ### `mammoth room invite waiting`
 
@@ -7653,7 +7653,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_menu_set`
-- Agent example: `mammoth room menu set 123 --input '{"order": ["today", "chats", "dashboards"], "snippets": false}' --yes`
+- Agent example: `mammoth room menu set 123`
 
 ### `mammoth room person-alert change`
 
@@ -7666,7 +7666,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_person_alert_change`
-- Agent example: `mammoth room person-alert change 123 5 al_abc --input '{"when": "Revenue falls by 20% in a week", "condition": {"file_id": 345, "date_column": "Date", "rule": "falls_by", "amount": 20}}' --yes`
+- Agent example: `mammoth room person-alert change 123 456 resource-123 --input '{"when": "Revenue falls by 20% in a week", "condition": {"name": "Status"}}'`
 
 ### `mammoth room person-alert list`
 
@@ -7701,7 +7701,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_person_alerts_set_up`
-- Agent example: `mammoth room person-alert set-up 123 --input '{"user_ids": [5], "alert": {"when": "Revenue falls by 10% in a week", "condition": {"file_id": 345, "date_column": "Date", "column": "Revenue", "rule": "falls_by", "amount": 10}}}' --yes`
+- Agent example: `mammoth room person-alert set-up 123 --input '{"user_ids": [1], "alert": {"name": "Status"}}'`
 
 ### `mammoth room publish`
 
@@ -7724,7 +7724,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_read_too_set`
-- Agent example: `mammoth room read-too set 123 345 --input '{"read": true}' --yes`
+- Agent example: `mammoth room read-too set 123 456 --input '{"read": true}'`
 
 ### `mammoth room reset-mine`
 
@@ -7787,7 +7787,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_rule_move`
-- Agent example: `mammoth room rules move 123 r_abc --input '{"to": "every"}' --yes --confirm 123`
+- Agent example: `mammoth room rules move 123 resource-123 --input '{"to": "every"}' --yes --confirm 123`
 
 ### `mammoth room rules set`
 
@@ -7842,7 +7842,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_suggestions`
-- Agent example: `mammoth room suggestions --input '{"items": [{"project_id": 12}], "name": "Sales"}'`
+- Agent example: `mammoth room suggestions --input '{"items": [{"name": "Status"}]}'`
 
 ### `mammoth room table change`
 
@@ -7854,7 +7854,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_table_change`
-- Agent example: `mammoth room table change 123 345 --input '{"use": true}' --yes`
+- Agent example: `mammoth room table change 123 456 --input '{"use": true}'`
 
 ### `mammoth room table confirm`
 
@@ -7910,7 +7910,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_test_add_table`
-- Agent example: `mammoth room test-add-table 123 345 --yes`
+- Agent example: `mammoth room test-add-table 123 456`
 
 ### `mammoth room test-set-questions`
 
@@ -7921,7 +7921,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_test_questions_set`
-- Agent example: `mammoth room test-set-questions 123 --input '{"questions": ["What was revenue last month?"]}' --yes`
+- Agent example: `mammoth room test-set-questions 123 --input '{"questions": ["Summarize revenue by region"]}'`
 
 ### `mammoth room test-use-table`
 
@@ -7933,7 +7933,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_test_use_table`
-- Agent example: `mammoth room test-use-table 123 345 --input '{"question": "What was revenue last month?"}' --yes`
+- Agent example: `mammoth room test-use-table 123 456 --input '{"question": "Summarize revenue by region"}'`
 
 ### `mammoth room today pick`
 
@@ -7955,7 +7955,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_topics_set`
-- Agent example: `mammoth room topics set 123 --input '{"topic_ids": [7, 9]}' --yes`
+- Agent example: `mammoth room topics set 123 --input '{"topic_ids": [1]}'`
 
 ### `mammoth room try-block`
 
@@ -8006,7 +8006,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_updates_set`
-- Agent example: `mammoth room updates set 123 --input '{"email": false}' --yes`
+- Agent example: `mammoth room updates set 123`
 
 ## run
 
@@ -8253,7 +8253,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.support.SupportAPI.beta_feature_set`
-- Agent example: `mammoth support beta feature set 7 --input '{"is_beta": true}' --output json --no-input --yes --confirm 7`
+- Agent example: `mammoth support beta feature set 123 --input '{"is_beta": true}' --yes --confirm 123`
 
 ### `mammoth support beta list`
 
@@ -8267,7 +8267,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.support.SupportAPI.beta_workspace_add`
-- Agent example: `mammoth support beta workspace add --input '{"workspace_ids": [101, 102], "reason": "Pilot"}' --output json --no-input`
+- Agent example: `mammoth support beta workspace add --input '{"workspace_ids": [1]}'`
 
 ### `mammoth support beta workspace remove`
 
@@ -8278,7 +8278,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.support.SupportAPI.beta_workspace_remove`
-- Agent example: `mammoth support beta workspace remove 101 --output json --no-input`
+- Agent example: `mammoth support beta workspace remove 123`
 
 ### `mammoth support billing cancel-subscription`
 
@@ -8668,7 +8668,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.support.SupportAPI.notification_editors_set`
-- Agent example: `mammoth support notification editors set --input '{"emails": ["a@example.com"]}' --output json --no-input --yes`
+- Agent example: `mammoth support notification editors set --input '{"emails": ["analyst@example.com"]}' --yes`
 
 ### `mammoth support notification list`
 
@@ -8689,7 +8689,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.support.SupportAPI.notification_posthog_key_set`
-- Agent example: `mammoth support notification posthog-key set --input /private/path/request.json --output json --no-input --yes`
+- Agent example: `mammoth support notification posthog-key set --input '{"secret": "replace-with-secret"}' --yes`
 
 ### `mammoth support notification route save`
 
@@ -8700,7 +8700,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.support.SupportAPI.notification_route_save`
-- Agent example: `mammoth support notification route save signup --input '{"enabled": true, "detail": "full", "places": []}' --output json --no-input`
+- Agent example: `mammoth support notification route save Status --input '{"enabled": true, "detail": "full"}'`
 
 ### `mammoth support notification sends`
 
@@ -8721,7 +8721,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.support.SupportAPI.notification_slack_token_set`
-- Agent example: `mammoth support notification slack-token set --input /private/path/request.json --output json --no-input --yes`
+- Agent example: `mammoth support notification slack-token set --input '{"token": "replace-with-secret"}' --yes`
 
 ### `mammoth support notification test`
 
@@ -8732,7 +8732,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.support.SupportAPI.notification_test`
-- Agent example: `mammoth support notification test signup --output json --no-input --yes`
+- Agent example: `mammoth support notification test Status --yes`
 
 ### `mammoth support notification tools-key create`
 
@@ -9342,7 +9342,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.support.SupportAPI.workflow_template_review`
-- Agent example: `mammoth support workflow-template review 15 --input '{"decision": "approved"}' --output json --no-input --yes --confirm 15`
+- Agent example: `mammoth support workflow-template review 123 --input '{"decision": "approved"}' --yes --confirm 123`
 
 ### `mammoth support workflow-template review-list`
 
@@ -9382,7 +9382,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.support.SupportAPI.workspace_ai_report`
-- Agent example: `mammoth support workspace ai report 101 --input '{"output_path": "ai-report.pdf"}' --output json --no-input`
+- Agent example: `mammoth support workspace ai report 123`
 
 ### `mammoth support workspace ai set`
 
@@ -9393,7 +9393,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.support.SupportAPI.workspace_ai_set`
-- Agent example: `mammoth support workspace ai set 101 --input '{"mode": "off"}' --output json --no-input --yes --confirm 101`
+- Agent example: `mammoth support workspace ai set 123 --input '{"mode": "off"}' --yes --confirm 123`
 
 ### `mammoth support workspace archive`
 
@@ -9823,7 +9823,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_people.AskPeopleAPI.topic_draft`
-- Agent example: `mammoth topic draft --input '{"file_ids": [101, 102]}'`
+- Agent example: `mammoth topic draft --input '{"file_ids": [1]}'`
 
 ### `mammoth topic get`
 
@@ -9996,7 +9996,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_address_add`
-- Agent example: `mammoth user agent-email address add --input '{"address": "me@example.com"}' --output json --no-input --yes`
+- Agent example: `mammoth user agent-email address add --input '{"address": "me@example.com"}' --yes`
 
 ### `mammoth user agent-email ask get`
 
@@ -10014,7 +10014,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_ask_set`
-- Agent example: `mammoth user agent-email ask set 12 --output json --no-input`
+- Agent example: `mammoth user agent-email ask set 123`
 
 ### `mammoth user agent-email get`
 
@@ -10028,14 +10028,14 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_link`
-- Agent example: `mammoth user agent-email link --input '{"code": "abc123", "workspace_id": 12, "project_id": 34}' --output json --no-input`
+- Agent example: `mammoth user agent-email link --input '{"code": "Quarterly revenue summary"}'`
 
 ### `mammoth user agent-email link-preview`
 
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_link_preview`
-- Agent example: `mammoth user agent-email link-preview --input '{"code": "abc123"}' --output json --no-input`
+- Agent example: `mammoth user agent-email link-preview --input '{"code": "Quarterly revenue summary"}'`
 
 ### `mammoth user agent-email set-workspace`
 
@@ -10046,28 +10046,28 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_workspace_set`
-- Agent example: `mammoth user agent-email set-workspace 12 --input '{"project_id": 34}' --output json --no-input`
+- Agent example: `mammoth user agent-email set-workspace 123`
 
 ### `mammoth user agent-email signer-confirm`
 
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_signer_confirm`
-- Agent example: `mammoth user agent-email signer-confirm --input '{"code": "abc123", "yes": true}' --output json --no-input --yes`
+- Agent example: `mammoth user agent-email signer-confirm --input '{"code": "Quarterly revenue summary", "yes": true}' --yes`
 
 ### `mammoth user agent-email signer-preview`
 
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_signer_preview`
-- Agent example: `mammoth user agent-email signer-preview --input '{"code": "abc123"}' --output json --no-input`
+- Agent example: `mammoth user agent-email signer-preview --input '{"code": "Quarterly revenue summary"}'`
 
 ### `mammoth user agent-email unlink`
 
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_unlink`
-- Agent example: `mammoth user agent-email unlink --input '{"address": "me@example.com"}' --output json --no-input`
+- Agent example: `mammoth user agent-email unlink --input '{"address": "me@example.com"}'`
 
 ### `mammoth user avatar delete`
 
@@ -10994,7 +10994,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.exports.ExportsAPI.live_link_rotate`
-- Agent example: `mammoth view export live-link rotate 345 678 --input '{"keep_old_for": "day"}' --yes --confirm 345`
+- Agent example: `mammoth view export live-link rotate 123 456 --yes --confirm 123`
 
 ### `mammoth view export live-link update`
 
@@ -11006,7 +11006,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.exports.ExportsAPI.live_link_update`
-- Agent example: `mammoth view export live-link update 345 678 --input '{"access": "key", "keep_old_for": "day"}' --yes --confirm 345`
+- Agent example: `mammoth view export live-link update 123 456 --yes --confirm 123`
 
 ### `mammoth view export managed-s3`
 
@@ -11111,7 +11111,7 @@ Total commands: 1392.
 - Mutation class: `destructive`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.exports.ExportsAPI.published_table_drop`
-- Agent example: `mammoth view export published-table drop 345 --input '{"published_table": "sales_2026"}' --yes`
+- Agent example: `mammoth view export published-table drop 123 --input '{"published_table": "sales_2026"}' --yes`
 
 ### `mammoth view export published-table list`
 
@@ -11301,7 +11301,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dataviews.DataviewsAPI.my_display_update`
-- Agent example: `mammoth view my-display update 12 345 --input '{"display_properties": {"EXPLORE_PANEL": {"cards": []}}}'`
+- Agent example: `mammoth view my-display update 123 456 --input '{"display_properties": {"name": "Status"}}'`
 
 ### `mammoth view optimize`
 
@@ -11426,7 +11426,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.pipeline.PipelineAPI.triggers_list`
-- Agent example: `mammoth view pipeline trigger list 345 --input '{"include_dashboards": true, "include_pipeline_gates": true}'`
+- Agent example: `mammoth view pipeline trigger list 123`
 
 ### `mammoth view pipeline trigger split`
 
@@ -11449,7 +11449,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.pipeline.PipelineAPI.split_column_values`
-- Agent example: `mammoth view pipeline trigger split-column-values 345 --input '{"internal_name": "column_abc", "sequence": 4}'`
+- Agent example: `mammoth view pipeline trigger split-column-values 123 --input '{"internal_name": "Revenue report"}'`
 
 ### `mammoth view pipeline trigger split-columns`
 
@@ -11460,7 +11460,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.pipeline.PipelineAPI.split_columns`
-- Agent example: `mammoth view pipeline trigger split-columns 345 --input '{"sequence": 4}'`
+- Agent example: `mammoth view pipeline trigger split-columns 123`
 
 ### `mammoth view pipeline wait`
 
@@ -11507,7 +11507,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dataviews.DataviewsAPI.rooms_reached`
-- Agent example: `mammoth view rooms-reached 12 345 --input '{"reads": [678]}'`
+- Agent example: `mammoth view rooms-reached 123 456 --input '{"reads": [1]}'`
 
 ### `mammoth view share`
 
@@ -11574,7 +11574,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dataviews.DataviewsAPI.step_left_out`
-- Agent example: `mammoth view step-left-out 12 345 --input '{"sequence": 3, "columns": "column_abc,column_def", "limit": 10}'`
+- Agent example: `mammoth view step-left-out 123 456 --input '{"sequence": 1, "columns": "Status"}'`
 
 ### `mammoth view step-row-counts`
 
@@ -11610,7 +11610,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.dataviews.DataviewsAPI.tally_check`
-- Agent example: `mammoth view tally-check 12 345 --input '{"map": {"date": "column_a", "voucher_number": "column_b", "ledger": "column_c", "amount": "column_d", "dr_cr": "column_e"}}'`
+- Agent example: `mammoth view tally-check 123 456 --input '{"map": {"name": "Status"}}'`
 
 ### `mammoth view task add`
 
@@ -12291,7 +12291,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.webhooks.WebhooksAPI.test_row`
-- Agent example: `mammoth webhook test-row 77 --output json --no-input --yes`
+- Agent example: `mammoth webhook test-row 123 --yes`
 
 ### `mammoth webhook update`
 
@@ -12350,7 +12350,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.approval_answer`
-- Agent example: `mammoth workflow approval answer 41 7 --input '{"decision": "approve", "note": "Rows checked"}' --yes --confirm 41`
+- Agent example: `mammoth workflow approval answer 123 456 --input '{"decision": "approve"}' --yes --confirm 123`
 
 ### `mammoth workflow approval list`
 
@@ -12361,7 +12361,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.approval_list`
-- Agent example: `mammoth workflow approval list 41`
+- Agent example: `mammoth workflow approval list 123`
 
 ### `mammoth workflow archive`
 
@@ -12395,7 +12395,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.audit`
-- Agent example: `mammoth workflow audit 41 --input '{"kinds": "run,approval", "limit": 20}'`
+- Agent example: `mammoth workflow audit 123`
 
 ### `mammoth workflow audit-csv`
 
@@ -12406,14 +12406,14 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.audit_csv`
-- Agent example: `mammoth workflow audit-csv 41 --input '{"from_time": "2026-12-01T00:00:00Z"}'`
+- Agent example: `mammoth workflow audit-csv 123`
 
 ### `mammoth workflow audit-csv-all`
 
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.audit_csv_all`
-- Agent example: `mammoth workflow audit-csv-all --input '{"kinds": "save,run"}'`
+- Agent example: `mammoth workflow audit-csv-all`
 
 ### `mammoth workflow before-after`
 
@@ -12572,21 +12572,21 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflow_describe.WorkflowDescribeAPI.merge`
-- Agent example: `mammoth workflow describe merge --input '{"dataset_ids": [812, 815], "name": "All payouts"}'`
+- Agent example: `mammoth workflow describe merge --input '{"dataset_ids": [1], "name": "Revenue report"}'`
 
 ### `mammoth workflow describe merge-result`
 
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflow_describe.WorkflowDescribeAPI.merge_result`
-- Agent example: `mammoth workflow describe merge-result --input '{"dataset_ids": [812, 815], "name": "All payouts", "file": "csv"}'`
+- Agent example: `mammoth workflow describe merge-result --input '{"dataset_ids": [1], "name": "Revenue report"}'`
 
 ### `mammoth workflow describe report-build`
 
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflow_describe.WorkflowDescribeAPI.report_build`
-- Agent example: `mammoth workflow describe report-build --input '{"name": "Weekly sales", "folder": "Sales reports", "samples": ["s-1"], "report_schema": {}}'`
+- Agent example: `mammoth workflow describe report-build --input '{"name": "Revenue report", "folder": "Sales reports"}'`
 
 ### `mammoth workflow describe report-propose`
 
@@ -12611,7 +12611,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflow_describe.WorkflowDescribeAPI.sample_from_file`
-- Agent example: `mammoth workflow describe sample-from-file 812`
+- Agent example: `mammoth workflow describe sample-from-file 123`
 
 ### `mammoth workflow describe start`
 
@@ -12640,7 +12640,7 @@ Total commands: 1392.
 - Mutation class: `destructive`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.draft_delete`
-- Agent example: `mammoth workflow draft delete 7f0c2a9e-3b1d-4c5e-9a41-2d6f8b0e1c73 --yes`
+- Agent example: `mammoth workflow draft delete resource-123 --yes`
 
 ### `mammoth workflow draft get`
 
@@ -12651,7 +12651,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.draft_get`
-- Agent example: `mammoth workflow draft get 7f0c2a9e-3b1d-4c5e-9a41-2d6f8b0e1c73`
+- Agent example: `mammoth workflow draft get resource-123`
 
 ### `mammoth workflow draft list`
 
@@ -12669,7 +12669,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.draft_save`
-- Agent example: `mammoth workflow draft save 7f0c2a9e-3b1d-4c5e-9a41-2d6f8b0e1c73 --input '{"state": {"text": "Match payouts to the bank feed"}}'`
+- Agent example: `mammoth workflow draft save resource-123 --input '{"state": {"name": "Status"}}'`
 
 ### `mammoth workflow drop-start get`
 
@@ -12680,7 +12680,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.drop_start_get`
-- Agent example: `mammoth workflow drop-start get 41`
+- Agent example: `mammoth workflow drop-start get 123`
 
 ### `mammoth workflow drop-start set`
 
@@ -12691,7 +12691,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.drop_start_set`
-- Agent example: `mammoth workflow drop-start set 41 --input '{"paused": true}'`
+- Agent example: `mammoth workflow drop-start set 123 --input '{"paused": true}'`
 
 ### `mammoth workflow duplicate`
 
@@ -12714,7 +12714,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.email_allow`
-- Agent example: `mammoth workflow email allow 41 12`
+- Agent example: `mammoth workflow email allow 123 456`
 
 ### `mammoth workflow email create`
 
@@ -12725,7 +12725,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.email_create`
-- Agent example: `mammoth workflow email create 41`
+- Agent example: `mammoth workflow email create 123`
 
 ### `mammoth workflow email get`
 
@@ -12736,7 +12736,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.email_get`
-- Agent example: `mammoth workflow email get 41`
+- Agent example: `mammoth workflow email get 123`
 
 ### `mammoth workflow email leave-out`
 
@@ -12748,7 +12748,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.email_leave_out`
-- Agent example: `mammoth workflow email leave-out 41 12`
+- Agent example: `mammoth workflow email leave-out 123 456`
 
 ### `mammoth workflow email new`
 
@@ -12759,7 +12759,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.email_new`
-- Agent example: `mammoth workflow email new 41 --yes --confirm 41`
+- Agent example: `mammoth workflow email new 123 --yes --confirm 123`
 
 ### `mammoth workflow email sender-remove`
 
@@ -12770,7 +12770,7 @@ Total commands: 1392.
 - Mutation class: `destructive`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.email_sender_remove`
-- Agent example: `mammoth workflow email sender-remove 41 --input '{"sender": "ana@example.com"}' --yes`
+- Agent example: `mammoth workflow email sender-remove 123 --input '{"sender": "ana@example.com"}' --yes`
 
 ### `mammoth workflow email set`
 
@@ -12781,7 +12781,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.email_set`
-- Agent example: `mammoth workflow email set 41 --input '{"on": true}'`
+- Agent example: `mammoth workflow email set 123 --input '{"on": true}'`
 
 ### `mammoth workflow email use`
 
@@ -12793,7 +12793,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.email_use`
-- Agent example: `mammoth workflow email use 41 12 --input '{"picks": [101]}' --yes --confirm 41`
+- Agent example: `mammoth workflow email use 123 456 --input '{"picks": [101]}' --yes --confirm 123`
 
 ### `mammoth workflow feed-chart offer`
 
@@ -12805,7 +12805,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.chart_feed_offer`
-- Agent example: `mammoth workflow feed-chart offer 41 30`
+- Agent example: `mammoth workflow feed-chart offer 123 456`
 
 ### `mammoth workflow feed-chart point`
 
@@ -12819,14 +12819,14 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.chart_feed`
-- Agent example: `mammoth workflow feed-chart point 41 30 chart-1 55`
+- Agent example: `mammoth workflow feed-chart point 123 456 resource-123 789`
 
 ### `mammoth workflow file-matches`
 
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.file_matches`
-- Agent example: `mammoth workflow file-matches --input '{"file_object_id": 812}'`
+- Agent example: `mammoth workflow file-matches`
 
 ### `mammoth workflow for-each delete`
 
@@ -12837,7 +12837,7 @@ Total commands: 1392.
 - Mutation class: `destructive`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.for_each_delete`
-- Agent example: `mammoth workflow for-each delete 41 --yes`
+- Agent example: `mammoth workflow for-each delete 123 --yes`
 
 ### `mammoth workflow for-each get`
 
@@ -12848,7 +12848,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.for_each_get`
-- Agent example: `mammoth workflow for-each get 41`
+- Agent example: `mammoth workflow for-each get 123`
 
 ### `mammoth workflow for-each run`
 
@@ -12859,7 +12859,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.for_each_run`
-- Agent example: `mammoth workflow for-each run 41 --yes`
+- Agent example: `mammoth workflow for-each run 123 --yes`
 
 ### `mammoth workflow for-each set`
 
@@ -12870,7 +12870,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.for_each_set`
-- Agent example: `mammoth workflow for-each set 41 --input '{"name": "region", "values": ["north", "south"]}'`
+- Agent example: `mammoth workflow for-each set 123 --input '{"name": "Revenue report"}'`
 
 ### `mammoth workflow for-each values`
 
@@ -12882,7 +12882,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.for_each_values`
-- Agent example: `mammoth workflow for-each values 41 55 --input '{"column": "Region"}'`
+- Agent example: `mammoth workflow for-each values 123 456 --input '{"column": "Status"}'`
 
 ### `mammoth workflow from-template`
 
@@ -12918,7 +12918,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.health_least`
-- Agent example: `mammoth workflow health least --input '{"limit": 5}'`
+- Agent example: `mammoth workflow health least`
 
 ### `mammoth workflow health list`
 
@@ -12983,7 +12983,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.name_suggestion_dismiss`
-- Agent example: `mammoth workflow name-suggestion dismiss 41`
+- Agent example: `mammoth workflow name-suggestion dismiss 123`
 
 ### `mammoth workflow name-suggestion get`
 
@@ -12994,7 +12994,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.name_suggestion_get`
-- Agent example: `mammoth workflow name-suggestion get 41`
+- Agent example: `mammoth workflow name-suggestion get 123`
 
 ### `mammoth workflow pack list`
 
@@ -13012,7 +13012,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflow_templates.WorkflowTemplatesAPI.pack_plan`
-- Agent example: `mammoth workflow pack plan sales-pack --input '{"tables": {"sales": {"main": 4521}}}'`
+- Agent example: `mammoth workflow pack plan Status`
 
 ### `mammoth workflow page list`
 
@@ -13041,7 +13041,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.people_get`
-- Agent example: `mammoth workflow people get 41`
+- Agent example: `mammoth workflow people get 123`
 
 ### `mammoth workflow people list`
 
@@ -13060,7 +13060,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.owner_set`
-- Agent example: `mammoth workflow people owner 41 18 --yes --confirm 41`
+- Agent example: `mammoth workflow people owner 123 456 --yes --confirm 123`
 
 ### `mammoth workflow people unwatch`
 
@@ -13072,7 +13072,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.watcher_remove`
-- Agent example: `mammoth workflow people unwatch 41 18`
+- Agent example: `mammoth workflow people unwatch 123 456`
 
 ### `mammoth workflow people watch`
 
@@ -13084,7 +13084,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.watcher_add`
-- Agent example: `mammoth workflow people watch 41 18`
+- Agent example: `mammoth workflow people watch 123 456`
 
 ### `mammoth workflow production set`
 
@@ -13095,7 +13095,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.production_set`
-- Agent example: `mammoth workflow production set 41 --input '{"on": true}' --yes --confirm 41`
+- Agent example: `mammoth workflow production set 123 --input '{"on": true}' --yes --confirm 123`
 
 ### `mammoth workflow promote`
 
@@ -13106,7 +13106,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.promote`
-- Agent example: `mammoth workflow promote 41`
+- Agent example: `mammoth workflow promote 123`
 
 ### `mammoth workflow repeat-counts`
 
@@ -13137,7 +13137,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.review_apply`
-- Agent example: `mammoth workflow review apply 41 rev-1 --yes --confirm 41`
+- Agent example: `mammoth workflow review apply 123 resource-123 --yes --confirm 123`
 
 ### `mammoth workflow review decline`
 
@@ -13149,7 +13149,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.review_decline`
-- Agent example: `mammoth workflow review decline 41 rev-1 --input '{"note": "Not this quarter"}' --yes`
+- Agent example: `mammoth workflow review decline 123 resource-123 --yes`
 
 ### `mammoth workflow review request`
 
@@ -13160,7 +13160,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.review_request`
-- Agent example: `mammoth workflow review request 41 --input '{"note": "New region filter"}' --yes`
+- Agent example: `mammoth workflow review request 123 --yes`
 
 ### `mammoth workflow run compare`
 
@@ -13171,7 +13171,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.runs_compare`
-- Agent example: `mammoth workflow run compare 41 --input '{"a": "run-1", "b": "last_week"}'`
+- Agent example: `mammoth workflow run compare 123 --input '{"a": "run-1"}'`
 
 ### `mammoth workflow run email`
 
@@ -13183,7 +13183,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.run_email`
-- Agent example: `mammoth workflow run email 41 run-1 --yes`
+- Agent example: `mammoth workflow run email 123 resource-123 --yes`
 
 ### `mammoth workflow run list`
 
@@ -13218,7 +13218,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.run_slack`
-- Agent example: `mammoth workflow run slack 41 run-1 --yes`
+- Agent example: `mammoth workflow run slack 123 resource-123 --yes`
 
 ### `mammoth workflow run start`
 
@@ -13264,7 +13264,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.run_now`
-- Agent example: `mammoth workflow run-now 41 --yes`
+- Agent example: `mammoth workflow run-now 123 --yes`
 
 ### `mammoth workflow run-summary set`
 
@@ -13275,7 +13275,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.run_summary_set`
-- Agent example: `mammoth workflow run-summary set 41 --input '{"on": true}'`
+- Agent example: `mammoth workflow run-summary set 123 --input '{"on": true}'`
 
 ### `mammoth workflow run-with-file`
 
@@ -13287,7 +13287,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.run_with_file`
-- Agent example: `mammoth workflow run-with-file 41 101 --input '{"file_object_id": 812}' --yes`
+- Agent example: `mammoth workflow run-with-file 123 456 --yes`
 
 ### `mammoth workflow runnable`
 
@@ -13364,7 +13364,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.send_run_when_clear`
-- Agent example: `mammoth workflow send run-when-clear 41 9`
+- Agent example: `mammoth workflow send run-when-clear 123 456`
 
 ### `mammoth workflow send run-when-set`
 
@@ -13376,7 +13376,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.send_run_when_set`
-- Agent example: `mammoth workflow send run-when-set 41 9 --input '{"outcome": "failed", "check_id": 9}'`
+- Agent example: `mammoth workflow send run-when-set 123 456 --input '{"outcome": "failed"}'`
 
 ### `mammoth workflow sentence dismiss-ask`
 
@@ -13409,7 +13409,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.slack_me_get`
-- Agent example: `mammoth workflow slack-me 41`
+- Agent example: `mammoth workflow slack-me 123`
 
 ### `mammoth workflow start`
 
@@ -13420,7 +13420,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.start`
-- Agent example: `mammoth workflow start 41 --input '{"callback_url": "https://hooks.example.com/mammoth/runs"}' --yes --reveal`
+- Agent example: `mammoth workflow start 123 --yes`
 
 ### `mammoth workflow step-lines`
 
@@ -13580,7 +13580,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflow_templates.WorkflowTemplatesAPI.settings_get`
-- Agent example: `mammoth workflow template settings 41`
+- Agent example: `mammoth workflow template settings 123`
 
 ### `mammoth workflow template settings-change`
 
@@ -13591,7 +13591,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflow_templates.WorkflowTemplatesAPI.settings_change`
-- Agent example: `mammoth workflow template settings-change 41 --input '{"index": 0, "settings": {"threshold": 10}}'`
+- Agent example: `mammoth workflow template settings-change 123 --input '{"index": 1, "settings": {"name": "Status"}}'`
 
 ### `mammoth workflow template share`
 
@@ -13602,7 +13602,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.workflow_templates.WorkflowTemplatesAPI.share`
-- Agent example: `mammoth workflow template share 41 --input '{"name": "Payout match", "level": "project", "with_samples": false}' --yes --confirm 41`
+- Agent example: `mammoth workflow template share 123 --input '{"name": "Revenue report", "level": "project"}' --yes --confirm 123`
 
 ### `mammoth workflow template share-check`
 
@@ -13613,7 +13613,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflow_templates.WorkflowTemplatesAPI.share_check`
-- Agent example: `mammoth workflow template share-check 41 --input '{"name": "Payout match"}'`
+- Agent example: `mammoth workflow template share-check 123`
 
 ### `mammoth workflow template unshare`
 
@@ -13624,7 +13624,7 @@ Total commands: 1392.
 - Mutation class: `destructive`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.workflow_templates.WorkflowTemplatesAPI.unshare`
-- Agent example: `mammoth workflow template unshare 6 --yes`
+- Agent example: `mammoth workflow template unshare 123 --yes`
 
 ### `mammoth workflow update`
 
@@ -13665,7 +13665,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.version_diff`
-- Agent example: `mammoth workflow version diff 41 --input '{"from_version": 3, "to_version": 5}'`
+- Agent example: `mammoth workflow version diff 123 --input '{"from_version": 1, "to_version": 1}'`
 
 ### `mammoth workflow version list`
 
@@ -13676,7 +13676,7 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.version_list`
-- Agent example: `mammoth workflow version list 41`
+- Agent example: `mammoth workflow version list 123`
 
 ### `mammoth workflow version rename`
 
@@ -13687,7 +13687,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.version_rename`
-- Agent example: `mammoth workflow version rename 41 --input '{"number": 5, "name": "Before the region split"}'`
+- Agent example: `mammoth workflow version rename 123 --input '{"number": 1, "name": "Revenue report"}'`
 
 ### `mammoth workflow version restore`
 
@@ -13698,7 +13698,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflows.WorkflowsAPI.version_restore`
-- Agent example: `mammoth workflow version restore 41 --input '{"number": 3}'`
+- Agent example: `mammoth workflow version restore 123 --input '{"number": 1}'`
 
 ### `mammoth workflow workspace-datasets`
 
@@ -13788,7 +13788,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_group_create`
-- Agent example: `mammoth workspace email-group create --input '{"name": "Finance", "emails": ["a@example.com", "b@example.com"]}' --output json --no-input`
+- Agent example: `mammoth workspace email-group create --input '{"name": "Revenue report", "emails": ["analyst@example.com"]}'`
 
 ### `mammoth workspace email-group delete`
 
@@ -13813,7 +13813,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_group_mark_used`
-- Agent example: `mammoth workspace email-group mark-used --input '{"group_ids": [12]}' --output json --no-input`
+- Agent example: `mammoth workspace email-group mark-used --input '{"group_ids": [1]}'`
 
 ### `mammoth workspace email-group update`
 
@@ -13824,7 +13824,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_group_update`
-- Agent example: `mammoth workspace email-group update 12 --input '{"name": "Finance team"}' --output json --no-input`
+- Agent example: `mammoth workspace email-group update 123`
 
 ### `mammoth workspace email-settings get`
 
@@ -13932,7 +13932,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.join_request_decide`
-- Agent example: `mammoth workspace join-request decide 9 --input '{"decision": "let_in"}' --output json --no-input --yes`
+- Agent example: `mammoth workspace join-request decide 123 --input '{"decision": "let_in"}' --yes`
 
 ### `mammoth workspace join-request list`
 
@@ -13953,7 +13953,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.join_request_settings_set`
-- Agent example: `mammoth workspace join-request settings set --input '{"enabled": true}' --output json --no-input`
+- Agent example: `mammoth workspace join-request settings set --input '{"enabled": true}'`
 
 ### `mammoth workspace list`
 
@@ -14038,7 +14038,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.role_create`
-- Agent example: `mammoth workspace role create --input '{"name": "Analyst", "scope": "workspace", "capabilities": ["get_activity_log"]}' --output json --no-input`
+- Agent example: `mammoth workspace role create --input '{"name": "Revenue report", "scope": "workspace"}'`
 
 ### `mammoth workspace role delete`
 
@@ -14067,7 +14067,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.role_update`
-- Agent example: `mammoth workspace role update 12 --input '{"name": "Senior analyst", "capabilities": ["get_activity_log"]}' --output json --no-input`
+- Agent example: `mammoth workspace role update 123`
 
 ### `mammoth workspace segment list`
 
@@ -14171,7 +14171,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.view_template_apply`
-- Agent example: `mammoth workspace view-template apply 55 --input '{"template_id": 3, "columns": {"Amount": "Sales amount"}, "joins": {"lookup": 77}}' --output json --no-input`
+- Agent example: `mammoth workspace view-template apply 123`
 
 ### `mammoth workspace view-template check`
 
@@ -14182,14 +14182,14 @@ Total commands: 1392.
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.view_template_check`
-- Agent example: `mammoth workspace view-template check 55 --input '{"template_id": 3}' --output json --no-input`
+- Agent example: `mammoth workspace view-template check 123`
 
 ### `mammoth workspace view-template create`
 
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.view_template_create`
-- Agent example: `mammoth workspace view-template create --input '{"name": "Clean sales", "dataview_id": 55, "visibility": "private"}' --output json --no-input`
+- Agent example: `mammoth workspace view-template create --input '{"name": "Revenue report"}'`
 
 ### `mammoth workspace view-template delete`
 

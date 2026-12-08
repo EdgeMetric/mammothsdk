@@ -16,7 +16,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room agent-settings set`. Exact input fields: `mammoth schema get room.agent-settings.set`.
 
-Example: `mammoth room agent-settings set 123 --input '{"update": {"schedule": "weekly", "day": 0, "hour": 8}, "answer_style": "balanced"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth room agent-settings set 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `RoomAgentSettingsSetResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -46,7 +46,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room avatar set`. Exact input fields: `mammoth schema get room.avatar.set`.
 
-Example: `mammoth room avatar set 123 --input '{"avatar": {"seed": "sales", "hue": 4}}' --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room avatar set 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomAvatarSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -56,7 +56,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room block`. Exact input fields: `mammoth schema get room.block`.
 
-Example: `mammoth room block --input '{"items": [{"project_id": 12}], "block": {"about": "Revenue by month", "shape": "chart"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room block --input '{"items": [{"name": "Status"}], "block": {"name": "Status"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomBlockResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -86,7 +86,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room builders set`. Exact input fields: `mammoth schema get room.builders.set`.
 
-Example: `mammoth room builders set 123 --input '{"emails": ["a@example.com"]}' --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room builders set 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomBuildersSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -126,7 +126,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room dashboard add`. Exact input fields: `mammoth schema get room.dashboard.add`.
 
-Example: `mammoth room dashboard add 123 456 --input '{"add_tables": true}' --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room dashboard add 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomDashboardAddResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -146,7 +146,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room dashboard order`. Exact input fields: `mammoth schema get room.dashboard.order`.
 
-Example: `mammoth room dashboard order 123 --input '{"dashboard_ids": [456, 457]}' --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room dashboard order 123 --input '{"dashboard_ids": [1]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomDashboardOrderResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -216,7 +216,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room duplicate`. Exact input fields: `mammoth schema get room.duplicate`.
 
-Example: `mammoth room duplicate 123 --input '{"name": "Sales copy", "bring": {"today": false}}' --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room duplicate 123 --input '{"name": "Revenue report"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomDuplicateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -226,7 +226,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room file-columns`. Exact input fields: `mammoth schema get room.file-columns`.
 
-Example: `mammoth room file-columns --input '{"items": [{"project_id": 12}], "file_id": 345}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room file-columns --input '{"items": [{"name": "Status"}], "file_id": 1}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomFileColumnsResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -236,7 +236,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room files`. Exact input fields: `mammoth schema get room.files`.
 
-Example: `mammoth room files --input '{"items": [{"project_id": 12}]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room files --input '{"items": [{"name": "Status"}]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomFilesResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -256,7 +256,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room invite answer`. Exact input fields: `mammoth schema get room.invite.answer`.
 
-Example: `mammoth room invite answer 77 --input '{"add": true}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth room invite answer 123 --input '{"add": true}' --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `RoomInviteAnswerResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -276,7 +276,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room invite set-mode`. Exact input fields: `mammoth schema get room.invite.set-mode`.
 
-Example: `mammoth room invite set-mode 123 --input '{"mode": "ask"}' --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room invite set-mode 123 --input '{"mode": "ask"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomInviteSetModeResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -356,7 +356,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room menu set`. Exact input fields: `mammoth schema get room.menu.set`.
 
-Example: `mammoth room menu set 123 --input '{"order": ["today", "chats", "dashboards"], "snippets": false}' --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room menu set 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomMenuSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -366,7 +366,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room person-alert change`. Exact input fields: `mammoth schema get room.person-alert.change`.
 
-Example: `mammoth room person-alert change 123 5 al_abc --input '{"when": "Revenue falls by 20% in a week", "condition": {"file_id": 345, "date_column": "Date", "rule": "falls_by", "amount": 20}}' --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room person-alert change 123 456 resource-123 --input '{"when": "Revenue falls by 20% in a week", "condition": {"name": "Status"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomPersonAlertChangeResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -396,7 +396,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room person-alert set-up`. Exact input fields: `mammoth schema get room.person-alert.set-up`.
 
-Example: `mammoth room person-alert set-up 123 --input '{"user_ids": [5], "alert": {"when": "Revenue falls by 10% in a week", "condition": {"file_id": 345, "date_column": "Date", "column": "Revenue", "rule": "falls_by", "amount": 10}}}' --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room person-alert set-up 123 --input '{"user_ids": [1], "alert": {"name": "Status"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomPersonAlertSetUpResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -416,7 +416,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room read-too set`. Exact input fields: `mammoth schema get room.read-too.set`.
 
-Example: `mammoth room read-too set 123 345 --input '{"read": true}' --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room read-too set 123 456 --input '{"read": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomReadTooSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -476,7 +476,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room rules move`. Exact input fields: `mammoth schema get room.rules.move`.
 
-Example: `mammoth room rules move 123 r_abc --input '{"to": "every"}' --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth room rules move 123 resource-123 --input '{"to": "every"}' --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `RoomRulesMoveResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
@@ -536,7 +536,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room suggestions`. Exact input fields: `mammoth schema get room.suggestions`.
 
-Example: `mammoth room suggestions --input '{"items": [{"project_id": 12}], "name": "Sales"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room suggestions --input '{"items": [{"name": "Status"}]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomSuggestionsResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -546,7 +546,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room table change`. Exact input fields: `mammoth schema get room.table.change`.
 
-Example: `mammoth room table change 123 345 --input '{"use": true}' --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room table change 123 456 --input '{"use": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomTableChangeResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -596,7 +596,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room test-add-table`. Exact input fields: `mammoth schema get room.test-add-table`.
 
-Example: `mammoth room test-add-table 123 345 --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room test-add-table 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomTestAddTableResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -606,7 +606,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room test-set-questions`. Exact input fields: `mammoth schema get room.test-set-questions`.
 
-Example: `mammoth room test-set-questions 123 --input '{"questions": ["What was revenue last month?"]}' --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room test-set-questions 123 --input '{"questions": ["Summarize revenue by region"]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomTestSetQuestionsResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -616,7 +616,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room test-use-table`. Exact input fields: `mammoth schema get room.test-use-table`.
 
-Example: `mammoth room test-use-table 123 345 --input '{"question": "What was revenue last month?"}' --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room test-use-table 123 456 --input '{"question": "Summarize revenue by region"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomTestUseTableResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -636,7 +636,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room topics set`. Exact input fields: `mammoth schema get room.topics.set`.
 
-Example: `mammoth room topics set 123 --input '{"topic_ids": [7, 9]}' --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room topics set 123 --input '{"topic_ids": [1]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomTopicsSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -686,7 +686,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room updates set`. Exact input fields: `mammoth schema get room.updates.set`.
 
-Example: `mammoth room updates set 123 --input '{"email": false}' --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room updates set 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomUpdatesSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

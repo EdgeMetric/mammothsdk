@@ -166,6 +166,9 @@ _PENDING_ROUTE_ALLOWLIST: dict[str, str] = {
 def test_every_remote_write_command_names_its_operation_ids() -> None:
     """A non-read command that calls the API must say which operations it calls."""
     allowed = _LOCAL_COMMAND_ALLOWLIST.keys() | _PENDING_ROUTE_ALLOWLIST.keys()
+    # A command whose routes are on server master but not in the pinned spec has no
+    # operation id to name yet (``server_status: pending``, from build_server_status.py).
+    allowed |= {r["command_id"] for r in load_commands() if r.get("server_status") == "pending"}
     missing = [
         record["command_id"]
         for record in load_commands()

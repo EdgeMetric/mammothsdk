@@ -6,7 +6,9 @@ Load only the applicable domain file:
 
 - [activity](commands/activity.md) — 2 published commands
 - [addon](commands/addon.md) — 6 published commands
-- [agent-access](commands/agent-access.md) — 171 published commands
+- [agent-access-today](commands/agent-access-today.md) — 19 published commands
+- [agent-access-assistant](commands/agent-access-assistant.md) — 18 published commands
+- [agent-access](commands/agent-access.md) — 134 published commands
 - [agent](commands/agent.md) — 37 published commands
 - [ai](commands/ai.md) — 5 published commands
 - [annotation](commands/annotation.md) — 8 published commands

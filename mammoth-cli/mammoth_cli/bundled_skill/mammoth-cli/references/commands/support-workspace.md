@@ -26,7 +26,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth support workspace ai report`. Exact input fields: `mammoth schema get support.workspace.ai.report`.
 
-Example: `mammoth support workspace ai report 101 --input '{"output_path": "ai-report.pdf"}' --output json --no-input`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth support workspace ai report 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `SupportWorkspaceAiReportResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -36,7 +36,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth support workspace ai set`. Exact input fields: `mammoth schema get support.workspace.ai.set`.
 
-Example: `mammoth support workspace ai set 101 --input '{"mode": "off"}' --output json --no-input --yes --confirm 101`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth support workspace ai set 123 --input '{"mode": "off"}' --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `SupportWorkspaceAiSetResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 

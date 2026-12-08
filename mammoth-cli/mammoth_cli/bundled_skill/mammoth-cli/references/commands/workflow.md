@@ -36,7 +36,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow approval answer`. Exact input fields: `mammoth schema get workflow.approval.answer`.
 
-Example: `mammoth workflow approval answer 41 7 --input '{"decision": "approve", "note": "Rows checked"}' --yes --confirm 41`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth workflow approval answer 123 456 --input '{"decision": "approve"}' --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `WorkflowApprovalAnswerResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
@@ -46,7 +46,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow approval list`. Exact input fields: `mammoth schema get workflow.approval.list`.
 
-Example: `mammoth workflow approval list 41`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow approval list 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowApprovalListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -76,7 +76,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow audit`. Exact input fields: `mammoth schema get workflow.audit`.
 
-Example: `mammoth workflow audit 41 --input '{"kinds": "run,approval", "limit": 20}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow audit 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowAuditResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -86,7 +86,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow audit-csv`. Exact input fields: `mammoth schema get workflow.audit-csv`.
 
-Example: `mammoth workflow audit-csv 41 --input '{"from_time": "2026-12-01T00:00:00Z"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow audit-csv 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowAuditCsvResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -96,7 +96,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow audit-csv-all`. Exact input fields: `mammoth schema get workflow.audit-csv-all`.
 
-Example: `mammoth workflow audit-csv-all --input '{"kinds": "save,run"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow audit-csv-all`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowAuditCsvAllResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -256,7 +256,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow describe merge`. Exact input fields: `mammoth schema get workflow.describe.merge`.
 
-Example: `mammoth workflow describe merge --input '{"dataset_ids": [812, 815], "name": "All payouts"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow describe merge --input '{"dataset_ids": [1], "name": "Revenue report"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowDescribeMergeResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -266,7 +266,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow describe merge-result`. Exact input fields: `mammoth schema get workflow.describe.merge-result`.
 
-Example: `mammoth workflow describe merge-result --input '{"dataset_ids": [812, 815], "name": "All payouts", "file": "csv"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow describe merge-result --input '{"dataset_ids": [1], "name": "Revenue report"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowDescribeMergeResultResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -276,7 +276,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow describe report-build`. Exact input fields: `mammoth schema get workflow.describe.report-build`.
 
-Example: `mammoth workflow describe report-build --input '{"name": "Weekly sales", "folder": "Sales reports", "samples": ["s-1"], "report_schema": {}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow describe report-build --input '{"name": "Revenue report", "folder": "Sales reports"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowDescribeReportBuildResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -306,7 +306,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow describe sample-from-file`. Exact input fields: `mammoth schema get workflow.describe.sample-from-file`.
 
-Example: `mammoth workflow describe sample-from-file 812`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow describe sample-from-file 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowDescribeSampleFromFileResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -336,7 +336,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow draft delete`. Exact input fields: `mammoth schema get workflow.draft.delete`.
 
-Example: `mammoth workflow draft delete 7f0c2a9e-3b1d-4c5e-9a41-2d6f8b0e1c73 --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth workflow draft delete resource-123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `WorkflowDraftDeleteResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
@@ -346,7 +346,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow draft get`. Exact input fields: `mammoth schema get workflow.draft.get`.
 
-Example: `mammoth workflow draft get 7f0c2a9e-3b1d-4c5e-9a41-2d6f8b0e1c73`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow draft get resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowDraftGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -366,7 +366,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow draft save`. Exact input fields: `mammoth schema get workflow.draft.save`.
 
-Example: `mammoth workflow draft save 7f0c2a9e-3b1d-4c5e-9a41-2d6f8b0e1c73 --input '{"state": {"text": "Match payouts to the bank feed"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow draft save resource-123 --input '{"state": {"name": "Status"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowDraftSaveResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -376,7 +376,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow drop-start get`. Exact input fields: `mammoth schema get workflow.drop-start.get`.
 
-Example: `mammoth workflow drop-start get 41`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow drop-start get 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowDropStartGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -386,7 +386,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow drop-start set`. Exact input fields: `mammoth schema get workflow.drop-start.set`.
 
-Example: `mammoth workflow drop-start set 41 --input '{"paused": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow drop-start set 123 --input '{"paused": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowDropStartSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -406,7 +406,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow email allow`. Exact input fields: `mammoth schema get workflow.email.allow`.
 
-Example: `mammoth workflow email allow 41 12`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow email allow 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowEmailAllowResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -416,7 +416,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow email create`. Exact input fields: `mammoth schema get workflow.email.create`.
 
-Example: `mammoth workflow email create 41`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow email create 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowEmailCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -426,7 +426,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow email get`. Exact input fields: `mammoth schema get workflow.email.get`.
 
-Example: `mammoth workflow email get 41`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow email get 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowEmailGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -436,7 +436,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow email leave-out`. Exact input fields: `mammoth schema get workflow.email.leave-out`.
 
-Example: `mammoth workflow email leave-out 41 12`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow email leave-out 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowEmailLeaveOutResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -446,7 +446,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow email new`. Exact input fields: `mammoth schema get workflow.email.new`.
 
-Example: `mammoth workflow email new 41 --yes --confirm 41`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth workflow email new 123 --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `WorkflowEmailNewResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
@@ -456,7 +456,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow email sender-remove`. Exact input fields: `mammoth schema get workflow.email.sender-remove`.
 
-Example: `mammoth workflow email sender-remove 41 --input '{"sender": "ana@example.com"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth workflow email sender-remove 123 --input '{"sender": "ana@example.com"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `WorkflowEmailSenderRemoveResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
@@ -466,7 +466,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow email set`. Exact input fields: `mammoth schema get workflow.email.set`.
 
-Example: `mammoth workflow email set 41 --input '{"on": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow email set 123 --input '{"on": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowEmailSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -476,7 +476,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow email use`. Exact input fields: `mammoth schema get workflow.email.use`.
 
-Example: `mammoth workflow email use 41 12 --input '{"picks": [101]}' --yes --confirm 41`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth workflow email use 123 456 --input '{"picks": [101]}' --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `WorkflowEmailUseResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
@@ -486,7 +486,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow feed-chart offer`. Exact input fields: `mammoth schema get workflow.feed-chart.offer`.
 
-Example: `mammoth workflow feed-chart offer 41 30`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow feed-chart offer 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowFeedChartOfferResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -496,7 +496,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow feed-chart point`. Exact input fields: `mammoth schema get workflow.feed-chart.point`.
 
-Example: `mammoth workflow feed-chart point 41 30 chart-1 55`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow feed-chart point 123 456 resource-123 789`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowFeedChartPointResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -506,7 +506,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow file-matches`. Exact input fields: `mammoth schema get workflow.file-matches`.
 
-Example: `mammoth workflow file-matches --input '{"file_object_id": 812}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow file-matches`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowFileMatchesResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -516,7 +516,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow for-each delete`. Exact input fields: `mammoth schema get workflow.for-each.delete`.
 
-Example: `mammoth workflow for-each delete 41 --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth workflow for-each delete 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `WorkflowForEachDeleteResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
@@ -526,7 +526,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow for-each get`. Exact input fields: `mammoth schema get workflow.for-each.get`.
 
-Example: `mammoth workflow for-each get 41`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow for-each get 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowForEachGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -536,7 +536,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow for-each run`. Exact input fields: `mammoth schema get workflow.for-each.run`.
 
-Example: `mammoth workflow for-each run 41 --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth workflow for-each run 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `WorkflowForEachRunResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -546,7 +546,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow for-each set`. Exact input fields: `mammoth schema get workflow.for-each.set`.
 
-Example: `mammoth workflow for-each set 41 --input '{"name": "region", "values": ["north", "south"]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow for-each set 123 --input '{"name": "Revenue report"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowForEachSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -556,7 +556,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow for-each values`. Exact input fields: `mammoth schema get workflow.for-each.values`.
 
-Example: `mammoth workflow for-each values 41 55 --input '{"column": "Region"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow for-each values 123 456 --input '{"column": "Status"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowForEachValuesResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -596,7 +596,7 @@ Status on release: ran once on CLI 2.0.11 — Read-only sweep 2026-09-18: exit 0
 
 Run: `mammoth workflow health least`. Exact input fields: `mammoth schema get workflow.health.least`.
 
-Example: `mammoth workflow health least --input '{"limit": 5}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow health least`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowHealthLeastResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -668,7 +668,7 @@ Status on release: ran once on CLI 2.0.18 — fixture-lifecycle sweep 2026-09-19
 
 Run: `mammoth workflow name-suggestion dismiss`. Exact input fields: `mammoth schema get workflow.name-suggestion.dismiss`.
 
-Example: `mammoth workflow name-suggestion dismiss 41`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow name-suggestion dismiss 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowNameSuggestionDismissResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -678,7 +678,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow name-suggestion get`. Exact input fields: `mammoth schema get workflow.name-suggestion.get`.
 
-Example: `mammoth workflow name-suggestion get 41`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow name-suggestion get 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowNameSuggestionGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -698,7 +698,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow pack plan`. Exact input fields: `mammoth schema get workflow.pack.plan`.
 
-Example: `mammoth workflow pack plan sales-pack --input '{"tables": {"sales": {"main": 4521}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow pack plan Status`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowPackPlanResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -728,7 +728,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow people get`. Exact input fields: `mammoth schema get workflow.people.get`.
 
-Example: `mammoth workflow people get 41`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow people get 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowPeopleGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -748,7 +748,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow people owner`. Exact input fields: `mammoth schema get workflow.people.owner`.
 
-Example: `mammoth workflow people owner 41 18 --yes --confirm 41`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth workflow people owner 123 456 --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `WorkflowPeopleOwnerResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
@@ -758,7 +758,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow people unwatch`. Exact input fields: `mammoth schema get workflow.people.unwatch`.
 
-Example: `mammoth workflow people unwatch 41 18`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow people unwatch 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowPeopleUnwatchResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -768,7 +768,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow people watch`. Exact input fields: `mammoth schema get workflow.people.watch`.
 
-Example: `mammoth workflow people watch 41 18`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow people watch 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowPeopleWatchResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -778,7 +778,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow production set`. Exact input fields: `mammoth schema get workflow.production.set`.
 
-Example: `mammoth workflow production set 41 --input '{"on": true}' --yes --confirm 41`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth workflow production set 123 --input '{"on": true}' --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `WorkflowProductionSetResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
@@ -788,7 +788,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow promote`. Exact input fields: `mammoth schema get workflow.promote`.
 
-Example: `mammoth workflow promote 41`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow promote 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowPromoteResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -818,7 +818,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow review apply`. Exact input fields: `mammoth schema get workflow.review.apply`.
 
-Example: `mammoth workflow review apply 41 rev-1 --yes --confirm 41`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth workflow review apply 123 resource-123 --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `WorkflowReviewApplyResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
@@ -828,7 +828,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow review decline`. Exact input fields: `mammoth schema get workflow.review.decline`.
 
-Example: `mammoth workflow review decline 41 rev-1 --input '{"note": "Not this quarter"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth workflow review decline 123 resource-123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `WorkflowReviewDeclineResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -838,7 +838,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow review request`. Exact input fields: `mammoth schema get workflow.review.request`.
 
-Example: `mammoth workflow review request 41 --input '{"note": "New region filter"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth workflow review request 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `WorkflowReviewRequestResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -848,7 +848,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow run-now`. Exact input fields: `mammoth schema get workflow.run-now`.
 
-Example: `mammoth workflow run-now 41 --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth workflow run-now 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `WorkflowRunNowResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -858,7 +858,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow run-summary set`. Exact input fields: `mammoth schema get workflow.run-summary.set`.
 
-Example: `mammoth workflow run-summary set 41 --input '{"on": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow run-summary set 123 --input '{"on": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowRunSummarySetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -868,7 +868,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow run-with-file`. Exact input fields: `mammoth schema get workflow.run-with-file`.
 
-Example: `mammoth workflow run-with-file 41 101 --input '{"file_object_id": 812}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth workflow run-with-file 123 456 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `WorkflowRunWithFileResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -878,7 +878,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow run compare`. Exact input fields: `mammoth schema get workflow.run.compare`.
 
-Example: `mammoth workflow run compare 41 --input '{"a": "run-1", "b": "last_week"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow run compare 123 --input '{"a": "run-1"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowRunCompareResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -888,7 +888,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow run email`. Exact input fields: `mammoth schema get workflow.run.email`.
 
-Example: `mammoth workflow run email 41 run-1 --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth workflow run email 123 resource-123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `WorkflowRunEmailResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -918,7 +918,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow run slack`. Exact input fields: `mammoth schema get workflow.run.slack`.
 
-Example: `mammoth workflow run slack 41 run-1 --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth workflow run slack 123 resource-123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `WorkflowRunSlackResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -1018,7 +1018,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow send run-when-clear`. Exact input fields: `mammoth schema get workflow.send.run-when-clear`.
 
-Example: `mammoth workflow send run-when-clear 41 9`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow send run-when-clear 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowSendRunWhenClearResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -1028,7 +1028,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow send run-when-set`. Exact input fields: `mammoth schema get workflow.send.run-when-set`.
 
-Example: `mammoth workflow send run-when-set 41 9 --input '{"outcome": "failed", "check_id": 9}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow send run-when-set 123 456 --input '{"outcome": "failed"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowSendRunWhenSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -1058,7 +1058,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow slack-me`. Exact input fields: `mammoth schema get workflow.slack-me`.
 
-Example: `mammoth workflow slack-me 41`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow slack-me 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowSlackMeResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -1068,7 +1068,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow start`. Exact input fields: `mammoth schema get workflow.start`.
 
-Example: `mammoth workflow start 41 --input '{"callback_url": "https://hooks.example.com/mammoth/runs"}' --yes --reveal`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth workflow start 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `WorkflowStartResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -1218,7 +1218,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow template settings`. Exact input fields: `mammoth schema get workflow.template.settings`.
 
-Example: `mammoth workflow template settings 41`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow template settings 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowTemplateSettingsResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -1228,7 +1228,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow template settings-change`. Exact input fields: `mammoth schema get workflow.template.settings-change`.
 
-Example: `mammoth workflow template settings-change 41 --input '{"index": 0, "settings": {"threshold": 10}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow template settings-change 123 --input '{"index": 1, "settings": {"name": "Status"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowTemplateSettingsChangeResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -1238,7 +1238,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow template share`. Exact input fields: `mammoth schema get workflow.template.share`.
 
-Example: `mammoth workflow template share 41 --input '{"name": "Payout match", "level": "project", "with_samples": false}' --yes --confirm 41`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth workflow template share 123 --input '{"name": "Revenue report", "level": "project"}' --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `WorkflowTemplateShareResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
@@ -1248,7 +1248,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow template share-check`. Exact input fields: `mammoth schema get workflow.template.share-check`.
 
-Example: `mammoth workflow template share-check 41 --input '{"name": "Payout match"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow template share-check 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowTemplateShareCheckResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -1258,7 +1258,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow template unshare`. Exact input fields: `mammoth schema get workflow.template.unshare`.
 
-Example: `mammoth workflow template unshare 6 --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth workflow template unshare 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `WorkflowTemplateUnshareResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
@@ -1298,7 +1298,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow version diff`. Exact input fields: `mammoth schema get workflow.version.diff`.
 
-Example: `mammoth workflow version diff 41 --input '{"from_version": 3, "to_version": 5}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow version diff 123 --input '{"from_version": 1, "to_version": 1}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowVersionDiffResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -1308,7 +1308,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow version list`. Exact input fields: `mammoth schema get workflow.version.list`.
 
-Example: `mammoth workflow version list 41`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow version list 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowVersionListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
@@ -1318,7 +1318,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow version rename`. Exact input fields: `mammoth schema get workflow.version.rename`.
 
-Example: `mammoth workflow version rename 41 --input '{"number": 5, "name": "Before the region split"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow version rename 123 --input '{"number": 1, "name": "Revenue report"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowVersionRenameResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -1328,7 +1328,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow version restore`. Exact input fields: `mammoth schema get workflow.version.restore`.
 
-Example: `mammoth workflow version restore 41 --input '{"number": 3}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow version restore 123 --input '{"number": 1}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowVersionRestoreResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
