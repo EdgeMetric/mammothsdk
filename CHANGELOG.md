@@ -6,6 +6,16 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed (next mammoth-cli)
+
+- Inputs the in-product agent got wrong in prod are now answered before the call, with what to send instead:
+  - `browse resources` and `browse search` take `folder` (and `dataset`, `view`, `file`) as `parent_type` as well as `resource_type`. A `fields` value other than `minimal`, `standard` or `full`, such as a column list, is refused with the accepted tiers. Before, both came back as a bare 400.
+  - `view data explore` takes `top` as `limit`. A `condition` passed to `view data get` points to `view data query`. A `folder_ids` passed to `dataset list` points to `browse resources` with a folder parent.
+  - `schema get "dataset.download-plan --full"`: a flag quoted into the id is read as the flag.
+  - Inside the app, `schema find` no longer offers the hand-made dashboard writes (`dashboard pages add`, `dashboard templates use` and the rest), which the app refuses.
+  - `view transform add-sql`: when the SQL uses a function DuckDB does not have, the error names the function and says the SQL runs in DuckDB. For `INITCAP` it points to `view transform text` with `"case": "TITLE"`. Before, it was a bare validation error.
+  - An empty `view data aggregate` call shows an example input.
+
 ## mammoth-io 0.8.64, mammoth-cli 2.5.5 (2026-12-04)
 
 ### Added (mammoth-io 0.8.64, mammoth-cli 2.5.5; the MCP server parts ship in the next mammoth-mcp-server)

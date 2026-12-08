@@ -301,6 +301,8 @@ def view_data_aggregate(invocation: Invocation) -> HandlerResult:
             message="Pass exactly one of 'aggregations' (a PIVOT group-by, 'group_by' optional) "
             "or 'metric' (a single METRIC value).",
             exit_status=EXIT_USAGE,
+            hint=f"For example: mammoth view data aggregate {view_id} --input "
+            '\'{"group_by": [COLUMN], "aggregations": [{"column": COLUMN, "function": "SUM"}]}\'.',
         )
     with open_service(invocation) as (service, auth):
         source = open_aggregate_source(service, invocation, auth.workspace_id, view_id, document)

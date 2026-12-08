@@ -90,6 +90,7 @@ INPUT_ALIASES: dict[str, dict[str, str]] = {
     "view.transform.limit-rows": {"limit": "n"},
     "view.data.query": {"filter": "condition"},
     "view.export.download": {"format": "file_type"},
+    "view.data.explore": {"top": "limit"},
 }
 _SORT_COMMAND = "view.transform.sort"
 _SORT_DIRECTIONS = frozenset({"asc", "desc"})
@@ -400,6 +401,26 @@ _UNKNOWN_FIELD_HINTS: dict[str, str] = {
 }
 
 
+#: A field an agent passes to a command that does not take it, but another command does:
+#: ``{command id: {field: hint naming that command}}``.
+_FIELD_ELSEWHERE: dict[str, dict[str, str]] = {
+    "view.data.get": {
+        "condition": (
+            "view data get reads rows unfiltered. To read the rows matching a condition, run "
+            "mammoth view data query VIEW_ID --input "
+            '\'{"condition": CONDITION, "limit": N}\'.'
+        ),
+    },
+    "dataset.list": {
+        "folder_ids": (
+            "dataset list has no folder filter. To list one folder's datasets, run "
+            "mammoth browse resources --input "
+            '\'{"parent_type": "folder", "parent_id": FOLDER_ID, "resource_type": "dataset"}\'.'
+        ),
+    },
+}
+
+
 def _schema_command(command_id: str) -> str:
     """The command that lists every field of ``command_id``."""
     return f"mammoth schema get {command_id}"
@@ -415,6 +436,10 @@ def _unknown_field_hint(command_id: str, document: dict[str, Any], accepted: lis
     """Name the fix for an unknown ``--input`` key, with the caller's own value."""
     if command_id in _UNKNOWN_FIELD_HINTS:
         return _UNKNOWN_FIELD_HINTS[command_id]
+    elsewhere = _FIELD_ELSEWHERE.get(command_id, {})
+    for key in sorted(document):
+        if key in elsewhere and key not in accepted:
+            return elsewhere[key]
     if "project_id" in document and "project_id" not in accepted:
         return (
             "project_id is not an --input field; put --project "

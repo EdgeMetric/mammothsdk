@@ -30,7 +30,14 @@ from mammoth_cli.services.folder_ids import FolderIds
 
 #: The route's resource types are datasource, dataview, label, file_object, report and webhook;
 #: these are the names a caller reaches for instead.
-_RESOURCE_TYPE_ALIASES = {"dataset": "datasource", "folder": "label"}
+_RESOURCE_TYPE_ALIASES = {
+    "dataset": "datasource",
+    "folder": "label",
+    "view": "dataview",
+    "file": "file_object",
+}
+#: The detail tiers ``fields`` takes on the resources v2 routes; a column list is refused there.
+_FIELD_TIERS = ("minimal", "standard", "full")
 
 
 def canonical_resource_type(value: str) -> str:
@@ -38,6 +45,34 @@ def canonical_resource_type(value: str) -> str:
     return ",".join(
         _RESOURCE_TYPE_ALIASES.get(part.strip(), part.strip()) for part in value.split(",")
     )
+
+
+def _canonical_resource_inputs(kwargs: dict[str, Any]) -> None:
+    """Name ``resource_type`` and ``parent_type`` as the route does, and check ``fields``.
+
+    The resources v2 routes refuse ``folder`` (they say ``label``) and any ``fields`` but a
+    detail tier, each with a bare 400 the caller cannot act on.
+
+    Args:
+        kwargs: The call's keyword arguments, changed in place.
+
+    Raises:
+        CliError: ``invalid_argument`` when ``fields`` is not one of the detail tiers.
+    """
+    for key in ("resource_type", "parent_type"):
+        if isinstance(kwargs.get(key), str):
+            kwargs[key] = canonical_resource_type(kwargs[key])
+    fields = kwargs.get("fields")
+    if fields is not None and fields not in _FIELD_TIERS:
+        raise CliError(
+            code=CODE_INVALID_ARGUMENT,
+            message=f"'fields' is a detail level, one of {', '.join(_FIELD_TIERS)}; "
+            f"got {fields!r}.",
+            exit_status=EXIT_USAGE,
+            hint="Pass 'fields': 'full' for every attribute of each resource; "
+            "it does not pick columns.",
+            details={"field": "fields", "accepted": list(_FIELD_TIERS)},
+        )
 
 
 def ancestors_needs_a_folder(error: CliError) -> CliError:
@@ -219,6 +254,7 @@ def browse_resources(invocation: Invocation) -> HandlerResult:
             "fields",
         ),
     )
+    _canonical_resource_inputs(kwargs)
     with open_service(invocation) as (service, auth):
         data = FolderIds(service).open_data(service.call(_symbol(invocation), **kwargs), project_id)
     return _with_object_ids(data), _meta(invocation, auth.workspace_id, project_id)
@@ -280,8 +316,7 @@ def browse_search(invocation: Invocation) -> HandlerResult:
     _forward_optional(
         document, kwargs, ("search", "resource_type", "cursor", "limit", "sort", "fields")
     )
-    if isinstance(kwargs.get("resource_type"), str):
-        kwargs["resource_type"] = canonical_resource_type(kwargs["resource_type"])
+    _canonical_resource_inputs(kwargs)
     with open_service(invocation) as (service, auth):
         data = FolderIds(service).open_data(service.call(_symbol(invocation), **kwargs), None)
     return _with_object_ids(data), _meta(invocation, auth.workspace_id, None)

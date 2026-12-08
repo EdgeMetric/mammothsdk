@@ -156,8 +156,13 @@ def _schema_get(invocation: Invocation) -> HandlerResult:
 
     command_id = _require_arg(invocation, "command id")
     flags = COMMAND_FLAGS["schema.get"]
-    full = bool(invocation.bound_input().get("full")) or any(
-        str(arg) in flags for arg in invocation.extra_args
+    # A flag quoted into the id ('schema get "dataset.list --full"') is still the flag.
+    inline = [word for word in command_id.split() if word in flags]
+    command_id = " ".join(word for word in command_id.split() if word not in flags) or command_id
+    full = (
+        bool(inline)
+        or bool(invocation.bound_input().get("full"))
+        or any(str(arg) in flags for arg in invocation.extra_args)
     )
     # 'schema get A,B,C' (or 'A;B;C'): several ids in one call, like the
     # ';'-separated goals of 'schema find'. Command ids never contain either.

@@ -56,7 +56,7 @@ from mammoth_cli.services.column_type_guard import (
     math_columns,
 )
 from mammoth_cli.services.conditions import CONDITION_KWARG, compile_condition
-from mammoth_cli.services.sql_check import check_sql_binds
+from mammoth_cli.services.sql_check import check_sql_binds, explain_unknown_function
 from mammoth_cli.services.write_impact import (
     STANDING_HINT,
     STANDING_NOTE,
@@ -90,9 +90,19 @@ def view_transform_add_sql(invocation: Invocation) -> HandlerResult:
     _require_field(document, "query")
     assert document is not None
     kwargs = _bind_transform_inputs(invocation, document)
-    return _dispatch_view(
-        invocation, view_id, "add_sql", prepare=_sql_binding_check(invocation, view_id), **kwargs
-    )
+    try:
+        return _dispatch_view(
+            invocation,
+            view_id,
+            "add_sql",
+            prepare=_sql_binding_check(invocation, view_id),
+            **kwargs,
+        )
+    except CliError as exc:
+        explained = explain_unknown_function(exc)
+        if explained is exc:
+            raise
+        raise explained from exc
 
 
 def _sql_binding_check(

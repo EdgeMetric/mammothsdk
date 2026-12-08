@@ -66,7 +66,7 @@ def test_resources_forwards_the_paging_and_filter_fields_it_knows(
         "cursor": "c1",
         "limit": 10,
         "sort": "name",
-        "fields": "id,name",
+        "fields": "full",
     }
     browse_cmd.browse_resources(
         _inv("browse.resources", project=180, input_file=_input(tmp_path, document))
