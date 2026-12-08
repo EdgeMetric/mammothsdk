@@ -19,7 +19,6 @@ from mammoth_cli.commands.schema.examples import _positionals
 from mammoth_cli.discovery.purposes import COMMAND_DISCOVERY_PURPOSES, GROUP_DISCOVERY_PURPOSES
 from mammoth_cli.errors.envelope import is_feature_unavailable
 from mammoth_cli.manifest.loader import command_by_id, load_commands
-from mammoth_cli.runtime.intent_only import refused_here
 
 _MAX_FIND_RESULTS = 20
 
@@ -410,8 +409,6 @@ def find_schemas(
         if record.get("disposition") == "alias":
             continue
         if is_feature_unavailable(str(record["command_id"])) or _hidden_from_call(record):
-            continue
-        if refused_here(str(record["command_id"])):
             continue
         command_id = str(record["command_id"])
         command_path = str(record["command_path"])

@@ -113,8 +113,9 @@ def explain_unknown_function(error: CliError) -> CliError:
         error: The error the add-sql call raised.
 
     Returns:
-        An ``invalid_argument`` error naming the function and what to use, or ``error``
-        unchanged when it is about something else.
+        An ``invalid_argument`` error naming the function and what to use, keeping the
+        original details and request id, or ``error`` unchanged when it is about
+        something else.
     """
     text = f"{error.message} {json.dumps(error.details, default=str)}"
     found = _MISSING_FUNCTION.search(text)
@@ -127,5 +128,6 @@ def explain_unknown_function(error: CliError) -> CliError:
         message=f"The SQL runs in DuckDB, which has no function {name.upper()}.",
         exit_status=EXIT_USAGE,
         hint=instead,
-        details={"function": name, "engine": "duckdb"},
+        details={**error.details, "function": name, "engine": "duckdb"},
+        request_id=error.request_id,
     )

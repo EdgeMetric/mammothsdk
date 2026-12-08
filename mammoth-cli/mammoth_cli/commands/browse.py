@@ -36,6 +36,8 @@ _RESOURCE_TYPE_ALIASES = {
     "view": "dataview",
     "file": "file_object",
 }
+#: A parent is always a folder, which the route names ``label``.
+_PARENT_TYPE_ALIASES = {"folder": "label"}
 #: The detail tiers ``fields`` takes on the resources v2 routes; a column list is refused there.
 _FIELD_TIERS = ("minimal", "standard", "full")
 
@@ -59,9 +61,11 @@ def _canonical_resource_inputs(kwargs: dict[str, Any]) -> None:
     Raises:
         CliError: ``invalid_argument`` when ``fields`` is not one of the detail tiers.
     """
-    for key in ("resource_type", "parent_type"):
-        if isinstance(kwargs.get(key), str):
-            kwargs[key] = canonical_resource_type(kwargs[key])
+    if isinstance(kwargs.get("resource_type"), str):
+        kwargs["resource_type"] = canonical_resource_type(kwargs["resource_type"])
+    parent_type = kwargs.get("parent_type")
+    if isinstance(parent_type, str):
+        kwargs["parent_type"] = _PARENT_TYPE_ALIASES.get(parent_type.strip(), parent_type)
     fields = kwargs.get("fields")
     if fields is not None and fields not in _FIELD_TIERS:
         raise CliError(

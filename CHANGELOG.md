@@ -9,12 +9,13 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Fixed (next mammoth-cli)
 
 - Inputs the in-product agent got wrong in prod are now answered before the call, with what to send instead:
-  - `browse resources` and `browse search` take `folder` (and `dataset`, `view`, `file`) as `parent_type` as well as `resource_type`. A `fields` value other than `minimal`, `standard` or `full`, such as a column list, is refused with the accepted tiers. Before, both came back as a bare 400.
+  - `browse resources` and `browse search` take `folder` as `parent_type`, and `dataset`, `folder`, `view` and `file` as `resource_type`. A `fields` value other than `minimal`, `standard` or `full`, such as a column list, is refused with the accepted tiers. Before, both came back as a bare 400.
   - `view data explore` takes `top` as `limit`. A `condition` passed to `view data get` points to `view data query`. A `folder_ids` passed to `dataset list` points to `browse resources` with a folder parent.
   - `schema get "dataset.download-plan --full"`: a flag quoted into the id is read as the flag.
-  - Inside the app, `schema find` no longer offers the hand-made dashboard writes (`dashboard pages add`, `dashboard templates use` and the rest), which the app refuses.
+  - Inside the app, `schema find`, `schema list`, `capability find`, `recipe list` and `how` no longer offer the hand-made dashboard writes (`dashboard pages add`, `dashboard templates use` and the rest), which the app refuses.
   - `view transform add-sql`: when the SQL uses a function DuckDB does not have, the error names the function and says the SQL runs in DuckDB. For `INITCAP` it points to `view transform text` with `"case": "TITLE"`. Before, it was a bare validation error.
-  - An empty `view data aggregate` call shows an example input.
+  - An empty `view data aggregate` call shows an example of each input: a group-by and a single number.
+- `view data aggregate` and the other reads that group a TEXT date column read dates that start with a weekday, such as `Sat, Aug 1, 2026` or `Saturday 1 August 2026`. Before, the column was refused as not holding dates.
 
 ## mammoth-mcp-server 0.3.1 (2026-12-08)
 

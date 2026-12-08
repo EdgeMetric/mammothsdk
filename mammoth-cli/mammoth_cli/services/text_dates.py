@@ -56,8 +56,13 @@ _MONTHS = {
 }
 _ISO = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(?:[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z?)?$")
 _NUMERIC_PARTS = re.compile(r"^(\d{1,2})([/.-])(\d{1,2})\2(\d{4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$")
-_DAY_MONTH_NAME = re.compile(r"^(\d{1,2})[ -]([A-Za-z]{3,9})[ ,-]+(\d{4})$")
-_MONTH_NAME_DAY = re.compile(r"^([A-Za-z]{3,9})\.? (\d{1,2}),? (\d{4})$")
+#: A leading weekday name, as in ``Sat, Aug 1, 2026`` or ``Saturday 1 August 2026``: read past.
+_WEEKDAY = (
+    r"(?:(?i:mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:rs?|rsday)?|fri(?:day)?"
+    r"|sat(?:urday)?|sun(?:day)?)\.?,? )?"
+)
+_DAY_MONTH_NAME = re.compile(rf"^{_WEEKDAY}(\d{{1,2}})[ -]([A-Za-z]{{3,9}})[ ,-]+(\d{{4}})$")
+_MONTH_NAME_DAY = re.compile(rf"^{_WEEKDAY}([A-Za-z]{{3,9}})\.? (\d{{1,2}}),? (\d{{4}})$")
 
 
 @dataclass(frozen=True)

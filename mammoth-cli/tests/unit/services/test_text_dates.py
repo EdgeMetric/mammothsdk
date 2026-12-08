@@ -66,6 +66,23 @@ def test_iso_and_month_name_layouts_need_no_order_guess() -> None:
     assert text_dates.parse_value("27-Mar-2018", named) == date(2018, 3, 27)
 
 
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        (["Sat, Aug 1, 2026", "Sun, Aug 2, 2026"], date(2026, 8, 1)),
+        (["Saturday 1 August 2026", "Sunday 2 August 2026"], date(2026, 8, 1)),
+        (["Thurs, Aug 6, 2026", "Sat, Aug 1, 2026"], date(2026, 8, 6)),
+    ],
+)
+def test_a_leading_weekday_is_read_past(values: list[str], expected: date) -> None:
+    assert text_dates.parse_value(values[0], _format(values)) == expected
+
+
+def test_a_word_that_only_starts_like_a_weekday_is_not_a_date() -> None:
+    with pytest.raises(CliError):
+        _format(["Satx, Aug 1, 2026"])
+
+
 def test_a_calendar_impossible_date_fails_loud() -> None:
     fmt = _format(["3/27/2018", "1/13/2018"])
     with pytest.raises(CliError):

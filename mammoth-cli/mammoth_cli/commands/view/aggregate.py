@@ -40,6 +40,10 @@ from mammoth_cli.services import medians, read_queries
 from mammoth_cli.services.conditions import CONDITION_KWARG, compile_condition
 from mammoth_cli.services.read_queries import ReadContext
 
+#: The smallest valid input of each kind, for the error that asks for it.
+_PIVOT_EXAMPLE = '--input \'{"aggregations": [{"column": "Sales", "function": "SUM"}]}\''
+_METRIC_EXAMPLE = '--input \'{"metric": {"column": "Sales", "function": "SUM"}}\''
+
 
 def _build_pivot_fields(
     document: dict[str, Any], column_map: dict[str, str]
@@ -56,7 +60,7 @@ def _build_pivot_fields(
             code=CODE_MISSING_FIELD,
             message="'aggregations' is required for a PIVOT and must be a non-empty list.",
             exit_status=EXIT_USAGE,
-            hint='--input \'{"aggregations": [{"column": "Sales", "function": "SUM"}]}\'',
+            hint=_PIVOT_EXAMPLE,
         )
     resolved_aggregations = [_resolved_aggregate_item(agg, column_map) for agg in aggregations]
     as_map = {f"agg_{index}": item["as_name"] for index, item in enumerate(resolved_aggregations)}
@@ -88,7 +92,7 @@ def _build_metric_fields(
             code=CODE_MISSING_FIELD,
             message="'metric' is required and must be an object.",
             exit_status=EXIT_USAGE,
-            hint='--input \'{"metric": {"column": "Sales", "function": "SUM"}}\'',
+            hint=_METRIC_EXAMPLE,
         )
     resolved = _resolved_aggregate_item(metric, column_map)
     return {"metric": resolved}, {"metric": resolved["as_name"]}
@@ -301,8 +305,8 @@ def view_data_aggregate(invocation: Invocation) -> HandlerResult:
             message="Pass exactly one of 'aggregations' (a PIVOT group-by, 'group_by' optional) "
             "or 'metric' (a single METRIC value).",
             exit_status=EXIT_USAGE,
-            hint=f"For example: mammoth view data aggregate {view_id} --input "
-            '\'{"group_by": [COLUMN], "aggregations": [{"column": COLUMN, "function": "SUM"}]}\'.',
+            hint=f"A group-by: mammoth view data aggregate {view_id} {_PIVOT_EXAMPLE}. "
+            f"One number: mammoth view data aggregate {view_id} {_METRIC_EXAMPLE}.",
         )
     with open_service(invocation) as (service, auth):
         source = open_aggregate_source(service, invocation, auth.workspace_id, view_id, document)
