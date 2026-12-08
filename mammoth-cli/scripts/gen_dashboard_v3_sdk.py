@@ -6,6 +6,7 @@ from __future__ import annotations
 import ast
 import json
 import keyword
+import re
 from pathlib import Path
 from typing import Any
 
@@ -289,6 +290,10 @@ def _dual_use_components(document: dict[str, Any]) -> set[str]:
     return dual
 
 
+#: A component name the server qualified with its module path; group 1 is the short name.
+_QUALIFIED_NAME = re.compile(r"^[a-z][a-z0-9_]*_([A-Z][A-Za-z0-9]*)$")
+
+
 def build_models() -> str:
     """Build Pydantic models for every dashboard request/response schema used."""
     document = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
@@ -390,6 +395,14 @@ def build_models() -> str:
         "",
     ]
     lines.extend(body)
+    # A component the server had to qualify with its module (``apiv2_..._AskSpec``, when two
+    # modules declare ``AskSpec``) keeps its short public name as an alias while that name
+    # is free here, so ``models.AskSpec`` goes on working.
+    for name in list(emitted):
+        short = _QUALIFIED_NAME.match(name)
+        if short and short.group(1) not in emitted and short.group(1) not in components:
+            lines.extend([f"{short.group(1)} = {name}", ""])
+            emitted.append(short.group(1))
     lines.extend(
         [
             f"__all__ = {emitted!r}",
