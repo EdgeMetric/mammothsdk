@@ -66,6 +66,75 @@ def test_iso_and_month_name_layouts_need_no_order_guess() -> None:
     assert text_dates.parse_value("27-Mar-2018", named) == date(2018, 3, 27)
 
 
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        (["Sat, Aug 1, 2026", "Sun, Aug 2, 2026"], date(2026, 8, 1)),
+        (["Saturday 1 August 2026", "Sunday 2 August 2026"], date(2026, 8, 1)),
+        (["Thurs, Aug 6, 2026", "Sat, Aug 1, 2026"], date(2026, 8, 6)),
+        (["Sat. Aug 1, 2026", "sun. Aug 2, 2026"], date(2026, 8, 1)),
+    ],
+)
+def test_a_leading_weekday_is_read_past(values: list[str], expected: date) -> None:
+    assert text_dates.parse_value(values[0], _format(values)) == expected
+
+
+def test_a_weekday_the_date_does_not_fall_on_fails_loud() -> None:
+    values = ["Mon, Aug 1, 2026", "Sun, Aug 2, 2026"]
+    with pytest.raises(CliError) as caught:
+        text_dates.parse_value(values[0], _format(values))
+    assert "Monday" in caught.value.message and "Saturday" in caught.value.message
+    assert caught.value.details == {
+        "value": "Mon, Aug 1, 2026",
+        "weekday": "Monday",
+        "date": "2026-08-01",
+    }
+
+
+#: Every weekday spelling read, with the day of August 2026 that weekday falls on.
+_WEEKDAY_FORMS = [
+    (form, day)
+    for forms, day in [
+        (("Mon", "Monday"), 3),
+        (("Tue", "Tues", "Tuesday"), 4),
+        (("Wed", "Wednesday"), 5),
+        (("Thu", "Thur", "Thurs", "Thursday"), 6),
+        (("Fri", "Friday"), 7),
+        (("Sat", "Saturday"), 8),
+        (("Sun", "Sunday"), 9),
+    ]
+    for form in forms
+]
+
+
+def _both_layouts(form: str, day: int) -> list[str]:
+    return [f"{form}, August {day}, 2026", f"{form} {day} August 2026"]
+
+
+@pytest.mark.parametrize(("form", "day"), _WEEKDAY_FORMS)
+def test_every_weekday_spelling_is_read_on_its_own_day(form: str, day: int) -> None:
+    for value in _both_layouts(form, day):
+        assert text_dates.parse_value(value, _format([value])) == date(2026, 8, day)
+
+
+@pytest.mark.parametrize(("form", "day"), _WEEKDAY_FORMS)
+def test_every_weekday_spelling_is_refused_on_another_day(form: str, day: int) -> None:
+    for value in _both_layouts(form, day + 1):
+        with pytest.raises(CliError) as caught:
+            text_dates.parse_value(value, _format([value]))
+        assert caught.value.details["date"] == f"2026-08-{day + 1:02d}"
+
+
+def test_a_weekday_ahead_of_a_numeric_date_is_not_read() -> None:
+    with pytest.raises(CliError):
+        _format(["Sat, 8/1/2026"])
+
+
+def test_a_word_that_only_starts_like_a_weekday_is_not_a_date() -> None:
+    with pytest.raises(CliError):
+        _format(["Satx, Aug 1, 2026"])
+
+
 def test_a_calendar_impossible_date_fails_loud() -> None:
     fmt = _format(["3/27/2018", "1/13/2018"])
     with pytest.raises(CliError):

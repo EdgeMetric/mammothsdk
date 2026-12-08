@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from mammoth_cli.runtime import embedded
+from mammoth_cli.runtime.intent_only import refused_here
 from mammoth_cli.runtime.local_paths import local_path_commands
 
 # Commands that act on the host machine (login, config, installs, upgrade); an
@@ -72,6 +73,11 @@ def refused_embedded(command_id: str) -> bool:
     )
 
 
+def _refused(command_id: str) -> bool:
+    """Whether this embedded call refuses ``command_id``, for any reason."""
+    return refused_embedded(command_id) or refused_here(command_id)
+
+
 def hidden_embedded(command_id: str | None, server_status: Any = None) -> bool:
     """Whether discovery must leave a command out of this embedded call.
 
@@ -80,12 +86,13 @@ def hidden_embedded(command_id: str | None, server_status: Any = None) -> bool:
         server_status: Its manifest ``server_status``.
 
     Returns:
-        True when the call refuses the command, or opted out of pending ones and
-        the command is pending a server release.
+        True when the call refuses the command (a host-machine command, or a
+        dashboard write the app does only through its own builder), or opted out of
+        pending ones and the command is pending a server release.
     """
     if embedded.hides_pending() and server_status == "pending":
         return True
-    return bool(command_id) and refused_embedded(str(command_id))
+    return bool(command_id) and _refused(str(command_id))
 
 
 def recipe_hidden_embedded(recipe: dict[str, Any]) -> bool:
@@ -105,4 +112,4 @@ def recipe_hidden_embedded(recipe: dict[str, Any]) -> bool:
         commands = [
             step["command_id"] for step in recipe.get("steps", []) if step.get("command_id")
         ]
-    return any(refused_embedded(command_id) for command_id in commands)
+    return any(_refused(command_id) for command_id in commands)
