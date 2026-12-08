@@ -409,7 +409,7 @@ commands:
 - command_id: workspace.join-request.list
   known_restrictions: Owners and admins only.
   output_schema:
-    ref: OpenObjectList
+    ref: OpenObject
 - command_id: workspace.join-request.settings.set
   known_restrictions: Owners and admins only.
   output_schema:
@@ -422,7 +422,7 @@ commands:
   known_restrictions: Owners and admins only. The first answer counts for every admin; a second answer
     gets 409.
   output_schema:
-    ref: OpenObjectList
+    ref: WriteResult
   readback:
     command: workspace.join-request.list
     ids: {}
