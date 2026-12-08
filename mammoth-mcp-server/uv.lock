@@ -540,7 +540,7 @@ wheels = [
 
 [[package]]
 name = "mammoth-cli"
-version = "2.5.4"
+version = "2.5.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
@@ -555,28 +555,28 @@ dependencies = [
     { name = "tomlkit" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/36/83/a5c779c0426301bbb6ea8dfd324e3e55d3d7082b96e7124413c07b12095a/mammoth_cli-2.5.4.tar.gz", hash = "sha256:25d544a4f28d3603f91f19221b141bf9198c35785d1656fdcf8704ebd74da951", size = 1843855, upload-time = "2026-12-01T17:28:39.648Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/52/c9/9d0d7cde831396c138720cf4a966cacd1ef3f5b73f309829be4d424fb0f8/mammoth_cli-2.5.5.tar.gz", hash = "sha256:09d700b525e4d562a5745b3c48aeb621901bbc4fe13fba8e9fec44beae8885d4", size = 1878955, upload-time = "2026-12-04T11:52:16.306Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/47/bb/dadb123ed8028b4373b76bc7b553d6d77472e0e0632481cc2306508bd094/mammoth_cli-2.5.4-py3-none-any.whl", hash = "sha256:d479563c9992d7ceed860e9c68e652698b6c6035fada3b61b2869c8becbb7c76", size = 2118625, upload-time = "2026-12-01T17:28:36.542Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/e4/42a65eb93c43aba774e05a7ea4b41979cd3924bed8f46cf7c749e9c67b5b/mammoth_cli-2.5.5-py3-none-any.whl", hash = "sha256:846977de8ef4c91d4f68f01edc77a4029082da40d6719c8fcb3c30258778ea10", size = 2158384, upload-time = "2026-12-04T11:52:14.164Z" },
 ]
 
 [[package]]
 name = "mammoth-io"
-version = "0.8.63"
+version = "0.8.64"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
     { name = "httpx" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/96/7a/dde80c7319c8413426740bd7c0f44733ac347f3f19e63779a4a72aab6204/mammoth_io-0.8.63.tar.gz", hash = "sha256:36d9861ff146025dcbd203772778b715f4d5247450333627cfec93f9d57d269d", size = 839846, upload-time = "2026-12-01T17:27:52.299Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4c/74/e1a8210bd8d43e0921896099cb01667436674d79027c888058eeb5df5188/mammoth_io-0.8.64.tar.gz", hash = "sha256:5fc50fbbbe040e3be6547c6a15127bb243c1f911fd7c9f6a7c261f4f233e2eee", size = 849616, upload-time = "2026-12-04T11:51:25.292Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/33/69/20c52c83ae9b0014f3022b9eb0529095cf6287a8cf1415493c080a1ceb86/mammoth_io-0.8.63-py3-none-any.whl", hash = "sha256:7c9462a8e3557c1ba7d6174884b567209631f6ddc205682fb27f914797ca8e0f", size = 435951, upload-time = "2026-12-01T17:27:49.621Z" },
+    { url = "https://files.pythonhosted.org/packages/f4/42/de96e4d9f2c64276635101b1f41fe93879f3c487f2deb09f03c9120e787b/mammoth_io-0.8.64-py3-none-any.whl", hash = "sha256:1fd6c310345be9db30a1b995be97d84b9fedab31483c0fffa292a95a76ee4d42", size = 442163, upload-time = "2026-12-04T11:51:23.102Z" },
 ]
 
 [[package]]
 name = "mammoth-mcp-server"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
@@ -602,8 +602,8 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "cryptography", specifier = ">=48.0.1,<50" },
-    { name = "mammoth-cli", specifier = ">=2.5.4,<3" },
-    { name = "mammoth-io", specifier = ">=0.8.63,<0.9" },
+    { name = "mammoth-cli", specifier = ">=2.5.5,<3" },
+    { name = "mammoth-io", specifier = ">=0.8.64,<0.9" },
     { name = "mcp", specifier = ">=2.2.0,<3" },
     { name = "pydantic", specifier = ">=2.12.5,<3" },
     { name = "python-multipart", specifier = ">=0.0.18" },
