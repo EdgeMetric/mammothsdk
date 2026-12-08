@@ -72,10 +72,28 @@ def test_iso_and_month_name_layouts_need_no_order_guess() -> None:
         (["Sat, Aug 1, 2026", "Sun, Aug 2, 2026"], date(2026, 8, 1)),
         (["Saturday 1 August 2026", "Sunday 2 August 2026"], date(2026, 8, 1)),
         (["Thurs, Aug 6, 2026", "Sat, Aug 1, 2026"], date(2026, 8, 6)),
+        (["Sat. Aug 1, 2026", "sun. Aug 2, 2026"], date(2026, 8, 1)),
     ],
 )
 def test_a_leading_weekday_is_read_past(values: list[str], expected: date) -> None:
     assert text_dates.parse_value(values[0], _format(values)) == expected
+
+
+def test_a_weekday_the_date_does_not_fall_on_fails_loud() -> None:
+    values = ["Mon, Aug 1, 2026", "Sun, Aug 2, 2026"]
+    with pytest.raises(CliError) as caught:
+        text_dates.parse_value(values[0], _format(values))
+    assert "Monday" in caught.value.message and "Saturday" in caught.value.message
+    assert caught.value.details == {
+        "value": "Mon, Aug 1, 2026",
+        "weekday": "Monday",
+        "date": "2026-08-01",
+    }
+
+
+def test_a_weekday_ahead_of_a_numeric_date_is_not_read() -> None:
+    with pytest.raises(CliError):
+        _format(["Sat, 8/1/2026"])
 
 
 def test_a_word_that_only_starts_like_a_weekday_is_not_a_date() -> None:

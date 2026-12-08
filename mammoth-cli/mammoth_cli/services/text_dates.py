@@ -56,13 +56,15 @@ _MONTHS = {
 }
 _ISO = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(?:[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z?)?$")
 _NUMERIC_PARTS = re.compile(r"^(\d{1,2})([/.-])(\d{1,2})\2(\d{4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$")
-#: A leading weekday name, as in ``Sat, Aug 1, 2026`` or ``Saturday 1 August 2026``: read past.
-_WEEKDAY = (
-    r"(?:(?i:mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:rs?|rsday)?|fri(?:day)?"
-    r"|sat(?:urday)?|sun(?:day)?)\.?,? )?"
+_DAY_MONTH_NAME = re.compile(r"^(\d{1,2})[ -]([A-Za-z]{3,9})[ ,-]+(\d{4})$")
+_MONTH_NAME_DAY = re.compile(r"^([A-Za-z]{3,9})\.? (\d{1,2}),? (\d{4})$")
+#: A weekday ahead of a month-name date, as in ``Sat, Aug 1, 2026`` or ``Saturday 1 August
+#: 2026``. It is checked against the date, not thrown away.
+_WEEKDAY_PREFIX = re.compile(
+    r"^(?i:(mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:rs?|rsday)?|fri(?:day)?"
+    r"|sat(?:urday)?|sun(?:day)?))\.?,? "
 )
-_DAY_MONTH_NAME = re.compile(rf"^{_WEEKDAY}(\d{{1,2}})[ -]([A-Za-z]{{3,9}})[ ,-]+(\d{{4}})$")
-_MONTH_NAME_DAY = re.compile(rf"^{_WEEKDAY}([A-Za-z]{{3,9}})\.? (\d{{1,2}}),? (\d{{4}})$")
+_MONTH_NAME_SHAPES = frozenset({"day-monthname", "monthname-day"})
 
 
 @dataclass(frozen=True)
@@ -93,8 +95,26 @@ def _blank(value: Any) -> bool:
     return value is None or not _text(value)
 
 
+def _split_weekday(text: str) -> tuple[int | None, str]:
+    """A leading weekday's number (Monday is 0) and the rest, or ``None`` and ``text``."""
+    found = _WEEKDAY_PREFIX.match(text)
+    if found is None:
+        return None, text
+    names = [name[:3].lower() for name in _WEEKDAY_NAMES]
+    return names.index(found.group(1)[:3].lower()), text[found.end() :]
+
+
 def _shape_of(text: str) -> str | None:
     """Classify one stored string, or return ``None`` when it is no known date shape."""
+    weekday, rest = _split_weekday(text)
+    if weekday is not None:
+        shape = _bare_shape_of(rest)
+        return shape if shape in _MONTH_NAME_SHAPES else None
+    return _bare_shape_of(text)
+
+
+def _bare_shape_of(text: str) -> str | None:
+    """The shape of a stored string that has no leading weekday."""
     if _ISO.match(text):
         return "iso"
     numeric = _NUMERIC_PARTS.match(text)
@@ -208,6 +228,7 @@ def _month_number(name: str) -> int:
 
 
 def _ymd(text: str, fmt: TextDateFormat) -> tuple[int, int, int]:
+    text = _split_weekday(text)[1]
     if fmt.shape == "iso":
         m = _ISO.match(text)
         assert m is not None
@@ -232,13 +253,22 @@ def parse_value(text: Any, fmt: TextDateFormat) -> date | None:
         return None
     cleaned = _text(text)
     try:
-        return date(*_ymd(cleaned, fmt))
+        parsed = date(*_ymd(cleaned, fmt))
     except (ValueError, AssertionError) as exc:
         raise _fail(
             f"'{cleaned}' is not a valid date in the detected format {fmt.label}.",
             'If the order is wrong, state it with "text_date_format" in --input.',
             {"value": cleaned, "format": fmt.label},
         ) from exc
+    weekday = _split_weekday(cleaned)[0]
+    if weekday is not None and weekday != parsed.weekday():
+        raise _fail(
+            f"'{cleaned}' names a {_WEEKDAY_NAMES[weekday]}, but {parsed.isoformat()} is a "
+            f"{_WEEKDAY_NAMES[parsed.weekday()]}, so the value is not one date.",
+            "Filter those rows out with a condition, or fix the stored values.",
+            {"value": cleaned, "weekday": _WEEKDAY_NAMES[weekday], "date": parsed.isoformat()},
+        )
+    return parsed
 
 
 def raw_key(value: Any) -> str:

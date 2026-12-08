@@ -26,6 +26,7 @@ from mammoth_cli.commands.view_ops import transforms as view_transforms
 from mammoth_cli.context.resolver import ExplicitLogin
 from mammoth_cli.errors.envelope import CliError
 from mammoth_cli.runtime import embedded
+from mammoth_cli.runtime.embed_scope import recipe_hidden_embedded
 from mammoth_cli.runtime.invocation import Invocation, ResourceRef
 from mammoth_cli.runtime.strict import apply_input_aliases, validate_input_fields
 from mammoth_cli.services.mapping import map_sdk_exception
@@ -95,6 +96,18 @@ def test_resources_names_a_folder_parent_as_the_route_does(
     )
     sent = [kwargs for name, kwargs in fake_service.call_log if name == _RESOURCES]
     assert sent[0]["parent_type"] == "label"
+
+
+def test_resources_sends_any_other_parent_type_as_given(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    fake_service.responses[_RESOURCES] = {"resources": []}
+    document = {"parent_type": "dataset", "parent_id": 5}
+    browse_cmd.browse_resources(
+        _inv("browse.resources", project=180, input_file=_input(tmp_path, document))
+    )
+    sent = [kwargs for name, kwargs in fake_service.call_log if name == _RESOURCES]
+    assert sent[0]["parent_type"] == "dataset"
 
 
 _HANDLERS = {
@@ -170,6 +183,17 @@ def _offered() -> dict[str, str]:
 def test_discovery_in_app_leaves_out_the_refused_dashboard_writes(in_app: None) -> None:
     for command, answer in _offered().items():
         assert "dashboard.pages.add" not in answer, command
+
+
+_DASHBOARD_RECIPE = {"run": [{"cmd": "dashboard pages add"}]}
+
+
+def test_a_recipe_that_runs_a_refused_dashboard_write_is_hidden_in_app(in_app: None) -> None:
+    assert recipe_hidden_embedded(_DASHBOARD_RECIPE)
+
+
+def test_the_same_recipe_is_shown_outside_the_app() -> None:
+    assert not recipe_hidden_embedded(_DASHBOARD_RECIPE)
 
 
 def test_discovery_outside_the_app_still_lists_them() -> None:
