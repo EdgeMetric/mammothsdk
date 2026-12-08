@@ -621,7 +621,7 @@ commands:
     comma-separated of save, run, approval, swap, schedule, people, production, sent_once}. The CSV comes
     back as a binary artifact.'
   output_schema:
-    ref: BinaryArtifact
+    ref: BinaryArtifactResult
 - command_id: workflow.approval.list
   output_schema:
     ref: OpenObject
@@ -644,7 +644,7 @@ commands:
   known_restrictions: 'Input (optional): {from_time, to_time, kinds}. The CSV comes back as a binary artifact;
     the X-Audit-Cut header that says more rows matched is not returned.'
   output_schema:
-    ref: BinaryArtifact
+    ref: BinaryArtifactResult
 - command_id: workflow.drop-start.get
   output_schema:
     ref: OpenObject

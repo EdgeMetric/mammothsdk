@@ -932,7 +932,7 @@ commands:
 - command_id: support.workspace.ai.report
   known_restrictions: Mammoth tech admins only. Writes a PDF (default workspace-<id>-ai-report.pdf).
   output_schema:
-    ref: BinaryArtifact
+    ref: BinaryArtifactResult
 - command_id: support.notification.list
   known_restrictions: Platform staff only. Shows which secrets are set, never their values.
   output_schema:
@@ -961,6 +961,7 @@ commands:
     ref: WriteResult
   no_readback: no CLI read command shows what this write changes
 - command_id: support.notification.posthog-key.set
+  agent_example: mammoth support notification posthog-key set --input /private/path/request.json --yes
   known_restrictions: 'Secret: the key is sent in the request body; keep it out of shell history and logs.'
   secret_fields:
   - secret
@@ -968,6 +969,7 @@ commands:
     ref: WriteResult
   no_readback: no CLI read command shows what this write changes
 - command_id: support.notification.slack-token.set
+  agent_example: mammoth support notification slack-token set --input /private/path/request.json --yes
   known_restrictions: 'Secret: the token is sent in the request body; keep it out of shell history and
     logs.'
   secret_fields:

@@ -446,7 +446,9 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth support notification posthog-key set`. Exact input fields: `mammoth schema get support.notification.posthog-key.set`.
 
-Example: `mammoth support notification posthog-key set --input '{"secret": "replace-with-secret"}' --yes`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth support notification posthog-key set --input /private/path/request.json --yes`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+
+Secret fields: pass the body as `--input FILE` (mode 0600); never inline.
 
 Result: `SupportNotificationPosthogKeySetResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
@@ -486,7 +488,9 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth support notification slack-token set`. Exact input fields: `mammoth schema get support.notification.slack-token.set`.
 
-Example: `mammoth support notification slack-token set --input '{"token": "replace-with-secret"}' --yes`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth support notification slack-token set --input /private/path/request.json --yes`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+
+Secret fields: pass the body as `--input FILE` (mode 0600); never inline.
 
 Result: `SupportNotificationSlackTokenSetResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 

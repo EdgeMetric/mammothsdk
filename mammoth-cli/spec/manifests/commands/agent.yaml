@@ -1162,7 +1162,7 @@ commands:
   known_restrictions: Binary download. Needs Explore-level row access and the workspace's downloads on
     (403 otherwise); at most 500,000 rows.
   output_schema:
-    ref: BinaryArtifact
+    ref: BinaryArtifactResult
 - command_id: agent.access.explore.highlights
   output_schema:
     ref: OpenObject
@@ -1279,7 +1279,7 @@ commands:
   known_restrictions: Binary download (Excel workbook). The server only formats the table sent; a percent
     column holds fractions.
   output_schema:
-    ref: BinaryArtifact
+    ref: BinaryArtifactResult
 - command_id: agent.access.alert.create
   known_restrictions: Run `agent access alert draft` first to get a condition from a sentence.
   output_schema:

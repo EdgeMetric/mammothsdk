@@ -8689,7 +8689,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.support.SupportAPI.notification_posthog_key_set`
-- Agent example: `mammoth support notification posthog-key set --input '{"secret": "replace-with-secret"}' --yes`
+- Agent example: `mammoth support notification posthog-key set --input /private/path/request.json --yes`
 
 ### `mammoth support notification route save`
 
@@ -8721,7 +8721,7 @@ Total commands: 1392.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.support.SupportAPI.notification_slack_token_set`
-- Agent example: `mammoth support notification slack-token set --input '{"token": "replace-with-secret"}' --yes`
+- Agent example: `mammoth support notification slack-token set --input /private/path/request.json --yes`
 
 ### `mammoth support notification test`
 

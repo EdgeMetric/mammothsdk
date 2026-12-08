@@ -1427,7 +1427,7 @@ commands:
   known_restrictions: 403 when the editor switched downloads off. At most 500,000 rows. format is csv
     (default) or xlsx. The result is a binary artifact.
   output_schema:
-    ref: BinaryArtifact
+    ref: BinaryArtifactResult
 - command_id: dashboard.published.explore.highlights
   known_restrictions: Only columns the board lets the reader see (400 otherwise). Nothing is saved.
   output_schema:
