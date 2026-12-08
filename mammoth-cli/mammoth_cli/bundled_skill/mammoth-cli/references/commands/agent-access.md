@@ -456,7 +456,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth agent access canvas rename`. Exact input fields: `mammoth schema get agent.access.canvas.rename`.
 
-Example: `mammoth agent access canvas rename 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth agent access canvas rename 123 --input '{"name": "Q3 board"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AgentAccessCanvasRenameResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -856,7 +856,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth agent access menu save`. Exact input fields: `mammoth schema get agent.access.menu.save`.
 
-Example: `mammoth agent access menu save`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth agent access menu save --input '{"reset": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AgentAccessMenuSaveResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -936,7 +936,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth agent access my-agent update`. Exact input fields: `mammoth schema get agent.access.my-agent.update`.
 
-Example: `mammoth agent access my-agent update`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth agent access my-agent update --input '{"shown_name": "Revenue helper"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AgentAccessMyAgentUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

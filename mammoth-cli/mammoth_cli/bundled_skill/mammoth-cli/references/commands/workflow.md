@@ -266,7 +266,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workflow describe merge-result`. Exact input fields: `mammoth schema get workflow.describe.merge-result`.
 
-Example: `mammoth workflow describe merge-result --input '{"dataset_ids": [1], "name": "Revenue report"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workflow describe merge-result --input '{"dataset_ids": [101, 102], "name": "All regions"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkflowDescribeMergeResultResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

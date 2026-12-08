@@ -1881,7 +1881,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access assistant digest --help
-  agent_example: mammoth agent access assistant digest
+  agent_example: 'mammoth agent access assistant digest --input ''{"hour": 9}'''
   unit_tests:
   - UT-AGENT-ACCESS-ASSISTANT-DIGEST
   contract_tests:
@@ -2135,7 +2135,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access assistant person brief-update PERSON_ID --help
-  agent_example: mammoth agent access assistant person brief-update 123
+  agent_example: 'mammoth agent access assistant person brief-update 123 --input ''{"shown_name": "Priya"}'''
   unit_tests:
   - UT-AGENT-ACCESS-ASSISTANT-PERSON-BRIEF-UPDATE
   contract_tests:
@@ -2226,7 +2226,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access assistant person digest PERSON_ID --help
-  agent_example: mammoth agent access assistant person digest 123
+  agent_example: 'mammoth agent access assistant person digest 123 --input ''{"hour": 9}'''
   unit_tests:
   - UT-AGENT-ACCESS-ASSISTANT-PERSON-DIGEST
   contract_tests:
@@ -2953,7 +2953,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access canvas rename CANVAS_ID --help
-  agent_example: mammoth agent access canvas rename 123
+  agent_example: 'mammoth agent access canvas rename 123 --input ''{"name": "Q3 board"}'''
   unit_tests:
   - UT-AGENT-ACCESS-CANVAS-RENAME
   contract_tests:
@@ -4603,7 +4603,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access menu save --help
-  agent_example: mammoth agent access menu save
+  agent_example: 'mammoth agent access menu save --input ''{"reset": true}'''
   unit_tests:
   - UT-AGENT-ACCESS-MENU-SAVE
   contract_tests:
@@ -4922,7 +4922,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent access my-agent update --help
-  agent_example: mammoth agent access my-agent update
+  agent_example: 'mammoth agent access my-agent update --input ''{"shown_name": "Revenue helper"}'''
   unit_tests:
   - UT-AGENT-ACCESS-MY-AGENT-UPDATE
   contract_tests:
@@ -8712,7 +8712,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth agent session workflow set SESSION_ID OFFER_ID --help
-  agent_example: mammoth agent session workflow set resource-123 resource-123
+  agent_example: 'mammoth agent session workflow set resource-123 resource-123 --input ''{"workflow_id":
+    52}'''
   unit_tests:
   - UT-AGENT-SESSION-WORKFLOW-SET
   contract_tests:
@@ -30164,7 +30165,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth room agent-settings set ROOM_ID --help
-  agent_example: mammoth room agent-settings set 123 --yes
+  agent_example: 'mammoth room agent-settings set 123 --input ''{"members_ask_by_email": true}'' --yes'
   unit_tests:
   - UT-ROOM-AGENT-SETTINGS-SET
   contract_tests:
@@ -30454,7 +30455,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth room builders set ROOM_ID --help
-  agent_example: mammoth room builders set 123
+  agent_example: 'mammoth room builders set 123 --input ''{"everyone": true}'''
   unit_tests:
   - UT-ROOM-BUILDERS-SET
   contract_tests:
@@ -31571,7 +31572,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth room menu set ROOM_ID --help
-  agent_example: mammoth room menu set 123
+  agent_example: 'mammoth room menu set 123 --input ''{"today": true}'''
   unit_tests:
   - UT-ROOM-MENU-SET
   contract_tests:
@@ -33025,7 +33026,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth room updates set ROOM_ID --help
-  agent_example: mammoth room updates set 123
+  agent_example: 'mammoth room updates set 123 --input ''{"email": true}'''
   unit_tests:
   - UT-ROOM-UPDATES-SET
   contract_tests:
@@ -41345,7 +41346,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth user agent-email link --help
-  agent_example: 'mammoth user agent-email link --input ''{"code": "Quarterly revenue summary"}'''
+  agent_example: 'mammoth user agent-email link --input ''{"code": "a1b2c3d4", "workspace_id": 4}'''
   unit_tests:
   - UT-USER-AGENT-EMAIL-LINK
   contract_tests:
@@ -51438,8 +51439,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth workflow describe merge-result --help
-  agent_example: 'mammoth workflow describe merge-result --input ''{"dataset_ids": [1], "name": "Revenue
-    report"}'''
+  agent_example: 'mammoth workflow describe merge-result --input ''{"dataset_ids": [101, 102], "name":
+    "All regions"}'''
   unit_tests:
   - UT-WORKFLOW-DESCRIBE-MERGE-RESULT
   contract_tests:
@@ -56690,7 +56691,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth workspace email-group update GROUP_ID --help
-  agent_example: mammoth workspace email-group update 123
+  agent_example: 'mammoth workspace email-group update 123 --input ''{"name": "Finance leads"}'''
   unit_tests:
   - UT-WORKSPACE-EMAIL-GROUP-UPDATE
   contract_tests:
@@ -57829,7 +57830,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth workspace role update ROLE_ID --help
-  agent_example: mammoth workspace role update 123
+  agent_example: 'mammoth workspace role update 123 --input ''{"name": "Analyst"}'''
   unit_tests:
   - UT-WORKSPACE-ROLE-UPDATE
   contract_tests:

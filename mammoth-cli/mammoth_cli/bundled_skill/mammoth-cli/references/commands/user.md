@@ -46,7 +46,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth user agent-email link`. Exact input fields: `mammoth schema get user.agent-email.link`.
 
-Example: `mammoth user agent-email link --input '{"code": "Quarterly revenue summary"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth user agent-email link --input '{"code": "a1b2c3d4", "workspace_id": 4}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `UserAgentEmailLinkResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

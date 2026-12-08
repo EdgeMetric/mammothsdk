@@ -114,6 +114,12 @@ _EXEMPT: dict[str, str] = {
         "refuses an export that is not internal_view; the sampled export is another handler"
     ),
     "auth.switch": "needs a signed-in OAuth profile and a token endpoint that can switch workspace",
+    "support.notification.posthog-key.set": (
+        "reads the key from a private file the sample run does not have"
+    ),
+    "support.notification.slack-token.set": (
+        "reads the token from a private file the sample run does not have"
+    ),
 }
 
 #: Commands left out of the dry-run check: they wait on a background job the sample never ends,
@@ -890,6 +896,28 @@ _VERIFY = {
     "outcome": "settled",
 }
 _EXEMPT_RESULTS: dict[str, dict[str, Any]] = {
+    "support.notification.posthog-key.set": {
+        "saved": True,
+        "verify": {
+            "verified": True,
+            "state": "done",
+            "warnings": [],
+            "reason": None,
+            "needs_user": None,
+            "outcome": "settled",
+        },
+    },
+    "support.notification.slack-token.set": {
+        "saved": True,
+        "verify": {
+            "verified": True,
+            "state": "done",
+            "warnings": [],
+            "reason": None,
+            "needs_user": None,
+            "outcome": "settled",
+        },
+    },
     "agent.session.credentials": {"session_id": "s-1", "widget_id": "w-1", "outcome": "saved"},
     "connector.draft.credentials": {
         "draft_id": 12,

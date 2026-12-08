@@ -104,7 +104,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth agent access askers` [read/none] -> mammoth.api.agents.AgentsAPI.access_project_askers
   example: mammoth agent access askers 123
 - `mammoth agent access assistant digest` [benign_mutation/none] -> mammoth.api.ask_admin.AskAdminAPI.assistant_digest_set
-  example: mammoth agent access assistant digest
+  example: mammoth agent access assistant digest --input '{"hour": 9}'
 - `mammoth agent access assistant forget-fact` [destructive/prompt_or_yes] -> mammoth.api.ask_admin.AskAdminAPI.assistant_fact_forget
   example: mammoth agent access assistant forget-fact resource-123 --yes
 - `mammoth agent access assistant get` [read/none] -> mammoth.api.ask_admin.AskAdminAPI.assistant_get
@@ -116,11 +116,11 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth agent access assistant person brief` [read/none] -> mammoth.api.ask_admin.AskAdminAPI.person_brief_get
   example: mammoth agent access assistant person brief 123
 - `mammoth agent access assistant person brief-update` [benign_mutation/none] -> mammoth.api.ask_admin.AskAdminAPI.person_brief_update
-  example: mammoth agent access assistant person brief-update 123
+  example: mammoth agent access assistant person brief-update 123 --input '{"shown_name": "Priya"}'
 - `mammoth agent access assistant person cancel-email-move` [benign_mutation/none] -> mammoth.api.ask_admin.AskAdminAPI.person_email_move_cancel
   example: mammoth agent access assistant person cancel-email-move 123
 - `mammoth agent access assistant person digest` [benign_mutation/none] -> mammoth.api.ask_admin.AskAdminAPI.person_digest_set
-  example: mammoth agent access assistant person digest 123
+  example: mammoth agent access assistant person digest 123 --input '{"hour": 9}'
 - `mammoth agent access assistant person get` [read/none] -> mammoth.api.ask_admin.AskAdminAPI.person_assistant_get
   example: mammoth agent access assistant person get 123
 - `mammoth agent access assistant person main-room` [benign_mutation/none] -> mammoth.api.ask_admin.AskAdminAPI.person_main_room_set
@@ -154,7 +154,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth agent access canvas objects-save` [benign_mutation/none] -> mammoth.api.ask_data.AskDataAPI.canvas_objects_save
   example: mammoth agent access canvas objects-save 123 --input '{"base_version": 1, "objects": [{"name": "Status"}]}'
 - `mammoth agent access canvas rename` [benign_mutation/none] -> mammoth.api.ask_data.AskDataAPI.canvas_rename
-  example: mammoth agent access canvas rename 123
+  example: mammoth agent access canvas rename 123 --input '{"name": "Q3 board"}'
 - `mammoth agent access canvas snippet-add` [benign_mutation/none] -> mammoth.api.ask_data.AskDataAPI.canvas_snippet_add
   example: mammoth agent access canvas snippet-add 123 resource-123 --input '{"text": "Quarterly revenue summary"}'
 - `mammoth agent access canvas star` [benign_mutation/none] -> mammoth.api.ask_data.AskDataAPI.canvas_star
@@ -234,7 +234,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth agent access menu get` [read/none] -> mammoth.api.ask_home.AskHomeAPI.menu_get
   example: mammoth agent access menu get
 - `mammoth agent access menu save` [benign_mutation/none] -> mammoth.api.ask_home.AskHomeAPI.menu_save
-  example: mammoth agent access menu save
+  example: mammoth agent access menu save --input '{"reset": true}'
 - `mammoth agent access my-agent get` [read/none] -> mammoth.api.ask_home.AskHomeAPI.my_agent_get
   example: mammoth agent access my-agent get
 - `mammoth agent access my-agent guess` [benign_mutation/none] -> mammoth.api.ask_home.AskHomeAPI.my_agent_guess
@@ -250,7 +250,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth agent access my-agent undo` [benign_mutation/none] -> mammoth.api.ask_home.AskHomeAPI.my_agent_change_undo
   example: mammoth agent access my-agent undo resource-123
 - `mammoth agent access my-agent update` [benign_mutation/none] -> mammoth.api.ask_home.AskHomeAPI.my_agent_update
-  example: mammoth agent access my-agent update
+  example: mammoth agent access my-agent update --input '{"shown_name": "Revenue helper"}'
 - `mammoth agent access offer answer` [benign_mutation/none] -> mammoth.api.ask_home.AskHomeAPI.offer_answer
   example: mammoth agent access offer answer resource-123 --input '{"keep": true}'
 - `mammoth agent access offer next` [read/none] -> mammoth.api.ask_home.AskHomeAPI.offer_next
@@ -436,7 +436,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth agent session workflow say` [benign_mutation/none] -> mammoth.api.agents.AgentsAPI.session_workflow_say
   example: mammoth agent session workflow say resource-123 resource-123 --input '{"text": "Quarterly revenue summary"}'
 - `mammoth agent session workflow set` [benign_mutation/none] -> mammoth.api.agents.AgentsAPI.session_workflow_set
-  example: mammoth agent session workflow set resource-123 resource-123
+  example: mammoth agent session workflow set resource-123 resource-123 --input '{"workflow_id": 52}'
 - `mammoth agent turn cancel` [benign_mutation/none] -> mammoth.api.agents.AgentsAPI.turn_cancel
   example: mammoth agent turn cancel resource-123
 - `mammoth agent turn need` [external_effect/yes_always] -> mammoth.api.agents.AgentsAPI.turn_need
@@ -1580,7 +1580,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth room agent-settings get` [read/none] -> mammoth.api.ask_rooms.AskRoomsAPI.room_agent_settings_get
   example: mammoth room agent-settings get 123
 - `mammoth room agent-settings set` [external_effect/yes_always] -> mammoth.api.ask_rooms.AskRoomsAPI.room_agent_settings_set
-  example: mammoth room agent-settings set 123 --yes
+  example: mammoth room agent-settings set 123 --input '{"members_ask_by_email": true}' --yes
 - `mammoth room asks count` [read/none] -> mammoth.api.ask_rooms.AskRoomsAPI.room_asks_count
   example: mammoth room asks count 123
 - `mammoth room asks reset` [high_impact/confirm_target] -> mammoth.api.ask_rooms.AskRoomsAPI.room_asks_reset
@@ -1594,7 +1594,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth room builders get` [read/none] -> mammoth.api.ask_rooms.AskRoomsAPI.room_builders_get
   example: mammoth room builders get 123
 - `mammoth room builders set` [benign_mutation/none] -> mammoth.api.ask_rooms.AskRoomsAPI.room_builders_set
-  example: mammoth room builders set 123
+  example: mammoth room builders set 123 --input '{"everyone": true}'
 - `mammoth room copies get` [read/none] -> mammoth.api.ask_rooms.AskRoomsAPI.room_copies_get
   example: mammoth room copies get 123
 - `mammoth room copies update` [high_impact/confirm_target] -> mammoth.api.ask_rooms.AskRoomsAPI.room_copies_update
@@ -1648,7 +1648,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth room menu get` [read/none] -> mammoth.api.ask_rooms.AskRoomsAPI.room_menu_get
   example: mammoth room menu get 123
 - `mammoth room menu set` [benign_mutation/none] -> mammoth.api.ask_rooms.AskRoomsAPI.room_menu_set
-  example: mammoth room menu set 123
+  example: mammoth room menu set 123 --input '{"today": true}'
 - `mammoth room person-alert change` [benign_mutation/none] -> mammoth.api.ask_rooms.AskRoomsAPI.room_person_alert_change
   example: mammoth room person-alert change 123 456 resource-123 --input '{"when": "Revenue falls by 20% in a week", "condition": {"name": "Status"}}'
 - `mammoth room person-alert list` [read/none] -> mammoth.api.ask_rooms.AskRoomsAPI.room_person_alerts_get
@@ -1714,7 +1714,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth room updates get` [read/none] -> mammoth.api.ask_rooms.AskRoomsAPI.room_updates_get
   example: mammoth room updates get 123
 - `mammoth room updates set` [benign_mutation/none] -> mammoth.api.ask_rooms.AskRoomsAPI.room_updates_set
-  example: mammoth room updates set 123
+  example: mammoth room updates set 123 --input '{"email": true}'
 
 ## run
 
@@ -2148,7 +2148,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth user agent-email get` [read/none] -> mammoth.api.user_profile.UserProfileAPI.agent_email_get
   example: mammoth user agent-email get
 - `mammoth user agent-email link` [benign_mutation/none] -> mammoth.api.user_profile.UserProfileAPI.agent_email_link
-  example: mammoth user agent-email link --input '{"code": "Quarterly revenue summary"}'
+  example: mammoth user agent-email link --input '{"code": "a1b2c3d4", "workspace_id": 4}'
 - `mammoth user agent-email link-preview` [read/none] -> mammoth.api.user_profile.UserProfileAPI.agent_email_link_preview
   example: mammoth user agent-email link-preview --input '{"code": "Quarterly revenue summary"}'
 - `mammoth user agent-email set-workspace` [benign_mutation/none] -> mammoth.api.user_profile.UserProfileAPI.agent_email_workspace_set
@@ -2617,7 +2617,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth workflow describe merge` [read/none] -> mammoth.api.workflow_describe.WorkflowDescribeAPI.merge
   example: mammoth workflow describe merge --input '{"dataset_ids": [1], "name": "Revenue report"}'
 - `mammoth workflow describe merge-result` [benign_mutation/none] -> mammoth.api.workflow_describe.WorkflowDescribeAPI.merge_result
-  example: mammoth workflow describe merge-result --input '{"dataset_ids": [1], "name": "Revenue report"}'
+  example: mammoth workflow describe merge-result --input '{"dataset_ids": [101, 102], "name": "All regions"}'
 - `mammoth workflow describe report-build` [benign_mutation/none] -> mammoth.api.workflow_describe.WorkflowDescribeAPI.report_build
   example: mammoth workflow describe report-build --input '{"name": "Revenue report", "folder": "Sales reports"}'
 - `mammoth workflow describe report-propose` [read/none] -> mammoth.api.workflow_describe.WorkflowDescribeAPI.report_propose
@@ -2864,7 +2864,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth workspace email-group mark-used` [benign_mutation/none] -> mammoth.api.workspaces.WorkspacesAPI.email_group_mark_used
   example: mammoth workspace email-group mark-used --input '{"group_ids": [1]}'
 - `mammoth workspace email-group update` [benign_mutation/none] -> mammoth.api.workspaces.WorkspacesAPI.email_group_update
-  example: mammoth workspace email-group update 123
+  example: mammoth workspace email-group update 123 --input '{"name": "Finance leads"}'
 - `mammoth workspace email-settings get` [read/none] -> mammoth.api.workspaces.WorkspacesAPI.email_settings_get
   example: mammoth workspace email-settings get
 - `mammoth workspace email-settings kind set` [benign_mutation/prompt_or_yes] -> mammoth.api.workspaces.WorkspacesAPI.email_settings_kind_set
@@ -2920,7 +2920,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth workspace role list` [read/none] -> mammoth.api.workspaces.WorkspacesAPI.role_list
   example: mammoth workspace role list
 - `mammoth workspace role update` [benign_mutation/none] -> mammoth.api.workspaces.WorkspacesAPI.role_update
-  example: mammoth workspace role update 123
+  example: mammoth workspace role update 123 --input '{"name": "Analyst"}'
 - `mammoth workspace segment list` [read/none] -> mammoth.api.workspaces.WorkspacesAPI.segment_list
   example: mammoth workspace segment list
 - `mammoth workspace segment update` [benign_mutation/none] -> mammoth.api.workspaces.WorkspacesAPI.segment_update

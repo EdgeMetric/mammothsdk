@@ -338,7 +338,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth agent session workflow set`. Exact input fields: `mammoth schema get agent.session.workflow.set`.
 
-Example: `mammoth agent session workflow set resource-123 resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth agent session workflow set resource-123 resource-123 --input '{"workflow_id": 52}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AgentSessionWorkflowSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

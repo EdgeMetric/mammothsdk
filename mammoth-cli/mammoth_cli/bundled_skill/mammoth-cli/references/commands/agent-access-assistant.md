@@ -6,7 +6,7 @@ Every command returns the standard JSON envelope. On nonzero exit, read the erro
 
 Run: `mammoth agent access assistant digest`. Exact input fields: `mammoth schema get agent.access.assistant.digest`.
 
-Example: `mammoth agent access assistant digest`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth agent access assistant digest --input '{"hour": 9}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AgentAccessAssistantDigestResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -66,7 +66,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth agent access assistant person brief-update`. Exact input fields: `mammoth schema get agent.access.assistant.person.brief-update`.
 
-Example: `mammoth agent access assistant person brief-update 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth agent access assistant person brief-update 123 --input '{"shown_name": "Priya"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AgentAccessAssistantPersonBriefUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -86,7 +86,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth agent access assistant person digest`. Exact input fields: `mammoth schema get agent.access.assistant.person.digest`.
 
-Example: `mammoth agent access assistant person digest 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth agent access assistant person digest 123 --input '{"hour": 9}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AgentAccessAssistantPersonDigestResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

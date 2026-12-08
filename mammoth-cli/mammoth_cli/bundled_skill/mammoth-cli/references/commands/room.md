@@ -16,7 +16,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room agent-settings set`. Exact input fields: `mammoth schema get room.agent-settings.set`.
 
-Example: `mammoth room agent-settings set 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth room agent-settings set 123 --input '{"members_ask_by_email": true}' --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `RoomAgentSettingsSetResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
 
@@ -86,7 +86,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room builders set`. Exact input fields: `mammoth schema get room.builders.set`.
 
-Example: `mammoth room builders set 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room builders set 123 --input '{"everyone": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomBuildersSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -356,7 +356,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room menu set`. Exact input fields: `mammoth schema get room.menu.set`.
 
-Example: `mammoth room menu set 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room menu set 123 --input '{"today": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomMenuSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -686,7 +686,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth room updates set`. Exact input fields: `mammoth schema get room.updates.set`.
 
-Example: `mammoth room updates set 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth room updates set 123 --input '{"email": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `RoomUpdatesSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

@@ -420,7 +420,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_admin.AskAdminAPI.assistant_digest_set`
-- Agent example: `mammoth agent access assistant digest`
+- Agent example: `mammoth agent access assistant digest --input '{"hour": 9}'`
 
 ### `mammoth agent access assistant forget-fact`
 
@@ -482,7 +482,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_admin.AskAdminAPI.person_brief_update`
-- Agent example: `mammoth agent access assistant person brief-update 123`
+- Agent example: `mammoth agent access assistant person brief-update 123 --input '{"shown_name": "Priya"}'`
 
 ### `mammoth agent access assistant person cancel-email-move`
 
@@ -504,7 +504,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_admin.AskAdminAPI.person_digest_set`
-- Agent example: `mammoth agent access assistant person digest 123`
+- Agent example: `mammoth agent access assistant person digest 123 --input '{"hour": 9}'`
 
 ### `mammoth agent access assistant person get`
 
@@ -674,7 +674,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_data.AskDataAPI.canvas_rename`
-- Agent example: `mammoth agent access canvas rename 123`
+- Agent example: `mammoth agent access canvas rename 123 --input '{"name": "Q3 board"}'`
 
 ### `mammoth agent access canvas snippet-add`
 
@@ -1059,7 +1059,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.menu_save`
-- Agent example: `mammoth agent access menu save`
+- Agent example: `mammoth agent access menu save --input '{"reset": true}'`
 
 ### `mammoth agent access my-agent get`
 
@@ -1127,7 +1127,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_home.AskHomeAPI.my_agent_update`
-- Agent example: `mammoth agent access my-agent update`
+- Agent example: `mammoth agent access my-agent update --input '{"shown_name": "Revenue helper"}'`
 
 ### `mammoth agent access offer answer`
 
@@ -1993,7 +1993,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.agents.AgentsAPI.session_workflow_set`
-- Agent example: `mammoth agent session workflow set resource-123 resource-123`
+- Agent example: `mammoth agent session workflow set resource-123 resource-123 --input '{"workflow_id": 52}'`
 
 ### `mammoth agent turn cancel`
 
@@ -7305,7 +7305,7 @@ Total commands: 1392.
 - Mutation class: `external_effect`
 - Confirmation: `yes_always`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_agent_settings_set`
-- Agent example: `mammoth room agent-settings set 123 --yes`
+- Agent example: `mammoth room agent-settings set 123 --input '{"members_ask_by_email": true}' --yes`
 
 ### `mammoth room asks count`
 
@@ -7378,7 +7378,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_builders_set`
-- Agent example: `mammoth room builders set 123`
+- Agent example: `mammoth room builders set 123 --input '{"everyone": true}'`
 
 ### `mammoth room copies get`
 
@@ -7653,7 +7653,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_menu_set`
-- Agent example: `mammoth room menu set 123`
+- Agent example: `mammoth room menu set 123 --input '{"today": true}'`
 
 ### `mammoth room person-alert change`
 
@@ -8006,7 +8006,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.ask_rooms.AskRoomsAPI.room_updates_set`
-- Agent example: `mammoth room updates set 123`
+- Agent example: `mammoth room updates set 123 --input '{"email": true}'`
 
 ## run
 
@@ -10028,7 +10028,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.user_profile.UserProfileAPI.agent_email_link`
-- Agent example: `mammoth user agent-email link --input '{"code": "Quarterly revenue summary"}'`
+- Agent example: `mammoth user agent-email link --input '{"code": "a1b2c3d4", "workspace_id": 4}'`
 
 ### `mammoth user agent-email link-preview`
 
@@ -12579,7 +12579,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workflow_describe.WorkflowDescribeAPI.merge_result`
-- Agent example: `mammoth workflow describe merge-result --input '{"dataset_ids": [1], "name": "Revenue report"}'`
+- Agent example: `mammoth workflow describe merge-result --input '{"dataset_ids": [101, 102], "name": "All regions"}'`
 
 ### `mammoth workflow describe report-build`
 
@@ -13824,7 +13824,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.email_group_update`
-- Agent example: `mammoth workspace email-group update 123`
+- Agent example: `mammoth workspace email-group update 123 --input '{"name": "Finance leads"}'`
 
 ### `mammoth workspace email-settings get`
 
@@ -14067,7 +14067,7 @@ Total commands: 1392.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.workspaces.WorkspacesAPI.role_update`
-- Agent example: `mammoth workspace role update 123`
+- Agent example: `mammoth workspace role update 123 --input '{"name": "Analyst"}'`
 
 ### `mammoth workspace segment list`
 

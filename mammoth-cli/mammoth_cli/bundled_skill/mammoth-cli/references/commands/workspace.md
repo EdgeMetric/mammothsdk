@@ -128,7 +128,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workspace email-group update`. Exact input fields: `mammoth schema get workspace.email-group.update`.
 
-Example: `mammoth workspace email-group update 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workspace email-group update 123 --input '{"name": "Finance leads"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkspaceEmailGroupUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -408,7 +408,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth workspace role update`. Exact input fields: `mammoth schema get workspace.role.update`.
 
-Example: `mammoth workspace role update 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth workspace role update 123 --input '{"name": "Analyst"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `WorkspaceRoleUpdateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
