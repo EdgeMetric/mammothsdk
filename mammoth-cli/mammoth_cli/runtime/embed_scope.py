@@ -157,7 +157,15 @@ def _names_refused_command(clause: str) -> bool:
 
 
 def _is_inch_mark(text: str, index: int) -> bool:
-    """Whether the ``"`` at ``index`` is an inch mark (``a 5" screen``), not a quote."""
+    """Whether the ``"`` at ``index`` is an inch mark (``a 5" screen``), not a quote.
+
+    Args:
+        text: The whole text.
+        index: Position of a ``"``.
+
+    Returns:
+        True when a digit comes right before it and whitespace (or the end) right after.
+    """
     after = text[index + 1 : index + 2]
     return index > 0 and text[index - 1].isdigit() and (not after or after.isspace())
 

@@ -99,7 +99,14 @@ _TRANSIENT_POLL_STATUSES = frozenset({429, 502, 503, 504})
 
 
 def _edge_reply(error: MammothAPIError) -> bool:
-    """Whether a 403 is the network edge's own page (the client marked it ``gateway_reply``)."""
+    """Whether a 403 is the network edge's own page (the client marked it ``gateway_reply``).
+
+    Args:
+        error: The failure of a request.
+
+    Returns:
+        True for a 403 whose details carry ``gateway_reply``.
+    """
     return error.status_code == 403 and bool(error.details.get("gateway_reply"))
 
 

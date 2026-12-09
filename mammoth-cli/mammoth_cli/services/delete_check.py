@@ -66,7 +66,14 @@ _FORBIDDEN_BACKEND_CODE = "4PERM002"
 
 
 def _is_edge_block(error: CliError) -> bool:
-    """Whether ``error`` is a 403 page the network edge sent instead of Mammoth's service."""
+    """Whether ``error`` is a 403 page the network edge sent instead of Mammoth's service.
+
+    Args:
+        error: A read-back error mapped from the SDK.
+
+    Returns:
+        True for a 403 whose details carry ``gateway_reply``.
+    """
     details = error.details or {}
     return details.get("status_code") == _FORBIDDEN_STATUS and bool(details.get("gateway_reply"))
 

@@ -208,14 +208,28 @@ def test_discovery_outside_the_app_still_lists_them() -> None:
 
 
 def _spellings(command_id: str) -> list[str]:
-    """Every way a command can be written in a note, lower case: id, words, hyphen as space."""
+    """Every way a command can be written in a note, lower case: id, words, hyphen as space.
+
+    Args:
+        command_id: A dotted command id.
+
+    Returns:
+        The distinct spellings, sorted.
+    """
     words = command_id.replace(".", " ")
     return sorted({command_id, words, words.replace("-", " ")})
 
 
 def _is_name_part(char: str) -> bool:
-    """Whether ``char`` would make a match a part of a longer name (``save-draft``, ``x_save``)."""
-    return char.isalnum() or char in "_-"
+    """Whether ``char`` would make a match a part of a longer name (``save-draft``, ``x_save``).
+
+    Args:
+        char: A single character, or an empty string at the end of the text.
+
+    Returns:
+        True for a letter, a digit, ``_`` or ``-``.
+    """
+    return bool(char) and (char.isalnum() or char in "_-")
 
 
 def _named_refused(text: str) -> set[str]:
@@ -225,6 +239,12 @@ def _named_refused(text: str) -> set[str]:
     (and a JSON-escaped ``\\n``) is one space, then each spelling of each command is looked up
     with ``str.find`` and kept only when it is a whole name: no name character before it, none
     after it, and no ``.word`` after it either.
+
+    Args:
+        text: Any served text.
+
+    Returns:
+        The ids of the refused commands the text names.
     """
     flat = " ".join(text.lower().replace("\\n", " ").split())
     found = set()
@@ -345,6 +365,8 @@ def test_the_text_keeps_the_whitespace_it_ended_with_in_app(in_app: None) -> Non
     ("text", "named"),
     [
         ("Use dashboard canvas save.", {"dashboard.canvas.save"}),
+        ("Ends with dashboard canvas save", {"dashboard.canvas.save"}),
+        ("dashboard.pages.add", {"dashboard.pages.add"}),
         ("Dashboard Canvas Save writes it.", {"dashboard.canvas.save"}),
         ("Use dashboard\ncanvas save.", {"dashboard.canvas.save"}),
         ('{"note": "dashboard\\ncanvas save"}', {"dashboard.canvas.save"}),

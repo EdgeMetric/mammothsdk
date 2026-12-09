@@ -117,6 +117,14 @@ def poll_server() -> Iterator[_PollServer]:
 
 
 def _loopback_client(server: _PollServer) -> MammothClient:
+    """A client aimed at the loopback ``server``.
+
+    Args:
+        server: The running loopback server.
+
+    Returns:
+        A real SDK client for it.
+    """
     return MammothClient(
         "key",
         "secret",

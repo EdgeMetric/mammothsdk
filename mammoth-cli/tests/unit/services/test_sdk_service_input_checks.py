@@ -485,7 +485,14 @@ def edge_service(edge_server: _EdgeServer) -> Iterator[SdkMammothService]:
 
 
 def _dataset_read(service: SdkMammothService) -> CliError:
-    """The error ``service.call`` raises for a dataset read the server answers with a 403."""
+    """The error ``service.call`` raises for a dataset read the server answers with a 403.
+
+    Args:
+        service: The real service whose client talks to the loopback server.
+
+    Returns:
+        The mapped error.
+    """
     with pytest.raises(CliError) as excinfo:
         service.call("mammoth.api.datasets.DatasetsAPI.get", dataset_id=5)
     return excinfo.value
