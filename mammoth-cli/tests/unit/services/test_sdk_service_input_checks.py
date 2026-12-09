@@ -413,6 +413,61 @@ def test_a_403_is_not_a_member_error_only_when_the_member_list_lacks_the_project
     assert service._non_member_project(_Forbidden(), {"project_id": 2}) is None
 
 
+def _counting_member_list(service: SdkMammothService, monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Replace the service's client with one whose member-only project list logs each call.
+
+    Args:
+        service: The service under test.
+        monkeypatch: The pytest monkeypatch fixture.
+
+    Returns:
+        The call log; one entry per ``projects.list_all`` call. The list holds project 2 only.
+    """
+    calls: list[str] = []
+
+    async def listing() -> list[dict[str, int]]:
+        calls.append("projects.list_all")
+        return [{"id": 2}]
+
+    monkeypatch.setattr(
+        service, "_client", SimpleNamespace(projects=SimpleNamespace(list_all=listing))
+    )
+    return calls
+
+
+def test_a_403_from_the_network_edge_makes_no_membership_read(
+    service: SdkMammothService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Prod 2026-12-05: the extra projects.list_all behind a CloudFront 403 hit the same block."""
+    calls = _counting_member_list(service, monkeypatch)
+    edge = MammothAPIError(
+        "forbidden",
+        status_code=403,
+        method="POST",
+        details={"gateway_reply": True, "edge": "cloudfront"},
+    )
+
+    assert service._non_member_project(edge, {"project_id": 9}) is None
+    mapped = service._mapped(edge, "views.create", lambda **_: None, {"project_id": 9})
+
+    assert calls == []
+    assert mapped.code == "retryable_error"
+
+
+def test_a_json_403_still_makes_the_membership_read(
+    service: SdkMammothService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = _counting_member_list(service, monkeypatch)
+    refused = MammothAPIError(
+        "forbidden", status_code=403, method="POST", response_body={"detail": "forbidden"}
+    )
+
+    mapped = service._mapped(refused, "views.create", lambda **_: None, {"project_id": 9})
+
+    assert calls == ["projects.list_all"]
+    assert mapped.message == "You are not a member of project 9."
+
+
 def test_a_403_with_no_project_or_another_error_has_no_non_member_project(
     service: SdkMammothService,
 ) -> None:

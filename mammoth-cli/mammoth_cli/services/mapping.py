@@ -88,9 +88,10 @@ def _metadata(exc: MammothAPIError) -> dict[str, Any]:
     endpoint = getattr(exc, "endpoint", None)
     if endpoint is not None:
         details["endpoint"] = _CLIENT_KEY_SEGMENT.sub(r"\1{client_key}", str(endpoint))
-    for name in ("rejection_note", "rejected_task_keys", "elapsed_ms", "gateway_reply"):
+    for name in ("rejection_note", "rejected_task_keys", "elapsed_ms", "gateway_reply", "edge"):
         # A refused task write: the SDK named the keys the server cannot take. A gateway
-        # page and its timing tell a write that never reached the service (#11).
+        # page and its timing tell a write that never reached the service (#11); ``edge``
+        # names the CDN that sent a 403 page of its own.
         if name in exc.details:
             details[name] = exc.details[name]
     kept = exc.details.get("update_method_kept")
@@ -891,6 +892,25 @@ def map_sdk_exception(
                 hint="Check the resource id and scope.",
                 details=details,
                 request_id=request_id,
+            )
+        if status == 403 and details.get("gateway_reply"):
+            # The 403 came from the network edge, not from Mammoth (prod 2026-12-05: CloudFront
+            # blocked a POST in 4 ms and a retry seconds later worked). It says nothing about
+            # the user's permissions, so it is not ``authorization_required``.
+            return CliError(
+                code=CODE_RETRYABLE,
+                message=(
+                    "The network edge refused the request before Mammoth's service saw it; "
+                    "this is not a permission problem."
+                ),
+                exit_status=EXIT_RETRYABLE,
+                hint=(
+                    "Wait a few seconds and run the same command again; if it repeats, tell "
+                    "the user."
+                ),
+                details=details,
+                request_id=request_id,
+                retryable=True,
             )
         if status == 403 and non_member_project_id is not None:
             return CliError(

@@ -21,6 +21,7 @@ class _FlakyServer(HTTPServer):
     fail_status: int = 502
     retry_after: str | None = None
     gateway_page: bool = False
+    fail_header: tuple[str, str] | None = None
 
     def __init__(self) -> None:
         super().__init__(("127.0.0.1", 0), _Handler)
@@ -39,10 +40,12 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_response(self.server.fail_status if failing else 200)
         if failing and self.server.retry_after is not None:
             self.send_header("Retry-After", self.server.retry_after)
+        if failing and self.server.fail_header is not None:
+            self.send_header(*self.server.fail_header)
         if failing and self.server.gateway_page:
             self.send_header("Content-Type", "text/html")
             self.end_headers()
-            self.wfile.write(b"<html><body><h1>502 Bad Gateway</h1>nginx</body></html>")
+            self.wfile.write(b"<html><body><h1>Blocked</h1>The request could not be satisfied.")
             return
         self.send_header("Content-Type", "application/json")
         self.end_headers()
@@ -116,6 +119,42 @@ async def test_a_json_502_from_the_service_is_not_a_gateway_page(server: _FlakyS
         await _client(server.server_port)._request("POST", "/things", json={"a": 1})
     assert "gateway_reply" not in excinfo.value.details
     assert isinstance(excinfo.value.details["elapsed_ms"], int)
+
+
+async def test_an_html_403_on_a_write_is_marked_as_the_edge_not_the_app(
+    server: _FlakyServer,
+) -> None:
+    """Prod 2026-12-05: CloudFront answered a POST with an HTML 403 in 4 ms; Mammoth never saw
+    it. The error carries the gateway mark and the edge name, and the POST is sent once."""
+    server.fail_status = 403
+    server.gateway_page = True
+    server.fail_header = ("X-Cache", "Error from cloudfront")
+    with pytest.raises(MammothAPIError) as excinfo:
+        await _client(server.server_port)._request("POST", "/things", json={"a": 1})
+    assert excinfo.value.status_code == 403
+    assert excinfo.value.details["gateway_reply"] is True
+    assert excinfo.value.details["edge"] == "cloudfront"
+    assert server.hits == ["POST"]
+
+
+async def test_an_html_403_without_an_edge_header_is_still_a_gateway_reply(
+    server: _FlakyServer,
+) -> None:
+    server.fail_status = 403
+    server.gateway_page = True
+    with pytest.raises(MammothAPIError) as excinfo:
+        await _client(server.server_port)._request("POST", "/things", json={"a": 1})
+    assert excinfo.value.details["gateway_reply"] is True
+    assert "edge" not in excinfo.value.details
+
+
+async def test_a_json_403_from_the_service_is_not_a_gateway_reply(server: _FlakyServer) -> None:
+    server.fail_status = 403
+    with pytest.raises(MammothAPIError) as excinfo:
+        await _client(server.server_port)._request("POST", "/things", json={"a": 1})
+    assert excinfo.value.status_code == 403
+    assert "gateway_reply" not in excinfo.value.details
+    assert "edge" not in excinfo.value.details
 
 
 async def test_get_fails_after_bounded_attempts(server: _FlakyServer) -> None:

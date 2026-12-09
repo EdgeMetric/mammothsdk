@@ -1461,6 +1461,13 @@ class MammothClient:
             # the service restarted). The CLI weighs it with ``elapsed_ms``.
             if response.status_code in (502, 503) and not app_replied:
                 error_details["gateway_reply"] = True
+            # A 403 with no JSON body is not the app's own refusal either: the CDN in front
+            # of the API blocked the request (prod 2026-12-05: CloudFront answered a POST in
+            # 4 ms with an HTML page and Mammoth never saw it; a retry seconds later worked).
+            if response.status_code == 403 and not app_replied:
+                error_details["gateway_reply"] = True
+                if "cloudfront" in (response_header("X-Cache") or "").lower():
+                    error_details["edge"] = "cloudfront"
 
         if response.status_code == 401:
             detail = "Invalid API credentials"

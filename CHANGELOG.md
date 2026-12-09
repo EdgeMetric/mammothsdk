@@ -6,8 +6,13 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed (next mammoth-io)
+
+- A 403 whose body is not Mammoth's JSON, such as the HTML page a CDN returns when it blocks a request before it reaches the API, is marked `gateway_reply` in the error's `details`, as a bare 502 or 503 already was; when the `X-Cache` header names CloudFront, `details["edge"]` is `"cloudfront"`. Before, it looked like a refusal by Mammoth. Writes are still never retried automatically.
+
 ### Fixed (next mammoth-cli)
 
+- A 403 sent by the network edge instead of Mammoth (an HTML block page, seen in prod on `view create`) now returns `retryable_error` with exit status 7 and the message "The network edge refused the request before Mammoth's service saw it; this is not a permission problem." It says to wait a few seconds and run the same command again. Before, it read as `authorization_required` and sent the agent to check ids and ask an administrator, and the CLI made an extra project-list read that hit the same block. A 403 with Mammoth's JSON body is mapped as before.
 - Inputs the in-product agent got wrong in prod are now answered before the call, with what to send instead:
   - `browse resources` and `browse search` take `folder` as `parent_type`, and `dataset`, `folder`, `view` and `file` as `resource_type`. A `fields` value other than `minimal`, `standard` or `full`, such as a column list, is refused with the accepted tiers. Before, both came back as a bare 400.
   - `view data explore` takes `top` as `limit`. A `condition` passed to `view data get` points to `view data query`. A `folder_ids` passed to `dataset list` points to `browse resources` with a folder parent.
