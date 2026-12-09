@@ -36395,7 +36395,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth support notification tools-key create --help
-  agent_example: mammoth support notification tools-key create --yes
+  agent_example: mammoth support notification tools-key create --yes --reveal
   unit_tests:
   - UT-SUPPORT-NOTIFICATION-TOOLS-KEY-CREATE
   contract_tests:

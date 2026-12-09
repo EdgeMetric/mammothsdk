@@ -959,7 +959,6 @@ commands:
     ids: {}
     kind: object
 - command_id: support.notification.tools-key.create
-  agent_example: mammoth support notification tools-key create --yes --reveal
   known_restrictions: 'Secret: the key is returned once and is not shown again, so the command needs
     --reveal and prints it. Keep it out of logs.'
   output_schema:

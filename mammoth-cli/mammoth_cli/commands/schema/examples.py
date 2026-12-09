@@ -6,6 +6,7 @@ import json
 import shlex
 from typing import Any
 
+from mammoth_cli.runtime.reveal import ONCE_ONLY_SECRETS
 from mammoth_cli.services.argspec import FieldSpec
 from mammoth_cli.services.command_contract import LOCAL_COMMANDS, resolve_command_contract
 from mammoth_cli.services.input_fields import (
@@ -392,6 +393,9 @@ def runnable_example(
             rest.extend(["--confirm", workspace])
         elif given:
             rest.extend(["--confirm", given[_confirm_index(command_id, specs, len(given))]])
+    # A secret shown only once is refused without ``--reveal``, so the example passes it.
+    if ONCE_ONLY_SECRETS.get(command_id, "") is None and "--reveal" not in rest:
+        rest.append("--reveal")
     return shlex.join([*tokens[:start], *given, *rest])
 
 
