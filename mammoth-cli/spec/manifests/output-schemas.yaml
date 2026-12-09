@@ -980,6 +980,15 @@ schemas:
     $ref: '#/$defs/BrowseResources'
   # The shapes below build on `WriteResult`: the API's body or the handler's summary, plus the
   # runtime's `verify` (and `state`). Each lists only the keys its handler always sets.
+  WriteResultApiState:
+    description: >-
+      A write with no read-back whose API body has its own `state` (a string such as ready or
+      working): the runtime adds `verify` and leaves that `state` as the API sent it.
+    type: object
+    required: [verify, state]
+    properties:
+      verify: {type: object}
+      state: {type: string}
   WriteResultOrNull:
     description: >-
       A write whose API answers with no body (a delete, a revoke): `null`, since the runtime

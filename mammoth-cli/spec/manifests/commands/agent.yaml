@@ -637,8 +637,7 @@ commands:
       room_id: positional.0
     kind: object
 - command_id: agent.access.room.split.values
-  output_schema:
-    ref: OpenObjectList
+  output_schema: openapi
 - command_id: agent.access.analytics.get
   known_restrictions: Workspace managers only. Optional days (1 to 365) and people_only.
   output_schema:
@@ -1073,8 +1072,7 @@ commands:
   output_schema:
     ref: OpenObject
 - command_id: agent.access.today.block.follow-ups
-  output_schema:
-    ref: OpenObjectList
+  output_schema: openapi
 - command_id: agent.access.today.block.suggest
   known_restrictions: Read-only. current lists the blocks already on the page (up to 12).
   output_schema:
@@ -1519,8 +1517,7 @@ commands:
   output_schema:
     ref: OpenObject
 - command_id: agent.access.today.asks.ideas
-  output_schema:
-    ref: OpenObjectList
+  output_schema: openapi
 - command_id: agent.access.today.asks.skip
   output_schema:
     ref: WriteResult

@@ -512,7 +512,10 @@ def _full_sample(
         return merged
     for key in ("oneOf", "anyOf"):
         if node.get(key):
-            return _full_sample(node[key][0], defs, seen)
+            # A branch that recurses into a schema being expanded (``parent: ParentRead | null``)
+            # would come back as ``{}``: take the next branch.
+            open_ = [b for b in node[key] if str(b.get("$ref", "")).rsplit("/", 1)[-1] not in seen]
+            return _full_sample((open_ or node[key])[0], defs, seen)
     kind = node.get("type")
     if isinstance(kind, list):
         kind = next((item for item in kind if item != "null"), "null")

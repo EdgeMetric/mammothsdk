@@ -131,8 +131,7 @@ commands:
 - command_id: room.file-columns
   known_restrictions: Read-only. Pass items (the room's data) and file_id as input fields; optionally
     view_id. 404 for a file the room's data does not reach.
-  output_schema:
-    ref: OpenObjectList
+  output_schema: openapi
 - command_id: room.suggestions
   known_restrictions: 'Read-only; saves nothing. Not ready while a worker task works it out: run it again
     in a few seconds.'
@@ -152,7 +151,7 @@ commands:
   known_restrictions: Writes. Only a table the room's discovery set aside. Everyone given the room reads
     it as a key table.
   output_schema:
-    ref: WriteResult
+    ref: WriteResultApiState
   no_readback: no CLI read command shows what this write changes
 - command_id: room.split
   known_restrictions: Writes. Each value gets a member room reading the room's other data plus its own
@@ -237,7 +236,7 @@ commands:
   known_restrictions: Writes. A draft until the room is confirmed (room table confirm); once it is, everyone
     in the room is given the change now. Optional asked (the question it is for) and drop_boards.
   output_schema:
-    ref: WriteResult
+    ref: WriteResultApiState
   no_readback: no CLI read command shows what this write changes
 - command_id: room.table.confirm
   known_restrictions: Writes. Everyone in the room is given only these tables, and its Today page is prepared
