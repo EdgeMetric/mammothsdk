@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from mammoth.api._args import positive_id
+from mammoth.api._args import path_id, positive_id
 from mammoth.api.agents import ASK_ROOM_HEADER
 from mammoth.exceptions import MammothValidationError
 
@@ -349,7 +349,7 @@ class AskHomeAPI:
         _required_text("change_id", change_id)
         return await self._client._request_json(
             "POST",
-            f"/agents/access/my-agent/changes/{change_id}/undo",
+            f"/agents/access/my-agent/changes/{path_id('change_id', change_id)}/undo",
             params=_query(preview_user_id=preview_user_id),
         )
 
@@ -449,7 +449,9 @@ class AskHomeAPI:
         """
         _required_text("fact_id", fact_id)
         return await self._client._request_json(
-            "POST", f"/agents/access/offers/{fact_id}", json={"keep": bool(keep)}
+            "POST",
+            f"/agents/access/offers/{path_id('fact_id', fact_id)}",
+            json={"keep": bool(keep)},
         )
 
     # -- Pins -----------------------------------------------------------------------------------
@@ -637,7 +639,7 @@ class AskHomeAPI:
         _required_text("fact_id", fact_id)
         return await self._client._request_json(
             "POST",
-            f"/agents/access/today/facts/{fact_id}/forget",
+            f"/agents/access/today/facts/{path_id('fact_id', fact_id)}/forget",
             params=_query(preview_user_id=preview_user_id),
             headers=_room_headers(room_id),
         )
@@ -969,7 +971,7 @@ class AskHomeAPI:
         _required_text("ask_id", ask_id)
         return await self._client._request_json(
             "POST",
-            f"/agents/access/today/asks/{ask_id}/request",
+            f"/agents/access/today/asks/{path_id('ask_id', ask_id)}/request",
             headers=_room_headers(room_id),
         )
 
@@ -993,7 +995,7 @@ class AskHomeAPI:
         _text_between("text", text, ASK_TEXT_MIN, ASK_TEXT_MAX)
         return await self._client._request_json(
             "POST",
-            f"/agents/access/today/asks/{ask_id}/reword",
+            f"/agents/access/today/asks/{path_id('ask_id', ask_id)}/reword",
             json={"text": text},
             headers=_room_headers(room_id),
         )

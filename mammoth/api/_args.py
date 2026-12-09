@@ -9,6 +9,7 @@ from mammoth.exceptions import MammothValidationError
 
 ERR_POSITIVE_ID = "`{0}` must be a positive integer, got {1!r}."
 ERR_PATH_ID = "`{0}` must be a non-empty string, got {1!r}."
+ERR_DOT_SEGMENT = "`{0}` cannot be {1!r}: it would name the route above it."
 
 
 def given(**fields: Any) -> dict[str, Any]:
@@ -52,8 +53,11 @@ def path_id(name: str, value: Any) -> str:
         The id, percent-encoded for use inside a path.
 
     Raises:
-        MammothValidationError: If the id is not a non-blank string.
+        MammothValidationError: If the id is not a non-blank string, or is ``.`` or ``..``
+            (left as they are by quoting, then collapsed by the HTTP client).
     """
     if not isinstance(value, str) or not value.strip():
         raise MammothValidationError(ERR_PATH_ID.format(name, value))
+    if value in {".", ".."}:
+        raise MammothValidationError(ERR_DOT_SEGMENT.format(name, value))
     return quote(value, safe="")

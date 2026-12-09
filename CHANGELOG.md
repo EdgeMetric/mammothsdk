@@ -26,6 +26,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Inside the Mammoth app, `view export live-link key --reveal` and `support notification tools-key create` are refused; the live-link key is still read there, masked.
 - `--help` of a command that prints a credential says whether it is masked (pass `--reveal`) or shown only once (refused without `--reveal`).
 - A delete whose read-back the network edge blocked reads it back again, up to the usual attempts, before it reports the delete as not verified.
+- String ids that go into a URL path (Ask facts, asks and agent changes; workflow drafts and reviews) can no longer send a call to another route: they are quoted, or refused when they hold `?`, `#`, `/`, a space, or are `.` or `..`.
 - The in-app filter that drops sentences naming a refused command keeps a sentence that ends in a value after a colon (`Limit: 10.`); it used to drop it together with the next one.
 - Inside the app, `support workspace ai report` is refused: it writes a PDF to the host's working directory.
 

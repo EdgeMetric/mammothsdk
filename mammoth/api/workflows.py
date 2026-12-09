@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import time
 from typing import TYPE_CHECKING, Any
+from urllib.parse import quote
 
 from mammoth.exceptions import MammothValidationError
 
@@ -25,7 +26,10 @@ ERR_TRASH_KEYS = "`trash` must be a list of plan keys such as 'view:12', got {0!
 ERR_TEXT_EMPTY = "`{0}` must be a non-empty string."
 ERR_ID_POSITIVE = "`{0}` must be a positive integer, got {1!r}."
 ERR_TIMEOUT = "`timeout` must be a number of seconds >= 0, got {0!r}."
-ERR_TOKEN = "`{0}` must be a non-empty string without `/`, got {1!r}."
+ERR_TOKEN = (
+    "`{0}` must be a non-empty id of letters, digits, `-`, `_`, `.` or `~` (not `.` or `..`), "
+    "got {1!r}."
+)
 ERR_CHOICE = "`{0}` must be one of {1}, got {2!r}."
 ERR_STATE = "`state` must be a dict: the New workflow page as it was left."
 ERR_PICKS = "`picks` must be a non-empty list: a source id or name for each emailed file."
@@ -2803,7 +2807,23 @@ def _check_ids(name: str, values: _list[int]) -> None:
 
 
 def _check_token(name: str, value: str) -> None:
-    if not isinstance(value, str) or not value.strip() or "/" in value:
+    """Refuse an id that would not stay one URL path segment as it is.
+
+    Args:
+        name: The argument's name, for the error message.
+        value: The id, put into the path unquoted.
+
+    Raises:
+        MammothValidationError: If it is empty, is ``.`` or ``..`` (collapsed by the HTTP
+            client) or holds a character that URL quoting would change (``/``, ``?``, ``#``,
+            a space and the like), any of which would send the call to another route.
+    """
+    if (
+        not isinstance(value, str)
+        or not value.strip()
+        or value in {".", ".."}
+        or quote(value, safe="") != value
+    ):
         raise MammothValidationError(ERR_TOKEN.format(name, value))
 
 
