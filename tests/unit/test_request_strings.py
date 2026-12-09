@@ -23,7 +23,7 @@ IDEAS = "/agents/access/today/asks/ideas"
 async def test_a_list_of_strings_comes_back_as_it_is(
     server: RecordingServer, client: MammothClient, answer: list[str]  # noqa: F811
 ) -> None:
-    server.answers[f"GET {IDEAS}"] = answer
+    server.answers[f"GET {IDEAS}"] = (200, answer)  # a bare [] would be read as unscripted
     assert await client.ask_home.today_asks_ideas(room_id=7) == answer
     assert server.wire[0]["headers"]["X-Mammoth-Ask-Room"] == "7"
 
