@@ -18,6 +18,7 @@ from mammoth import MammothAPIError
 
 from mammoth_cli.commands import browse as browse_cmd
 from mammoth_cli.commands import registry
+from mammoth_cli.commands.capabilities import unsupported
 from mammoth_cli.commands.capability import find_capabilities
 from mammoth_cli.commands.schema import get_schema, schema_entries
 from mammoth_cli.commands.schema.find import find_schemas
@@ -25,8 +26,10 @@ from mammoth_cli.commands.view import aggregate as aggregate_cmd
 from mammoth_cli.commands.view_ops import transforms as view_transforms
 from mammoth_cli.context.resolver import ExplicitLogin
 from mammoth_cli.errors.envelope import CliError
+from mammoth_cli.manifest.loader import load_commands
 from mammoth_cli.runtime import embedded
-from mammoth_cli.runtime.embed_scope import recipe_hidden_embedded
+from mammoth_cli.runtime.embed_scope import recipe_hidden_embedded, without_refused_commands
+from mammoth_cli.runtime.intent_only import HAND_CRAFT_COMMANDS
 from mammoth_cli.runtime.invocation import Invocation, ResourceRef
 from mammoth_cli.runtime.strict import apply_input_aliases, validate_input_fields
 from mammoth_cli.services.mapping import map_sdk_exception
@@ -199,6 +202,232 @@ def test_the_same_recipe_is_shown_outside_the_app() -> None:
 def test_discovery_outside_the_app_still_lists_them() -> None:
     for command, answer in _offered().items():
         assert "dashboard.pages.add" in answer, command
+
+
+# ── text that sends the agent to a refused command ──
+
+
+def _spellings(command_id: str) -> list[str]:
+    """Every way a command can be written in a note, lower case: id, words, hyphen as space.
+
+    Args:
+        command_id: A dotted command id.
+
+    Returns:
+        The distinct spellings, sorted.
+    """
+    words = command_id.replace(".", " ")
+    return sorted({command_id, words, words.replace("-", " ")})
+
+
+def _is_name_part(char: str) -> bool:
+    """Whether ``char`` would make a match a part of a longer name (``save-draft``, ``x_save``).
+
+    Args:
+        char: A single character, or an empty string at the end of the text.
+
+    Returns:
+        True for a letter, a digit, ``_`` or ``-``.
+    """
+    return bool(char) and (char.isalnum() or char in "_-")
+
+
+def _named_refused(text: str) -> set[str]:
+    """The hand-crafting commands a text names, found with plain string operations.
+
+    Independent of the filter under test: the text is lower-cased and every run of whitespace
+    (and a JSON-escaped ``\\n``) is one space, then each spelling of each command is looked up
+    with ``str.find`` and kept only when it is a whole name: no name character before it, none
+    after it, and no ``.word`` after it either.
+
+    Args:
+        text: Any served text.
+
+    Returns:
+        The ids of the refused commands the text names.
+    """
+    flat = " ".join(text.lower().replace("\\n", " ").split())
+    found = set()
+    for command_id in HAND_CRAFT_COMMANDS:
+        for spelling in _spellings(command_id):
+            at = flat.find(spelling)
+            while at != -1:
+                before = flat[at - 1] if at else " "
+                after = flat[at + len(spelling) :]
+                longer = _is_name_part(after[:1]) or (after[:1] == "." and after[1:2].isalnum())
+                if not (_is_name_part(before) or before == ".") and not longer:
+                    found.add(command_id)
+                at = flat.find(spelling, at + 1)
+    return found
+
+
+def _restricted_records() -> list[dict[str, Any]]:
+    """Records of a command the app runs whose ``known_restrictions`` name a refused command."""
+    return [
+        record
+        for record in load_commands()
+        if record.get("disposition") != "alias"
+        and record["command_id"] not in HAND_CRAFT_COMMANDS
+        and _named_refused(str(record.get("known_restrictions") or ""))
+    ]
+
+
+@pytest.mark.parametrize(
+    ("text", "kept"),
+    [
+        ("Use dashboard canvas save to write it.", ""),
+        ("Use dashboard.canvas.save to write it.", ""),
+        ("Use mammoth dashboard canvas save to write it.", ""),
+        ("Use `mammoth dashboard canvas save`. Say it in a sentence.", "Say it in a sentence."),
+        ("Reads a board. Then dashboard pages add. Done.", "Reads a board. Done."),
+        ("Say it in a sentence; use dashboard canvas save for units.", "Say it in a sentence."),
+        ("Use dashboard canvas save first; then read it back.", "then read it back."),
+        (
+            "Reads a board; dashboard pages add writes one; lists pages.",
+            "Reads a board; lists pages.",
+        ),
+        ("Use it (e.g. dashboard canvas save) for units. Read it.", "Read it."),
+        (
+            'Body {"note": "dashboard canvas save. then x"}. Done.',
+            "Done.",
+        ),
+        (
+            'Body {"note": "x. y"}; use dashboard canvas save. Done.',
+            'Body {"note": "x. y"}. Done.',
+        ),
+        (
+            "Takes 1.5 s. Run dashboard chat edit. It is fast.",
+            "Takes 1.5 s. Run dashboard chat edit. It is fast.",
+        ),
+        (
+            "Read it; dashboard canvas save-draft is another command.",
+            "Read it; dashboard canvas save-draft is another command.",
+        ),
+        ("Read the dashboard canvas saved earlier.", "Read the dashboard canvas saved earlier."),
+        ("See dashboard.canvas.save.x for more.", "See dashboard.canvas.save.x for more."),
+        ("A board. dashboard create-blank is for authoring by hand.", "A board."),
+        ("Nothing to drop here.", "Nothing to drop here."),
+        # A name in any case, or wrapped over lines, is still the name.
+        ("Dashboard canvas save writes a canvas by hand. Read it.", "Read it."),
+        ("Use DASHBOARD CANVAS SAVE now. Fine.", "Fine."),
+        ("Use dashboard\ncanvas save to write. Read it.", "Read it."),
+        ("Use dashboard   canvas\tsave to write. Read it.", "Read it."),
+        ("Use dashboard create blank by hand. Read it.", "Read it."),
+        # An opener that never closes on its line swallows nothing after it.
+        (
+            "First (see below. Then dashboard canvas save. Last sentence stays.",
+            "First (see below. Last sentence stays.",
+        ),
+        (
+            'Say "x. Use dashboard canvas save. Then more.',
+            'Say "x. Then more.',
+        ),
+        (
+            'Say "x. Use dashboard canvas save. Real info about the 5" screen. More.',
+            'Say "x. Real info about the 5" screen. More.',
+        ),
+        # A line that starts a list item ends the clause before it.
+        (
+            "Do A.\n- use dashboard pages add\n- do B\n- do C",
+            "Do A.\n- do B\n- do C",
+        ),
+        ("Do A\n1. use dashboard pages add\n2. do B", "Do A\n2. do B"),
+        # Backticks hold a unit: a ``;`` inside them splits nothing.
+        ("Use `a; b dashboard canvas save; c` for it. Done.", "Done."),
+        ("Use `a; b` for it; dashboard canvas save too. Done.", "Use `a; b` for it. Done."),
+        # A list number written inline goes with its item.
+        (
+            "Steps: 1. Read the board. 2. Use dashboard canvas save. 3. Verify it.",
+            "Steps: 1. Read the board. 3. Verify it.",
+        ),
+    ],
+)
+def test_a_clause_naming_a_refused_command_is_dropped_in_app(
+    in_app: None, text: str, kept: str
+) -> None:
+    assert without_refused_commands(text) == kept
+
+
+def test_a_clause_naming_a_refused_command_is_kept_outside_the_app() -> None:
+    for text in (
+        "Use dashboard canvas save to write it.",
+        "Use dashboard.canvas.save to write it.",
+        "Use mammoth dashboard canvas save to write it. Read it.",
+    ):
+        assert without_refused_commands(text) == text
+
+
+def test_the_text_keeps_the_whitespace_it_ended_with_in_app(in_app: None) -> None:
+    assert without_refused_commands("Read it. Use dashboard canvas save.\n") == "Read it.\n"
+
+
+@pytest.mark.parametrize(
+    ("text", "named"),
+    [
+        ("Use dashboard canvas save.", {"dashboard.canvas.save"}),
+        ("Ends with dashboard canvas save", {"dashboard.canvas.save"}),
+        ("dashboard.pages.add", {"dashboard.pages.add"}),
+        ("Dashboard Canvas Save writes it.", {"dashboard.canvas.save"}),
+        ("Use dashboard\ncanvas save.", {"dashboard.canvas.save"}),
+        ('{"note": "dashboard\\ncanvas save"}', {"dashboard.canvas.save"}),
+        ("Run dashboard.pages.add now.", {"dashboard.pages.add"}),
+        ("A dashboard create blank board.", {"dashboard.create-blank"}),
+        ("Run dashboard.create-blank.", {"dashboard.create-blank"}),
+        ("Read dashboard canvas save-draft.", set()),
+        ("See dashboard.canvas.save.x.", set()),
+        ("Read the dashboard canvas saved earlier.", set()),
+        ("Nothing here.", set()),
+    ],
+)
+def test_the_leak_check_finds_a_name_by_plain_string_search(text: str, named: set[str]) -> None:
+    assert _named_refused(text) == named
+
+
+def test_some_commands_name_a_refused_one_in_their_notes() -> None:
+    assert _restricted_records()
+
+
+def test_schema_get_in_app_names_no_refused_command_in_any_record(in_app: None) -> None:
+    leaks = {
+        record["command_id"]: _named_refused(json.dumps(get_schema(record["command_id"])))
+        for record in load_commands()
+        if record.get("disposition") != "alias" and record["command_id"] not in HAND_CRAFT_COMMANDS
+    }
+    assert {command_id: named for command_id, named in leaks.items() if named} == {}
+
+
+def test_schema_get_in_app_keeps_the_rest_of_a_note(in_app: None) -> None:
+    served = str(get_schema("dashboard.chat.edit")["preconditions"])
+    assert "dashboard canvas save" not in served
+    assert served.startswith("Changes an existing board from one sentence")
+    assert served.endswith("Use it for a change you can say in a sentence.")
+
+
+def test_the_other_discovery_commands_in_app_name_no_refused_command(in_app: None) -> None:
+    answers = [
+        json.dumps(schema_entries()),
+        json.dumps(unsupported()),
+        json.dumps(unsupported("workbook")),
+    ]
+    for record in _restricted_records():
+        query = str(record["command_path"])
+        answers.append(json.dumps(find_schemas(query)))
+        answers.append(json.dumps(find_capabilities(query)))
+    assert {command_id for answer in answers for command_id in _named_refused(answer)} == set()
+
+
+def test_a_limitation_about_a_refused_command_is_left_out_in_app(in_app: None) -> None:
+    ids = {entry["id"] for entry in unsupported()["limitations"]}
+    assert "workbook-synthetic-data" not in ids
+    assert ids
+
+
+def test_schema_get_outside_the_app_still_names_them() -> None:
+    assert "dashboard canvas save" in str(get_schema("dashboard.chat.edit")["preconditions"])
+    for record in _restricted_records():
+        served = json.dumps(get_schema(record["command_id"]))
+        assert _named_refused(served), record["command_id"]
+    assert "workbook-synthetic-data" in {entry["id"] for entry in unsupported()["limitations"]}
 
 
 # ── add-sql on DuckDB ──

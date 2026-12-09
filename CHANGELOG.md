@@ -32,6 +32,17 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed (next mammoth-io, next mammoth-cli)
 - `file multi-sheet-preview` (`FilesAPI.preview_multi_sheet`) waits for the preview again. The server now answers with a job (202) instead of the preview, and the SDK returned the job handle.
+
+## mammoth-io 0.8.65, mammoth-cli 2.5.6 (2026-12-09)
+
+### Fixed (mammoth-io 0.8.65)
+
+- A 403 that the API did not write is marked `gateway_reply` in the error's `details`, as a bare 502 or 503 already was: a body that is not JSON and not empty (such as the HTML page a CDN returns when it blocks a request before it reaches the API), or an `X-Cache: Error from cloudfront` header. When that header is present, `details["edge"]` is `"cloudfront"`; `Miss from cloudfront` and `Hit from cloudfront` also tag the API's own replies, so they mark nothing. A 403 with any JSON body (an object or a list), or an empty one with no such header, is the API's reply as before. Before, an edge page looked like a refusal by Mammoth. A 403 is still never retried by the request, a read or a write. A job poll answered with such a page is now polled again, within the wait's time limit, instead of ending the wait with "sign in again"; a poll that is still blocked at the limit ends as an unknown outcome with no sign-in step.
+
+### Fixed (mammoth-cli 2.5.6)
+
+- A 403 sent by the network edge instead of Mammoth (an HTML block page, seen in prod on `view create`) now returns `retryable_error` with exit status 7 and the message "The network edge refused the request before Mammoth's service saw it; this is not a permission problem." The hint says to wait a few seconds, run the same command once more, and stop and tell the user if it is refused again. A write that the page may not have stopped (a page that is not CloudFront's and took 250 ms or more) first says to confirm with a read that nothing changed. Before, it read as `authorization_required` and sent the agent to check ids and ask an administrator, and the CLI made an extra project-list read that hit the same block. A 403 with Mammoth's JSON body is mapped as before.
+- `dashboard delete` and `dataset delete` no longer report a delete as done when the read-back after it is blocked by the network edge: they return `delete_unverified` (the delete was accepted, whether it is gone is not known), and the edge's 403 is no longer read as "gone". A job wait that outlasts a block page reports the job's unknown outcome and the job read to run, not a request to sign in again.
 - Inputs the in-product agent got wrong in prod are now answered before the call, with what to send instead:
   - `browse resources` and `browse search` take `folder` as `parent_type`, and `dataset`, `folder`, `view` and `file` as `resource_type`. A `fields` value other than `minimal`, `standard` or `full`, such as a column list, is refused with the accepted tiers. Before, both came back as a bare 400.
   - `view data explore` takes `top` as `limit`. A `condition` passed to `view data get` points to `view data query`. A `folder_ids` passed to `dataset list` points to `browse resources` with a folder parent.
@@ -39,6 +50,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - Inside the app, `schema find`, `schema list`, `capability find`, `recipe list` and `how` no longer offer the hand-made dashboard writes (`dashboard pages add`, `dashboard templates use` and the rest), which the app refuses.
   - `view transform add-sql`: when the SQL uses a function DuckDB does not have, the error names the function and says the SQL runs in DuckDB. For `INITCAP` it points to `view transform text` with `"case": "TITLE"`. Before, it was a bare validation error.
   - An empty `view data aggregate` call shows an example of each input: a group-by and a single number.
+- Inside the app, the notes `schema get`, `schema find`, `capability find` and `schema list` give for a command, and the `capabilities` list, no longer tell the agent to run a hand-made dashboard write the app refuses: a sentence, a list item or a `;` part that names one, such as `dashboard canvas save` in the notes of `dashboard chat edit`, is left out. The name is found in any case and wrapped over lines. A `(`, `"` or backtick that does not close on its line does not hide the text after it. A limitation that is only about a refused command (`dashboard import-workbook`) is not listed. Outside the app nothing changes.
 - `view data aggregate` and the other reads that group a TEXT date column read dates that start with a weekday, such as `Sat, Aug 1, 2026` or `Saturday 1 August 2026`. A weekday that the date does not fall on is refused, not ignored. Before, the column was refused as not holding dates.
 
 ## mammoth-mcp-server 0.3.1 (2026-12-08)
