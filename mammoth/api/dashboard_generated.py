@@ -11,6 +11,9 @@ from mammoth.models.dashboard_generated import (
     AddPagesParams,
     AddPagesResponse,
     AddPagesSpec,
+    AddTextBlockParams,
+    AddTextBlockResponse,
+    AddTextBlockSpec,
     AdhocQueryParams,
     AdhocQueryResponse,
     AdhocQuerySpec,
@@ -21,8 +24,9 @@ from mammoth.models.dashboard_generated import (
     ApplyContextReviewSpec,
     ApplyTemplateParams,
     ApplyTemplateSpec,
+    ArrangeStartScreenParams,
+    ArrangeStartScreenSpec,
     AskParams,
-    AskSpec,
     AttachmentAction,
     AttachmentCard,
     AttachmentColour,
@@ -48,10 +52,15 @@ from mammoth.models.dashboard_generated import (
     BoardPreviewOut,
     BoardStatusModel,
     BriefAsk,
+    BulkReplaceDynamicValueParam,
+    BulkReplaceGroupParam,
+    BulkReplaceMatchesPageParam,
+    BulkReplaceOperationParam,
     BulkWidgetDataParams,
     BulkWidgetDataSpec,
     CanvasMeta,
     CanvasResponse,
+    CardPick,
     ChangeAudienceParams,
     ChangeAudienceSpec,
     ChartTypeItem,
@@ -66,6 +75,8 @@ from mammoth.models.dashboard_generated import (
     ColumnRoster,
     CommentParams,
     CommentSpec,
+    ComparePick,
+    ConditionFilter,
     ContextExtractParams,
     ContextExtractResponse,
     ContextExtractSpec,
@@ -102,7 +113,11 @@ from mammoth.models.dashboard_generated import (
     DashboardSourcesType,
     DashboardStatus,
     DashboardTagsParams,
+    DashboardUnlockResponse,
+    DashboardUnlockSpecType,
     DashboardViewConfigType,
+    DataviewData,
+    DateTruncUnit,
     DefaultStyleParams,
     DefaultStyleResponse,
     DefaultStyleSpec,
@@ -117,6 +132,8 @@ from mammoth.models.dashboard_generated import (
     DraftMove,
     DrillStep,
     DuplicateDashboardResponse,
+    ElementsOrder,
+    ElementsPanel,
     EmailUpdateOut,
     EmailUpdateSettingsBody,
     EmailUpdateSubscriptionBody,
@@ -151,6 +168,16 @@ from mammoth.models.dashboard_generated import (
     ExemplarExtractParams,
     ExemplarExtractResponse,
     ExemplarExtractSpec,
+    ExploreCards,
+    ExploreColumnOut,
+    ExploreDownloadBody,
+    ExploreJobResponse,
+    ExploreMetricBody,
+    ExploreMetricOut,
+    ExploreMetricsResponse,
+    ExplorePanel,
+    ExploreResponse,
+    ExploreTableOut,
     ExtractBrandParams,
     ExtractBrandSpec,
     FeedbackParams,
@@ -174,8 +201,13 @@ from mammoth.models.dashboard_generated import (
     FormatPreviewNotShown,
     FormatPreviewResponse,
     Frequency,
+    FunctionExpressionValue,
+    FunnelOperationParam,
+    FunnelQueryParam,
     GenerateDashboardV3Params,
     GenerateDashboardV3Spec,
+    Highlights,
+    HighlightsAsk,
     ImportWorkbookForm,
     JobResponse,
     JobSchema,
@@ -186,17 +218,28 @@ from mammoth.models.dashboard_generated import (
     LiveChartRef,
     LiveChartResponse,
     LiveChartUsageResponse,
+    MetricExpression,
+    MetricExpressionType,
+    MetricOperationParam,
+    MetricQueryParam,
     NumberCheck,
     ObjectJobSchema,
     OkResponse,
     OwnDataAcceptParams,
     OwnDataAcceptSpec,
+    OwnDataRunResponse,
+    OwnDataSheetChoice,
+    OwnDataSheetParams,
+    OwnDataSheetSpec,
     OwnDataStartParams,
     OwnDataStartSpec,
     PageTableParams,
     PdfExportParams,
     PdfExportSpec,
     PendingTemplateResponse,
+    PivotAggregateItem,
+    PivotOperationParam,
+    PivotQueryParam,
     PlanPageParams,
     PlanPageResponse,
     PlanPageSpec,
@@ -250,14 +293,30 @@ from mammoth.models.dashboard_generated import (
     SaveCanvasSpec,
     SaveTemplateParams,
     SaveTemplateSpec,
+    SelectQueryParam,
     SessionListResponse,
     SessionResponse,
     ShareDashboardHtmlType,
+    ShowRows,
     SignatureListResponse,
     SignatureParams,
     SignatureResponse,
     SignatureSpec,
+    SourceChooseParams,
+    SourceChooseSpec,
+    SourceConnectChoice,
+    SourceConnectSource,
+    SourceConnectView,
+    SourceFinishParams,
+    SourceFinishSpec,
+    SourceSignInParams,
+    SourceSignInSpec,
+    SourceSignInUrl,
+    SqlMetricExpression,
     SqlQueryDataResponse,
+    StartScreenResponse,
+    StartTileResponse,
+    StringPropFilter,
     StyleListResponse,
     StylePresetsResponse,
     StyleResponse,
@@ -265,14 +324,15 @@ from mammoth.models.dashboard_generated import (
     SwapDataParams,
     SwapDataSpec,
     SwapFitParams,
-    SwapFitResponse,
     SwapFitSpec,
     TagMergeParams,
     TagRenameParams,
+    TallyMapSpec,
     TemplateDetailResponse,
     TemplateFitResponse,
     TemplateListResponse,
     TextBlockSpec,
+    Total,
     TrackActionSpec,
     TrackHeartbeatSpec,
     TrackViewResponse,
@@ -286,14 +346,30 @@ from mammoth.models.dashboard_generated import (
     UseTemplateSpec,
     V3DashboardMetaType,
     VideoStateResponse,
+    ViewAsPeopleResponse,
+    ViewAsPersonSchema,
+    ViewLinkParams,
+    ViewLinkResponse,
+    ViewLinkSettingsParams,
+    ViewLinkSettingsSpec,
+    ViewLinkSpec,
     VisibilityParams,
     VisibilitySpec,
+    VolatileQueryBody,
+    VolatileQueryDisplayProperties,
     WidgetDataParams,
     WidgetDataResponse,
     WidgetDataSpec,
+    WidthBucketsOperationParam,
+    WidthBucketsQueryParam,
+    WritingRequestResponse,
+    apiv2_mmai_dashboards_v3_schema_AskSpec,
+    dataview_schema_PivotGroupByItem,
+    explore_highlights_Fact,
     mmai_dashboard_schema_OpValues,
     mmai_dashboard_schema_PathValues,
     mmai_dashboards_v3_schema_ChatHistoryResponse,
+    mmai_dashboards_v3_schema_SwapFitResponse,
 )
 
 
@@ -622,13 +698,22 @@ async def chat_edit(
 
 
 async def suggestion_list(
-    self: Any, dataview_id: int, table_item_id: int | None = None
+    self: Any,
+    dataview_id: int,
+    table_item_id: int | None = None,
+    warm: bool | None = None,
+    angle: str | None = None,
 ) -> ObjectJobSchema | JobResponse:
     """Data-grounded starting points for the create screen."""
     path = "/dashboards/v3/suggestions"
     params = {
         key: value
-        for key, value in {"dataview_id": dataview_id, "table_item_id": table_item_id}.items()
+        for key, value in {
+            "dataview_id": dataview_id,
+            "table_item_id": table_item_id,
+            "warm": warm,
+            "angle": angle,
+        }.items()
         if value is not None
     }
     response = await self._client._request_json("GET", path, params=params)
@@ -682,7 +767,7 @@ async def published_pdf_export(
 async def video_export(
     self: Any,
     dashboard_id: int,
-    aspect: Literal["landscape", "square", "portrait", None] | None = None,
+    aspect: Literal["landscape", "square", "feed", "portrait", None] | None = None,
 ) -> ObjectJobSchema | JobResponse:
     """Kick a motion-story video export."""
     path = "/dashboards/{dashboard_id}/video"
@@ -693,7 +778,9 @@ async def video_export(
 
 
 async def published_video_export(
-    self: Any, url: str, aspect: Literal["landscape", "square", "portrait", None] | None = None
+    self: Any,
+    url: str,
+    aspect: Literal["landscape", "square", "feed", "portrait", None] | None = None,
 ) -> ObjectJobSchema | JobResponse:
     """Kick a motion-story video export (published view)."""
     path = "/dashboards/url/{url}/video"
@@ -748,11 +835,11 @@ async def canvas_save(self: Any, dashboard_id: int, body: SaveCanvasSpec) -> Sav
     return _typed_response(response, (SaveCanvasResponse,), allow_untyped=False)
 
 
-async def published_canvas(self: Any, url: str) -> CanvasResponse:
+async def published_canvas(self: Any, url: str, preview_as: str | None = None) -> CanvasResponse:
     """Get a published dashboard's viewer canvas."""
     path = "/dashboards/url/{url}/canvas"
     path = path.replace("{url}", str(url))
-    params = None
+    params = {key: value for key, value in {"preview_as": preview_as}.items() if value is not None}
     response = await self._client._request_json("GET", path, params=params)
     return _typed_response(response, (CanvasResponse,), allow_untyped=False)
 
@@ -798,7 +885,7 @@ async def unpublished(self: Any, dashboard_id: int) -> UnpublishedChangesRespons
 async def video_state(
     self: Any,
     dashboard_id: int,
-    aspect: Literal["landscape", "square", "portrait", None] | None = None,
+    aspect: Literal["landscape", "square", "feed", "portrait", None] | None = None,
 ) -> VideoStateResponse:
     """Motion-story video export state (never kicks a render)."""
     path = "/dashboards/{dashboard_id}/video-state"
@@ -938,7 +1025,7 @@ async def qa_comment_create(
 
 
 async def qa_ask(
-    self: Any, dashboard_id: int, session_id: int, body: AskSpec
+    self: Any, dashboard_id: int, session_id: int, body: apiv2_mmai_dashboards_v3_schema_AskSpec
 ) -> ObjectJobSchema | JobResponse:
     """Ask one question in a Q&A session; the answer arrives asynchronously."""
     path = "/dashboards/{dashboard_id}/qa/sessions/{session_id}/ask"

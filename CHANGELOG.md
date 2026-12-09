@@ -6,6 +6,41 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added (next mammoth-io, next mammoth-cli)
+- The SDK and CLI cover the server's new API routes, as of server master on 2026-12-08: about 420 SDK methods and one CLI command each, so every route in the pinned spec has a command or a reason why it has none. Run `mammoth schema find "WORDS"` to find one.
+  - Ask and room routes, under five new sub-clients: `client.ask_rooms` (`room ...`: dashboards, menus, invites, tables, tests, rules, agent settings, person alerts), `client.ask_people` (`topic ...`, `agent access grant/room/main-room ...`, `agent access room-map`, `invite-preview`, `file-reach`), `client.ask_home` (`agent access today ...`, `my-agent`, `pin`, `offer`, `menu`, `rules`, `welcome`, `your-data`, `start-over`), `client.ask_data` (`agent access ask-data`, `explore`, `canvas`, `chat share`, `chart-excel`, `alert`, `report`) and `client.ask_admin` (`agent access analytics`, `asked`, `announcement`, `assistant`, `usage`, `slack`).
+  - Workflows: versions, emails, for-each, people, reviews, approvals, audit (CSV), drafts, packs, pages, template sharing, describe samples, `workflow run-now` and `workflow start`.
+  - Datasets and views: data checks, accounts, step row counts, rows left out, rooms reached, tally check, export timing, live links (`view export live-link ...`; `key` shows a secret), published tables, pipeline triggers and flagged join keys.
+  - Files, automations and connectors: read the same way (Extract all), formula drafts, run-file checks, schedulable exports, receipts, connection tables, source first rows, interpretation, stacks, script hand-offs, `webhook test-row`.
+  - Workspace, self and support: roles, view templates, join requests, the workspace AI report, `user agent-email get/set-workspace/ask get/ask set` (read and move where your agent mail is answered; needs a browser sign-in and a server with mvc-service#8520; linking an address stays in the web app, the SDK has `client.user_profile.agent_email_link` and the rest), `support beta ...` (`beta workspace add` takes `workspace_ids`), `support notification ...`, template reviews, deletion cancel and delete-now.
+  - Dashboards and agent chats: published-board Explore, saved live charts and the start screen, own-data sheets, source connect, text blocks, view-as people, writing, chat connector hand-offs, chat workflows and `agent turn need`.
+- `workspace email-group list/create/update/delete/mark-used` and `WorkspacesAPI.email_group_*`.
+- New optional parameters on existing calls: `agent access today` takes `room_page`, `ahead` and `preview_user_id`; `file upload` takes `add_once` and `replace`; `workflow describe start` takes `example_id` and `wanted`; `workflow before-after` takes `for_save`; `connector draft source list` takes `profile`; `workspace accept-invite` takes `landing_path` and returns `login_url`.
+
+### Changed (next mammoth-io, next mammoth-cli)
+- String ids that go into a URL path can no longer send a call to another route. Ask facts, asks, agent changes and connection keys are quoted; workflow draft, review and run ids and `kept_state` keys are refused when they hold `?`, `#`, `/` or a space. Any path part that is `.` or `..` is refused before the request is sent.
+
+### Changed (next mammoth-cli)
+- The pinned production spec is now the one the release server serves (2026-12-08), not the one from 2026-10-22. About 40 commands that were marked as not released yet, among them `workflow delete`, `workflow run status`, `topic ...` and `room rules ...`, are listed again where the CLI hides commands the server has not released (the hosted MCP server).
+
+- New commands that print a credential mask it unless given `--reveal`: `view export live-link key` (`key` and `url_with_key`), `support notification tools-key create` and `workflow start`. The last two show their secret only once, so they are refused without `--reveal` (`workflow start` only when it has a `callback_url`) before anything is sent.
+- `user agent-email get/set-workspace/ask get/ask set` are marked as waiting on a server release (`server_status: pending`) until mvc-service#8520 is on prod; until then the server refuses them to a CLI sign-in.
+- `view export branch-view-preview`, `view source get` and `view source unlink` are marked pending too: they wait on mvc-service#7701, which no server serves yet.
+- Inside the Mammoth app, `view export live-link key --reveal` and `support notification tools-key create` are refused; the live-link key is still read there, masked.
+- `--help` of a command that prints a credential says whether it is masked (pass `--reveal`) or shown only once (refused without `--reveal`).
+- A delete whose read-back the network edge blocked reads it back again, up to the usual attempts, before it reports the delete as not verified.
+- The in-app filter that drops sentences naming a refused command keeps a sentence that ends in a value after a colon (`Limit: 10.`); it used to drop it together with the next one.
+- Inside the app, `support workspace ai report` is refused: it writes a PDF to the host's working directory.
+
+### Deprecated (next mammoth-io)
+- `WorkspacesAPI.segment_list` and `segment_update` warn (`DeprecationWarning`): the server removed split-test segments with Split.io, and `/split-segments` answers 404 on prod and release.
+
+### Removed (next mammoth-cli)
+- `workspace segment list` and `workspace segment update`: their route is gone from the server (404 on prod and release).
+
+### Fixed (next mammoth-io, next mammoth-cli)
+- `file multi-sheet-preview` (`FilesAPI.preview_multi_sheet`) waits for the preview again. The server now answers with a job (202) instead of the preview, and the SDK returned the job handle.
+
 ## mammoth-io 0.8.65, mammoth-cli 2.5.6 (2026-12-09)
 
 ### Fixed (mammoth-io 0.8.65)

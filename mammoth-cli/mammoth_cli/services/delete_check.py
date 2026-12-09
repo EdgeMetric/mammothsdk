@@ -171,15 +171,16 @@ def ensure_deleted(
             otherwise ``delete_not_applied``; the resource is still there either way.
             ``delete_unverified`` when the read-back was refused with a 403 that
             ``forbidden_means_gone`` does not vouch for, or blocked by the network edge
-            (a 403 page that is not Mammoth's, never a proof of deletion): whether it is
-            gone is not known.
+            on every read-back (a 403 page that is not Mammoth's, never a proof of
+            deletion): whether it is gone is not known.
     """
     dependents = next(
         (found for found in (find_dependents(r, resource_id) for r in responses) if found), None
     )
     # With a dependency map the server has said why it stayed: no point waiting.
     record: Any = None
-    for attempt in range(1 if dependents is not None else _RECHECK_ATTEMPTS):
+    attempts = 1 if dependents is not None else _RECHECK_ATTEMPTS
+    for attempt in range(attempts):
         if attempt:
             time.sleep(_RECHECK_DELAY_S)
         try:
@@ -188,6 +189,10 @@ def ensure_deleted(
             if _is_gone(error, forbidden_means_gone=forbidden_means_gone):
                 return
             if _is_edge_block(error):
+                # The edge's page says nothing about the resource and a read seconds later
+                # usually gets through, so read again while attempts remain.
+                if attempt + 1 < attempts:
+                    continue
                 raise CliError(
                     code=CODE_DELETE_UNVERIFIED,
                     message=(

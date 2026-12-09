@@ -2,6 +2,26 @@
 
 Every command returns the standard JSON envelope. On nonzero exit, read the error envelope and its `recovery_commands`; do not guess request fields. "Status on release" is joined from `docs/release-capability-matrix.json`: *ran once* means one bounded live run succeeded on the named CLI release, *untried* means nobody has run it (use it normally: confirm writes with the user, check the result afterwards), *not supported* means the backend refuses it. When this file disagrees with [capabilities](../capabilities.md) or a recipe, they win. Envelope shapes: [machine output](../machine-output.md).
 
+### `dataset.accounts.get`
+
+Run: `mammoth dataset accounts get`. Exact input fields: `mammoth schema get dataset.accounts.get`.
+
+Example: `mammoth dataset accounts get 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DatasetAccountsGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `dataset.accounts.set`
+
+Run: `mammoth dataset accounts set`. Exact input fields: `mammoth schema get dataset.accounts.set`.
+
+Example: `mammoth dataset accounts set 123 --input '{"mode": "picked"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DatasetAccountsSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `dataset.batch-data`
 
 Run: `mammoth dataset batch-data`. Exact input fields: `mammoth schema get dataset.batch-data`.
@@ -51,6 +71,76 @@ Example: `mammoth dataset bulk-update --input '{"patch_data": {"name": "Status"}
 Execution is unavailable for the current contract and returns `unsupported_contract`. Do not infer request fields or retry it; use only a separately typed alternative.
 
 Known restriction: BLOCKED[B07 DATASET_PATCH_UNTYPED]; reserved, not registered.
+
+### `dataset.check.answer`
+
+Run: `mammoth dataset check answer`. Exact input fields: `mammoth schema get dataset.check.answer`.
+
+Example: `mammoth dataset check answer 123 --input '{"action": "leave", "fingerprint": "a1b2c3d4e5f6"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DatasetCheckAnswerResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `dataset.check.get`
+
+Run: `mammoth dataset check get`. Exact input fields: `mammoth schema get dataset.check.get`.
+
+Example: `mammoth dataset check get 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DatasetCheckGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `dataset.check.list`
+
+Run: `mammoth dataset check list`. Exact input fields: `mammoth schema get dataset.check.list`.
+
+Example: `mammoth dataset check list`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DatasetCheckListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `dataset.check.rows`
+
+Run: `mammoth dataset check rows`. Exact input fields: `mammoth schema get dataset.check.rows`.
+
+Example: `mammoth dataset check rows 123 --input '{"fingerprint": "a1b2c3d4e5f6"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DatasetCheckRowsResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `dataset.check.run`
+
+Run: `mammoth dataset check run`. Exact input fields: `mammoth schema get dataset.check.run`.
+
+Example: `mammoth dataset check run 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DatasetCheckRunResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `dataset.check.switch`
+
+Run: `mammoth dataset check switch`. Exact input fields: `mammoth schema get dataset.check.switch`.
+
+Example: `mammoth dataset check switch 123 --input '{"on": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DatasetCheckSwitchResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `dataset.check.switch-many`
+
+Run: `mammoth dataset check switch-many`. Exact input fields: `mammoth schema get dataset.check.switch-many`.
+
+Example: `mammoth dataset check switch-many --input '{"dataset_ids": [1], "on": true}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DatasetCheckSwitchManyResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
 
 ### `dataset.column-stats`
 

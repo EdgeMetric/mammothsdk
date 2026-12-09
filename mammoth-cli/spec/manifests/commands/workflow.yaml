@@ -586,3 +586,433 @@ commands:
     secret_file or secret: the run''s callback_secret, tolerance?: seconds (default 300, 0 skips)}. Exits
     1 with invalid_signature when the signature does not hold.'
   reviewed_by: primary
+- command_id: workflow.draft.get
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.draft.save
+  known_restrictions: '409 when someone else saved since (expected_version is stale) or when the draft
+    exists and no expected_version is given. Input: {state: object, expected_version?: int}.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.draft.get
+    ids:
+      draft_id: positional.0
+    kind: object
+- command_id: workflow.draft.delete
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.draft.list
+    ids: {}
+    kind: object
+- command_id: workflow.file-matches
+  known_restrictions: 'Input: {dataset_id?: int, file_object_id?: int}; give one. fits can run with the
+    file, near have columns new, renamed or missing (open the workflow).'
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.health.least
+  known_restrictions: 'Input (optional): {limit: 1-50}. Workflows with nothing to score, or at full marks,
+    are left out.'
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.audit-csv-all
+  known_restrictions: 'Input (optional): {from_time: ISO time, to_time: ISO time (not included), kinds:
+    comma-separated of save, run, approval, swap, schedule, people, production, sent_once}. The CSV comes
+    back as a binary artifact.'
+  output_schema:
+    ref: BinaryArtifactResult
+- command_id: workflow.approval.list
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.approval.answer
+  known_restrictions: 'Only the owner, a project admin or a watcher who can edit the table. 403 for anyone
+    else, 409 when someone answered first. Input: {decision: approve|reject, note?: string}.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.approval.list
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.audit
+  known_restrictions: 'Input (optional): {from_time, to_time, kinds, cursor (the previous page''s next_cursor),
+    limit: 1-200}. History goes back as far as the plan keeps the activity log.'
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.audit-csv
+  known_restrictions: 'Input (optional): {from_time, to_time, kinds}. The CSV comes back as a binary artifact;
+    the X-Audit-Cut header that says more rows matched is not returned.'
+  output_schema:
+    ref: BinaryArtifactResult
+- command_id: workflow.drop-start.get
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.drop-start.set
+  known_restrictions: 'While paused, no door runs the workflow for a new file and run-with-file is refused
+    (409). 409 for a workflow that does not start from a dropped file. Input: {paused: bool}.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.drop-start.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.email.get
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.email.create
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: workflow.email.set
+  known_restrictions: 'Input: {on: bool}.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.email.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.email.new
+  known_restrictions: People who still mail the old address should be told; check email get for what the
+    old address does now.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.email.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.email.sender-remove
+  known_restrictions: 'Input: {sender: email address}.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.email.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.email.allow
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.email.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.email.leave-out
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.email.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.email.use
+  known_restrictions: 'Input: {picks: [source id or name, one per emailed file, 1-20]}; email get lists
+    the choices.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.email.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.feed-chart.offer
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.feed-chart.point
+  known_restrictions: 'The caller must be able to edit the dashboard and see the view. Positionals: workflow
+    id, dashboard id, chart (figure) id, view id.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: workflow.for-each.get
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.for-each.set
+  known_restrictions: 'Input: {name: string, values?: [up to 100 strings], view_id?: int, column?: string,
+    param_type?: TEXT|NUMERIC|DATE, on_schedule?: bool, send_to?: [up to 50]}.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.for-each.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.for-each.delete
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: workflow.for-each.run
+  known_restrictions: Starts one run per value; each run's emails and sends go out as usual.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.for-each.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.for-each.values
+  known_restrictions: 'Input: {view_id: int, column: string}.'
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.name-suggestion.get
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.name-suggestion.dismiss
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.name-suggestion.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.people.get
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.people.owner
+  known_restrictions: Its owner or a project admin only (403 for anyone else, 422 for someone who cannot
+    be picked).
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.people.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.people.watch
+  known_restrictions: Anyone may watch it themselves; its owner or a project admin may add any member
+    who can see it.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.people.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.people.unwatch
+  known_restrictions: Anyone may stop watching it themselves; its owner or a project admin may remove
+    any watcher.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.people.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.production.set
+  known_restrictions: 'Its owner or a project admin only (403 for anyone else). In production, Save, undo,
+    a table swap and schedule changes are refused to everyone else, who use workflow review request. Input:
+    {on: bool}.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: workflow.promote
+  known_restrictions: 422 when this workflow is not such a copy or the original already has its steps.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.review.request
+  known_restrictions: '409 when the workflow is not in production, 422 when no changes are left. Input
+    (optional): {keys: [pending change keys], note: string}.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: workflow.review.apply
+  known_restrictions: 'Its owner or a project admin only. The Save runs in the background; poll workflow
+    get. Input (optional): {expected_version: int}.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: workflow.review.decline
+  known_restrictions: 'Its owner or a project admin only. Input (optional): {note: string}.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: workflow.run-now
+  known_restrictions: Same route as workflow run start without wait or callback; a workflow already running
+    is named, not started twice.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.start
+  known_restrictions: 'Input (optional): {callback_url: public https URL}. With it, callback_secret comes
+    back once (shown only with --reveal); verify the callback with workflow verify-callback.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.run-summary.set
+  known_restrictions: 'Input: {on: bool}.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: workflow.run-with-file
+  known_restrictions: 'Input: {file_object_id?: int, dataset_id?: int}; give one. A near match is refused
+    (409): open the workflow instead. 409 too while a drop-started workflow is paused. Takes ids, not
+    a local path: upload first (file upload).'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.get
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.run.compare
+  known_restrictions: 'Input: {a: run id or name, b?: run id or name (default last_week)}.'
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.run.email
+  known_restrictions: Sends to the caller only.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.run.list
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.run.slack
+  known_restrictions: Sends to the caller only; workflow slack-me says whether it can go.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.run.list
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.send.run-when-clear
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: workflow.send.run-when-set
+  known_restrictions: 'A send that waits on a failure is the alert and goes out even when that check stopped
+    the run. Input: {outcome: passed|failed, check_id?: int (omit for every check on the view)}.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: workflow.slack-me
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.version.list
+  known_restrictions: 503 while versions are not kept on the server.
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.version.diff
+  known_restrictions: 'Input: {from_version: int, to_version: int}.'
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.version.rename
+  known_restrictions: 'Input: {number: int, name: string|null}.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.version.list
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.version.restore
+  known_restrictions: 'Input: {number: int}. 422 when there is nothing to put back.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.version.list
+    ids:
+      workflow_id: positional.0
+    kind: object
+- command_id: workflow.pack.plan
+  known_restrictions: 'Input (optional): {tables: {template key: {input key: dataset id}}, answers: {template
+    key: {input key: {role key: column}}}}. The tables you leave out get the project''s best fit.'
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.template.unshare
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.template.list
+    ids: {}
+    kind: object
+- command_id: workflow.template.share-check
+  known_restrictions: 'Input (optional): {name}. Its samples_token goes to template share when samples
+    are kept.'
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.template.share
+  known_restrictions: 'Input: {name: 1-200 chars, level: project|workspace|public, with_samples?: bool
+    (default true), samples_confirmed?: bool, samples_token?: string}. workspace and public with samples
+    need samples_confirmed and the samples_token from template share-check.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.template.list
+    ids: {}
+    kind: object
+- command_id: workflow.template.settings
+  output_schema:
+    ref: OpenObjectList
+- command_id: workflow.template.settings-change
+  known_restrictions: 'Input: {index: int (the template''s place in canvas_state.templates), settings:
+    {key: new value}}.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workflow.template.list
+    ids: {}
+    kind: object
+- command_id: workflow.describe.kept
+  known_restrictions: 'Input: {keep: string}; the id comes from describe build or report-build.'
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.describe.merge
+  known_restrictions: 'Input: {dataset_ids: [2-50 ids], name: 1-120 chars, file?: excel|csv, renames?:
+    {dataset id: {own column: into column}}}.'
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.describe.merge-result
+  known_restrictions: Same input as describe merge. The server answers 202.
+  output_schema:
+    ref: WriteResult
+  no_readback: the read command for this needs ids or input this write does not take
+- command_id: workflow.describe.report-propose
+  known_restrictions: 'Input: {samples: [1-3 sample ids]}.'
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.describe.report-build
+  known_restrictions: 'Input: {name, folder, folder_id?, proposed_samples?, and either tables: [{name,
+    report_schema, samples}] or report_schema + samples for one table}. Edit the proposal''s report_schema
+    (rename or leave out columns) before building.'
+  output_schema:
+    ref: WriteResult
+  no_readback: the read command for this needs ids or input this write does not take
+- command_id: workflow.describe.sample-from-file
+  known_restrictions: 'Input: {file_id: int}. For a local file use workflow describe sample.'
+  output_schema:
+    ref: WriteResult
+  no_readback: the read command for this needs ids or input this write does not take
+- command_id: workflow.draft.list
+  output_schema:
+    ref: OpenObjectList
+- command_id: workflow.health.list
+  output_schema:
+    ref: OpenObject
+- command_id: workflow.pack.list
+  output_schema:
+    ref: OpenObjectList
+- command_id: workflow.page.list
+  output_schema:
+    ref: OpenObjectList
+- command_id: workflow.people.list
+  output_schema:
+    ref: OpenObject

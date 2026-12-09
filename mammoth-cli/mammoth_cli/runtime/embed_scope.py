@@ -56,6 +56,10 @@ EMBEDDED_UNAVAILABLE = frozenset(
         "view.explore-panel.export-image",
         "support.template.export",
         "support.template.export-dashboard",
+        "support.workspace.ai.report",
+        # Prints a new key it shows only once, so only with --reveal, which would put the key
+        # in the app's chat transcript (runtime/reveal.py).
+        "support.notification.tools-key.create",
     }
 )
 
@@ -119,8 +123,11 @@ def recipe_hidden_embedded(recipe: dict[str, Any]) -> bool:
 
 #: A word before a full stop that does not end the sentence (``e.g. pages.0.added``).
 _ABBREVIATION_BEFORE_STOP = re.compile(r"(?:^|[\s(])(?:e\.g|i\.e|vs|cf)$", re.IGNORECASE)
-#: A list number written inline (``Steps: 1. Read it. 2. Write it.``): its full stop ends nothing.
-_NUMBER_BEFORE_STOP = re.compile(r"(?:^|[:;.!?)]\s+|\n\s*)\d{1,2}$")
+#: A list number written inline after a sentence end or at a line start (``Read it. 2. Write
+#: it.``): its full stop ends nothing. After ``:`` or ``;`` a number is a value (``Limit: 10.``).
+_NUMBER_BEFORE_STOP = re.compile(r"(?:^|[.!?)]\s+|\n\s*)\d{1,2}$")
+#: A number after ``:`` or ``;``: a list number only when the next number follows it.
+_NUMBER_AFTER_COLON = re.compile(r"[:;]\s+(\d{1,2})$")
 #: A line that starts a list item, so the line before it ended there.
 _LIST_ITEM = re.compile(r"(?:[-*+\u2022]|\d{1,2}[.)])\s")
 _SENTENCE_END = ".!?"
@@ -249,6 +256,7 @@ def _clauses(text: str) -> list[list[tuple[str, str]]]:
                 or not (
                     _ABBREVIATION_BEFORE_STOP.search(text[:i])
                     or (char == "." and _NUMBER_BEFORE_STOP.search(text[:i]))
+                    or (char == "." and _opens_a_list(text, i))
                 )
             ):
                 current.append((text[start:i], text[i:end]))
@@ -263,6 +271,24 @@ def _clauses(text: str) -> list[list[tuple[str, str]]]:
     if current:
         sentences.append(current)
     return sentences
+
+
+def _opens_a_list(text: str, stop: int) -> bool:
+    """Whether the full stop at ``stop`` follows the first number of a list (``Steps: 1.``).
+
+    Args:
+        text: The text being split.
+        stop: Index of a full stop.
+
+    Returns:
+        True when a number after ``:`` or ``;`` ends at ``stop`` and the next number, with
+        its own full stop, comes later in ``text``; ``Limit: 10.`` alone stays a value.
+    """
+    number = _NUMBER_AFTER_COLON.search(text, 0, stop)
+    if number is None:
+        return False
+    following = re.compile(rf"(?:^|\s){int(number[1]) + 1}\.\s")
+    return following.search(text, stop + 1) is not None
 
 
 @lru_cache(maxsize=4096)

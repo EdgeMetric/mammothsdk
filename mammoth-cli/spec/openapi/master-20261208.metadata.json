@@ -1,0 +1,12 @@
+{
+  "api_version": "0.1.0",
+  "artifact": "mammoth-cli-server-openapi-snapshot",
+  "generation_method": "litestar app.openapi_schema.to_schema() exported from a detached worktree of origin/master (apiv2.main:app imported on py3.14 with litestar 2.22.0 as pinned; mvc-service apisdk on the path; tableauhyperapi, tableauserverclient and dkim import-stubbed; deploy celeryconfig_*.py copied in; no network; examples encoded with the app's serializer)",
+  "openapi_version": "3.1.0",
+  "operation_count": 1283,
+  "path_count": 990,
+  "schema_count": 2207,
+  "sha256": "8551768374dfae4c4572073b0bb132661491e51947f3cb8dee16838e447137ae",
+  "source_ref": "origin/master",
+  "source_sha": "e9d5adc33c58747d94c73122a8c1a910e88297b3"
+}

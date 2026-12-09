@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from mammoth.api.datasets import CHECK_ANSWER_ACTIONS
 
 from mammoth_cli.commands.schema import get_schema, schema_entries
 from mammoth_cli.errors.envelope import CliError
@@ -135,3 +136,8 @@ def test_a_guessed_highlight_colour_is_refused_before_the_request_with_the_swatc
     document = {"color": "Amber"}
     validate_input_fields(command_id, document)
     assert document["color"] == "amber"
+
+
+def test_the_check_answer_actions_are_the_sdks() -> None:
+    """The CLI's copy (kept literal to spare the SDK import) follows the SDK's."""
+    assert FIELD_ENUMS["dataset.check.answer"]["action"] == tuple(CHECK_ANSWER_ACTIONS)

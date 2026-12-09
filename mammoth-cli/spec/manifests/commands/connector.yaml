@@ -334,3 +334,82 @@ commands:
     credentials must come from an --input file or stdin; inline JSON is refused so a key never lands
     in shell history. The server keeps a passing key with the draft and never shows it to the agent.
   no_readback: the outcome is the server's check of the key; nothing readable is saved for a read to show
+- command_id: connector.ds-config.augment
+  known_restrictions: '`spec` is the partial ds_config chosen so far; what each connector fills in differs.
+    Returns a job id; follow it with `job get`.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: connector.ds-config.list
+    ids:
+      connector_key: positional.0
+      connection_key: positional.1
+    kind: object
+- command_id: connector.connection.pick-table
+  known_restrictions: '`path` must be one `connector connection tables` listed for that connection. Returns
+    `dataset_id` when the project already has the dataset, else a `job_id`; no schedule is set.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: connector.connection.list
+    ids: {}
+    kind: object
+- command_id: connector.draft.source.interpretation-preview
+  known_restrictions: 'Nothing is recorded on the draft. A refused instruction returns only `is_in_scope:
+    false` and `out_of_scope_reason`. Keep the returned `structure_map` for `connector draft source interpret`.'
+  output_schema:
+    ref: OpenObject
+- command_id: connector.draft.source.interpret
+  known_restrictions: Pass the `structure_map` that `connector draft source interpretation-preview` returned;
+    with none the table is read as it is. `preview_rows` holds at most 200 rows, header row first.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: connector.draft.source.list
+    ids:
+      draft_id: positional.0
+    kind: object
+- command_id: connector.draft.source.stack.add
+  known_restrictions: Google Sheets tabs only. List what would be added first with `connector draft source
+    stack list`.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: connector.draft.source.stack.list
+    ids:
+      draft_id: positional.0
+      source_id: positional.1
+    kind: object
+- command_id: connector.draft.script-handoff.create
+  known_restrictions: 'NetSuite drafts only (409 otherwise). Replaces any earlier link. With `email` and
+    `send_email` not false, Mammoth emails the admin the link. The answer holds the install link: do not
+    paste it anywhere but to the admin.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: connector.draft.script-handoff.cancel
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: connector.draft.script-handoff.get
+    ids:
+      draft_id: positional.0
+    kind: object
+- command_id: connector.draft.script-handoff.get
+  output_schema:
+    ref: OpenObject
+- command_id: connector.draft.source.first-rows
+  output_schema:
+    ref: OpenObject
+- command_id: connector.draft.source.stack.list
+  output_schema:
+    ref: OpenObject
+- command_id: connector.draft.source.stack.remove
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: connector.draft.source.stack.list
+    ids:
+      draft_id: positional.0
+      source_id: positional.1
+    kind: object

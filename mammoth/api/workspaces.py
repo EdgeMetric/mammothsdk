@@ -17,6 +17,7 @@ belongs to callers (e.g. the CLI).
 
 from __future__ import annotations
 
+import warnings
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
@@ -34,6 +35,10 @@ ERR_TASK_TYPE_EMPTY = "`task_type` must be a non-empty string."
 ERR_USER_ID_POSITIVE = "`user_id` must be a positive integer, got {0}."
 ERR_EMAIL_IDS_EMPTY = "`email_ids` must be a non-empty list of email addresses."
 ERR_SEGMENT_PATCH_EMPTY = "`patch` must be a non-empty list of patch operations."
+WARN_SEGMENTS_REMOVED = (
+    "The server no longer has split-test segments (/split-segments answers 404 since Split.io "
+    "was removed); segment_list and segment_update will be removed."
+)
 ERR_USER_PATCHES_EMPTY = "`patches` must be a non-empty list of patch operations."
 ERR_INVITE_IDS_EMPTY = "`invite_ids` must be a non-empty list of invite ids."
 ERR_INVITE_ID_POSITIVE = "invite ids must be positive integers, got {0!r}."
@@ -47,12 +52,24 @@ ERR_EMAIL_SOURCE_INVALID = (
     "`source` must be one of digest, alert, email_update, automation, retention; got {0!r}."
 )
 ERR_EMAIL_KEY_EMPTY = "`key` must be a non-empty string."
+ERR_EMAIL_GROUP_EMPTY = "An email group needs a `name` and at least one email."
+ERR_EMAIL_GROUP_CHANGE_EMPTY = "Give `name`, `emails` or both to change an email group."
+ERR_EMAIL_GROUP_IDS_EMPTY = "`group_ids` must name at least one email group."
+ERR_ROLE_NAME_EMPTY = "`name` must be a non-empty string."
+ERR_ROLE_SCOPE_INVALID = "The role scope must be 'workspace' or 'project', got {0!r}."
+ERR_ROLE_CHANGE_EMPTY = "Give `name`, `description` or `capabilities` to change a role."
+ERR_VIEW_TEMPLATE_NAME_EMPTY = "A view template needs a non-empty `name`."
+ERR_VIEW_TEMPLATE_VISIBILITY = "`visibility` must be 'workspace' or 'private', got {0!r}."
+ERR_JOIN_DECISION_INVALID = "`decision` must be 'let_in' or 'decline', got {0!r}."
 
 #: What the email-settings routes accept (mvc-service ``api.email_settings``).
 EMAIL_SHOW_VALUES = ("mine", "everyone")
 EMAIL_AUDIENCES = ("creator", "editors", "everyone")
 EMAIL_FREQUENCIES = ("every", "daily")
 EMAIL_SETUP_SOURCES = ("digest", "alert", "email_update", "automation", "retention")
+ROLE_SCOPES = ("workspace", "project")
+VIEW_TEMPLATE_VISIBILITIES = ("workspace", "private")
+JOIN_REQUEST_DECISIONS = ("let_in", "decline")
 
 
 class WorkspacesAPI:
@@ -78,21 +95,27 @@ class WorkspacesAPI:
 
     # ── Invites & creation ───────────────────────────────────────────────────
 
-    async def accept_invite(self, token: str) -> dict[str, Any]:
+    async def accept_invite(self, token: str, landing_path: str | None = None) -> dict[str, Any]:
         """Accept a pending workspace invite.
 
         Args:
             token: Non-empty invite token.
+            landing_path: Where a new account's one-time sign-in link lands, e.g.
+                ``/workspaces/12/agent``. Without it no link is made.
 
         Returns:
-            Dict with the acceptance result.
+            Dict with the acceptance result; ``login_url`` holds the one-time sign-in
+            link when ``landing_path`` was given for a new account.
 
         Raises:
             MammothValidationError: If ``token`` is empty.
         """
         if not token:
             raise MammothValidationError(ERR_TOKEN_EMPTY)
-        return await self._client._request_json("POST", "/accept-invite", json={"token": token})
+        body: dict[str, Any] = {"token": token}
+        if landing_path:
+            body["landing_path"] = landing_path
+        return await self._client._request_json("POST", "/accept-invite", json=body)
 
     async def create(self, body: dict[str, Any]) -> dict[str, Any]:
         """Create a new workspace.
@@ -196,13 +219,18 @@ class WorkspacesAPI:
     async def segment_list(self) -> dict[str, Any]:
         """List split-test segments for the workspace.
 
+        Deprecated: the server removed split-test segments, so this call answers 404.
+
         Returns:
             Dict with the segments list.
         """
+        warnings.warn(WARN_SEGMENTS_REMOVED, DeprecationWarning, stacklevel=2)
         return await self._client._request_json("GET", f"/workspaces/{self._ws()}/split-segments")
 
     async def segment_update(self, patch: _list[dict[str, Any]]) -> dict[str, Any]:
         """Update split-test segments via JSON-patch operations.
+
+        Deprecated: the server removed split-test segments, so this call answers 404.
 
         Args:
             patch: Non-empty list of patch ops, each shaped like
@@ -214,6 +242,7 @@ class WorkspacesAPI:
         Raises:
             MammothValidationError: If ``patch`` is empty.
         """
+        warnings.warn(WARN_SEGMENTS_REMOVED, DeprecationWarning, stacklevel=2)
         if not patch:
             raise MammothValidationError(ERR_SEGMENT_PATCH_EMPTY)
         return await self._client._request_json(
@@ -515,6 +544,464 @@ class WorkspacesAPI:
             f"/workspaces/{self._ws()}/email-settings/setups/{source}/{quote(str(key), safe='')}",
             json={"enabled": enabled},
         )
+
+    # ── Email groups (saved invite lists) ────────────────────────────────────
+
+    async def email_group_list(self) -> dict[str, Any]:
+        """List the workspace's email groups: saved lists of emails to invite together.
+
+        Returns:
+            Dict ``{items}``; each group has ``id``, ``name``, ``emails``, ``can_edit``,
+            ``uses``, ``last_used_at`` and who made it.
+        """
+        return await self._client._request_json("GET", f"/workspaces/{self._ws()}/email-groups")
+
+    async def email_group_create(self, name: str, emails: _list[str]) -> dict[str, Any]:
+        """Save a list of emails as a group, to invite them together later.
+
+        Args:
+            name: The group's name.
+            emails: The group's email addresses.
+
+        Returns:
+            The new group, as :meth:`email_group_list` lists it.
+
+        Raises:
+            MammothValidationError: If ``name`` or ``emails`` is empty.
+        """
+        if not name or not emails:
+            raise MammothValidationError(ERR_EMAIL_GROUP_EMPTY)
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{self._ws()}/email-groups",
+            json={"name": name, "emails": list(emails)},
+        )
+
+    async def email_group_update(
+        self, group_id: int, name: str | None = None, emails: _list[str] | None = None
+    ) -> dict[str, Any]:
+        """Rename an email group or replace its emails.
+
+        Only future invites change: nobody's access moves with the group.
+
+        Args:
+            group_id: The group's id, from :meth:`email_group_list`.
+            name: The new name.
+            emails: The full new list of emails.
+
+        Returns:
+            The group after the change.
+
+        Raises:
+            MammothValidationError: If neither ``name`` nor ``emails`` is given.
+        """
+        if name is None and emails is None:
+            raise MammothValidationError(ERR_EMAIL_GROUP_CHANGE_EMPTY)
+        body: dict[str, Any] = {}
+        if name is not None:
+            body["name"] = name
+        if emails is not None:
+            body["emails"] = list(emails)
+        return await self._client._request_json(
+            "PATCH", f"/workspaces/{self._ws()}/email-groups/{int(group_id)}", json=body
+        )
+
+    async def email_group_delete(self, group_id: int) -> dict[str, Any]:
+        """Delete an email group. Invites already sent stay.
+
+        Args:
+            group_id: The group's id, from :meth:`email_group_list`.
+
+        Returns:
+            An empty dict (the server answers 204).
+        """
+        return await self._client._request_json(
+            "DELETE", f"/workspaces/{self._ws()}/email-groups/{int(group_id)}"
+        )
+
+    async def email_group_mark_used(
+        self, group_ids: _list[int], where: str | None = None
+    ) -> dict[str, Any]:
+        """Record that an invite used these email groups (it orders the groups by use).
+
+        Args:
+            group_ids: The groups the invite used.
+            where: Where the invite was sent from, as free text.
+
+        Returns:
+            An empty dict (the server answers 204).
+
+        Raises:
+            MammothValidationError: If ``group_ids`` is empty.
+        """
+        if not group_ids:
+            raise MammothValidationError(ERR_EMAIL_GROUP_IDS_EMPTY)
+        body: dict[str, Any] = {"group_ids": [int(g) for g in group_ids]}
+        if where is not None:
+            body["where"] = where
+        return await self._client._request_json(
+            "POST", f"/workspaces/{self._ws()}/email-groups/used", json=body
+        )
+
+    # ── Custom roles ─────────────────────────────────────────────────────────
+
+    async def role_list(
+        self, role_scope: str | None = None, fields: str | None = None
+    ) -> dict[str, Any]:
+        """List the workspace's roles: the system roles and its custom ones.
+
+        Args:
+            role_scope: Only roles of this scope: ``"workspace"`` or ``"project"``.
+            fields: Comma-separated fields to return (default
+                ``id,name,description,is_system,scope_resource_id,scope``).
+
+        Returns:
+            Dict ``{roles}``; each role has ``id``, ``name``, ``description``,
+            ``is_system``, ``scope`` and, when asked for, ``capabilities``.
+
+        Raises:
+            MammothValidationError: If ``role_scope`` is not ``workspace`` or ``project``.
+        """
+        if role_scope is not None and role_scope not in ROLE_SCOPES:
+            raise MammothValidationError(ERR_ROLE_SCOPE_INVALID.format(role_scope))
+        params: dict[str, Any] = {}
+        if role_scope is not None:
+            params["role_scope"] = role_scope
+        if fields is not None:
+            params["fields"] = fields
+        return await self._client._request_json(
+            "GET", f"/workspaces/{self._ws()}/roles", params=params or None
+        )
+
+    async def role_create(
+        self,
+        name: str,
+        scope: str,
+        description: str | None = None,
+        capabilities: _list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Create a custom role. Needs the ``create_custom_roles`` capability.
+
+        Args:
+            name: The role's name (1 to 50 characters).
+            scope: ``"workspace"`` or ``"project"``: where the role applies.
+            description: What the role is for.
+            capabilities: The capabilities the role grants, such as ``get_activity_log``.
+                Which ones are allowed depends on ``scope``.
+
+        Returns:
+            The new role.
+
+        Raises:
+            MammothValidationError: If ``name`` is empty or ``scope`` is not
+                ``workspace`` or ``project``.
+        """
+        if not name:
+            raise MammothValidationError(ERR_ROLE_NAME_EMPTY)
+        if scope not in ROLE_SCOPES:
+            raise MammothValidationError(ERR_ROLE_SCOPE_INVALID.format(scope))
+        body: dict[str, Any] = {"name": name, "scope": scope}
+        if description is not None:
+            body["description"] = description
+        if capabilities is not None:
+            body["capabilities"] = list(capabilities)
+        return await self._client._request_json(
+            "POST", f"/workspaces/{self._ws()}/roles", json=body
+        )
+
+    async def role_update(
+        self,
+        role_id: int,
+        name: str | None = None,
+        description: str | None = None,
+        capabilities: _list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Change a custom role's name, description or capabilities.
+
+        Needs the ``update_custom_roles`` capability. Only fields you pass change.
+
+        Args:
+            role_id: The role's id, from :meth:`role_list`.
+            name: The new name.
+            description: The new description (``""`` clears it).
+            capabilities: The full new list of capabilities.
+
+        Returns:
+            The role after the change.
+
+        Raises:
+            MammothValidationError: If no field to change is given.
+        """
+        patches: _list[dict[str, Any]] = []
+        for path, value in (
+            ("name", name),
+            ("description", description),
+            ("capabilities", None if capabilities is None else list(capabilities)),
+        ):
+            if value is not None:
+                patches.append({"op": "replace", "path": path, "value": value})
+        if not patches:
+            raise MammothValidationError(ERR_ROLE_CHANGE_EMPTY)
+        return await self._client._request_json(
+            "PATCH", f"/workspaces/{self._ws()}/roles/{int(role_id)}", json={"patches": patches}
+        )
+
+    async def role_delete(self, role_id: int) -> dict[str, Any]:
+        """Delete a custom role and the permissions it granted.
+
+        Needs the ``delete_custom_roles`` capability.
+
+        Args:
+            role_id: The role's id, from :meth:`role_list`.
+
+        Returns:
+            An empty dict (the server answers 204).
+        """
+        return await self._client._request_json(
+            "DELETE", f"/workspaces/{self._ws()}/roles/{int(role_id)}"
+        )
+
+    # ── View templates (saved pipeline steps) ────────────────────────────────
+
+    async def view_template_list(self, dataview_id: int | None = None) -> dict[str, Any]:
+        """List the view templates the caller can use: the workspace's and their own private ones.
+
+        Args:
+            dataview_id: A view to fit the templates to. Each template then carries how many
+                of its columns that view has, and the best fit comes first.
+
+        Returns:
+            Dict ``{items}``; each template has ``id``, ``name``, ``columns``, ``joins``,
+            ``visibility``, ``can_edit``, ``fit`` and who made it.
+        """
+        params = {"dataview_id": int(dataview_id)} if dataview_id is not None else None
+        return await self._client._request_json(
+            "GET", f"/workspaces/{self._ws()}/view-templates", params=params
+        )
+
+    async def view_template_get(self, template_id: int) -> dict[str, Any]:
+        """Read one view template with its config (the saved steps).
+
+        Args:
+            template_id: The template's id, from :meth:`view_template_list`.
+
+        Returns:
+            The template, with ``config``.
+        """
+        return await self._client._request_json(
+            "GET", f"/workspaces/{self._ws()}/view-templates/{int(template_id)}"
+        )
+
+    async def view_template_create(
+        self,
+        name: str,
+        dataview_id: int | None = None,
+        version_id: int | None = None,
+        config: dict[str, Any] | None = None,
+        visibility: str | None = None,
+    ) -> dict[str, Any]:
+        """Save steps as a view template.
+
+        Give ``dataview_id`` to save the view's current steps, ``dataview_id`` and
+        ``version_id`` to save a saved version of it, or ``config`` to save an imported file.
+
+        Args:
+            name: The template's name (1 to 120 characters).
+            dataview_id: The view whose steps to save.
+            version_id: A saved version of that view.
+            config: A template config, as read from another template.
+            visibility: ``"workspace"`` (the default) or ``"private"`` (only the caller).
+
+        Returns:
+            The new template.
+
+        Raises:
+            MammothValidationError: If ``name`` is empty or ``visibility`` is unknown.
+        """
+        if not name:
+            raise MammothValidationError(ERR_VIEW_TEMPLATE_NAME_EMPTY)
+        if visibility is not None and visibility not in VIEW_TEMPLATE_VISIBILITIES:
+            raise MammothValidationError(ERR_VIEW_TEMPLATE_VISIBILITY.format(visibility))
+        body: dict[str, Any] = {"name": name}
+        if dataview_id is not None:
+            body["dataview_id"] = int(dataview_id)
+        if version_id is not None:
+            body["version_id"] = int(version_id)
+        if config is not None:
+            body["config"] = config
+        if visibility is not None:
+            body["visibility"] = visibility
+        return await self._client._request_json(
+            "POST", f"/workspaces/{self._ws()}/view-templates", json=body
+        )
+
+    async def view_template_delete(self, template_id: int) -> dict[str, Any]:
+        """Delete a view template. Views it was applied to keep their steps.
+
+        Args:
+            template_id: The template's id, from :meth:`view_template_list`.
+
+        Returns:
+            An empty dict (the server answers 204).
+        """
+        return await self._client._request_json(
+            "DELETE", f"/workspaces/{self._ws()}/view-templates/{int(template_id)}"
+        )
+
+    async def view_template_check(
+        self,
+        dataview_id: int,
+        template_id: int | None = None,
+        config: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Check how a template's columns and joins would land on a view. Changes nothing.
+
+        Give ``template_id`` or ``config`` to name the template.
+
+        Args:
+            dataview_id: The view to check against.
+            template_id: A saved template, from :meth:`view_template_list`.
+            config: A template config, instead of a saved template.
+
+        Returns:
+            Dict with ``columns`` (each with its ``match`` in the view and whether it is
+            ``exact`` or ``close``), ``joins``, ``join_options`` and ``created_columns``.
+        """
+        body: dict[str, Any] = {"dataview_id": int(dataview_id)}
+        if template_id is not None:
+            body["template_id"] = int(template_id)
+        if config is not None:
+            body["config"] = config
+        return await self._client._request_json(
+            "POST", f"/workspaces/{self._ws()}/view-templates/check", json=body
+        )
+
+    async def view_template_apply(
+        self,
+        dataview_id: int,
+        template_id: int | None = None,
+        config: dict[str, Any] | None = None,
+        columns: dict[str, str] | None = None,
+        joins: dict[str, int] | None = None,
+    ) -> dict[str, Any]:
+        """Add a template's steps to the end of a view. Starts an async job.
+
+        Run :meth:`view_template_check` first to see the picks the template needs.
+
+        Args:
+            dataview_id: The view to add the steps to.
+            template_id: A saved template, from :meth:`view_template_list`.
+            config: A template config, instead of a saved template.
+            columns: The view column to use for each template column, by name.
+            joins: The view (its ``dataview_id``) to use for each template join, by ref.
+
+        Returns:
+            Dict with the ``job``; poll it with the jobs API.
+        """
+        body: dict[str, Any] = {"dataview_id": int(dataview_id)}
+        if template_id is not None:
+            body["template_id"] = int(template_id)
+        if config is not None:
+            body["config"] = config
+        if columns is not None:
+            body["columns"] = dict(columns)
+        if joins is not None:
+            body["joins"] = {ref: int(view) for ref, view in joins.items()}
+        return await self._client._request_json(
+            "POST", f"/workspaces/{self._ws()}/view-templates/apply", json=body
+        )
+
+    # ── Join requests (people asking to join) ────────────────────────────────
+
+    async def join_request_list(self) -> dict[str, Any]:
+        """List the people asking to join the workspace, newest first. Owners and admins only.
+
+        Returns:
+            Dict ``{join_requests}``; each has ``id``, ``created_at`` and the ``user``
+            (``id``, ``name``, ``email``). Answered requests are not listed.
+        """
+        return await self._client._request_json("GET", f"/workspaces/{self._ws()}/join-requests")
+
+    async def join_request_settings_get(self) -> dict[str, Any]:
+        """Read whether people at the company may ask to join the workspace.
+
+        Returns:
+            Dict ``{enabled}``.
+        """
+        return await self._client._request_json(
+            "GET", f"/workspaces/{self._ws()}/join-requests/settings"
+        )
+
+    async def join_request_settings_set(self, enabled: bool) -> dict[str, Any]:
+        """Turn asking to join on or off for the workspace.
+
+        Args:
+            enabled: True lets people ask to join; False stops new requests.
+
+        Returns:
+            Dict ``{enabled}``, as it is now.
+        """
+        return await self._client._request_json(
+            "PUT",
+            f"/workspaces/{self._ws()}/join-requests/settings",
+            json={"enabled": bool(enabled)},
+        )
+
+    async def join_request_decide(self, join_request_id: int, decision: str) -> dict[str, Any]:
+        """Let a person in or decline them. The first answer counts for every admin.
+
+        Letting in adds the person as a member and emails them. A second answer to the same
+        request is refused with a 409.
+
+        Args:
+            join_request_id: The request's id, from :meth:`join_request_list`.
+            decision: ``"let_in"`` or ``"decline"``.
+
+        Returns:
+            Dict ``{id, status}``.
+
+        Raises:
+            MammothValidationError: If ``decision`` is not ``let_in`` or ``decline``.
+        """
+        if decision not in JOIN_REQUEST_DECISIONS:
+            raise MammothValidationError(ERR_JOIN_DECISION_INVALID.format(decision))
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{self._ws()}/join-requests/{int(join_request_id)}/decision",
+            json={"decision": decision},
+        )
+
+    # ── AI settings, what the workspace built, own project ───────────────────
+
+    async def ai_get(self) -> dict[str, Any]:
+        """Read the workspace's AI settings. Any member can read them.
+
+        Only Mammoth sets the mode (through the support route).
+
+        Returns:
+            Dict with ``mode`` (``on``, ``off`` or ``locked_off``), ``changed_by``,
+            ``changed_at``, ``ai_steps`` (what turning AI off would stop), the 30-day
+            request and people counts and ``digest_recipients``.
+        """
+        return await self._client._request_json("GET", f"/workspaces/{self._ws()}/ai")
+
+    async def built_summary(self) -> dict[str, Any]:
+        """Count what the workspace has built across all its projects.
+
+        Returns:
+            Dict ``{dashboards, workflows, tables}``.
+        """
+        return await self._client._request_json("GET", f"/workspaces/{self._ws()}/built-summary")
+
+    async def own_project(self) -> dict[str, Any]:
+        """Give the caller a project of their own, when they hold none in the workspace.
+
+        Does nothing for guests or for members who already hold a project.
+
+        Returns:
+            Dict ``{created, project_id}``.
+        """
+        return await self._client._request_json("POST", f"/workspaces/{self._ws()}/own-project")
 
     async def _invite_patch(self, op: str, path: str, value: Any) -> dict[str, Any]:
         return await self.user_update_batch([{"op": op, "path": path, "value": value}])

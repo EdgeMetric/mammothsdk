@@ -2,6 +2,16 @@
 
 Every command returns the standard JSON envelope. On nonzero exit, read the error envelope and its `recovery_commands`; do not guess request fields. "Status on release" is joined from `docs/release-capability-matrix.json`: *ran once* means one bounded live run succeeded on the named CLI release, *untried* means nobody has run it (use it normally: confirm writes with the user, check the result afterwards), *not supported* means the backend refuses it. When this file disagrees with [capabilities](../capabilities.md) or a recipe, they win. Envelope shapes: [machine output](../machine-output.md).
 
+### `file.apply-formula-drafts`
+
+Run: `mammoth file apply-formula-drafts`. Exact input fields: `mammoth schema get file.apply-formula-drafts`.
+
+Example: `mammoth file apply-formula-drafts 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `FileApplyFormulaDraftsResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `file.bulk-delete`
 
 Run: `mammoth file bulk-delete`. Exact input fields: `mammoth schema get file.bulk-delete`.
@@ -68,7 +78,27 @@ Run: `mammoth file multi-sheet-preview`. Exact input fields: `mammoth schema get
 
 Example: `mammoth file multi-sheet-preview 123 --input '{"sheet_name": "Revenue report"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
-Result: `FileMultiSheetPreviewResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+Result: `FileMultiSheetPreviewResult`; mutation `benign_mutation`, confirmation `none`, wait policy `always_wait`.
+
+Status on release: untried; no live run recorded.
+
+### `file.read-same-way.start`
+
+Run: `mammoth file read-same-way start`. Exact input fields: `mammoth schema get file.read-same-way.start`.
+
+Example: `mammoth file read-same-way start --input '{"file_ids": [1], "destination_dataset_ids": [1]}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `FileReadSameWayStartResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `file.read-same-way.stop`
+
+Run: `mammoth file read-same-way stop`. Exact input fields: `mammoth schema get file.read-same-way.stop`.
+
+Example: `mammoth file read-same-way stop 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `FileReadSameWayStopResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 

@@ -114,52 +114,13 @@ _PENDING_ROUTE_ALLOWLIST: dict[str, str] = {
         command_id: "the branch-out-to-view routes ship with mvc-service #7701, not merged yet"
         for command_id in ("view.export.branch-view-preview", "view.source.unlink")
     },
-    "connector.version.delete": (
-        "DELETE .../connector-drafts/versions/{slug}/{version} is on mvc-service release "
-        "(#8250), in no pinned spec yet"
-    ),
     "workflow.run.start": (
         "POST .../workflows/{id}/run ships with mvc-service feat/workflow-run-route"
     ),
-    "workspace.email-settings.kind.set": (
-        "PATCH .../email-settings/kinds/{kind} is on mvc-service release, in no pinned spec yet"
+    "topic.remove-table": (
+        "calls PUT .../topics/{id}/tables (ChangeAskTopicTable), whose operation id the "
+        "manifest gives to topic.add-table"
     ),
-    "workspace.email-settings.setup.set": (
-        "PATCH .../email-settings/setups/{source}/{key} is on mvc-service release, in no pinned "
-        "spec yet"
-    ),
-    **{
-        command_id: "the view-links routes are on mvc-service release, not in the pin yet"
-        for command_id in ("view.share", "view.share.settings.get", "view.share.settings.set")
-    },
-    **{
-        command_id: "the Ask room (preset) routes are on mvc-service release, not in the pin yet"
-        for command_id in (
-            "room.create",
-            "room.delete",
-            "room.publish",
-            "room.retest",
-            "room.unpublish",
-            "room.update",
-        )
-    },
-    **{
-        command_id: "the room topic and house-rule routes are on mvc-service master, not in the pin"
-        for command_id in (
-            "topic.create",
-            "topic.update",
-            "topic.delete",
-            "topic.add-table",
-            "topic.remove-table",
-            "topic.confirm",
-            "topic.add-board",
-            "topic.remove-board",
-            "topic.room.add",
-            "topic.room.remove",
-            "room.rules.add",
-            "room.rules.set",
-        )
-    },
 }
 
 

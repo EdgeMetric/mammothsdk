@@ -562,66 +562,6 @@ Result: `DashboardListResult`; mutation `read`, confirmation `none`, wait policy
 
 Status on release: ran once on CLI 2.0.12 — Bounded release read succeeded in project 3; empty dashboard list observed. No Full claim: no non-empty dashboard fixture or independent wire oracle. Also: Dashboard sweep 2026-09-18: exit 0 on release with CLI 2.0.12; result keys: list[1]. 1 pre-existing das…
 
-### `dashboard.live-chart.audience`
-
-Run: `mammoth dashboard live-chart audience`. Exact input fields: `mammoth schema get dashboard.live-chart.audience`.
-
-Example: `mammoth dashboard live-chart audience 123 --input '{"body": {"params": {"audience": "workspace"}}}' --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
-
-Result: `DashboardLiveChartAudienceResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `dashboard.live-chart.create`
-
-Run: `mammoth dashboard live-chart create`. Exact input fields: `mammoth schema get dashboard.live-chart.create`.
-
-Example: `mammoth dashboard live-chart create --input '{"body": {"params": {"view_id": 1, "figure": {}, "title": "Revenue report"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `DashboardLiveChartCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `start_or_wait`.
-
-Status on release: untried; no live run recorded.
-
-### `dashboard.live-chart.get`
-
-Run: `mammoth dashboard live-chart get`. Exact input fields: `mammoth schema get dashboard.live-chart.get`.
-
-Example: `mammoth dashboard live-chart get 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `DashboardLiveChartGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `dashboard.live-chart.list`
-
-Run: `mammoth dashboard live-chart list`. Exact input fields: `mammoth schema get dashboard.live-chart.list`.
-
-Example: `mammoth dashboard live-chart list resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `DashboardLiveChartListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `dashboard.live-chart.placement`
-
-Run: `mammoth dashboard live-chart placement`. Exact input fields: `mammoth schema get dashboard.live-chart.placement`.
-
-Example: `mammoth dashboard live-chart placement 123 --input '{"body": {"params": {"dashboard_id": 1, "figure_id": "resource-123"}}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `DashboardLiveChartPlacementResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `dashboard.live-chart.usage`
-
-Run: `mammoth dashboard live-chart usage`. Exact input fields: `mammoth schema get dashboard.live-chart.usage`.
-
-Example: `mammoth dashboard live-chart usage 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `DashboardLiveChartUsageResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
 ### `dashboard.oembed`
 
 Run: `mammoth dashboard oembed`. Exact input fields: `mammoth schema get dashboard.oembed`.
@@ -669,6 +609,16 @@ Run: `mammoth dashboard own-data preview`. Exact input fields: `mammoth schema g
 Example: `mammoth dashboard own-data preview 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `DashboardOwnDataPreviewResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `dashboard.own-data.sheet`
+
+Run: `mammoth dashboard own-data sheet`. Exact input fields: `mammoth schema get dashboard.own-data.sheet`.
+
+Example: `mammoth dashboard own-data sheet 123 --input '{"sheet": "Sheet1"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DashboardOwnDataSheetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `always_wait`.
 
 Status on release: untried; no live run recorded.
 
@@ -870,6 +820,56 @@ Result: `DashboardSignatureUpdateResult`; mutation `benign_mutation`, confirmati
 
 Status on release: ran once on CLI 2.0.12 — Dashboard sweep 2026-09-18: exit 0 on release with CLI 2.0.12; result keys: signature. renamed signature 1 Single invocation only; no error-path or variant coverage.
 
+### `dashboard.source-connect.choose`
+
+Run: `mammoth dashboard source-connect choose`. Exact input fields: `mammoth schema get dashboard.source-connect.choose`.
+
+Example: `mammoth dashboard source-connect choose 123 resource-123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DashboardSourceConnectChooseResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `dashboard.source-connect.dismiss`
+
+Run: `mammoth dashboard source-connect dismiss`. Exact input fields: `mammoth schema get dashboard.source-connect.dismiss`.
+
+Example: `mammoth dashboard source-connect dismiss 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DashboardSourceConnectDismissResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `dashboard.source-connect.get`
+
+Run: `mammoth dashboard source-connect get`. Exact input fields: `mammoth schema get dashboard.source-connect.get`.
+
+Example: `mammoth dashboard source-connect get 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DashboardSourceConnectGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `dashboard.source-connect.retry`
+
+Run: `mammoth dashboard source-connect retry`. Exact input fields: `mammoth schema get dashboard.source-connect.retry`.
+
+Example: `mammoth dashboard source-connect retry 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DashboardSourceConnectRetryResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `dashboard.source-connect.sign-in`
+
+Run: `mammoth dashboard source-connect sign-in`. Exact input fields: `mammoth schema get dashboard.source-connect.sign-in`.
+
+Example: `mammoth dashboard source-connect sign-in 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DashboardSourceConnectSignInResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `dashboard.source.list`
 
 Run: `mammoth dashboard source list`. Exact input fields: `mammoth schema get dashboard.source.list`.
@@ -980,6 +980,16 @@ Result: `ObjectJobSchema | JobResponse`; mutation `high_impact`, confirmation `c
 
 Status on release: observed blocker — skipped_out_of_scope: BRIEF instructs running templates.use "on that template" (i.e. Re-check before relying on it.
 
+### `dashboard.text-block.add`
+
+Run: `mammoth dashboard text-block add`. Exact input fields: `mammoth schema get dashboard.text-block.add`.
+
+Example: `mammoth dashboard text-block add 123 --input '{"tile": "t-Eh6h-ImH", "text": "Quarterly revenue summary"}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DashboardTextBlockAddResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `dashboard.trash`
 
 Run: `mammoth dashboard trash`. Exact input fields: `mammoth schema get dashboard.trash`.
@@ -1040,6 +1050,16 @@ Result: `DashboardVideoExportResult`; mutation `benign_mutation`, confirmation `
 
 Status on release: observed blocker — backend_error: After publishing dashboard 56 (dashboard.share public + dashboard.action publish-presentation), the previously-documented "publish the dashboard before exporting a v. Re-check before relying on it.
 
+### `dashboard.view-as.people`
+
+Run: `mammoth dashboard view-as people`. Exact input fields: `mammoth schema get dashboard.view-as.people`.
+
+Example: `mammoth dashboard view-as people 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DashboardViewAsPeopleResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `dashboard.widget-data`
 
 Run: `mammoth dashboard widget-data`. Exact input fields: `mammoth schema get dashboard.widget-data`.
@@ -1059,3 +1079,13 @@ Example: `mammoth dashboard widget-data-by-url https://example.com/data.csv --in
 Result: `DashboardWidgetDataByUrlResult`; mutation `benign_mutation`, confirmation `none`, wait policy `always_wait`.
 
 Status on release: observed blocker — blocked_missing_fixture: Same backend_code 4DASH004 DASHBOARD_WRONG_ENGINE, on POST /dashboards/url/IuZl5tk5KcEHJWTy4tnhrA/widgets/data. Re-check before relying on it.
+
+### `dashboard.writing.start`
+
+Run: `mammoth dashboard writing start`. Exact input fields: `mammoth schema get dashboard.writing.start`.
+
+Example: `mammoth dashboard writing start 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `DashboardWritingStartResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.

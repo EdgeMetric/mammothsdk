@@ -770,16 +770,6 @@ CASES = [
         "response": {},
     },
     {
-        "route": "workspace.segment.list",
-        "argv": ["workspace", "segment", "list"],
-        "input": None,
-        "api": WorkspacesAPI,
-        "method": "segment_list",
-        "kwargs": {},
-        "wire": ["GET", "/workspaces/4/split-segments", {}],
-        "response": {},
-    },
-    {
         "route": "workspace.list",
         "argv": ["workspace", "list"],
         "input": {"limit": 13},

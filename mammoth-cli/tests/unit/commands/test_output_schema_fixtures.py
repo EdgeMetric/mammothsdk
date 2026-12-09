@@ -32,6 +32,7 @@ from mammoth_cli.commands.schema import dry_run_output_schema, output_schema
 from mammoth_cli.context import resolver
 from mammoth_cli.manifest.loader import command_by_id, load_commands
 from mammoth_cli.runtime import verify
+from mammoth_cli.runtime.reveal import ONCE_ONLY_SECRETS
 from mammoth_cli.services import openapi_types
 from mammoth_cli.services.explore_cards import card_for_column
 from mammoth_cli.services.openapi_types import openapi_response_schema_for
@@ -114,6 +115,13 @@ _EXEMPT: dict[str, str] = {
         "refuses an export that is not internal_view; the sampled export is another handler"
     ),
     "auth.switch": "needs a signed-in OAuth profile and a token endpoint that can switch workspace",
+    "support.notification.posthog-key.set": (
+        "reads the key from a private file the sample run does not have"
+    ),
+    "agent.session.workflow.set": "needs a project from --project; the sample profile has none",
+    "support.notification.slack-token.set": (
+        "reads the token from a private file the sample run does not have"
+    ),
 }
 
 #: Commands left out of the dry-run check: they wait on a background job the sample never ends,
@@ -422,6 +430,12 @@ _SAMPLE_OVERRIDES: dict[str, dict[str, Any] | Callable[[dict[str, Any]], dict[st
         ],
     },
     "AddDataview": {"id": 124},
+    # The sample fills every optional field: these say "refused", which the API sends only
+    # when the write cannot go ahead.
+    "GetDeletePlan": {"blocked": None},
+    "ViewLinkRead": {"sample_data": False},
+    "ViewLinkCreate": {"sample_data": False},
+    "ViewLinkSettings": {"sample_data": False},
     "GetResource": _resource_with_dataset,
     "ListFolders": _folders_with_integer_parents,
     "GetCurrentWorkspace": {"id": _WORKSPACE},
@@ -505,7 +519,10 @@ def _full_sample(
         return merged
     for key in ("oneOf", "anyOf"):
         if node.get(key):
-            return _full_sample(node[key][0], defs, seen)
+            # A branch that recurses into a schema being expanded (``parent: ParentRead | null``)
+            # would come back as ``{}``: take the next branch.
+            open_ = [b for b in node[key] if str(b.get("$ref", "")).rsplit("/", 1)[-1] not in seen]
+            return _full_sample((open_ or node[key])[0], defs, seen)
     kind = node.get("type")
     if isinstance(kind, list):
         kind = next((item for item in kind if item != "null"), "null")
@@ -655,6 +672,9 @@ def _run(record: dict[str, Any], workdir: Path, *, dry_run: bool = False) -> dic
         argv.append("--dry-run")
     if record["mutation_class"] != "read":
         argv.append("--yes")
+    if command_id in ONCE_ONLY_SECRETS:
+        # its secret is shown once, so the CLI refuses to run it without --reveal
+        argv.append("--reveal")
     envelope = _invoke(argv)
     error = envelope.get("error") or {}
     if error.get("code") == "unknown_option" and "--yes" in argv:
@@ -890,6 +910,39 @@ _VERIFY = {
     "outcome": "settled",
 }
 _EXEMPT_RESULTS: dict[str, dict[str, Any]] = {
+    "agent.session.workflow.set": {
+        "workflow_id": 52,
+        "verify": {
+            "verified": True,
+            "state": "done",
+            "warnings": [],
+            "reason": None,
+            "needs_user": None,
+            "outcome": "settled",
+        },
+    },
+    "support.notification.posthog-key.set": {
+        "saved": True,
+        "verify": {
+            "verified": True,
+            "state": "done",
+            "warnings": [],
+            "reason": None,
+            "needs_user": None,
+            "outcome": "settled",
+        },
+    },
+    "support.notification.slack-token.set": {
+        "saved": True,
+        "verify": {
+            "verified": True,
+            "state": "done",
+            "warnings": [],
+            "reason": None,
+            "needs_user": None,
+            "outcome": "settled",
+        },
+    },
     "agent.session.credentials": {"session_id": "s-1", "widget_id": "w-1", "outcome": "saved"},
     "connector.draft.credentials": {
         "draft_id": 12,

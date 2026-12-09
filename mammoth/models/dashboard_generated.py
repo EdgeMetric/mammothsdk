@@ -31,10 +31,33 @@ class AddPagesSpec(MammothModel):
     params: AddPagesParams
 
 
+class AddTextBlockParams(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    tile: str
+    text: Annotated[str, Field(max_length=1000)]
+    kind: Literal["source", "caveat"] | None = None
+    title: Annotated[str | None, Field(max_length=200)] = None
+
+
+class AddTextBlockResponse(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    sequence: int
+    bake_job_id: int | None = None
+    page_id: str
+    block_id: str
+    created: bool
+
+
+class AddTextBlockSpec(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    params: AddTextBlockParams
+
+
 class AdhocQueryParams(MammothModel):
     model_config = ConfigDict(extra="forbid")
     descriptor: dict[str, Any]
     page_id: Annotated[str | None, Field(max_length=128)] = None
+    table: Annotated[str | None, Field(max_length=128)] = None
 
 
 class AdhocQueryResponse(MammothModel):
@@ -53,6 +76,7 @@ class AppendFigureParams(MammothModel):
     dataview_id: int
     figure: dict[str, Any]
     banded: dict[str, Any] | None = None
+    derived: dict[str, Any] | None = None
     page: FigurePageTarget | None = None
     base_sequence: int | None = None
     on_duplicate: Literal["add", "refuse", "replace"] | None = None
@@ -97,18 +121,24 @@ class ApplyTemplateSpec(MammothModel):
     params: ApplyTemplateParams
 
 
+class ArrangeStartScreenParams(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    dashboard_ids: Annotated[list[int], Field(max_length=200)]
+
+
+class ArrangeStartScreenSpec(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    params: ArrangeStartScreenParams
+
+
 class AskParams(MammothModel):
     model_config = ConfigDict(extra="forbid")
     question: Annotated[str, Field(min_length=1, max_length=2000)]
+    preview_as: Annotated[str | None, Field(max_length=320)] = None
     ask_id: Annotated[str | None, Field(max_length=64)] = None
     filter_state: dict[str, Any] | None = None
     conversation_history: list[dict[str, Any]] | None = None
     page_id: Annotated[str | None, Field(max_length=128)] = None
-
-
-class AskSpec(MammothModel):
-    model_config = ConfigDict(extra="forbid")
-    params: AskParams
 
 
 class AttachmentAction(MammothModel):
@@ -312,6 +342,38 @@ class BriefAsk(MammothModel):
     reason: str | None = None
 
 
+class BulkReplaceDynamicValueParam(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    OPERATOR: str
+    VALUE: str | None = None
+    EXCLUDED_VALUES: list[str] | None = None
+    MATCH_CASE: bool | None = None
+
+
+class BulkReplaceGroupParam(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    NAME: str
+    STATIC_VALUES: list[str] | None = None
+    DYNAMIC_VALUES: list[BulkReplaceDynamicValueParam] | None = None
+
+
+class BulkReplaceMatchesPageParam(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    GROUP_NAME: str
+    OPERATOR: str
+    VALUE: str | None = None
+    SKIP: Annotated[int | None, Field(ge=0.0)] = None
+    LIMIT: Annotated[int | None, Field(ge=1.0, le=50.0)] = None
+
+
+class BulkReplaceOperationParam(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    MATCH_CASE: bool | None = None
+    GROUPS: list[BulkReplaceGroupParam] | None = None
+    EXPANDED_CONDITION: BulkReplaceMatchesPageParam | None = None
+    SUGGESTION_VALUES: list[str] | None = None
+
+
 class BulkWidgetDataParams(MammothModel):
     model_config = ConfigDict(extra="forbid")
     widgets: Annotated[list[WidgetDataParams], Field(min_length=1, max_length=100)]
@@ -352,6 +414,7 @@ class CanvasMeta(MammothModel):
     page_facts: dict[str, Any] | None = None
     page_hints: dict[str, Any] | None = None
     page_sources: dict[str, Any] | None = None
+    figure_sources: dict[str, Any] | None = None
     page_errors: dict[str, Any] | None = None
 
 
@@ -363,6 +426,12 @@ class CanvasResponse(MammothModel):
     meta: CanvasMeta
     dashboard_id: int | None = None
     unavailable_files: list[UnavailableFileType] | None = None
+
+
+class CardPick(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    column: Annotated[str, Field(max_length=200)]
+    why: Annotated[str | None, Field(max_length=80)] = None
 
 
 class ChangeAudienceParams(MammothModel):
@@ -473,6 +542,23 @@ class CommentSpec(MammothModel):
     params: CommentParams
 
 
+class ComparePick(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    x: Annotated[str, Field(max_length=200)]
+    y: Annotated[str, Field(max_length=200)]
+    why: Annotated[str | None, Field(max_length=80)] = None
+
+
+class ConditionFilter(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    FILTER_TYPE: Literal["SHOW", "REMOVE", None] | None = None
+    STRING_PROP: StringPropFilter | None = None
+    PROMPT: str | None = None
+    AND: list[ConditionFilter] | None = None
+    OR: list[ConditionFilter] | None = None
+    NOT: ConditionFilter | None = None
+
+
 class ContextExtractParams(MammothModel):
     model_config = ConfigDict(extra="forbid")
     name: str
@@ -530,6 +616,7 @@ class CreateBlankParams(MammothModel):
     dataview_id: int
     style: str | None = None
     title: str | None = None
+    explore: bool | None = None
 
 
 class CreateBlankResponse(MammothModel):
@@ -547,10 +634,12 @@ class CreateLiveChartParams(MammothModel):
     model_config = ConfigDict(extra="forbid")
     view_id: Annotated[int, Field(ge=1.0)]
     figure: dict[str, Any]
+    derived: dict[str, Any] | None = None
     title: Annotated[str, Field(min_length=1, max_length=200)]
     audience: Literal["workspace", "public", "sites"] | None = None
     allowed_origins: list[str] | None = None
     origin: LiveChartOrigin | None = None
+    on_start_screen: bool | None = None
 
 
 class CreateLiveChartResponse(MammothModel):
@@ -642,6 +731,7 @@ class DashboardActionParams(MammothModel):
     view_id: int | None = None
     sequence: int | None = None
     notify_authors: bool | None = None
+    rooms: Literal["add", "hide", None] | None = None
     filter_column: str | None = None
 
 
@@ -714,6 +804,7 @@ class DashboardModelType(MammothModel):
     is_publish_pending: bool
     is_publish_presentation_pending: bool
     was_published: bool
+    published_by: int | None = None
     sequence: int | None = None
     sub_sequence: int | None = None
     engine: str | None = None
@@ -729,6 +820,7 @@ class DashboardModelType(MammothModel):
     unavailable_files: list[UnavailableFileType] | None = None
     source_files: list[UnavailableFileType] | None = None
     shared_with_count: int | None = None
+    view_link: bool | None = None
 
 
 class DashboardPlaceResponse(MammothModel):
@@ -741,6 +833,7 @@ class DashboardPlaceResponse(MammothModel):
 class DashboardShareParams(MammothModel):
     model_config = ConfigDict(extra="forbid")
     auth: DashboardAuth
+    notify: bool | None = None
 
 
 class DashboardShareSpec(MammothModel):
@@ -772,11 +865,54 @@ class DashboardTagsParams(MammothModel):
     tags: list[str] | None = None
 
 
+class DashboardUnlockResponse(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    token: str
+    expires_in: int
+
+
+class DashboardUnlockSpecType(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    password: str
+
+
 class DashboardViewConfigType(MammothModel):
     model_config = ConfigDict(extra="allow")
     auto_sync: bool
     is_sync_pending: bool
     last_synced_at: str | None = None
+
+
+class DataviewData(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    sequence: Annotated[int | None, Field(ge=-1)] = None
+    offset: Annotated[int | None, Field(ge=1.0)] = None
+    limit: Annotated[int | None, Field(ge=1.0)] = None
+    columns: list[str] | None = None
+    condition: dict[str, Any] | None = None
+    sort: str | None = None
+    raw: bool | None = None
+
+
+class DateTruncUnit(
+    RootModel[
+        Literal[
+            "SECOND",
+            "MINUTE",
+            "HOUR",
+            "DAY",
+            "WEEK",
+            "MONTH",
+            "QUARTER",
+            "YEAR",
+            "DECADE",
+            "CENTURY",
+            "MILLENNIUM",
+            "AUTO",
+        ]
+    ]
+):
+    model_config = ConfigDict(defer_build=True)
 
 
 class DefaultStyleParams(MammothModel):
@@ -814,6 +950,8 @@ class DescriptorDataParams(MammothModel):
     descriptor_ids: Annotated[list[str], Field(min_length=1, max_length=200)]
     filter_state: dict[str, Any] | None = None
     rls_preview_value: str | None = None
+    preview_as: Annotated[str | None, Field(max_length=320)] = None
+    period: str | None = None
 
 
 class DescriptorDataSpec(MammothModel):
@@ -860,6 +998,21 @@ class DuplicateDashboardResponse(MammothModel):
     model_config = ConfigDict(extra="allow")
     id: int
     swap_job_id: int | None = None
+
+
+class ElementsOrder(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    NORMAL: list[Any] | None = None
+    EXPANDED: list[Any] | None = None
+
+
+class ElementsPanel(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    SHOW: bool | None = None
+    EXPANDED: bool | None = None
+    EXPANDED_STATE: int | None = None
+    ELEMENTS_ORDER: ElementsOrder | None = None
+    METRIC_GRID_VIEW: bool | None = None
 
 
 class EmailUpdateOut(MammothModel):
@@ -1168,6 +1321,84 @@ class ExemplarExtractSpec(MammothModel):
     params: ExemplarExtractParams
 
 
+class ExploreCards(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    cards: Annotated[list[CardPick] | None, Field(max_length=8)] = None
+    compare: ComparePick | None = None
+
+
+class ExploreColumnOut(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    internal_name: str
+    display_name: str
+    type: str
+
+
+class ExploreDownloadBody(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    condition: dict[str, Any] | None = None
+    sort: str | None = None
+    format: Literal["csv", "xlsx"] | None = None
+
+
+class ExploreJobResponse(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    job_id: int
+
+
+class ExploreMetricBody(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    condition: dict[str, Any] | None = None
+
+
+class ExploreMetricOut(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    id: int
+    param: dict[str, Any]
+    display_properties: dict[str, Any]
+
+
+class ExploreMetricsResponse(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    metrics: list[ExploreMetricOut]
+
+
+class ExplorePanel(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    cards: Annotated[list[dict[str, Any]], Field(max_length=40)]
+    height: Annotated[int | None, Field(le=4000)] = None
+    start: Annotated[list[dict[str, Any]] | None, Field(max_length=40)] = None
+
+
+class ExplorePanelResponse(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    cards: Annotated[list[dict[str, Any]], Field(max_length=40)]
+    height: Annotated[int | None, Field(le=4000)] = None
+    start: Annotated[list[dict[str, Any]] | None, Field(max_length=40)] = None
+
+
+class ExploreResponse(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    page_id: str
+    tables: list[ExploreTableOut]
+    cards: list[str] | None = None
+    downloads: bool
+    max_download_rows: int
+    open_link: bool | None = None
+    view_link: bool | None = None
+    sign_in_to_download: bool | None = None
+    panels: dict[str, Any] | None = None
+
+
+class ExploreTableOut(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    key: str
+    name: str
+    columns: list[ExploreColumnOut]
+    metadata: list[dict[str, Any]]
+    format_info: dict[str, Any]
+
+
 class ExtractBrandParams(MammothModel):
     model_config = ConfigDict(extra="forbid")
     url: Annotated[str, Field(min_length=1)]
@@ -1195,6 +1426,7 @@ class FigureDrillParams(MammothModel):
     path: Annotated[list[DrillStep], Field(min_length=1, max_length=4)]
     filter_state: dict[str, Any] | None = None
     rls_preview_value: str | None = None
+    preview_as: Annotated[str | None, Field(max_length=320)] = None
 
 
 class FigureDrillResponse(MammothModel):
@@ -1204,6 +1436,7 @@ class FigureDrillResponse(MammothModel):
     level_field: str
     level_label: str
     grain: str | None = None
+    columns: list[str] | None = None
 
 
 class FigureDrillSpec(MammothModel):
@@ -1288,6 +1521,7 @@ class FigureRowsParams(MammothModel):
     path: Annotated[list[DrillStep] | None, Field(max_length=4)] = None
     filter_state: dict[str, Any] | None = None
     rls_preview_value: str | None = None
+    preview_as: Annotated[str | None, Field(max_length=320)] = None
 
 
 class FigureRowsResponse(MammothModel):
@@ -1338,6 +1572,27 @@ class Frequency(RootModel[Literal["daily", "weekdays", "weekly", "monthly"]]):
     model_config = ConfigDict(defer_build=True)
 
 
+class FunctionExpressionValue(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    FUNCTION: Literal["SUM", "COUNT", "AVG", "MIN", "MAX", "STDDEV", "DISTINCT_COUNT", "INT", "ABS"]
+    ARGUMENT: str | None = None
+
+
+class FunnelOperationParam(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    UNIQUE: str
+    TIMESTAMP: str
+    SOURCE: str
+    VALUES: Annotated[list[str], Field(min_length=2)]
+
+
+class FunnelQueryParam(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    SEQUENCE_NUMBER: int | None = None
+    CONDITION: ConditionFilter | None = None
+    FUNNEL: FunnelOperationParam
+
+
 class GenerateDashboardV3Params(MammothModel):
     model_config = ConfigDict(extra="forbid")
     intent: str | None = None
@@ -1348,11 +1603,26 @@ class GenerateDashboardV3Params(MammothModel):
     title: Annotated[str | None, Field(max_length=200)] = None
     structure: Annotated[str | None, Field(max_length=40)] = None
     design_from: Annotated[int | None, Field(ge=1)] = None
+    also_dataview_ids: Annotated[list[int] | None, Field(max_length=4)] = None
 
 
 class GenerateDashboardV3Spec(MammothModel):
     model_config = ConfigDict(extra="forbid")
     params: GenerateDashboardV3Params
+
+
+class Highlights(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    facts: list[explore_highlights_Fact] | None = None
+    quiet: bool | None = None
+
+
+class HighlightsAsk(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    number: Annotated[str, Field(min_length=1, max_length=200)]
+    breakdown: Annotated[str, Field(min_length=1, max_length=200)]
+    groups: Annotated[list[Total], Field(max_length=500)]
+    months: Annotated[list[Total] | None, Field(max_length=500)] = None
 
 
 class ImportWorkbookForm(MammothModel):
@@ -1422,6 +1692,7 @@ class LiveChartResponse(MammothModel):
     view_id: int
     view_name: str | None = None
     figure: dict[str, Any] | None = None
+    derived: dict[str, Any] | None = None
     data_updated_at: int | None = None
     broken: LiveChartBroken | None = None
     created_at: str
@@ -1436,6 +1707,30 @@ class LiveChartUsageResponse(MammothModel):
     embeds: list[EmbedPlaceResponse]
     dashboards: list[DashboardPlaceResponse]
     link_views_30d: int
+
+
+class MetricExpression(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    TYPE: MetricExpressionType
+    VALUE: FunctionExpressionValue | str | int | float
+
+
+class MetricExpressionType(RootModel[Literal["FUNCTION", "OPERATOR", "NUMBER"]]):
+    model_config = ConfigDict(defer_build=True)
+
+
+class MetricOperationParam(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    EXPRESSION: list[MetricExpression | list[MetricExpression]] | SqlMetricExpression
+    AS: str
+    INTERNAL_NAME: str | None = None
+
+
+class MetricQueryParam(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    SEQUENCE_NUMBER: int | None = None
+    CONDITION: ConditionFilter | None = None
+    METRIC: MetricOperationParam
 
 
 class NumberCheck(MammothModel):
@@ -1466,6 +1761,36 @@ class OwnDataAcceptParams(MammothModel):
 class OwnDataAcceptSpec(MammothModel):
     model_config = ConfigDict(extra="forbid")
     params: OwnDataAcceptParams
+
+
+class OwnDataRunResponse(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    status: str | None = None
+    stage: str | None = None
+    file_name: str | None = None
+    dataset_id: int | None = None
+    dataview_id: int | None = None
+    job_id: int | None = None
+    error: str | None = None
+    updated_at: str | None = None
+    proposal: dict[str, Any] | None = None
+    sheets: list[OwnDataSheetChoice] | None = None
+
+
+class OwnDataSheetChoice(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    name: str
+    rows: int | None = None
+
+
+class OwnDataSheetParams(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    sheet: Annotated[str, Field(min_length=1, max_length=255)]
+
+
+class OwnDataSheetSpec(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    params: OwnDataSheetParams
 
 
 class OwnDataStartParams(MammothModel):
@@ -1505,6 +1830,33 @@ class PendingTemplateResponse(MammothModel):
     slug: str | None = None
 
 
+class PivotAggregateItem(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    FUNCTION: Literal[
+        "COUNT", "SUM", "MIN", "MAX", "AVG", "STDDEV", "PERCENTAGE", "DISTINCT_COUNT", "CONCAT"
+    ]
+    AS: str
+    INTERNAL_NAME: str
+    COLUMN: str | None = None
+    AGGREGATION: (
+        Literal["COUNT", "SUM", "MIN", "MAX", "AVG", "STDDEV", "DISTINCT_COUNT", None] | None
+    ) = None
+
+
+class PivotOperationParam(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    SELECT: Annotated[list[PivotAggregateItem], Field(min_length=1)]
+    GROUP_BY: list[dataview_schema_PivotGroupByItem] | None = None
+    REPLACE: BulkReplaceOperationParam | None = None
+
+
+class PivotQueryParam(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    SEQUENCE_NUMBER: int | None = None
+    CONDITION: ConditionFilter | None = None
+    PIVOT: PivotOperationParam
+
+
 class PlanPageParams(MammothModel):
     model_config = ConfigDict(extra="forbid")
     intent: str | None = None
@@ -1521,6 +1873,7 @@ class PlanPageResponse(MammothModel):
     composed: bool
     message: str | None = None
     preview: list[dict[str, Any]] | None = None
+    too_small: str | None = None
 
 
 class PlanPageSpec(MammothModel):
@@ -1820,6 +2173,7 @@ class RosterColumn(MammothModel):
     per_unit: bool | None = None
     currency: str | None = None
     currency_assumed: bool | None = None
+    distinct_per: list[str] | None = None
     samples: list[str] | None = None
     top_share: float | None = None
     has_empty: bool | None = None
@@ -1900,6 +2254,13 @@ class SaveTemplateSpec(MammothModel):
     params: SaveTemplateParams
 
 
+class SelectQueryParam(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    SEQUENCE_NUMBER: int | None = None
+    CONDITION: ConditionFilter | None = None
+    SELECT: str
+
+
 class SessionListResponse(MammothModel):
     model_config = ConfigDict(extra="allow")
     mine: list[dict[str, Any]] | None = None
@@ -1920,6 +2281,12 @@ class ShareDashboardHtmlType(MammothModel):
     was_published: bool
     project_id: int | None = None
     workspace_id: int | None = None
+
+
+class ShowRows(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    on: Literal["breakdown", "month"]
+    values: list[str]
 
 
 class SignatureListResponse(MammothModel):
@@ -1947,9 +2314,101 @@ class SignatureSpec(MammothModel):
     params: SignatureParams | None = None
 
 
+class SourceChooseParams(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    choice_id: Annotated[str, Field(min_length=1, max_length=200)]
+
+
+class SourceChooseSpec(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    params: SourceChooseParams
+
+
+class SourceConnectChoice(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    id: str
+    label: str
+
+
+class SourceConnectSource(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    key: str
+    builtin: str | None = None
+    name: str
+    table: str
+    subject: str
+    columns: list[str]
+    asks: dict[str, Any]
+    set_up: bool
+    export: str | None = None
+
+
+class SourceConnectView(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    source: SourceConnectSource | None = None
+    stage: str | None = None
+    error: str | None = None
+    choices: list[SourceConnectChoice] | None = None
+    account: str | None = None
+    refresh: str | None = None
+    dataset_id: int | None = None
+    dataview_id: int | None = None
+
+
+class SourceFinishParams(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    code: Annotated[str, Field(min_length=1, max_length=4096)]
+    state: Annotated[str, Field(min_length=1, max_length=200)]
+
+
+class SourceFinishSpec(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    params: SourceFinishParams
+
+
+class SourceSignInParams(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    values: Annotated[list[str] | None, Field(max_length=4)] = None
+
+
+class SourceSignInSpec(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    params: SourceSignInParams | None = None
+
+
+class SourceSignInUrl(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    oauth_url: str
+
+
+class SqlMetricExpression(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    USER_QUERY: str
+
+
 class SqlQueryDataResponse(MammothModel):
     model_config = ConfigDict(extra="allow")
     data: list[dict[str, Any]]
+
+
+class StartScreenResponse(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    items: list[StartTileResponse]
+
+
+class StartTileResponse(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    dashboard_id: int
+    title: str
+    token: str
+    state: Literal["pending", "live", "broken"]
+    view_name: str | None = None
+    on_home: bool | None = None
+
+
+class StringPropFilter(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    CASE: Literal["CASE-INSENSITIVE", "CASE-SENSITIVE", None] | None = None
 
 
 class StyleListResponse(MammothModel):
@@ -1997,15 +2456,6 @@ class SwapFitParams(MammothModel):
     seconds_budget: Annotated[float | None, Field(le=30)] = None
 
 
-class SwapFitResponse(MammothModel):
-    model_config = ConfigDict(extra="allow")
-    fits: list[dict[str, Any]] | None = None
-    cell_budget: int
-    sample_dataview_ids: list[int] | None = None
-    seconds_spent: float | None = None
-    seconds_budget: float | None = None
-
-
 class SwapFitSpec(MammothModel):
     model_config = ConfigDict(extra="forbid")
     params: SwapFitParams
@@ -2019,6 +2469,19 @@ class TagMergeParams(MammothModel):
 class TagRenameParams(MammothModel):
     model_config = ConfigDict(extra="forbid")
     name: str
+
+
+class TallyMapSpec(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    date: str | None = None
+    voucher_type: str | None = None
+    voucher_type_fixed: str | None = None
+    voucher_number: str | None = None
+    ledger: str | None = None
+    amount: str | None = None
+    dr_cr: str | None = None
+    other_side: Annotated[str | None, Field(max_length=200)] = None
+    narration: str | None = None
 
 
 class TemplateDetailResponse(MammothModel):
@@ -2049,6 +2512,12 @@ class TextBlockSpec(MammothModel):
     kind: str
     title: str | None = None
     text: str
+
+
+class Total(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    key: Annotated[str, Field(max_length=200)]
+    total: float
 
 
 class TrackActionSpec(MammothModel):
@@ -2164,6 +2633,63 @@ class VideoStateResponse(MammothModel):
     blocked_reason: str | None = None
 
 
+class ViewAsPeopleResponse(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    rls_column: str | None = None
+    people: list[ViewAsPersonSchema]
+
+
+class ViewAsPersonSchema(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    email: str
+    name: str
+    via: str
+    rows: str
+    values: list[str] | None = None
+
+
+class ViewLinkParams(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str | None = None
+    columns: list[str] | None = None
+
+
+class ViewLinkResponse(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    exists: bool
+    live: bool | None = None
+    ready: bool | None = None
+    sample_data: bool | None = None
+    dashboard_id: int | None = None
+    url: str | None = None
+    type_of_auth: str | None = None
+    auto_publish: bool | None = None
+    downloads: bool | None = None
+    columns: list[str] | None = None
+    views_30d: int | None = None
+    settled: bool | None = None
+    ask_columns: list[str] | None = None
+    never_columns: list[str] | None = None
+
+
+class ViewLinkSettingsParams(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    all_columns: bool | None = None
+    columns: list[str] | None = None
+    downloads: bool | None = None
+    up_to_date: bool | None = None
+
+
+class ViewLinkSettingsSpec(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    params: ViewLinkSettingsParams
+
+
+class ViewLinkSpec(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    params: ViewLinkParams | None = None
+
+
 class VisibilityParams(MammothModel):
     model_config = ConfigDict(extra="forbid")
     visibility: str
@@ -2172,6 +2698,39 @@ class VisibilityParams(MammothModel):
 class VisibilitySpec(MammothModel):
     model_config = ConfigDict(extra="forbid")
     params: VisibilityParams
+
+
+class VolatileQueryBody(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    param: (
+        PivotQueryParam
+        | MetricQueryParam
+        | SelectQueryParam
+        | FunnelQueryParam
+        | WidthBucketsQueryParam
+    )
+    display_properties: VolatileQueryDisplayProperties | None = None
+
+
+class VolatileQueryDisplayProperties(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    SORT: list[list[str]] | None = None
+    FORMAT_INFO: dict[str, Any] | None = None
+    COLUMN_WIDTHS: dict[str, Any] | None = None
+    HIDDEN_COLUMNS: list[str] | None = None
+    COLUMN_NAMES: dict[str, Any] | None = None
+    COLUMN_ORDER: dict[str, Any] | None = None
+    REVERT_COLUMN_NAMES: list[str] | None = None
+    EXPLORE_PANEL: dict[str, Any] | None = None
+    TALLY_EXPORT: TallyMapSpec | None = None
+    ASK_EXPLORE_PANEL: dict[str, Any] | None = None
+    ELEMENTS_PANEL: ElementsPanel | None = None
+    WHITESPACE_HIGHLIGHTED_COLUMNS_IN_GRID: list[str] | None = None
+    WHITESPACE_HIGHLIGHTED_COLUMNS_IN_EXPLORE_SECTION: list[str] | None = None
+    LIMIT: Annotated[int | None, Field(ge=1)] = None
+    SKIP: int | None = None
+    CONDITION: ConditionFilter | None = None
+    USE_SCIENTIFIC_FORMAT: bool | None = None
 
 
 class WidgetDataParams(MammothModel):
@@ -2196,6 +2755,48 @@ class WidgetDataSpec(MammothModel):
     params: WidgetDataParams
 
 
+class WidthBucketsOperationParam(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    COLUMN: str
+    RESOLUTION: float | None = None
+
+
+class WidthBucketsQueryParam(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    SEQUENCE_NUMBER: int | None = None
+    CONDITION: ConditionFilter | None = None
+    WIDTH_BUCKETS: WidthBucketsOperationParam
+
+
+class WritingRequestResponse(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    queued: bool
+
+
+class apiv2_mmai_dashboards_v3_schema_AskSpec(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    params: AskParams
+
+
+class dataview_schema_PivotGroupByItem(MammothModel):
+    model_config = ConfigDict(extra="forbid")
+    COLUMN: str
+    RESOLUTION: str | int | None = None
+    TRUNCATE: DateTruncUnit | None = None
+    INTERNAL_NAME: str
+
+
+class explore_highlights_Fact(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    kind: Literal["top", "runner_up", "other_side", "sides", "month_jump"]
+    label: str
+    hero: str
+    text: str
+    values: dict[str, Any]
+    formats: dict[str, Any]
+    show: ShowRows
+
+
 class mmai_dashboard_schema_OpValues(RootModel[Literal["add", "replace"]]):
     model_config = ConfigDict(defer_build=True)
 
@@ -2214,10 +2815,36 @@ class mmai_dashboards_v3_schema_ChatHistoryResponse(MammothModel):
     revisions: list[ChatRevision] | None = None
 
 
+class mmai_dashboards_v3_schema_SwapFitResponse(MammothModel):
+    model_config = ConfigDict(extra="allow")
+    fits: list[dict[str, Any]] | None = None
+    cell_budget: int
+    sample_dataview_ids: list[int] | None = None
+    seconds_spent: float | None = None
+    seconds_budget: float | None = None
+
+
+AskSpec = apiv2_mmai_dashboards_v3_schema_AskSpec
+
+PivotGroupByItem = dataview_schema_PivotGroupByItem
+
+Fact = explore_highlights_Fact
+
+OpValues = mmai_dashboard_schema_OpValues
+
+PathValues = mmai_dashboard_schema_PathValues
+
+ChatHistoryResponse = mmai_dashboards_v3_schema_ChatHistoryResponse
+
+SwapFitResponse = mmai_dashboards_v3_schema_SwapFitResponse
+
 __all__ = [
     "AddPagesParams",
     "AddPagesResponse",
     "AddPagesSpec",
+    "AddTextBlockParams",
+    "AddTextBlockResponse",
+    "AddTextBlockSpec",
     "AdhocQueryParams",
     "AdhocQueryResponse",
     "AdhocQuerySpec",
@@ -2228,8 +2855,9 @@ __all__ = [
     "ApplyContextReviewSpec",
     "ApplyTemplateParams",
     "ApplyTemplateSpec",
+    "ArrangeStartScreenParams",
+    "ArrangeStartScreenSpec",
     "AskParams",
-    "AskSpec",
     "AttachmentAction",
     "AttachmentCard",
     "AttachmentColour",
@@ -2255,10 +2883,15 @@ __all__ = [
     "BoardPreviewOut",
     "BoardStatusModel",
     "BriefAsk",
+    "BulkReplaceDynamicValueParam",
+    "BulkReplaceGroupParam",
+    "BulkReplaceMatchesPageParam",
+    "BulkReplaceOperationParam",
     "BulkWidgetDataParams",
     "BulkWidgetDataSpec",
     "CanvasMeta",
     "CanvasResponse",
+    "CardPick",
     "ChangeAudienceParams",
     "ChangeAudienceSpec",
     "ChartTypeItem",
@@ -2273,6 +2906,8 @@ __all__ = [
     "ColumnRoster",
     "CommentParams",
     "CommentSpec",
+    "ComparePick",
+    "ConditionFilter",
     "ContextExtractParams",
     "ContextExtractResponse",
     "ContextExtractSpec",
@@ -2310,7 +2945,11 @@ __all__ = [
     "DashboardSourcesType",
     "DashboardStatus",
     "DashboardTagsParams",
+    "DashboardUnlockResponse",
+    "DashboardUnlockSpecType",
     "DashboardViewConfigType",
+    "DataviewData",
+    "DateTruncUnit",
     "DefaultStyleParams",
     "DefaultStyleResponse",
     "DefaultStyleSpec",
@@ -2325,6 +2964,8 @@ __all__ = [
     "DraftMove",
     "DrillStep",
     "DuplicateDashboardResponse",
+    "ElementsOrder",
+    "ElementsPanel",
     "EmailUpdateOut",
     "EmailUpdateSettingsBody",
     "EmailUpdateSubscriptionBody",
@@ -2359,6 +3000,17 @@ __all__ = [
     "ExemplarExtractParams",
     "ExemplarExtractResponse",
     "ExemplarExtractSpec",
+    "ExploreCards",
+    "ExploreColumnOut",
+    "ExploreDownloadBody",
+    "ExploreJobResponse",
+    "ExploreMetricBody",
+    "ExploreMetricOut",
+    "ExploreMetricsResponse",
+    "ExplorePanel",
+    "ExplorePanelResponse",
+    "ExploreResponse",
+    "ExploreTableOut",
     "ExtractBrandParams",
     "ExtractBrandSpec",
     "FeedbackParams",
@@ -2382,8 +3034,13 @@ __all__ = [
     "FormatPreviewNotShown",
     "FormatPreviewResponse",
     "Frequency",
+    "FunctionExpressionValue",
+    "FunnelOperationParam",
+    "FunnelQueryParam",
     "GenerateDashboardV3Params",
     "GenerateDashboardV3Spec",
+    "Highlights",
+    "HighlightsAsk",
     "ImportWorkbookForm",
     "JobResponse",
     "JobSchema",
@@ -2394,17 +3051,28 @@ __all__ = [
     "LiveChartRef",
     "LiveChartResponse",
     "LiveChartUsageResponse",
+    "MetricExpression",
+    "MetricExpressionType",
+    "MetricOperationParam",
+    "MetricQueryParam",
     "NumberCheck",
     "ObjectJobSchema",
     "OkResponse",
     "OwnDataAcceptParams",
     "OwnDataAcceptSpec",
+    "OwnDataRunResponse",
+    "OwnDataSheetChoice",
+    "OwnDataSheetParams",
+    "OwnDataSheetSpec",
     "OwnDataStartParams",
     "OwnDataStartSpec",
     "PageTableParams",
     "PdfExportParams",
     "PdfExportSpec",
     "PendingTemplateResponse",
+    "PivotAggregateItem",
+    "PivotOperationParam",
+    "PivotQueryParam",
     "PlanPageParams",
     "PlanPageResponse",
     "PlanPageSpec",
@@ -2458,14 +3126,30 @@ __all__ = [
     "SaveCanvasSpec",
     "SaveTemplateParams",
     "SaveTemplateSpec",
+    "SelectQueryParam",
     "SessionListResponse",
     "SessionResponse",
     "ShareDashboardHtmlType",
+    "ShowRows",
     "SignatureListResponse",
     "SignatureParams",
     "SignatureResponse",
     "SignatureSpec",
+    "SourceChooseParams",
+    "SourceChooseSpec",
+    "SourceConnectChoice",
+    "SourceConnectSource",
+    "SourceConnectView",
+    "SourceFinishParams",
+    "SourceFinishSpec",
+    "SourceSignInParams",
+    "SourceSignInSpec",
+    "SourceSignInUrl",
+    "SqlMetricExpression",
     "SqlQueryDataResponse",
+    "StartScreenResponse",
+    "StartTileResponse",
+    "StringPropFilter",
     "StyleListResponse",
     "StylePresetsResponse",
     "StyleResponse",
@@ -2473,14 +3157,15 @@ __all__ = [
     "SwapDataParams",
     "SwapDataSpec",
     "SwapFitParams",
-    "SwapFitResponse",
     "SwapFitSpec",
     "TagMergeParams",
     "TagRenameParams",
+    "TallyMapSpec",
     "TemplateDetailResponse",
     "TemplateFitResponse",
     "TemplateListResponse",
     "TextBlockSpec",
+    "Total",
     "TrackActionSpec",
     "TrackHeartbeatSpec",
     "TrackViewResponse",
@@ -2494,12 +3179,35 @@ __all__ = [
     "UseTemplateSpec",
     "V3DashboardMetaType",
     "VideoStateResponse",
+    "ViewAsPeopleResponse",
+    "ViewAsPersonSchema",
+    "ViewLinkParams",
+    "ViewLinkResponse",
+    "ViewLinkSettingsParams",
+    "ViewLinkSettingsSpec",
+    "ViewLinkSpec",
     "VisibilityParams",
     "VisibilitySpec",
+    "VolatileQueryBody",
+    "VolatileQueryDisplayProperties",
     "WidgetDataParams",
     "WidgetDataResponse",
     "WidgetDataSpec",
+    "WidthBucketsOperationParam",
+    "WidthBucketsQueryParam",
+    "WritingRequestResponse",
+    "apiv2_mmai_dashboards_v3_schema_AskSpec",
+    "dataview_schema_PivotGroupByItem",
+    "explore_highlights_Fact",
     "mmai_dashboard_schema_OpValues",
     "mmai_dashboard_schema_PathValues",
     "mmai_dashboards_v3_schema_ChatHistoryResponse",
+    "mmai_dashboards_v3_schema_SwapFitResponse",
+    "AskSpec",
+    "PivotGroupByItem",
+    "Fact",
+    "OpValues",
+    "PathValues",
+    "ChatHistoryResponse",
+    "SwapFitResponse",
 ]

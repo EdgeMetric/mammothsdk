@@ -22,6 +22,21 @@ from __future__ import annotations
 import difflib
 from typing import Any
 
+#: How a data check's finding is answered (``mammoth.api.datasets.CHECK_ANSWER_ACTIONS``). A
+#: literal: importing the SDK module costs every command that loads this one about 200 ms.
+_CHECK_ANSWER_ACTIONS = (
+    "leave",
+    "leave_all",
+    "reopen",
+    "keep_checking",
+    "fix",
+    "fix_all",
+    "undo_fix",
+    "bring_in",
+    "took",
+    "undo_tidy",
+)
+
 #: The support deal / partner billing vocabularies (``mmsubscription`` constants).
 _BILLING_INTERVALS = ("monthly", "yearly", "annual")
 _COLLECTION_METHODS = ("send_invoice", "charge_automatically")
@@ -56,8 +71,24 @@ _CF_COLORS = (
     "text-lime",
 )
 
+#: How an agent page orders its blocks.
+_BLOCK_ORDERS = ("lift", "unusual", "arranged")
+
 #: command id -> field -> accepted spellings (canonical casing).
 FIELD_ENUMS: dict[str, dict[str, tuple[str, ...]]] = {
+    # Routes of server master, 2026-12-08 (values from the SDK docstrings and the server).
+    "agent.access.assistant.person.brief-update": {"order": _BLOCK_ORDERS},
+    "agent.access.my-agent.update": {"order": _BLOCK_ORDERS},
+    "agent.access.report.act": {"action": ("start", "pause", "resume", "stop")},
+    "agent.access.slack.resolve-waiting": {"action": ("give", "decline")},
+    "automation.receipts.list": {"status": ("moving", "needs_you", "added", "skipped", "left_out")},
+    "dataset.accounts.set": {"mode": ("all", "picked", "off")},
+    "dataset.check.answer": {"action": _CHECK_ANSWER_ACTIONS},
+    "room.invite.set-mode": {"mode": ("ask", "domain", "off")},
+    "support.workspace.ai.set": {"mode": ("on", "off", "locked_off")},
+    "workflow.for-each.set": {"param_type": ("TEXT", "NUMERIC", "DATE")},
+    "workspace.role.create": {"scope": ("workspace", "project")},
+    "workspace.view-template.create": {"visibility": ("workspace", "private")},
     "agent.message.set-request-kind": {
         "request_kind": ("ask", "insight", "build", "automate", "fix")
     },
@@ -255,6 +286,7 @@ ENUM_LIKE_FIELD_NAMES = frozenset(
 #: ``(command id, field)`` pairs whose value is free text or an open server vocabulary.
 OPEN_VOCABULARY_ALLOWLIST: dict[tuple[str, str], str] = {
     ("support.workspace.user.transfer", "role"): "SDK documents no closed list for this role",
+    ("agent.access.my-agent.update", "role"): "free text: the person's role, up to 200 characters",
     ("notification.list", "status"): "notification statuses are not documented by the SDK",
     **{
         (cid, "status"): "status filters are server-defined; the SDK documents no closed list"

@@ -6,6 +6,7 @@ import base64
 from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import quote
 
+from mammoth.api._args import path_id
 from mammoth.exceptions import MammothValidationError
 from mammoth.models.connectors import DsConfigPatchOp, DsConfigPatchPath
 
@@ -42,6 +43,7 @@ ERR_CONNECTIONS_LIMIT = "`limit` must be 0 through 100, got {0}."
 ERR_CONNECTIONS_OFFSET = "`offset` must be 0 or more, got {0}."
 #: The server's page-size ceiling for the bulk connections list.
 CONNECTIONS_LIMIT_MAX = 100
+ERR_AUGMENT_SPEC_EMPTY = "`spec` must be a non-empty dict of ds_config fields."
 ERR_DS_CONFIG_PATCH_EMPTY = "`patch` must be a non-empty list of patch operations."
 ERR_DS_CONFIG_PATCH_OP = "Each patch op must have op='replace', got {0!r}."
 ERR_DS_CONFIG_PATCH_PATH = (
@@ -612,3 +614,45 @@ class ConnectorsAPI:
         if isinstance(response, _list):
             return response
         return response.get("connectors", [])
+
+    async def augment_ds_config(
+        self,
+        connector_key: str,
+        connection_key: str,
+        spec: dict[str, Any],
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Fill a data source config's dynamic fields on the server, for a connection.
+
+        Send the part of the config chosen so far (for example the selected object or
+        resource). The server fills the dynamic field key and value pairs that follow from it.
+        What each connector takes differs.
+
+        Args:
+            connector_key: Key identifying the connector type.
+            connection_key: Key identifying the connection.
+            spec: The partial ds_config spec to augment.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            Dict with ``job_id`` (follow it with ``client.jobs``), ``status_code`` and
+            ``failure_reason``.
+
+        Raises:
+            MammothValidationError: A key or ``spec`` is empty.
+        """
+        if not connector_key:
+            raise MammothValidationError(ERR_CONNECTOR_KEY_EMPTY)
+        if not connection_key:
+            raise MammothValidationError(ERR_CONNECTION_KEY_EMPTY)
+        if not spec:
+            raise MammothValidationError(ERR_AUGMENT_SPEC_EMPTY)
+        ws = self._ws()
+        proj = self._proj(project_id)
+        connector = _encode_connector_key(connector_key)
+        connection = path_id("connection_key", connection_key)
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{ws}/projects/{proj}/connectors/{connector}/connections/{connection}",
+            json=spec,
+        )

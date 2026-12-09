@@ -33,6 +33,7 @@ import argparse
 import json
 import sys
 from collections import defaultdict
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -52,8 +53,45 @@ from generate_release_capability_matrix import (  # noqa: E402
 OUTPUT = CLI_ROOT / "spec" / "manifests" / "server-status.json"
 PROD_SPEC = OPENAPI_DIR / "openapi.json"
 PROD_HOST = "app.mammoth.io"
+#: The pre-production server, on the release build; its spec stands for prod when prod's own
+#: spec cannot be fetched (see spec/openapi/metadata.json `provenance`).
+RELEASE_HOST = "release.mammoth.io"
 
 Route = tuple[str, str]
+
+
+@dataclass(frozen=True)
+class ServerChange:
+    """A server change a command waits on before the CLI offers it.
+
+    Attributes:
+        waits_on: The server pull request, and what it does.
+        review_by: The ISO date by which to check whether it is on prod;
+            ``tests/unit/test_server_status.py`` fails after it, so the entry is dropped
+            (the change shipped) or its date moved (it has not) rather than forgotten.
+    """
+
+    waits_on: str
+    review_by: str
+
+
+_AGENT_EMAIL = ServerChange(
+    "mvc-service#8520 (agent-email routes for the CLI sign-in token)", "2027-01-15"
+)
+_BRANCH_OUT = ServerChange("mvc-service#7701 (branch out to a view)", "2027-01-15")
+
+#: Commands that wait on a server change: pending, whatever their routes say. Prod serves
+#: the agent-email routes but refuses them to the CLI's sign-in token; no spec has the
+#: branch-out routes yet. Drop an entry once its change is on prod.
+PENDING_SERVER_CHANGE: dict[str, ServerChange] = {
+    "user.agent-email.get": _AGENT_EMAIL,
+    "user.agent-email.set-workspace": _AGENT_EMAIL,
+    "user.agent-email.ask.get": _AGENT_EMAIL,
+    "user.agent-email.ask.set": _AGENT_EMAIL,
+    "view.export.branch-view-preview": _BRANCH_OUT,
+    "view.source.get": _BRANCH_OUT,
+    "view.source.unlink": _BRANCH_OUT,
+}
 
 
 def _routes(operations: dict[tuple[str, str], dict[str, Any]]) -> dict[Route, str | None]:
@@ -83,7 +121,7 @@ def derive() -> dict[str, Any]:
     """The full ``server-status.json`` document."""
     prod_meta_path = PROD_SPEC.with_name("metadata.json")
     prod_meta = json.loads(prod_meta_path.read_text(encoding="utf-8"))
-    if PROD_HOST not in str(prod_meta.get("source_url")):
+    if not any(host in str(prod_meta.get("source_url")) for host in (PROD_HOST, RELEASE_HOST)):
         raise SystemExit(f"{PROD_SPEC.name} is not the production spec: {prod_meta}")
     prod_routes = _routes(spec_operations(json.loads(PROD_SPEC.read_text(encoding="utf-8"))))
     master_path = current_spec_path()
@@ -99,19 +137,35 @@ def derive() -> dict[str, Any]:
                 scanned_routes[command].add((call.method, call.path))
     prod, master = set(prod_routes), set(master_routes)
     commands: dict[str, Any] = {}
+    unserved: list[str] = []
     for command_id, record in sorted(manifests.commands.items()):
         routes = set(scanned_routes.get(command_id, ()))
         for operation_id in record.get("operation_ids") or []:
             if operation_id in by_operation:
                 routes.add(by_operation[operation_id])
+        unknown = routes - prod - master
+        if unknown and command_id not in PENDING_SERVER_CHANGE:
+            unserved.append(f"{command_id}: {sorted(unknown)}")
         status = classify(prod, master, routes)
-        if status != "served":
+        if command_id in PENDING_SERVER_CHANGE:
+            commands[command_id] = {
+                "server_status": "pending",
+                "routes": sorted(f"{method} {path}" for method, path in routes),
+                "waits_on": PENDING_SERVER_CHANGE[command_id].waits_on,
+            }
+        elif status != "served":
             commands[command_id] = {
                 "server_status": status,
                 "routes": sorted(
                     f"{method} {path}" for method, path in routes if (method, path) in prod ^ master
                 ),
             }
+    if unserved:
+        # A route no spec has is a wrong route, verb or path, or one waiting on a server
+        # change: fix the SDK call, or list the command in PENDING_SERVER_CHANGE.
+        raise SystemExit(
+            "SDK routes in neither the prod nor the master spec:\n" + "\n".join(unserved)
+        )
     return {
         "artifact": "mammoth-cli-command-server-status",
         "note": (

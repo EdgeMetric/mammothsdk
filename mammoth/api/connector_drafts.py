@@ -38,6 +38,15 @@ ERR_SAMPLE_TOO_BIG = (
 )
 ERR_SAMPLE_FILE = "The sample file {0} is not a readable local file."
 ERR_PREVIEW_LIMIT = "`limit` must be between 1 and 100, got {0}."
+ERR_SOURCE_ID_EMPTY = "`source_id` must be a non-empty string."
+ERR_PICK_TABLE_FIELDS = "`connection_key` and `path` must be non-empty strings."
+ERR_INSTRUCTION_EMPTY = "`user_instruction` must be a non-empty string."
+ERR_PREVIEW_ROWS_TOO_MANY = "`preview_rows` can hold at most {0} rows, got {1}."
+ERR_HANDOFF_EMAIL = "`email` must be a non-empty address of at most {0} characters."
+#: The most interpreted rows a draft source keeps (the server's limit).
+INTERPRETATION_MAX_ROWS = 200
+#: The longest email address the script hand-off takes.
+HANDOFF_EMAIL_MAX = 320
 #: A slug is lower-case letters, digits and ``_`` where the server writes it
 #: (``normalise_slug``); a ``/`` would be read as another path segment, so it is refused here.
 ERR_SPEC_SLUG = "`connector_slug` must be a name without '/', got {0!r}."
@@ -263,20 +272,27 @@ class ConnectorDraftsAPI:
             "POST", f"{self._base()}/link-preview", json={"url": url}
         )
 
-    async def _read_spec(self, path: str) -> dict[str, Any]:
-        try:
-            return await self._client._request_json("GET", path)
-        except MammothAPIError as exc:
-            body = exc.response_body if isinstance(exc.response_body, dict) else {}
-            if exc.status_code == 404 and not body.get("error_code"):
-                raise MammothAPIError(
-                    ERR_SPEC_NOT_SERVED,
-                    status_code=404,
-                    response_body=body,
-                    method="GET",
-                    operation_state="failed",
-                ) from exc
-            raise
+    @staticmethod
+    def _spec_error(exc: MammothAPIError) -> MammothAPIError:
+        """Return the error to raise for a failed spec read.
+
+        Args:
+            exc: The error the spec read raised.
+
+        Returns:
+            A clearer error for a bare 404 (the server does not serve the read yet), else
+            ``exc`` itself.
+        """
+        body = exc.response_body if isinstance(exc.response_body, dict) else {}
+        if exc.status_code == 404 and not body.get("error_code"):
+            return MammothAPIError(
+                ERR_SPEC_NOT_SERVED,
+                status_code=404,
+                response_body=body,
+                method="GET",
+                operation_state="failed",
+            )
+        return exc
 
     async def spec(self, draft_id: int) -> dict[str, Any]:
         """Read the spec an AI-built connector's draft is building, with secrets left out.
@@ -301,7 +317,13 @@ class ConnectorDraftsAPI:
             MammothAPIError: 404 when the draft is not in the project or has no AI-built
                 connector yet, or when the server does not serve the read yet.
         """
-        return await self._read_spec(f"{self._draft(draft_id)}/spec")
+        try:
+            return await self._client._request_json("GET", f"{self._draft(draft_id)}/spec")
+        except MammothAPIError as exc:
+            error = self._spec_error(exc)
+            if error is exc:
+                raise
+            raise error from exc
 
     async def version_spec(self, connector_slug: str, version: int) -> dict[str, Any]:
         """Read one stored version of the workspace's AI-built connector, secrets left out.
@@ -322,7 +344,15 @@ class ConnectorDraftsAPI:
         slug = self._version_slug(connector_slug)
         if version <= 0:
             raise MammothValidationError(ERR_SPEC_VERSION.format(version))
-        return await self._read_spec(f"{self._base()}/versions/{slug}/{version}/spec")
+        try:
+            return await self._client._request_json(
+                "GET", f"{self._base()}/versions/{slug}/{version}/spec"
+            )
+        except MammothAPIError as exc:
+            error = self._spec_error(exc)
+            if error is exc:
+                raise
+            raise error from exc
 
     def _version_slug(self, connector_slug: str) -> str:
         """Return *connector_slug* quoted for a path, after checking it names one connector."""
@@ -449,7 +479,7 @@ class ConnectorDraftsAPI:
         await self._client._request_json("DELETE", self._draft(draft_id))
         return {"draft_id": draft_id, "discarded": True}
 
-    async def sources(self, draft_id: int) -> dict[str, Any]:
+    async def sources(self, draft_id: int, profile: str | None = None) -> dict[str, Any]:
         """List a draft's sources.
 
         The tables its connection lists are added as untested sources; an
@@ -457,11 +487,18 @@ class ConnectorDraftsAPI:
 
         Args:
             draft_id: ID of the draft.
+            profile: For a connector with several profiles (BigQuery), the one whose
+                tables to list. Omitted: the first reachable one.
 
         Returns:
-            Dict with ``sources``.
+            Dict with ``sources``, plus ``profile`` (the one listed) and ``profiles``
+            (the others there are to pick) for a connector with several.
         """
-        return await self._client._request_json("GET", f"{self._draft(draft_id)}/sources")
+        return await self._client._request_json(
+            "GET",
+            f"{self._draft(draft_id)}/sources",
+            params={"profile": profile} if profile else None,
+        )
 
     async def preview_source(
         self, draft_id: int, source_id: str, limit: int | None = None
@@ -654,3 +691,264 @@ class ConnectorDraftsAPI:
         if tables is not None:
             body["tables"] = _save_tables(tables)
         return await self._client._request_json("POST", f"{self._draft(draft_id)}/save", json=body)
+
+    # ── Connections, drive-file interpretation, tab stacking, script hand-off ──
+
+    async def pick_connection_table(self, connection_key: str, path: str) -> dict[str, Any]:
+        """Bring one table of a saved connection in as a dataset.
+
+        The dataset is named after the connection and the table (or named otherwise when the
+        project already has it). A worker lists the connection again first when its listing
+        is older than a few minutes. No schedule is set: a workflow's run reads it again.
+
+        Args:
+            connection_key: The connection's key.
+            path: A table ``path`` that :meth:`connection_tables` listed (at most 500
+                characters).
+
+        Returns:
+            Dict with ``name`` (the dataset's name) and either ``dataset_id`` (the project
+            already has it) or ``job_id`` (the job bringing it in; follow it with
+            ``client.jobs``).
+
+        Raises:
+            MammothValidationError: ``connection_key`` or ``path`` is empty.
+        """
+        if not connection_key.strip() or not path.strip():
+            raise MammothValidationError(ERR_PICK_TABLE_FIELDS)
+        return await self._client._request_json(
+            "POST",
+            f"{self._base()}/connection-tables",
+            json={"connection_key": connection_key, "path": path},
+        )
+
+    async def source_first_rows(self, draft_id: int, source_id: str) -> dict[str, Any]:
+        """Read the first rows of a drive file's table for the interpreter.
+
+        The table is a CSV, or a workbook's tab. The rows are as they stand in the file, with
+        no header assumed.
+
+        Args:
+            draft_id: ID of the draft.
+            source_id: ID of the source (from :meth:`sources`).
+
+        Returns:
+            Dict with ``rows``, ``has_more_rows``, ``is_messy`` (the header row is
+            ambiguous, so offer the interpreter), ``messy_reasons`` and up to three
+            ``instruction_suggestions`` for reading it another way.
+
+        Raises:
+            MammothValidationError: ``draft_id`` is not positive or ``source_id`` is empty.
+        """
+        if not source_id.strip():
+            raise MammothValidationError(ERR_SOURCE_ID_EMPTY)
+        return await self._client._request_json(
+            "GET", f"{self._draft(draft_id)}/sources/{quote(source_id, safe='')}/first-rows"
+        )
+
+    async def source_interpretation_preview(
+        self, draft_id: int, source_id: str, user_instruction: str
+    ) -> dict[str, Any]:
+        """Preview a drive file's table read as an instruction says; nothing is recorded.
+
+        Args:
+            draft_id: ID of the draft.
+            source_id: ID of the source (from :meth:`sources`).
+            user_instruction: How to read the table, in plain English (1 to 4000 characters).
+
+        Returns:
+            Dict with ``preview_rows`` (the header row first), ``header_types``,
+            ``total_row_count``, ``has_more_rows`` (the count is only the sample's) and
+            ``structure_map`` to keep with :meth:`source_interpret`. A refused instruction
+            has only ``is_in_scope: false`` and ``out_of_scope_reason`` in it.
+
+        Raises:
+            MammothValidationError: ``draft_id`` is not positive, or ``source_id`` or
+                ``user_instruction`` is empty.
+        """
+        if not source_id.strip():
+            raise MammothValidationError(ERR_SOURCE_ID_EMPTY)
+        if not user_instruction.strip():
+            raise MammothValidationError(ERR_INSTRUCTION_EMPTY)
+        return await self._client._request_json(
+            "POST",
+            f"{self._draft(draft_id)}/sources/{quote(source_id, safe='')}/interpretation-preview",
+            json={"user_instruction": user_instruction},
+        )
+
+    async def source_interpret(
+        self,
+        draft_id: int,
+        source_id: str,
+        *,
+        structure_map: dict[str, Any] | None = None,
+        preview_rows: _list[_list[str]] | None = None,
+        has_more_rows: bool | None = None,
+        total_row_count: int | None = None,
+        user_instruction: str | None = None,
+    ) -> dict[str, Any]:
+        """Set how a Google Sheets tab or a drive file of a draft is read.
+
+        The structure map keeps the interpreter's reading: the table's columns and sample
+        become the interpreted rows, and the save pulls the table the same way. Without a
+        structure map the table is read as it is.
+
+        Args:
+            draft_id: ID of the draft.
+            source_id: ID of the source (from :meth:`sources`).
+            structure_map: The map :meth:`source_interpretation_preview` returned.
+            preview_rows: The interpreted rows, the header row first (at most 200).
+            has_more_rows: Whether the file goes on past the rows.
+            total_row_count: Rows the whole file makes this way.
+            user_instruction: The instruction that made the map (at most 4000 characters).
+
+        Returns:
+            Dict with the draft's ``sources`` (and ``profile`` and ``profiles``).
+
+        Raises:
+            MammothValidationError: ``draft_id`` is not positive, ``source_id`` is empty, or
+                ``preview_rows`` has more than 200 rows.
+        """
+        if not source_id.strip():
+            raise MammothValidationError(ERR_SOURCE_ID_EMPTY)
+        if preview_rows is not None and len(preview_rows) > INTERPRETATION_MAX_ROWS:
+            raise MammothValidationError(
+                ERR_PREVIEW_ROWS_TOO_MANY.format(INTERPRETATION_MAX_ROWS, len(preview_rows))
+            )
+        fields: dict[str, Any] = {
+            "structure_map": structure_map,
+            "preview_rows": preview_rows,
+            "has_more_rows": has_more_rows,
+            "total_row_count": total_row_count,
+            "user_instruction": user_instruction,
+        }
+        return await self._client._request_json(
+            "PUT",
+            f"{self._draft(draft_id)}/sources/{quote(source_id, safe='')}/interpretation",
+            json={name: value for name, value in fields.items() if value is not None},
+        )
+
+    async def source_stack_list(self, draft_id: int, source_id: str) -> dict[str, Any]:
+        """List the other tabs of a Google Sheets tab's spreadsheet that share its header.
+
+        These are the tabs whose header rows hold the same cells in the same order, read
+        from the rows the workbook's opening read. They are what :meth:`source_stack_add`
+        would add.
+
+        Args:
+            draft_id: ID of the draft.
+            source_id: ID of the tab's source (from :meth:`sources`).
+
+        Returns:
+            Dict with ``tabs``, each ``name``, ``source_id``, ``row_count`` and ``has_more``
+            (the read stopped at its limit, so ``row_count`` is a floor).
+
+        Raises:
+            MammothValidationError: ``draft_id`` is not positive or ``source_id`` is empty.
+        """
+        if not source_id.strip():
+            raise MammothValidationError(ERR_SOURCE_ID_EMPTY)
+        return await self._client._request_json(
+            "GET", f"{self._draft(draft_id)}/sources/{quote(source_id, safe='')}/stack"
+        )
+
+    async def source_stack_add(self, draft_id: int, source_id: str) -> dict[str, Any]:
+        """Read a Google Sheets tab and every tab sharing its header as one table.
+
+        A Tab column names each row's tab. The save pulls every tab with that header, so a
+        tab added to the spreadsheet later joins on the next refresh.
+
+        Args:
+            draft_id: ID of the draft.
+            source_id: ID of the tab's source (from :meth:`sources`).
+
+        Returns:
+            Dict with the draft's ``sources`` (and ``profile`` and ``profiles``).
+
+        Raises:
+            MammothValidationError: ``draft_id`` is not positive or ``source_id`` is empty.
+        """
+        if not source_id.strip():
+            raise MammothValidationError(ERR_SOURCE_ID_EMPTY)
+        return await self._client._request_json(
+            "PUT", f"{self._draft(draft_id)}/sources/{quote(source_id, safe='')}/stack"
+        )
+
+    async def source_stack_remove(self, draft_id: int, source_id: str) -> dict[str, Any]:
+        """Separate the tabs added to a Google Sheets tab; it is read as its own table again.
+
+        Its Tab column leaves the draft's table.
+
+        Args:
+            draft_id: ID of the draft.
+            source_id: ID of the tab's source (from :meth:`sources`).
+
+        Returns:
+            Dict with the draft's ``sources`` (and ``profile`` and ``profiles``).
+
+        Raises:
+            MammothValidationError: ``draft_id`` is not positive or ``source_id`` is empty.
+        """
+        if not source_id.strip():
+            raise MammothValidationError(ERR_SOURCE_ID_EMPTY)
+        return await self._client._request_json(
+            "DELETE", f"{self._draft(draft_id)}/sources/{quote(source_id, safe='')}/stack"
+        )
+
+    async def script_handoff_create(
+        self, draft_id: int, email: str | None = None, send_email: bool | None = None
+    ) -> dict[str, Any]:
+        """Make a link an admin installs the NetSuite script from, replacing any earlier link.
+
+        With an ``email`` (and ``send_email`` left on, the server's default), Mammoth emails
+        the admin the link. The answer holds the link itself: share it only with the admin.
+
+        Args:
+            draft_id: ID of the draft, which must be a NetSuite connection.
+            email: The admin's address (at most 320 characters).
+            send_email: Whether to email the link to ``email``. The server sends it unless
+                this is false.
+
+        Returns:
+            Dict with ``url`` (the link), ``kind``, ``expires_at``, ``status`` (``waiting``),
+            ``email`` and ``emailed``.
+
+        Raises:
+            MammothValidationError: ``draft_id`` is not positive, or ``email`` is empty or
+                too long.
+            MammothAPIError: 409 when the draft is not a NetSuite connection.
+        """
+        body: dict[str, Any] = {}
+        if email is not None:
+            if not email.strip() or len(email) > HANDOFF_EMAIL_MAX:
+                raise MammothValidationError(ERR_HANDOFF_EMAIL.format(HANDOFF_EMAIL_MAX))
+            body["email"] = email
+        if send_email is not None:
+            body["send_email"] = send_email
+        return await self._client._request_json(
+            "POST", f"{self._draft(draft_id)}/script-handoff", json=body
+        )
+
+    async def script_handoff_get(self, draft_id: int) -> dict[str, Any]:
+        """Read where a draft's script link stands. The answer never holds the link itself.
+
+        Args:
+            draft_id: ID of the draft.
+
+        Returns:
+            Dict with ``status``, ``email``, ``expires_at`` and ``searches`` (set once the
+            script answered).
+        """
+        return await self._client._request_json("GET", f"{self._draft(draft_id)}/script-handoff")
+
+    async def script_handoff_cancel(self, draft_id: int) -> dict[str, Any]:
+        """Stop a draft's script link.
+
+        Args:
+            draft_id: ID of the draft.
+
+        Returns:
+            Dict with ``draft_id`` and ``cancelled``.
+        """
+        await self._client._request_json("DELETE", f"{self._draft(draft_id)}/script-handoff")
+        return {"draft_id": draft_id, "cancelled": True}

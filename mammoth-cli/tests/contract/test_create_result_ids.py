@@ -50,6 +50,7 @@ def test_an_entry_names_the_resource_the_command_makes(command_id: str) -> None:
         "view.data-check.create": "data_check",
         "batch.create-spec": "batch",
         "project.copy": None,
+        "agent.access.canvas.create": "canvas",
     }
     if command_id in expected:
         assert resource_name(command_id) == expected[command_id]

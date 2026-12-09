@@ -149,7 +149,24 @@ ERR_WORKSPACE_ID_POSITIVE = "`workspace_id` must be a positive integer, got {0}.
 ERR_EMBED_ORIGIN_EMPTY = "`origin` must be a non-empty string."
 ERR_EMBED_TOKEN_TTL_RANGE = "`token_ttl` must be between 60 and 3600 seconds, got {0}."
 
+ERR_EXPLORE_URL_EMPTY = "`url` must be a non-empty published board URL slug."
+ERR_EXPLORE_KEY_EMPTY = "`key` must be a non-empty table key."
+ERR_EXPLORE_PAGING = "`{0}` must be at least 1, got {1!r}."
+ERR_EXPLORE_FORMAT = "`format` must be one of {valid}, got {0!r}."
+ERR_EXPLORE_FIELD_EMPTY = "`{0}` must be a non-empty column name."
+ERR_EXPLORE_PARAM_EMPTY = "`param` must be a non-empty query (one of PIVOT, METRIC, SELECT, ...)."
+ERR_METRIC_ID_POSITIVE = "`metric_id` must be a positive integer, got {0!r}."
+ERR_START_SCREEN_IDS = "`dashboard_ids` must be a list of positive dashboard ids."
+ERR_SHEET_EMPTY = "`sheet` must be a non-empty sheet name."
+ERR_CHOICE_ID_EMPTY = "`choice_id` must be a non-empty choice id."
+ERR_TEXT_BLOCK_TILE_EMPTY = "`tile` must be a non-empty tile id."
+ERR_TEXT_BLOCK_TEXT = "`text` must be 1 to {0} characters."
+ERR_TEXT_BLOCK_KIND = "`kind` must be one of {valid}, got {0!r}."
+
 _INTENT_MIN_LEN = 10
+_EXPLORE_DOWNLOAD_FORMATS = ("csv", "xlsx")
+_TEXT_BLOCK_KINDS = ("source", "caveat")
+_TEXT_BLOCK_MAX = 1000
 
 # Local filename extension for each BI export target's downloaded artifact.
 _BI_EXPORT_EXTENSIONS: dict[Literal["powerbi", "tableau"], str] = {
@@ -2450,6 +2467,599 @@ class DashboardsAPI:
         )
         return EmbedLifetimeResponse.model_validate(response)
 
+    # -- Explore on a published board ------------------------------------------------------
+
+    async def published_explore_get(self, url: str) -> dict[str, Any]:
+        """Read what the Explore page of a published board offers this reader.
+
+        Needs a signed-in reader. Refused (403) on public links, for anonymous callers and
+        while the board has row security on; 404 when the board has no Explore page.
+
+        Args:
+            url: The board's published URL slug.
+
+        Returns:
+            Dict with ``tables`` (the board's tables, each with only the columns the editor
+            allows), ``cards``, ``downloads``, ``max_download_rows``, ``page_id`` and the
+            reader's own ``panels``.
+
+        Raises:
+            MammothValidationError: If *url* is empty.
+        """
+        url = _require_explore_url(url)
+        return await self._client._request_json("GET", f"/dashboards/url/{url}/explore")
+
+    async def published_explore_cards(self, url: str, key: str) -> dict[str, Any]:
+        """Pick the Explore cards a table opens with, set up for this reader.
+
+        Chooses up to four columns the reader may explore, from what they told their agent,
+        plus two number columns to plot against each other when a pair is worth it. Returns
+        no cards when the reader switched card set-up off.
+
+        Args:
+            url: The board's published URL slug.
+            key: The table's key on the Explore page.
+
+        Returns:
+            Dict with ``cards`` (each a ``column`` and a short ``why``) and ``compare``.
+
+        Raises:
+            MammothValidationError: If *url* or *key* is empty.
+        """
+        url, key = _require_explore_target(url, key)
+        return await self._client._request_json(
+            "POST", f"/dashboards/url/{url}/explore/{key}/cards"
+        )
+
+    async def published_explore_data(
+        self,
+        url: str,
+        key: str,
+        offset: int | None = None,
+        limit: int | None = None,
+        columns: _list[str] | None = None,
+        condition: dict[str, Any] | None = None,
+        sort: str | _list[str] | None = None,
+        raw: bool | None = None,
+        sequence: int | None = None,
+    ) -> dict[str, Any]:
+        """Read a page of rows of one Explore table of a published board, as a job.
+
+        Runs on the board's own copy of the table. A column the reader may not explore is
+        refused (400). Follow the job with :meth:`wait_for_job_by_url`.
+
+        Args:
+            url: The board's published URL slug.
+            key: The table's key on the Explore page.
+            offset: One-indexed position of the first row (the server default is 1).
+            limit: Number of rows to read (at least 1; the server default is 400).
+            columns: Names of the columns to read.
+            condition: Filter condition, in the shape the data editor uses.
+            sort: Sort, e.g. ``"(column_1:asc),(column_2:desc)"`` (at most three).
+            raw: When true, values come back unformatted (dates keep their time).
+            sequence: Pipeline step to read; ``-1`` is the latest.
+
+        Returns:
+            Dict with ``job_id``.
+
+        Raises:
+            MammothValidationError: If *url* or *key* is empty, or *offset* or *limit* is
+                below 1.
+        """
+        url, key = _require_explore_target(url, key)
+        for name, value in (("offset", offset), ("limit", limit)):
+            if value is not None and (isinstance(value, bool) or value < 1):
+                raise MammothValidationError(ERR_EXPLORE_PAGING.format(name, value))
+        body = _drop_none(
+            {
+                "offset": offset,
+                "limit": limit,
+                "columns": columns,
+                "condition": condition,
+                "sort": sort,
+                "raw": raw,
+                "sequence": sequence,
+            }
+        )
+        return await self._client._request_json(
+            "POST", f"/dashboards/url/{url}/explore/{key}/data", json=body
+        )
+
+    async def published_explore_download(
+        self,
+        url: str,
+        key: str,
+        format: str | None = None,
+        condition: dict[str, Any] | None = None,
+        sort: str | None = None,
+    ) -> dict[str, Any]:
+        """Download the rows a reader filtered on one Explore table, as CSV or Excel.
+
+        Holds every column the reader may explore, at most 500,000 rows. Refused (403) when
+        the editor switched downloads off.
+
+        Args:
+            url: The board's published URL slug.
+            key: The table's key on the Explore page.
+            format: ``"csv"`` (the server default) or ``"xlsx"``.
+            condition: The explorer's filter condition.
+            sort: Sort, as the data editor's rows endpoint takes it.
+
+        Returns:
+            The binary artifact: ``content_type``, ``size_bytes``, ``sha256`` and
+            ``text`` (CSV) or ``content_base64`` (Excel).
+
+        Raises:
+            MammothValidationError: If *url* or *key* is empty or *format* is not
+                ``"csv"`` or ``"xlsx"``.
+        """
+        url, key = _require_explore_target(url, key)
+        if format is not None and format not in _EXPLORE_DOWNLOAD_FORMATS:
+            raise MammothValidationError(
+                ERR_EXPLORE_FORMAT.format(format, valid=list(_EXPLORE_DOWNLOAD_FORMATS))
+            )
+        body = _drop_none({"format": format, "condition": condition, "sort": sort})
+        return await self._client._request_binary(
+            "POST", f"/dashboards/url/{url}/explore/{key}/download", json=body
+        )
+
+    async def published_explore_highlights(
+        self,
+        url: str,
+        key: str,
+        breakdown: str,
+        groups: _list[dict[str, Any]],
+        number: str,
+        months: _list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """Get up to three facts that stand out in the totals of an Explore table.
+
+        Only columns the board lets the reader see (400 otherwise).
+
+        Args:
+            url: The board's published URL slug.
+            key: The table's key on the Explore page.
+            breakdown: Name of the column the totals are grouped by (1 to 200 characters).
+            groups: Up to 500 totals, each ``{"key": str, "total": number}``.
+            number: Name of the number column that was totalled (1 to 200 characters).
+            months: Optional monthly totals, same shape as *groups* (up to 500).
+
+        Returns:
+            Dict with ``facts`` (each a label, a hero value and a caption) and ``quiet``.
+
+        Raises:
+            MammothValidationError: If *url*, *key*, *breakdown* or *number* is empty.
+        """
+        url, key = _require_explore_target(url, key)
+        for name, value in (("breakdown", breakdown), ("number", number)):
+            if not value:
+                raise MammothValidationError(ERR_EXPLORE_FIELD_EMPTY.format(name))
+        body: dict[str, Any] = {"breakdown": breakdown, "groups": groups, "number": number}
+        if months is not None:
+            body["months"] = months
+        return await self._client._request_json(
+            "POST", f"/dashboards/url/{url}/explore/{key}/highlights", json=body
+        )
+
+    async def published_explore_metrics(self, url: str, key: str) -> dict[str, Any]:
+        """List the saved metrics of an Explore table that read only columns the reader may see.
+
+        Args:
+            url: The board's published URL slug.
+            key: The table's key on the Explore page.
+
+        Returns:
+            Dict with ``metrics`` (each with ``id``, ``param`` and ``display_properties``).
+
+        Raises:
+            MammothValidationError: If *url* or *key* is empty.
+        """
+        url, key = _require_explore_target(url, key)
+        return await self._client._request_json(
+            "GET", f"/dashboards/url/{url}/explore/{key}/metrics"
+        )
+
+    async def published_explore_metric(
+        self,
+        url: str,
+        key: str,
+        metric_id: int,
+        condition: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Work out one saved metric on an Explore table, as a job.
+
+        Runs on the board's own copy of the table, under the reader's filters unless the
+        metric is locked. A metric the reader may not see is 404. Follow the job with
+        :meth:`wait_for_job_by_url`.
+
+        Args:
+            url: The board's published URL slug.
+            key: The table's key on the Explore page.
+            metric_id: ID of the metric (from :meth:`published_explore_metrics`).
+            condition: The reader's Explore filter condition.
+
+        Returns:
+            Dict with ``job_id``.
+
+        Raises:
+            MammothValidationError: If *url* or *key* is empty or *metric_id* is not a
+                positive integer.
+        """
+        url, key = _require_explore_target(url, key)
+        if isinstance(metric_id, bool) or not isinstance(metric_id, int) or metric_id <= 0:
+            raise MammothValidationError(ERR_METRIC_ID_POSITIVE.format(metric_id))
+        body = _drop_none({"condition": condition})
+        return await self._client._request_json(
+            "POST", f"/dashboards/url/{url}/explore/{key}/metrics/{metric_id}", json=body
+        )
+
+    async def published_explore_panel_set(
+        self,
+        url: str,
+        key: str,
+        cards: _list[dict[str, Any]],
+        height: int | None = None,
+        start: _list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """Keep this reader's own Explore panel on one table of a published board.
+
+        The page then opens as the reader left it. The board and other readers are
+        untouched. 404 for a table the board has no Explore for.
+
+        Args:
+            url: The board's published URL slug.
+            key: The table's key on the Explore page.
+            cards: The open cards, filters and all (up to 40).
+            height: Panel height in pixels (up to 4000).
+            start: The cards the reader began with (up to 40).
+
+        Returns:
+            Dict with the saved ``cards``, ``height`` and ``start``.
+
+        Raises:
+            MammothValidationError: If *url* or *key* is empty.
+        """
+        url, key = _require_explore_target(url, key)
+        body: dict[str, Any] = {"cards": cards}
+        if height is not None:
+            body["height"] = height
+        if start is not None:
+            body["start"] = start
+        return await self._client._request_json(
+            "PUT", f"/dashboards/url/{url}/explore/{key}/panel", json=body
+        )
+
+    async def published_explore_query(
+        self,
+        url: str,
+        key: str,
+        param: dict[str, Any],
+        display_properties: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Run one Explore card query (a pivot or a count) on a published board, as a job.
+
+        Runs on the board's own copy of the table. A column the reader may not explore, or
+        any other kind of query, is refused (400). Follow the job with
+        :meth:`wait_for_job_by_url`.
+
+        Args:
+            url: The board's published URL slug.
+            key: The table's key on the Explore page.
+            param: The query, with one operation key (``PIVOT``, ``METRIC``,
+                ``WIDTH_BUCKETS``, ``SELECT`` or ``FUNNEL``), e.g.
+                ``{"PIVOT": {"GROUP_BY": [...], "SELECT": [...]}}``.
+            display_properties: How to display the result, e.g. ``{"LIMIT": 10000}``.
+
+        Returns:
+            Dict with ``job_id``.
+
+        Raises:
+            MammothValidationError: If *url* or *key* is empty or *param* is empty.
+        """
+        url, key = _require_explore_target(url, key)
+        if not param:
+            raise MammothValidationError(ERR_EXPLORE_PARAM_EMPTY)
+        body: dict[str, Any] = {"param": param}
+        if display_properties is not None:
+            body["display_properties"] = display_properties
+        return await self._client._request_json(
+            "POST", f"/dashboards/url/{url}/explore/{key}/query", json=body
+        )
+
+    # -- Live charts: saved charts and the Ask start screen ---------------------------------
+
+    async def live_chart_saved_list(self) -> dict[str, Any]:
+        """List every live chart the caller made in this workspace.
+
+        The ones on Home come first, in Home's order, then the rest, newest first.
+
+        Returns:
+            Dict with ``items`` (each with ``dashboard_id``, ``state`` (``pending``, ``live``
+            or ``broken``), ``on_home`` and the board's view ``token``).
+        """
+        return await self._client._request_json("GET", "/dashboards/v3/live-charts/saved")
+
+    async def live_chart_start_screen_get(self) -> dict[str, Any]:
+        """List the live charts the caller put on their Ask start screen, first to last.
+
+        Returns:
+            Dict with ``items`` (same shape as :meth:`live_chart_saved_list`).
+        """
+        return await self._client._request_json("GET", "/dashboards/v3/live-charts/start-screen")
+
+    async def live_chart_start_screen_arrange(self, dashboard_ids: _list[int]) -> dict[str, Any]:
+        """Reorder the caller's Ask start screen.
+
+        Args:
+            dashboard_ids: Every chart on the start screen, once each, in the new order (up
+                to 200). 400 when the list does not match the screen.
+
+        Returns:
+            Empty dict (the server answers 204).
+
+        Raises:
+            MammothValidationError: If *dashboard_ids* holds an id that is not a positive
+                integer.
+        """
+        if any(isinstance(i, bool) or not isinstance(i, int) or i <= 0 for i in dashboard_ids):
+            raise MammothValidationError(ERR_START_SCREEN_IDS)
+        return await self._client._request_json(
+            "PUT",
+            "/dashboards/v3/live-charts/start-screen",
+            json={"params": {"dashboard_ids": list(dashboard_ids)}},
+        )
+
+    async def live_chart_start_screen_add(self, dashboard_id: int) -> dict[str, Any]:
+        """Put a live chart at the end of the caller's Ask start screen.
+
+        A chart already there stays where it is. Own charts only.
+
+        Args:
+            dashboard_id: ID of the live chart (must be > 0).
+
+        Returns:
+            Empty dict (the server answers 204).
+
+        Raises:
+            MammothValidationError: If *dashboard_id* <= 0.
+        """
+        _require_dashboard_id(dashboard_id)
+        return await self._client._request_json(
+            "POST", f"/dashboards/v3/live-charts/{dashboard_id}/start-screen"
+        )
+
+    async def live_chart_start_screen_remove(self, dashboard_id: int) -> dict[str, Any]:
+        """Take a live chart off the caller's Ask start screen.
+
+        The chart itself, its link and its embeds stay as they are.
+
+        Args:
+            dashboard_id: ID of the live chart (must be > 0).
+
+        Returns:
+            Empty dict (the server answers 204).
+
+        Raises:
+            MammothValidationError: If *dashboard_id* <= 0.
+        """
+        _require_dashboard_id(dashboard_id)
+        return await self._client._request_json(
+            "DELETE", f"/dashboards/v3/live-charts/{dashboard_id}/start-screen"
+        )
+
+    # -- "Use my data" sheet pick and template source connect -------------------------------
+
+    async def own_data_sheet_choose(self, dashboard_id: int, sheet: str) -> dict[str, Any]:
+        """Pick the sheet of a multi-sheet workbook a "use my data" run waits on.
+
+        Reads the picked sheet and goes on to the fit. 409 when the run is not waiting for a
+        sheet, the sheet is not in the workbook, or a newer upload replaced the run.
+
+        Args:
+            dashboard_id: ID of the dashboard (must be > 0).
+            sheet: Name of the sheet (1 to 255 characters; the run lists them as ``sheets``).
+
+        Returns:
+            Dict with the run, now preparing: ``status``, ``stage``, ``job_id`` (wait with
+            ``client.wait_if_job``), ``dataset_id`` and ``dataview_id``.
+
+        Raises:
+            MammothValidationError: If *dashboard_id* <= 0 or *sheet* is empty.
+        """
+        _require_dashboard_id(dashboard_id)
+        if not sheet:
+            raise MammothValidationError(ERR_SHEET_EMPTY)
+        return await self._client._request_json(
+            "POST",
+            f"/dashboards/v3/{dashboard_id}/own-data/sheet",
+            json={"params": {"sheet": sheet}},
+        )
+
+    async def source_connect_get(self, dashboard_id: int) -> dict[str, Any]:
+        """Read a template board's source and how far connecting it has got.
+
+        Args:
+            dashboard_id: ID of the dashboard (must be > 0).
+
+        Returns:
+            Dict with ``source`` (name, the table it delivers, whether its sign-in is set up
+            here) and ``stage`` (``offered``, ``signing_in``, ``choosing``, ``connecting``,
+            ``fitting``, ``review``, ``ready``, ``failed`` or ``dismissed``), plus ``account``,
+            ``choices``, ``dataset_id``, ``dataview_id`` and ``error``. ``{"source": None}``
+            for a board that did not come from a template with a connector.
+
+        Raises:
+            MammothValidationError: If *dashboard_id* <= 0.
+        """
+        _require_dashboard_id(dashboard_id)
+        return await self._client._request_json(
+            "GET", f"/dashboards/v3/{dashboard_id}/source-connect"
+        )
+
+    async def source_connect_choose(self, dashboard_id: int, choice_id: str) -> dict[str, Any]:
+        """Pick the account the board reads, once the sign-in offered several.
+
+        Args:
+            dashboard_id: ID of the dashboard (must be > 0).
+            choice_id: ``id`` of one of the ``choices`` :meth:`source_connect_get` lists.
+
+        Returns:
+            The source-connect state, as :meth:`source_connect_get` returns it.
+
+        Raises:
+            MammothValidationError: If *dashboard_id* <= 0 or *choice_id* is empty.
+        """
+        _require_dashboard_id(dashboard_id)
+        if not choice_id:
+            raise MammothValidationError(ERR_CHOICE_ID_EMPTY)
+        return await self._client._request_json(
+            "POST",
+            f"/dashboards/v3/{dashboard_id}/source-connect/choose",
+            json={"params": {"choice_id": choice_id}},
+        )
+
+    async def source_connect_dismiss(self, dashboard_id: int) -> dict[str, Any]:
+        """Hide the offer to connect the template's source.
+
+        Args:
+            dashboard_id: ID of the dashboard (must be > 0).
+
+        Returns:
+            The source-connect state, as :meth:`source_connect_get` returns it.
+
+        Raises:
+            MammothValidationError: If *dashboard_id* <= 0.
+        """
+        _require_dashboard_id(dashboard_id)
+        return await self._client._request_json(
+            "POST", f"/dashboards/v3/{dashboard_id}/source-connect/dismiss"
+        )
+
+    async def source_connect_retry(self, dashboard_id: int) -> dict[str, Any]:
+        """Try connecting the template's source again after a failure.
+
+        Args:
+            dashboard_id: ID of the dashboard (must be > 0).
+
+        Returns:
+            The source-connect state, as :meth:`source_connect_get` returns it.
+
+        Raises:
+            MammothValidationError: If *dashboard_id* <= 0.
+        """
+        _require_dashboard_id(dashboard_id)
+        return await self._client._request_json(
+            "POST", f"/dashboards/v3/{dashboard_id}/source-connect/retry"
+        )
+
+    async def source_connect_sign_in(
+        self, dashboard_id: int, values: _list[str] | None = None
+    ) -> dict[str, Any]:
+        """Start signing in to the board's template source.
+
+        Returns the provider's sign-in address to open in a browser. 409 with the reason when
+        the sign-in is not set up here. The browser's return to Mammoth finishes the
+        connection; there is no SDK call for that step.
+
+        Args:
+            dashboard_id: ID of the dashboard (must be > 0).
+            values: Extra values the provider asks for before sign-in (at most 4 strings).
+
+        Returns:
+            Dict with ``oauth_url``.
+
+        Raises:
+            MammothValidationError: If *dashboard_id* <= 0.
+        """
+        _require_dashboard_id(dashboard_id)
+        params = _drop_none({"values": values})
+        return await self._client._request_json(
+            "POST",
+            f"/dashboards/v3/{dashboard_id}/source-connect/sign-in",
+            json={"params": params},
+        )
+
+    # -- Text blocks, view-as people and the writing pass -----------------------------------
+
+    async def text_block_add(
+        self, dashboard_id: int, tile: str, text: str, kind: str | None = None
+    ) -> dict[str, Any]:
+        """Attach a source or caveat text block to a tile of the board (editors).
+
+        The tile is an added figure's id (the ``figure_id`` that adding a figure returned).
+        The same block sent twice writes nothing the second time. A tile shows one caption,
+        so a tile that already has one, or a page with 12 or more text blocks, is refused.
+        Starts the async bake of the board.
+
+        Args:
+            dashboard_id: ID of the dashboard (must be > 0).
+            tile: ID of the tile the block qualifies.
+            text: The words (markdown subset, up to 1000 characters).
+            kind: ``"source"`` (where the data came from; the server default) or
+                ``"caveat"`` (what the data does not cover).
+
+        Returns:
+            Dict with ``block_id``, ``page_id``, ``created`` (false when the page already had
+            it), ``sequence`` and ``bake_job_id`` (``None`` when nothing was written).
+
+        Raises:
+            MammothValidationError: If *dashboard_id* <= 0, *tile* or *text* is empty, *text*
+                is over 1000 characters or *kind* is not ``"source"`` or ``"caveat"``.
+        """
+        _require_dashboard_id(dashboard_id)
+        if not tile:
+            raise MammothValidationError(ERR_TEXT_BLOCK_TILE_EMPTY)
+        if not text or len(text) > _TEXT_BLOCK_MAX:
+            raise MammothValidationError(ERR_TEXT_BLOCK_TEXT.format(_TEXT_BLOCK_MAX))
+        if kind is not None and kind not in _TEXT_BLOCK_KINDS:
+            raise MammothValidationError(
+                ERR_TEXT_BLOCK_KIND.format(kind, valid=list(_TEXT_BLOCK_KINDS))
+            )
+        params = _drop_none({"tile": tile, "text": text, "kind": kind})
+        return await self._client._request_json(
+            "POST", f"/dashboards/{dashboard_id}/text-blocks", json={"params": params}
+        )
+
+    async def view_as_people(self, dashboard_id: int) -> dict[str, Any]:
+        """List the people an editor can view the published board as. Editors only.
+
+        Covers everyone who can open the board: editors, the project's viewers, the people
+        it is shared with and anyone given rows by email.
+
+        Args:
+            dashboard_id: ID of the dashboard (must be > 0).
+
+        Returns:
+            Dict with ``people`` (each with ``email``, ``name``, ``via``, ``rows`` (``all``,
+            ``some`` or ``none``) and ``values``) and ``rls_column`` (``None`` when row
+            security is off).
+
+        Raises:
+            MammothValidationError: If *dashboard_id* <= 0.
+        """
+        _require_dashboard_id(dashboard_id)
+        return await self._client._request_json("GET", f"/dashboards/{dashboard_id}/view-as/people")
+
+    async def writing_start(self, dashboard_id: int) -> dict[str, Any]:
+        """Queue the writing pass for the board's Notes and Report words now.
+
+        Works for a board with a chart page and no words yet, whatever its saved Writing
+        level, so a preview can show them before anything is saved. Viewers see nothing new:
+        at Glance the words stay hidden. The pass lands as a new draft version.
+
+        Args:
+            dashboard_id: ID of the dashboard (must be > 0).
+
+        Returns:
+            Dict with ``queued`` (false when the board already has its words or has no chart
+            page to write about).
+
+        Raises:
+            MammothValidationError: If *dashboard_id* <= 0.
+        """
+        _require_dashboard_id(dashboard_id)
+        return await self._client._request_json("POST", f"/dashboards/{dashboard_id}/writing")
+
 
 def check_token_ttl(token_ttl: object) -> None:
     """Refuse an embed session lifetime outside 60..3600 seconds."""
@@ -2464,6 +3074,25 @@ def _require_dashboard_id(dashboard_id: int) -> None:
     """Reject a dashboard id that is not a positive integer."""
     if isinstance(dashboard_id, bool) or not isinstance(dashboard_id, int) or dashboard_id <= 0:
         raise MammothValidationError(ERR_DASHBOARD_ID_POSITIVE.format(dashboard_id))
+
+
+def _require_explore_url(url: str) -> str:
+    """Reject an empty published URL slug and return it path-encoded."""
+    if not url:
+        raise MammothValidationError(ERR_EXPLORE_URL_EMPTY)
+    return quote(url, safe="")
+
+
+def _require_explore_target(url: str, key: str) -> tuple[str, str]:
+    """Reject an empty URL slug or table key and return both path-encoded."""
+    if not key:
+        raise MammothValidationError(ERR_EXPLORE_KEY_EMPTY)
+    return _require_explore_url(url), quote(key, safe="")
+
+
+def _drop_none(fields: dict[str, Any]) -> dict[str, Any]:
+    """Keep only the fields that were given."""
+    return {name: value for name, value in fields.items() if value is not None}
 
 
 def _require_attachment_id(attachment_id: int) -> None:

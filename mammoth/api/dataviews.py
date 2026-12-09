@@ -15,6 +15,11 @@ if TYPE_CHECKING:
 _list = list  # Alias to avoid shadowing by method name
 
 ERR_DATAVIEW_ID_POSITIVE = "`dataview_id` must be a positive integer, got {0}."
+ERR_DISPLAY_PROPERTIES = "`display_properties` must be a JSON object, got {0}."
+ERR_STEP_SEQUENCE_POSITIVE = "`sequence` must be a positive integer, got {0}."
+ERR_STEP_COLUMNS = "`columns` must be a non-empty, comma-separated string of internal column names."
+ERR_ROOMS_READS = "`reads` must hold at least one positive dataview id."
+ERR_TALLY_MAP = "`map` must be a JSON object, got {0}."
 ERR_IMPACT_SCOPE = '`scope` must be "task" or "view", got {0!r}.'
 ERR_IMPACT_TASK_ID = '`task_id` is required when `scope` is "task".'
 _IMPACT_SCOPES = frozenset({"task", "view"})
@@ -1512,4 +1517,235 @@ class DataviewsAPI:
             "POST",
             f"/workspaces/{ws}/projects/{proj}/datasets/{dataset_id}/dataviews/{dataview_id}"
             "/trash",
+        )
+
+    async def my_display_update(
+        self,
+        dataset_id: int,
+        dataview_id: int,
+        display_properties: dict[str, Any],
+        workspace_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Save the caller's own display properties on a view (Explore cards, whitespace marks).
+
+        These are kept for the caller alone; nobody else sees them. Anyone who can read the
+        view may call this. A key that is shared across users is refused with a 400.
+
+        Args:
+            dataset_id: ID of the dataset.
+            dataview_id: ID of the dataview (must be > 0).
+            display_properties: ``EXPLORE_PANEL`` and the whitespace keys, nothing shared.
+            workspace_id: ID of the workspace (uses client default if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with ``display_properties`` as saved.
+
+        Raises:
+            MammothValidationError: If *dataview_id* is not positive or
+                *display_properties* is not a dict.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        if not isinstance(display_properties, dict):
+            raise MammothValidationError(
+                ERR_DISPLAY_PROPERTIES.format(type(display_properties).__name__)
+            )
+        ws = workspace_id or self._ws()
+        proj = project_id or self._proj()
+        return await self._client._request_json(
+            "PATCH",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{dataset_id}/dataviews/{dataview_id}"
+            "/my-display",
+            json={"display_properties": display_properties},
+        )
+
+    async def step_row_counts(
+        self,
+        dataset_id: int,
+        dataview_id: int,
+        workspace_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Get how many rows each step of a dataview leaves, in one read.
+
+        Sequence 0 is the source. A step that has not run yet has a ``row_count`` of null.
+        A step with ``lists_left_out`` true can be asked for its left-out rows with
+        :meth:`step_left_out`.
+
+        Args:
+            dataset_id: ID of the dataset.
+            dataview_id: ID of the dataview (must be > 0).
+            workspace_id: ID of the workspace (uses client default if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with ``complete`` and ``steps`` (``sequence``, ``row_count``,
+            ``lists_left_out``).
+
+        Raises:
+            MammothValidationError: If *dataview_id* is not positive.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        ws = workspace_id or self._ws()
+        proj = project_id or self._proj()
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{dataset_id}/dataviews/{dataview_id}"
+            "/step-row-counts",
+        )
+
+    async def step_left_out(
+        self,
+        dataset_id: int,
+        dataview_id: int,
+        sequence: int,
+        columns: str,
+        skip: int | None = None,
+        limit: int | None = None,
+        workspace_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Get the rows a step of a dataview left out.
+
+        These are rows of the table just before step *sequence* that the step dropped.
+        On an inner join they are the rows with no match in the other table, as that
+        table is now. Only works for a step that :meth:`step_row_counts` marks
+        ``lists_left_out``, and returns at most 50 rows in all.
+
+        Args:
+            dataset_id: ID of the dataset.
+            dataview_id: ID of the dataview (must be > 0).
+            sequence: The pipeline step (must be > 0).
+            columns: Comma-separated internal column names to return.
+            skip: Rows to skip (0 to 49).
+            limit: Rows to return (1 to 50; the server default is 5).
+            workspace_id: ID of the workspace (uses client default if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with ``rows``, ``total`` (how many the step left out) and
+            ``other_table`` (the table a join step found no match in, or null).
+
+        Raises:
+            MammothValidationError: If *dataview_id* or *sequence* is not positive, or
+                *columns* is empty.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        if sequence <= 0:
+            raise MammothValidationError(ERR_STEP_SEQUENCE_POSITIVE.format(sequence))
+        if not columns or not columns.strip():
+            raise MammothValidationError(ERR_STEP_COLUMNS)
+        params: dict[str, Any] = {"sequence": sequence, "columns": columns}
+        if skip is not None:
+            params["skip"] = skip
+        if limit is not None:
+            params["limit"] = limit
+        ws = workspace_id or self._ws()
+        proj = project_id or self._proj()
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{dataset_id}/dataviews/{dataview_id}"
+            "/step-left-out",
+            params=params,
+        )
+
+    async def rooms_reached(
+        self,
+        dataset_id: int,
+        dataview_id: int,
+        reads: _list[int],
+        workspace_id: int | None = None,
+        project_id: int | None = None,
+    ) -> _list[dict[str, Any]]:
+        """List the Ask rooms a join or lookup on a dataview would hide boards in.
+
+        Read-only. Give the dataviews the step would read (*reads*). Each room in the answer
+        has boards that would stop opening, because the room does not use a table the step
+        brings in. The answer says which boards, which tables, and whether the caller can
+        add them. It is empty when nothing is hidden.
+
+        Args:
+            dataset_id: ID of the dataset.
+            dataview_id: ID of the dataview (must be > 0).
+            reads: IDs of the dataviews the step reads (at least one).
+            workspace_id: ID of the workspace (uses client default if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            List of rooms, each with ``name``, ``boards``, ``needs``, ``people``,
+            ``can_add`` and ``already_hidden``.
+
+        Raises:
+            MammothValidationError: If *dataview_id* is not positive or *reads* is empty or
+                holds an id that is not positive.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        read_ids = _list(reads)
+        if not read_ids or any(i <= 0 for i in read_ids):
+            raise MammothValidationError(ERR_ROOMS_READS)
+        ws = workspace_id or self._ws()
+        proj = project_id or self._proj()
+        return await self._client._request_list(
+            "GET",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{dataset_id}/dataviews/{dataview_id}"
+            "/rooms-reached",
+            params={"reads": read_ids},
+        )
+
+    async def tally_check(
+        self,
+        dataset_id: int,
+        dataview_id: int,
+        map: dict[str, Any],  # noqa: A002 -- the API's own field name
+        sequence: int | None = None,
+        condition: dict[str, Any] | None = None,
+        workspace_id: int | None = None,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Check a Tally file before it is made.
+
+        Reads the view's rows through the column map and says how many vouchers and
+        ledger lines the file would hold, which rows stay out, and what stops it. It is
+        synchronous and reads at most one Excel sheet of rows. Nothing is created.
+
+        Args:
+            dataset_id: ID of the dataset.
+            dataview_id: ID of the dataview (must be > 0).
+            map: The Tally column map: ``date``, ``voucher_number``, ``voucher_type``,
+                ``voucher_type_fixed``, ``ledger``, ``amount``, ``dr_cr``, ``narration``
+                and ``other_side``, each a column name.
+            sequence: The pipeline step previewed (the end of the pipeline if left out).
+            condition: The grid's filter, as the download sends it.
+            workspace_id: ID of the workspace (uses client default if not provided).
+            project_id: ID of the project (uses client default if not provided).
+
+        Returns:
+            Dict with ``lines``, ``unbalanced``, ``no_ledger``, ``cash_payments``,
+            ``too_many_rows``, and ``reason`` or ``map_reason`` when a file cannot be made.
+
+        Raises:
+            MammothValidationError: If *dataview_id* is not positive or *map* is not a dict.
+        """
+        if dataview_id <= 0:
+            raise MammothValidationError(ERR_DATAVIEW_ID_POSITIVE.format(dataview_id))
+        if not isinstance(map, dict):
+            raise MammothValidationError(ERR_TALLY_MAP.format(type(map).__name__))
+        body: dict[str, Any] = {"map": map}
+        if sequence is not None:
+            body["sequence"] = sequence
+        if condition is not None:
+            body["condition"] = condition
+        ws = workspace_id or self._ws()
+        proj = project_id or self._proj()
+        return await self._client._request_json(
+            "POST",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{dataset_id}/dataviews/{dataview_id}"
+            "/tally-check",
+            json=body,
+            operation_effect="read",
         )

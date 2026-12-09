@@ -9,6 +9,7 @@ from mammoth.exceptions import MammothAPIError
 
 from mammoth_cli.errors.envelope import EXIT_API, EXIT_AUTH, EXIT_NOT_FOUND, CliError
 from mammoth_cli.services.delete_check import (
+    _RECHECK_ATTEMPTS,
     GONE_BACKEND_CODES,
     _is_forbidden,
     _is_gone,
@@ -152,7 +153,8 @@ def test_a_delete_read_back_the_edge_blocked_is_unverified_not_deleted(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Even for a caller that vouches for a 403 (``dashboard delete``): the edge's page proves
-    nothing, so the delete is reported as not verified and the read-back is not repeated."""
+    nothing, so the read-back is repeated, and when every one is blocked the delete is
+    reported as not verified."""
     monkeypatch.setattr("mammoth_cli.services.delete_check.time.sleep", lambda _s: None)
     service = FakeMammothService()
     service.responses[_READ] = _read_back_error(edge=True)
@@ -174,7 +176,39 @@ def test_a_delete_read_back_the_edge_blocked_is_unverified_not_deleted(
     assert error.details["gateway_reply"] is True
     assert "network edge" in error.message
     assert "permission" not in error.message and "refused (403)" not in error.message
-    assert service.calls == [_READ]
+    assert service.calls == [_READ] * _RECHECK_ATTEMPTS
+
+
+def test_a_read_back_the_edge_blocked_once_is_read_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A read seconds after an edge block usually gets through: its answer decides."""
+    monkeypatch.setattr("mammoth_cli.services.delete_check.time.sleep", lambda _s: None)
+    gone = map_sdk_exception(
+        MammothAPIError(
+            "Not Found",
+            status_code=404,
+            method="GET",
+            operation_state="failed",
+            response_body={"message": "No dashboard found"},
+        )
+    )
+    answers = iter([_read_back_error(edge=True), gone])
+
+    def read(_log: object) -> None:
+        raise next(answers)
+
+    service = FakeMammothService()
+    service.responses[_READ] = read
+
+    ensure_deleted(
+        service,
+        noun="dashboard",
+        resource_id=7,
+        read_symbol=_READ,
+        read_kwargs={"dashboard_id": 7},
+        responses=({},),
+    )
+
+    assert service.calls == [_READ, _READ]
 
 
 def test_a_delete_read_back_the_api_refused_with_json_is_gone_when_the_caller_vouches() -> None:

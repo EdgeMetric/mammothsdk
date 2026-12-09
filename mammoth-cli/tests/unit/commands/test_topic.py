@@ -74,11 +74,27 @@ _DRY_RUNS: list[tuple[list[str], str, dict[str, Any]]] = [
     ),
 ]
 
+#: Topic and rule commands that came with the server master routes of 2026-12-08, after
+#: this file's set; the output-schema fixture test runs each of them on its example.
+_AFTER_A1184 = frozenset(
+    {
+        "room.rules.groups",
+        "room.rules.move",
+        "room.rules.set-every",
+        "topic.board-choices",
+        "topic.draft",
+        "topic.history",
+        "topic.map",
+        "topic.split",
+    }
+)
+
 _COMMAND_IDS = sorted(
     {
         command_id
         for command_id in HANDLERS
-        if command_id.startswith("topic.") or command_id.startswith("room.rules.")
+        if (command_id.startswith("topic.") or command_id.startswith("room.rules."))
+        and command_id not in _AFTER_A1184
     }
 )
 
@@ -142,8 +158,16 @@ def test_a_topic_or_rule_write_is_refused_without_yes(
 def test_room_rules_have_add_and_a_whole_list_save() -> None:
     # mammothsdk#514: a read-append-PUT wiped two rooms' rules. Adding one rule has its own
     # command; the whole-list save is refused without --yes (see the refusal test above).
+    # set-every is the whole-list save of the rules for every room; it needs --confirm too.
     rules = {c for c in HANDLERS if c.startswith("room.rules.")}
-    assert rules == {"room.rules.list", "room.rules.add", "room.rules.set"}
+    assert rules == {
+        "room.rules.list",
+        "room.rules.add",
+        "room.rules.set",
+        "room.rules.groups",
+        "room.rules.move",
+        "room.rules.set-every",
+    }
 
 
 def test_a_topic_room_add_is_undone_by_its_remove() -> None:

@@ -18,6 +18,12 @@ _DESTRUCTIVE_VERBS = frozenset({"remove", "clear", "discard", "delete"})
 PROMPTLESS: dict[str, str] = {
     "dashboard.filter.remove": "edits a filter on the working canvas; add it again to undo",
     "context.project.clear": "clears the local active-project pointer only; no server data",
+    "connector.draft.source.stack.remove": (
+        "separates the tabs of an unsaved connector draft; 'source stack add' joins them again"
+    ),
+    "dashboard.live-chart.start-screen.remove": (
+        "takes a chart off the caller's own Ask start screen; 'start-screen add' puts it back"
+    ),
 }
 
 

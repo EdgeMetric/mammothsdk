@@ -644,7 +644,8 @@ def test_independent_dataset_copy_intent_reaches_view_create() -> None:
 
 
 def test_support_family_ranks_below_any_non_support_match_and_is_labeled() -> None:
-    matches = find_schemas("workspace user")["matches"]
+    # All of them: the first page holds only non-support matches now.
+    matches = find_schemas("workspace user", limit=100)["matches"]
     is_support = [m["command_id"].startswith("support.") for m in matches]
     assert any(is_support) and not all(is_support), "expected a mix of support and non-support"
     # Every support.* result must sit after every non-support result.

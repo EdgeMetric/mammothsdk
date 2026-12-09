@@ -23,8 +23,6 @@ _INVITE_LIST = "mammoth.api.workspaces.WorkspacesAPI.invite_list"
 _LIST = "mammoth.api.workspace.WorkspaceAPI.list"
 _LLM_TASK = "mammoth.api.workspaces.WorkspacesAPI.llm_task"
 _REACTIVATE = "mammoth.api.workspace.WorkspaceAPI.reactivate"
-_SEGMENT_LIST = "mammoth.api.workspaces.WorkspacesAPI.segment_list"
-_SEGMENT_UPDATE = "mammoth.api.workspaces.WorkspacesAPI.segment_update"
 _STORAGE_BREAKDOWN = "mammoth.api.workspaces.WorkspacesAPI.storage_breakdown"
 _UPDATE = "mammoth.api.workspace.WorkspaceAPI.update"
 _USER_ADD = "mammoth.api.workspaces.WorkspacesAPI.user_add"
@@ -107,9 +105,10 @@ def test_create_requires_body(fake_service: FakeMammothService) -> None:
 
 
 def test_create_forwards_body(fake_service: FakeMammothService, tmp_path: Path) -> None:
-    doc = _write(tmp_path, {"body": {"name": "New WS"}})
+    body = {"user_email": "owner@example.com", "name": "New WS"}
+    doc = _write(tmp_path, {"body": body})
     workspace_cmd.workspace_create(_inv("workspace.create", input_file=doc))
-    assert fake_service.call_log == [(_CREATE, {"body": {"name": "New WS"}})]
+    assert fake_service.call_log == [(_CREATE, {"body": body})]
 
 
 # --- delete ----------------------------------------------------------------------
@@ -226,28 +225,6 @@ def test_reactivate_defaults_target_to_auth_workspace(
 ) -> None:
     workspace_cmd.workspace_reactivate(_inv("workspace.reactivate", yes=True, confirm="4"))
     assert fake_service.call_log == [(_REACTIVATE, {})]
-
-
-# --- segment list/update -----------------------------------------------------------
-
-
-def test_segment_list(fake_service: FakeMammothService) -> None:
-    workspace_cmd.workspace_segment_list(_inv("workspace.segment.list"))
-    assert fake_service.call_log == [(_SEGMENT_LIST, {})]
-
-
-def test_segment_update_requires_patch(fake_service: FakeMammothService) -> None:
-    with pytest.raises(CliError) as excinfo:
-        workspace_cmd.workspace_segment_update(_inv("workspace.segment.update"))
-    assert excinfo.value.code == "missing_field"
-
-
-def test_segment_update_forwards_patch(fake_service: FakeMammothService, tmp_path: Path) -> None:
-    doc = _write(tmp_path, {"patch": [{"op": "add", "path": "segments", "value": "Beta"}]})
-    workspace_cmd.workspace_segment_update(_inv("workspace.segment.update", input_file=doc))
-    assert fake_service.call_log == [
-        (_SEGMENT_UPDATE, {"patch": [{"op": "add", "path": "segments", "value": "Beta"}]})
-    ]
 
 
 # --- storage-breakdown ----------------------------------------------------------

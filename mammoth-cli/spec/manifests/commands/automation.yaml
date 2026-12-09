@@ -142,3 +142,69 @@ commands:
     runs AUTOMATION_ID` shows that run
 - command_id: automation.runs
   output_schema: openapi
+- command_id: automation.run-file.add-checked
+  known_restrictions: '`values` (at most 60) are the checked row in column order; leave `--input` out
+    to add the row as read. Read the held row first with `automation run-file check`.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: automation.run-file.check
+  output_schema:
+    ref: OpenObject
+- command_id: automation.schedulable-export.set-destination
+  known_restrictions: 'Only before the export step''s first run; after that the dataset itself is renamed
+    and moved. `ds_name` is 1-300 characters. Pass `"top_level": true` instead of `folder_resource_id`
+    to make it at the project''s top level; the two together are refused.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: automation.schedulable-export.list
+    ids: {}
+    kind: object
+- command_id: automation.receipts.list
+  known_restrictions: Read-only. `limit` is 0-100 (server default 50); follow `next_offset` with `offset`
+    for the next page.
+  output_schema:
+    ref: OpenObject
+- command_id: automation.receipts.summary
+  known_restrictions: '`since` is required (an ISO 8601 date-time).'
+  output_schema:
+    ref: OpenObject
+- command_id: automation.receipts.email.make
+  known_restrictions: Makes the forwarding address only if the workflow has none; otherwise returns the
+    existing one.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: automation.receipts.email.get
+    ids:
+      automation_id: positional.0
+    kind: object
+- command_id: automation.receipts.email.allow
+  known_restrictions: Trusts the sender of that email from now on and reads all their waiting emails into
+    the folder; it cannot be taken back with one command.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: automation.receipts.email.get
+    ids:
+      automation_id: positional.0
+    kind: object
+- command_id: automation.receipts.email.get
+  output_schema:
+    ref: OpenObject
+- command_id: automation.receipts.email.leave-out
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: automation.receipts.email.get
+    ids:
+      automation_id: positional.0
+    kind: object
+- command_id: automation.run-file.leave-out
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: automation.schedulable-export.list
+  output_schema:
+    ref: OpenObjectList
