@@ -712,13 +712,17 @@ def _command_help(command_id: str, record: dict[str, Any] | None) -> str | None:
             "The result is compact: ids, checks, verify and a canvas summary. "
             f"Pass {FULL_FLAG} for the complete response."
         )
-    from mammoth_cli.runtime.reveal import REVEAL_COMMANDS, REVEAL_FLAG
+    from mammoth_cli.runtime.reveal import ONCE_ONLY_SECRETS, REVEAL_COMMANDS, REVEAL_FLAG
 
-    if command_id in REVEAL_COMMANDS:
+    if command_id in ONCE_ONLY_SECRETS:
+        field = ONCE_ONLY_SECRETS[command_id]
+        when = f"With {field}, the" if field else "The"
         parts.append(
-            "The credential in the result is masked. Pass "
-            f"{REVEAL_FLAG} to print it; it is shown only once."
+            f"{when} credential in the result is shown only once, so the command is refused "
+            f"before anything is sent unless you pass {REVEAL_FLAG}. Save it when it prints."
         )
+    elif command_id in REVEAL_COMMANDS:
+        parts.append(f"The credential in the result is masked. Pass {REVEAL_FLAG} to print it.")
     return "\n\n".join(parts) or None
 
 

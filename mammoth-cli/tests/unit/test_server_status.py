@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import dataclasses
+import datetime
 import json
 import subprocess
 import sys
@@ -112,12 +114,35 @@ def test_derive_marks_a_command_pending_when_master_is_ahead_of_prod(
     )
     monkeypatch.setattr(derivation, "PROD_SPEC", prod)
     monkeypatch.setattr(derivation, "current_spec_path", lambda: master)
+    # Only the manifests' operation ids: the SDK's scanned routes are in neither synthetic spec.
+    monkeypatch.setattr(derivation, "sdk_call_index", lambda: ({}, []))
     commands = derivation.derive()["commands"]
     assert commands[PENDING]["server_status"] == "pending"
     assert SERVED not in commands
     # Prod catches up: nothing is pending any more.
     prod.write_text(json.dumps(_spec((method, path, runs_op))), encoding="utf-8")
     assert PENDING not in derivation.derive()["commands"]
+
+
+def test_an_sdk_route_no_spec_has_stops_the_derivation(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A wrong route, verb or path in the SDK fails the next regeneration."""
+    index, scanned = derivation.sdk_call_index()
+    call = next(c for c in scanned if c.sdk_symbol == "mammoth.api.browse.BrowseAPI.projects")
+    wrong = dataclasses.replace(call, path=call.path + "/no-such-route")
+    monkeypatch.setattr(derivation, "sdk_call_index", lambda: (index, [*scanned, wrong]))
+    with pytest.raises(SystemExit, match=r"project\.list: .*/no-such-route"):
+        derivation.derive()
+
+
+def test_every_waiting_command_is_due_for_review_later() -> None:
+    """An entry past its date is checked: dropped once its change is on prod, else re-dated."""
+    today = datetime.date.today().isoformat()
+    overdue = {
+        command_id: change
+        for command_id, change in derivation.PENDING_SERVER_CHANGE.items()
+        if change.review_by < today
+    }
+    assert not overdue, f"check whether these server changes are on prod: {overdue}"
 
 
 def test_server_status_lookup_defaults_to_served(pending_manifest: None) -> None:
@@ -203,9 +228,10 @@ def test_capability_entries_carry_the_status() -> None:
     # Every entry is a prod operation, so only one waiting on a server change prod has yet
     # to ship is pending; one the master snapshot dropped ahead of a release is
     # removed_on_server.
-    assert {e["canonical_command"] for e in entries if e["server_status"] == "pending"} == set(
-        derivation.PENDING_SERVER_CHANGE
-    )
+    # A command whose route is in neither spec (branch out, mvc-service#7701) has no entry.
+    pending = {e["canonical_command"] for e in entries if e["server_status"] == "pending"}
+    assert pending == {c for c in derivation.PENDING_SERVER_CHANGE if c in by_command}
+    assert "user.agent-email.get" in pending
     assert all(
         e["server_status"] in {None, "served", "pending", "removed_on_server"} for e in entries
     )

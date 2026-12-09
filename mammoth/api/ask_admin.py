@@ -3,15 +3,13 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
-from urllib.parse import quote
 
+from mammoth.api._args import given, path_id, positive_id
 from mammoth.exceptions import MammothValidationError
 
 if TYPE_CHECKING:
     from mammoth.client import MammothClient
 
-ERR_ID_REQUIRED = "`{0}` must be a non-empty string, got {1!r}."
-ERR_POSITIVE_ID = "`{0}` must be a positive integer, got {1!r}."
 ERR_NEEDS_ROOMS = "`room_ids` must list at least one room."
 ERR_NOTHING_TO_CHANGE = "Give at least one {0} field to change."
 ERR_TEXT_REQUIRED = "`{0}` must be a non-empty string, got {1!r}."
@@ -44,13 +42,6 @@ _ANSWER_STYLES = ("words", "balanced", "charts")
 _ORDERS = ("lift", "unusual", "arranged")
 
 
-def _positive_id(name: str, value: int) -> int:
-    """Return *value*, or raise if it is not a positive integer."""
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise MammothValidationError(ERR_POSITIVE_ID.format(name, value))
-    return value
-
-
 def _text(name: str, value: str) -> str:
     """Return *value*, or raise if it is not a non-empty string."""
     if not isinstance(value, str) or not value.strip():
@@ -58,23 +49,11 @@ def _text(name: str, value: str) -> str:
     return value
 
 
-def _path_part(name: str, value: str) -> str:
-    """Return *value* quoted for use as one path segment, or raise if it is empty."""
-    if not isinstance(value, str) or not value.strip():
-        raise MammothValidationError(ERR_ID_REQUIRED.format(name, value))
-    return quote(value, safe="")
-
-
 def _room_ids(room_ids: list[int]) -> list[int]:
     """Return the room ids, or raise if the list is empty or holds a bad id."""
     if not room_ids:
         raise MammothValidationError(ERR_NEEDS_ROOMS)
-    return [_positive_id("room_ids", room_id) for room_id in room_ids]
-
-
-def _given(fields: dict[str, Any]) -> dict[str, Any]:
-    """Keep only the fields that were given (not ``None``)."""
-    return {key: value for key, value in fields.items() if value is not None}
+    return [positive_id("room_ids", room_id) for room_id in room_ids]
 
 
 def _digest_body(
@@ -87,7 +66,7 @@ def _digest_body(
         raise MammothValidationError(ERR_DIGEST_DAY_INVALID.format(day))
     if hour is not None and (isinstance(hour, bool) or not 0 <= hour <= 23):
         raise MammothValidationError(ERR_DIGEST_HOUR_INVALID.format(hour))
-    body = _given({"schedule": schedule, "day": day, "hour": hour, "emails_off": emails_off})
+    body = given(**{"schedule": schedule, "day": day, "hour": hour, "emails_off": emails_off})
     if not body:
         raise MammothValidationError(ERR_NOTHING_TO_CHANGE.format("digest"))
     return body
@@ -101,8 +80,8 @@ def _announcement_body(
     _text("body", body)
     if repeat is not None and repeat != "monthly":
         raise MammothValidationError(ERR_REPEAT_INVALID.format(repeat))
-    return _given(
-        {"subject": subject, "body": body, "room_ids": _room_ids(room_ids), "repeat": repeat}
+    return given(
+        **{"subject": subject, "body": body, "room_ids": _room_ids(room_ids), "repeat": repeat}
     )
 
 
@@ -139,7 +118,7 @@ class AskAdminAPI:
         """
         if days is not None and (isinstance(days, bool) or not 1 <= days <= 365):
             raise MammothValidationError(ERR_DAYS_INVALID.format(days))
-        params = _given({"days": days, "people_only": people_only})
+        params = given(**{"days": days, "people_only": people_only})
         return await self._client._request_json(
             "GET", "/agents/access/analytics", params=params or None
         )
@@ -170,7 +149,7 @@ class AskAdminAPI:
             raise MammothValidationError(ERR_DISMISS_REASON_INVALID.format(reason))
         if reason == "not_here" and room_id is None:
             raise MammothValidationError(ERR_NOT_HERE_NEEDS_ROOM)
-        body = _given({"key": key, "question": question, "reason": reason, "room_id": room_id})
+        body = given(**{"key": key, "question": question, "reason": reason, "room_id": room_id})
         return await self._client._request_json(
             "POST", "/agents/access/analytics/unanswered/dismiss", json=body
         )
@@ -246,7 +225,7 @@ class AskAdminAPI:
         Raises:
             MammothValidationError: If *session_id* is empty.
         """
-        part = _path_part("session_id", session_id)
+        part = path_id("session_id", session_id)
         return await self._client._request_json(
             "GET", f"/agents/access/analytics/unanswered/try/{part}"
         )
@@ -296,7 +275,7 @@ class AskAdminAPI:
         Raises:
             MammothValidationError: If *key* is empty.
         """
-        part = _path_part("key", key)
+        part = path_id("key", key)
         return await self._client._request_json(
             "POST", f"/agents/access/asked/proposals/{part}/dismiss"
         )
@@ -335,8 +314,8 @@ class AskAdminAPI:
         _text("question", question)
         if not keys:
             raise MammothValidationError(ERR_KEYS_REQUIRED)
-        body = _given(
-            {
+        body = given(
+            **{
                 "session_id": session_id,
                 "turn_id": turn_id,
                 "question": question,
@@ -359,7 +338,7 @@ class AskAdminAPI:
         Raises:
             MammothValidationError: If *verified_id* is not a positive integer.
         """
-        verified_id = _positive_id("verified_id", verified_id)
+        verified_id = positive_id("verified_id", verified_id)
         return await self._client._request_json(
             "DELETE", f"/agents/access/asked/verified/{int(verified_id)}"
         )
@@ -420,7 +399,7 @@ class AskAdminAPI:
             MammothValidationError: If *waiting_id* is not a positive integer or *action* is
                 not ``"give"`` or ``"decline"``.
         """
-        waiting_id = _positive_id("waiting_id", waiting_id)
+        waiting_id = positive_id("waiting_id", waiting_id)
         if action not in ("give", "decline"):
             raise MammothValidationError(ERR_SLACK_ACTION_INVALID.format(action))
         return await self._client._request_json(
@@ -497,7 +476,7 @@ class AskAdminAPI:
             MammothValidationError: If *announcement_id* is not a positive integer, *subject*
                 or *body* is empty, *room_ids* is empty or *repeat* is not ``"monthly"``.
         """
-        announcement_id = _positive_id("announcement_id", announcement_id)
+        announcement_id = positive_id("announcement_id", announcement_id)
         payload = _announcement_body(subject, body, room_ids, repeat)
         return await self._client._request_json(
             "PUT", f"/agents/access/announcements/{int(announcement_id)}", json=payload
@@ -519,7 +498,7 @@ class AskAdminAPI:
         Raises:
             MammothValidationError: If *announcement_id* is not a positive integer.
         """
-        announcement_id = _positive_id("announcement_id", announcement_id)
+        announcement_id = positive_id("announcement_id", announcement_id)
         return await self._client._request_json(
             "POST", f"/agents/access/announcements/{int(announcement_id)}/send"
         )
@@ -536,7 +515,7 @@ class AskAdminAPI:
         Raises:
             MammothValidationError: If *announcement_id* is not a positive integer.
         """
-        announcement_id = _positive_id("announcement_id", announcement_id)
+        announcement_id = positive_id("announcement_id", announcement_id)
         return await self._client._request_json(
             "POST", f"/agents/access/announcements/{int(announcement_id)}/stop"
         )
@@ -553,7 +532,7 @@ class AskAdminAPI:
         Raises:
             MammothValidationError: If *announcement_id* is not a positive integer.
         """
-        announcement_id = _positive_id("announcement_id", announcement_id)
+        announcement_id = positive_id("announcement_id", announcement_id)
         return await self._client._request_json(
             "POST", f"/agents/access/announcements/{int(announcement_id)}/dismiss"
         )
@@ -578,7 +557,7 @@ class AskAdminAPI:
         """
         body: dict[str, Any] = {"room_ids": _room_ids(room_ids)}
         if announcement_id is not None:
-            body["announcement_id"] = _positive_id("announcement_id", announcement_id)
+            body["announcement_id"] = positive_id("announcement_id", announcement_id)
         return await self._client._request_json(
             "POST", "/agents/access/announcements/reach", json=body
         )
@@ -621,7 +600,7 @@ class AskAdminAPI:
         Raises:
             MammothValidationError: If *card_id* is not a positive integer.
         """
-        card_id = _positive_id("card_id", card_id)
+        card_id = positive_id("card_id", card_id)
         return await self._client._request_json(
             "DELETE", f"/agents/access/announcements/mine/{int(card_id)}"
         )
@@ -692,7 +671,7 @@ class AskAdminAPI:
         Raises:
             MammothValidationError: If *fact_id* is empty.
         """
-        part = _path_part("fact_id", fact_id)
+        part = path_id("fact_id", fact_id)
         return await self._client._request_json("DELETE", f"/agents/access/assistant/facts/{part}")
 
     async def assistant_fact_keep(self, fact_id: str) -> dict[str, Any]:
@@ -710,7 +689,7 @@ class AskAdminAPI:
         Raises:
             MammothValidationError: If *fact_id* is empty.
         """
-        part = _path_part("fact_id", fact_id)
+        part = path_id("fact_id", fact_id)
         return await self._client._request_json(
             "PUT", f"/agents/access/assistant/facts/{part}/keep"
         )
@@ -727,7 +706,7 @@ class AskAdminAPI:
         Raises:
             MammothValidationError: If *room_id* is not a positive integer.
         """
-        room_id = _positive_id("room_id", room_id)
+        room_id = positive_id("room_id", room_id)
         return await self._client._request_json(
             "PUT", "/agents/access/assistant/main-room", json={"room_id": room_id}
         )
@@ -765,7 +744,7 @@ class AskAdminAPI:
         Raises:
             MammothValidationError: If *person_id* is not a positive integer.
         """
-        person_id = _positive_id("person_id", person_id)
+        person_id = positive_id("person_id", person_id)
         return await self._client._request_json(
             "GET", f"/agents/access/assistant/people/{int(person_id)}"
         )
@@ -798,12 +777,12 @@ class AskAdminAPI:
             MammothValidationError: If *person_id* is not a positive integer, *about* is
                 empty or *shape* is not allowed.
         """
-        person_id = _positive_id("person_id", person_id)
+        person_id = positive_id("person_id", person_id)
         _text("about", about)
         if shape is not None and shape not in _BLOCK_SHAPES:
             raise MammothValidationError(ERR_BLOCK_SHAPE_INVALID.format(shape))
-        body = _given(
-            {
+        body = given(
+            **{
                 "about": about,
                 "id": block_id,
                 "shape": shape,
@@ -832,7 +811,7 @@ class AskAdminAPI:
         Raises:
             MammothValidationError: If *person_id* is not a positive integer.
         """
-        person_id = _positive_id("person_id", person_id)
+        person_id = positive_id("person_id", person_id)
         return await self._client._request_json(
             "GET", f"/agents/access/assistant/people/{int(person_id)}/brief"
         )
@@ -878,13 +857,13 @@ class AskAdminAPI:
             MammothValidationError: If *person_id* is not a positive integer, nothing was
                 given or *answer_style* or *order* is not allowed.
         """
-        person_id = _positive_id("person_id", person_id)
+        person_id = positive_id("person_id", person_id)
         if answer_style is not None and answer_style not in _ANSWER_STYLES:
             raise MammothValidationError(ERR_ANSWER_STYLE_INVALID.format(answer_style))
         if order is not None and order not in _ORDERS:
             raise MammothValidationError(ERR_ORDER_INVALID.format(order))
-        body = _given(
-            {
+        body = given(
+            **{
                 "alerts": alerts,
                 "answer_style": answer_style,
                 "assistant_off": assistant_off,
@@ -920,8 +899,8 @@ class AskAdminAPI:
             MammothValidationError: If *person_id* is not a positive integer or *change_id*
                 is empty.
         """
-        person_id = _positive_id("person_id", person_id)
-        part = _path_part("change_id", change_id)
+        person_id = positive_id("person_id", person_id)
+        part = path_id("change_id", change_id)
         return await self._client._request_json(
             "POST", f"/agents/access/assistant/people/{int(person_id)}/changes/{part}/undo"
         )
@@ -955,7 +934,7 @@ class AskAdminAPI:
             MammothValidationError: If *person_id* is not a positive integer, nothing was
                 given or a value is not allowed.
         """
-        person_id = _positive_id("person_id", person_id)
+        person_id = positive_id("person_id", person_id)
         body = _digest_body(schedule, day, hour, emails_off)
         return await self._client._request_json(
             "PUT", f"/agents/access/assistant/people/{int(person_id)}/digest", json=body
@@ -977,8 +956,8 @@ class AskAdminAPI:
         Raises:
             MammothValidationError: If *person_id* or *room_id* is not a positive integer.
         """
-        person_id = _positive_id("person_id", person_id)
-        room_id = _positive_id("room_id", room_id)
+        person_id = positive_id("person_id", person_id)
+        room_id = positive_id("room_id", room_id)
         return await self._client._request_json(
             "PUT",
             f"/agents/access/assistant/people/{int(person_id)}/main-room",
@@ -1005,7 +984,7 @@ class AskAdminAPI:
             MammothValidationError: If *person_id* is not a positive integer or *email* is
                 empty.
         """
-        person_id = _positive_id("person_id", person_id)
+        person_id = positive_id("person_id", person_id)
         _text("email", email)
         return await self._client._request_json(
             "POST",
@@ -1027,7 +1006,7 @@ class AskAdminAPI:
         Raises:
             MammothValidationError: If *person_id* is not a positive integer.
         """
-        person_id = _positive_id("person_id", person_id)
+        person_id = positive_id("person_id", person_id)
         return await self._client._request_json(
             "DELETE", f"/agents/access/assistant/people/{int(person_id)}/move-email"
         )
@@ -1045,7 +1024,7 @@ class AskAdminAPI:
         Raises:
             MammothValidationError: If *person_id* is not a positive integer.
         """
-        person_id = _positive_id("person_id", person_id)
+        person_id = positive_id("person_id", person_id)
         return await self._client._request_json(
             "GET", f"/agents/access/assistant/people/{int(person_id)}/summary-email"
         )
@@ -1065,7 +1044,7 @@ class AskAdminAPI:
         Raises:
             MammothValidationError: If *person_id* is not a positive integer.
         """
-        person_id = _positive_id("person_id", person_id)
+        person_id = positive_id("person_id", person_id)
         return await self._client._request_json(
             "POST", f"/agents/access/assistant/people/{int(person_id)}/summary-email/test"
         )

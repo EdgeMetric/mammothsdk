@@ -29,10 +29,11 @@ from mammoth_cli.errors.envelope import (
     CODE_SDK_SYMBOL_UNRESOLVED,
     EXIT_USAGE,
     CliError,
+    not_available_embedded_error,
 )
 from mammoth_cli.manifest.loader import command_by_id
 from mammoth_cli.output.normalize import REDACTED, Revealed, normalize
-from mammoth_cli.runtime import parents
+from mammoth_cli.runtime import embedded, parents
 from mammoth_cli.runtime.confirm import (
     POLICY_NONE,
     enforce_confirmation,
@@ -41,7 +42,12 @@ from mammoth_cli.runtime.dryrun import DryRunStop
 from mammoth_cli.runtime.input_loader import refuse_inline_secrets
 from mammoth_cli.runtime.intent_only import mode_allowed_fixes
 from mammoth_cli.runtime.invocation import Invocation
-from mammoth_cli.runtime.reveal import ONCE_ONLY_SECRETS, REVEAL_COMMANDS, SECRET_OUTPUT_FIELDS
+from mammoth_cli.runtime.reveal import (
+    NO_REVEAL_EMBEDDED,
+    ONCE_ONLY_SECRETS,
+    REVEAL_COMMANDS,
+    SECRET_OUTPUT_FIELDS,
+)
 from mammoth_cli.runtime.session import open_service, resolved_project
 from mammoth_cli.services.argspec import arg_spec
 from mammoth_cli.services.board_style_write import (
@@ -347,18 +353,27 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
     return data, _meta(invocation, auth.workspace_id)
 
 
-def _require_reveal_for_once_only_secret(invocation: Any, kwargs: dict[str, Any]) -> None:
-    """Refuse, before anything is sent, a call whose answer carries a credential shown once.
+def _require_reveal_for_once_only_secret(invocation: Invocation, kwargs: dict[str, Any]) -> None:
+    """Refuse, before anything is sent, a call whose credential would be lost or leaked.
 
-    Masked, that only copy would be lost (a run's ``callback_secret``, a new tools key).
+    Masked, a credential shown once is lost (a run's ``callback_secret``, a new tools key);
+    revealed inside the Mammoth app, a key lands in the chat transcript.
 
     Args:
         invocation: The command invocation.
         kwargs: The bound SDK arguments.
 
     Raises:
-        CliError: The call would return a once-only credential and ``--reveal`` is not given.
+        CliError: ``--reveal`` is given inside the app for a command that may not reveal
+            there, or the call would return a once-only credential and ``--reveal`` is not
+            given.
     """
+    if (
+        invocation.reveal_secrets
+        and invocation.command_id in NO_REVEAL_EMBEDDED
+        and embedded.active()
+    ):
+        raise not_available_embedded_error(f"{invocation.command_id.replace('.', ' ')} --reveal")
     if invocation.command_id not in ONCE_ONLY_SECRETS or invocation.reveal_secrets:
         return
     field = ONCE_ONLY_SECRETS[invocation.command_id]

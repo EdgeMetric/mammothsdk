@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from mammoth.api._args import positive_id
 from mammoth.api.agents import ASK_ROOM_HEADER
 from mammoth.exceptions import MammothValidationError
 
 if TYPE_CHECKING:
     from mammoth.client import MammothClient
 
-ERR_ID_REQUIRED = "`{0}` must be a positive whole number, got {1!r}."
 ERR_TEXT_REQUIRED = "`{0}` must be a non-empty string, got {1!r}."
 ERR_TEXT_LENGTH = "`{0}` must be {1} to {2} characters, got {3}."
 ERR_SHAPE_INVALID = '`shape` must be "words", "chart", "table" or "list", got {0!r}.'
@@ -39,13 +39,6 @@ RULES_MAX = 30
 CHART_INDEX_MAX = 99
 
 
-def _positive_id(name: str, value: Any) -> int:
-    """Return *value* as an int, or raise if it is not a positive whole number."""
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise MammothValidationError(ERR_ID_REQUIRED.format(name, value))
-    return value
-
-
 def _required_text(name: str, value: Any) -> str:
     """Return *value*, or raise if it is not a non-empty string."""
     if not isinstance(value, str) or not value.strip():
@@ -65,7 +58,7 @@ def _room_headers(room_id: int | None) -> dict[str, str]:
     """Headers that make an Ask call read the page, menu or rules of one room."""
     if room_id is None:
         return {}
-    return {ASK_ROOM_HEADER: str(_positive_id("room_id", room_id))}
+    return {ASK_ROOM_HEADER: str(positive_id("room_id", room_id))}
 
 
 def _query(**values: Any) -> dict[str, Any] | None:
@@ -406,7 +399,7 @@ class AskHomeAPI:
         Raises:
             MammothValidationError: If *verified_id* is not a positive number.
         """
-        _positive_id("verified_id", verified_id)
+        positive_id("verified_id", verified_id)
         return await self._client._request_list(
             "POST", f"/agents/access/my-agent/tiles/verified/{int(verified_id)}"
         )
@@ -424,7 +417,7 @@ class AskHomeAPI:
         Raises:
             MammothValidationError: If *prepared_id* is not a positive number.
         """
-        _positive_id("prepared_id", prepared_id)
+        positive_id("prepared_id", prepared_id)
         return await self._client._request_list(
             "POST", f"/agents/access/my-agent/tiles/{int(prepared_id)}"
         )
@@ -502,7 +495,7 @@ class AskHomeAPI:
         Raises:
             MammothValidationError: If *pin_id* is not a positive number.
         """
-        _positive_id("pin_id", pin_id)
+        positive_id("pin_id", pin_id)
         return await self._client._request_json("DELETE", f"/agents/access/pins/{int(pin_id)}")
 
     async def pin_watch(
@@ -530,7 +523,7 @@ class AskHomeAPI:
             MammothValidationError: If *pin_id* is not a positive number, or *channel* or
                 *op* is not one the API lists.
         """
-        _positive_id("pin_id", pin_id)
+        positive_id("pin_id", pin_id)
         if channel is not None and channel not in VALID_CHANNELS:
             raise MammothValidationError(ERR_CHANNEL_INVALID.format(channel))
         if op is not None and op not in VALID_WATCH_OPS:
@@ -553,7 +546,7 @@ class AskHomeAPI:
         Raises:
             MammothValidationError: If *pin_id* is not a positive number.
         """
-        _positive_id("pin_id", pin_id)
+        positive_id("pin_id", pin_id)
         return await self._client._request_json(
             "DELETE", f"/agents/access/pins/{int(pin_id)}/watch"
         )
@@ -1036,7 +1029,7 @@ class AskHomeAPI:
         Raises:
             MammothValidationError: If *no* is not a positive number.
         """
-        _positive_id("no", no)
+        positive_id("no", no)
         return await self._client._request_json(
             "GET", f"/agents/access/today/issues/{int(no)}", headers=_room_headers(room_id)
         )

@@ -12,7 +12,10 @@ and is refused without ``--reveal``: masked, the only copy would be lost. ``work
 is the same run with a different address. ``support notification tools-key create`` shows its
 new key only once, so it is refused without ``--reveal`` too. A view's live-link ``key`` (and
 the address carrying it) is a bare ``key``, which the name rule does not mask: it is masked
-here by name for that command, and printed with ``--reveal``.
+here by name for that command, and printed with ``--reveal``. Inside the Mammoth app the
+live-link key may not be revealed: the agent's answer lands in the chat transcript, and the key
+reads the exported data. A tools key, which is useless masked, is refused there altogether
+(``embed_scope.EMBEDDED_UNAVAILABLE``).
 """
 
 from __future__ import annotations
@@ -48,3 +51,7 @@ SECRET_OUTPUT_FIELDS: dict[str, tuple[str, ...]] = {
     "view.export.live-link.key": ("key", "url_with_key"),
     "support.notification.tools-key.create": ("key",),
 }
+
+#: Commands whose credential the in-app agent may not reveal: ``--reveal`` is refused when
+#: embedded, so the key never reaches the chat transcript.
+NO_REVEAL_EMBEDDED = frozenset({"view.export.live-link.key"})

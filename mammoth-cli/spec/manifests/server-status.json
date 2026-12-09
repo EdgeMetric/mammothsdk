@@ -38,6 +38,27 @@
         "PATCH /self/agent-email"
       ],
       "waits_on": "mvc-service#8520 (agent-email routes for the CLI sign-in token)"
+    },
+    "view.export.branch-view-preview": {
+      "server_status": "pending",
+      "routes": [
+        "POST /workspaces/{}/projects/{}/datasets/{}/dataviews/{}/pipeline/exports/branch-view-preview"
+      ],
+      "waits_on": "mvc-service#7701 (branch out to a view)"
+    },
+    "view.source.get": {
+      "server_status": "pending",
+      "routes": [
+        "GET /workspaces/{}/projects/{}/datasets/{}/dataviews/{}/source"
+      ],
+      "waits_on": "mvc-service#7701 (branch out to a view)"
+    },
+    "view.source.unlink": {
+      "server_status": "pending",
+      "routes": [
+        "DELETE /workspaces/{}/projects/{}/datasets/{}/dataviews/{}/source"
+      ],
+      "waits_on": "mvc-service#7701 (branch out to a view)"
     }
   }
 }

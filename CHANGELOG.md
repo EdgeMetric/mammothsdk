@@ -22,6 +22,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - New commands that print a credential mask it unless given `--reveal`: `view export live-link key` (`key` and `url_with_key`), `support notification tools-key create` and `workflow start`. The last two show their secret only once, so they are refused without `--reveal` (`workflow start` only when it has a `callback_url`) before anything is sent.
 - `user agent-email get/set-workspace/ask get/ask set` are marked as waiting on a server release (`server_status: pending`) until mvc-service#8520 is on prod; until then the server refuses them to a CLI sign-in.
+- `view export branch-view-preview`, `view source get` and `view source unlink` are marked pending too: they wait on mvc-service#7701, which no server serves yet.
+- Inside the Mammoth app, `view export live-link key --reveal` and `support notification tools-key create` are refused; the live-link key is still read there, masked.
+- `--help` of a command that prints a credential says whether it is masked (pass `--reveal`) or shown only once (refused without `--reveal`).
+- A delete whose read-back the network edge blocked reads it back again, up to the usual attempts, before it reports the delete as not verified.
+- The in-app filter that drops sentences naming a refused command keeps a sentence that ends in a value after a colon (`Limit: 10.`); it used to drop it together with the next one.
 - Inside the app, `support workspace ai report` is refused: it writes a PDF to the host's working directory.
 
 ### Deprecated (next mammoth-io)

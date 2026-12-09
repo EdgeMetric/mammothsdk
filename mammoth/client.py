@@ -1480,15 +1480,15 @@ class MammothClient:
                 error_details["gateway_reply"] = True
             # A 403 the API did not write is the edge's own page: the CDN in front of the API
             # blocked the request (prod 2026-12-05: CloudFront answered a POST in 4 ms with an
-            # HTML page and Mammoth never saw it; a retry seconds later worked). The API
-            # (FastAPI) always sends JSON for its 403s, so any body that parses as JSON, a
+            # HTML page and Mammoth never saw it; a retry seconds later worked). Mammoth's API
+            # answers its 403s with JSON, so any body that parses as JSON, a
             # dict or a list, is the app's reply. A body that is not JSON counts as the edge's
             # only when it has content (an HTML or text page): an empty 403 could as well come
             # from an allowlist or a geo rule, and nothing then names the sender. The one other
             # proof is the CloudFront marker below, which wins over the body.
             if response.status_code == 403:
                 edge_error = "error from cloudfront" in (response_header("X-Cache") or "").lower()
-                page = not body_is_json and bool((getattr(response, "content", b"") or b"").strip())
+                page = not body_is_json and bool(response.content.strip())
                 if edge_error or page:
                     error_details["gateway_reply"] = True
                 if edge_error:

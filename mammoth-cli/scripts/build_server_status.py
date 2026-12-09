@@ -33,6 +33,7 @@ import argparse
 import json
 import sys
 from collections import defaultdict
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -58,16 +59,38 @@ RELEASE_HOST = "release.mammoth.io"
 
 Route = tuple[str, str]
 
-#: Commands whose routes prod serves but refuses to the CLI's sign-in token until a server
-#: change ships: pending, whatever their routes say. Drop an entry once that change is on prod.
-PENDING_SERVER_CHANGE: dict[str, str] = {
-    command_id: "mvc-service#8520 (agent-email routes for the CLI sign-in token)"
-    for command_id in (
-        "user.agent-email.get",
-        "user.agent-email.set-workspace",
-        "user.agent-email.ask.get",
-        "user.agent-email.ask.set",
-    )
+
+@dataclass(frozen=True)
+class ServerChange:
+    """A server change a command waits on before the CLI offers it.
+
+    Attributes:
+        waits_on: The server pull request, and what it does.
+        review_by: The ISO date by which to check whether it is on prod;
+            ``tests/unit/test_server_status.py`` fails after it, so the entry is dropped
+            (the change shipped) or its date moved (it has not) rather than forgotten.
+    """
+
+    waits_on: str
+    review_by: str
+
+
+_AGENT_EMAIL = ServerChange(
+    "mvc-service#8520 (agent-email routes for the CLI sign-in token)", "2027-01-15"
+)
+_BRANCH_OUT = ServerChange("mvc-service#7701 (branch out to a view)", "2027-01-15")
+
+#: Commands that wait on a server change: pending, whatever their routes say. Prod serves
+#: the agent-email routes but refuses them to the CLI's sign-in token; no spec has the
+#: branch-out routes yet. Drop an entry once its change is on prod.
+PENDING_SERVER_CHANGE: dict[str, ServerChange] = {
+    "user.agent-email.get": _AGENT_EMAIL,
+    "user.agent-email.set-workspace": _AGENT_EMAIL,
+    "user.agent-email.ask.get": _AGENT_EMAIL,
+    "user.agent-email.ask.set": _AGENT_EMAIL,
+    "view.export.branch-view-preview": _BRANCH_OUT,
+    "view.source.get": _BRANCH_OUT,
+    "view.source.unlink": _BRANCH_OUT,
 }
 
 
@@ -114,17 +137,21 @@ def derive() -> dict[str, Any]:
                 scanned_routes[command].add((call.method, call.path))
     prod, master = set(prod_routes), set(master_routes)
     commands: dict[str, Any] = {}
+    unserved: list[str] = []
     for command_id, record in sorted(manifests.commands.items()):
         routes = set(scanned_routes.get(command_id, ()))
         for operation_id in record.get("operation_ids") or []:
             if operation_id in by_operation:
                 routes.add(by_operation[operation_id])
+        unknown = routes - prod - master
+        if unknown and command_id not in PENDING_SERVER_CHANGE:
+            unserved.append(f"{command_id}: {sorted(unknown)}")
         status = classify(prod, master, routes)
         if command_id in PENDING_SERVER_CHANGE:
             commands[command_id] = {
                 "server_status": "pending",
                 "routes": sorted(f"{method} {path}" for method, path in routes),
-                "waits_on": PENDING_SERVER_CHANGE[command_id],
+                "waits_on": PENDING_SERVER_CHANGE[command_id].waits_on,
             }
         elif status != "served":
             commands[command_id] = {
@@ -133,6 +160,12 @@ def derive() -> dict[str, Any]:
                     f"{method} {path}" for method, path in routes if (method, path) in prod ^ master
                 ),
             }
+    if unserved:
+        # A route no spec has is a wrong route, verb or path, or one waiting on a server
+        # change: fix the SDK call, or list the command in PENDING_SERVER_CHANGE.
+        raise SystemExit(
+            "SDK routes in neither the prod nor the master spec:\n" + "\n".join(unserved)
+        )
     return {
         "artifact": "mammoth-cli-command-server-status",
         "note": (

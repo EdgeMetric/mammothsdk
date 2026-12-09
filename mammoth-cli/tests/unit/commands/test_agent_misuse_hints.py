@@ -340,6 +340,9 @@ def _restricted_records() -> list[dict[str, Any]]:
             "Steps: 1. Read the board. 2. Use dashboard canvas save. 3. Verify it.",
             "Steps: 1. Read the board. 3. Verify it.",
         ),
+        # A number after a colon is a value: its sentence ends there and stays.
+        ("Limit: 10. Use dashboard canvas save for more. Done.", "Limit: 10. Done."),
+        ("Max rows: 10. Use dashboard canvas save for more.", "Max rows: 10."),
     ],
 )
 def test_a_clause_naming_a_refused_command_is_dropped_in_app(

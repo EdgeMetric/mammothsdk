@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
+from mammoth.api._args import given
 from mammoth.exceptions import MammothValidationError
 
 if TYPE_CHECKING:
@@ -38,11 +39,6 @@ _AGENT_SETTINGS_FIELDS = ("alerts", "answer_style", "members_ask_by_email", "upd
 def _enum_error(name: str, allowed: frozenset[str], value: Any) -> MammothValidationError:
     """Build the error for a value outside an enum the spec lists."""
     return MammothValidationError(ERR_ENUM.format(name, sorted(allowed), value))
-
-
-def _given(**fields: Any) -> dict[str, Any]:
-    """Keep only the fields that are not ``None``."""
-    return {key: value for key, value in fields.items() if value is not None}
 
 
 class AskRoomsAPI:
@@ -107,7 +103,7 @@ class AskRoomsAPI:
         """
         if not items:
             raise MammothValidationError(ERR_ITEMS_REQUIRED)
-        body = {"items": items, "file_id": file_id, **_given(view_id=view_id)}
+        body = {"items": items, "file_id": file_id, **given(view_id=view_id)}
         return await self._client._request_strings(
             "POST", "/agents/access/presets/file-columns", json=body
         )
@@ -142,7 +138,7 @@ class AskRoomsAPI:
             raise MammothValidationError(ERR_ITEMS_REQUIRED)
         body = {
             "items": items,
-            **_given(name=name, about=about, starters=starters, boards=boards),
+            **given(name=name, about=about, starters=starters, boards=boards),
         }
         return await self._client._request_json(
             "POST", "/agents/access/presets/suggestions", json=body
@@ -178,7 +174,7 @@ class AskRoomsAPI:
             raise MammothValidationError(ERR_ITEMS_REQUIRED)
         if not isinstance(block, dict) or not block:
             raise MammothValidationError(ERR_BLOCK_REQUIRED)
-        body = {"items": items, "block": block, **_given(can_download=can_download)}
+        body = {"items": items, "block": block, **given(can_download=can_download)}
         if room_id is not None:
             body["room_id"] = room_id
         return await self._client._request_json("POST", "/agents/access/presets/block", json=body)
@@ -284,7 +280,7 @@ class AskRoomsAPI:
         """
         if not isinstance(name, str) or not name.strip():
             raise MammothValidationError(ERR_ROOM_NAME)
-        body = {"name": name, **_given(bring=bring)}
+        body = {"name": name, **given(bring=bring)}
         return await self._client._request_json(
             "POST", f"/agents/access/presets/{int(room_id)}/duplicate", json=body
         )
@@ -303,7 +299,7 @@ class AskRoomsAPI:
             The room's avatar, ``{"seed": ..., "hue": ...}``.
         """
         return await self._client._request_json(
-            "PUT", f"/agents/access/presets/{int(room_id)}/avatar", json=_given(avatar=avatar)
+            "PUT", f"/agents/access/presets/{int(room_id)}/avatar", json=given(avatar=avatar)
         )
 
     async def room_topics_set(self, room_id: int, topic_ids: list[int]) -> dict[str, Any]:
@@ -446,7 +442,7 @@ class AskRoomsAPI:
         body = {
             "file_id": file_id,
             "use": bool(use),
-            **_given(asked=asked, drop_boards=drop_boards),
+            **given(asked=asked, drop_boards=drop_boards),
         }
         return await self._client._request_json(
             "PUT", f"/agents/access/presets/{int(room_id)}/tables", json=body
@@ -615,7 +611,7 @@ class AskRoomsAPI:
         Returns:
             The room's dashboards after the change, as in :meth:`room_dashboard_candidates`.
         """
-        body = {"dashboard_id": dashboard_id, **_given(add_tables=add_tables)}
+        body = {"dashboard_id": dashboard_id, **given(add_tables=add_tables)}
         return await self._client._request_list(
             "PUT", f"/agents/access/presets/{int(room_id)}/dashboards", json=body
         )
@@ -686,7 +682,7 @@ class AskRoomsAPI:
         Returns:
             One dict per room: ``name``, ``holds``, ``state``, ``needs`` and ``avatar``.
         """
-        params = _given(draft=draft)
+        params = given(draft=draft)
         return await self._client._request_list(
             "GET",
             f"/agents/access/presets/dashboards/{int(dashboard_id)}/rooms",
@@ -816,7 +812,7 @@ class AskRoomsAPI:
         Raises:
             MammothValidationError: If neither field is given.
         """
-        body = _given(everyone=everyone, emails=emails)
+        body = given(everyone=everyone, emails=emails)
         if not body:
             raise MammothValidationError(ERR_NOTHING_TO_CHANGE.format("builders"))
         return await self._client._request_json(
@@ -863,7 +859,7 @@ class AskRoomsAPI:
         Raises:
             MammothValidationError: If nothing is given or *order* names an unknown item.
         """
-        changes = _given(order=order, today=today, snippets=snippets)
+        changes = given(order=order, today=today, snippets=snippets)
         if not changes:
             raise MammothValidationError(ERR_NOTHING_TO_CHANGE.format("menu"))
         for item in order or []:
@@ -927,7 +923,7 @@ class AskRoomsAPI:
         Raises:
             MammothValidationError: If nothing is given or *answer_style* is not listed.
         """
-        changes = _given(
+        changes = given(
             update=update,
             alerts=alerts,
             answer_style=answer_style,
@@ -1131,7 +1127,7 @@ class AskRoomsAPI:
         body = {
             "when": when,
             "condition": condition,
-            **_given(name=name, channels=channels, created_from=created_from),
+            **given(name=name, channels=channels, created_from=created_from),
         }
         return await self._client._request_json(
             "PUT",
@@ -1212,7 +1208,7 @@ class AskRoomsAPI:
         Raises:
             MammothValidationError: If none of the fields is given.
         """
-        body = _given(email=email, stop_alert=stop_alert, resume_alert=resume_alert)
+        body = given(email=email, stop_alert=stop_alert, resume_alert=resume_alert)
         if not body:
             raise MammothValidationError(ERR_NOTHING_TO_CHANGE.format("updates"))
         return await self._client._request_json(

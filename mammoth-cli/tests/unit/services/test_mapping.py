@@ -459,6 +459,8 @@ def test_a_403_from_the_network_edge_is_retryable_not_a_permission_denial(method
     [
         ({"gateway_reply": True, "elapsed_ms": 4000, "edge": "cloudfront"}, "POST", False),
         ({"gateway_reply": True, "elapsed_ms": 4}, "POST", False),  # answered before the service
+        ({"gateway_reply": True, "elapsed_ms": 249}, "POST", False),  # just under _FAST_GATEWAY_MS
+        ({"gateway_reply": True, "elapsed_ms": 250}, "POST", True),  # at it: the service may run
         ({"gateway_reply": True, "elapsed_ms": 4000}, "GET", False),  # a read is safe to repeat
         ({"gateway_reply": True, "elapsed_ms": 4000}, "POST", True),  # the service may have run
         ({"gateway_reply": True}, "DELETE", True),

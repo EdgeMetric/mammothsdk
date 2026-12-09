@@ -57,6 +57,9 @@ EMBEDDED_UNAVAILABLE = frozenset(
         "support.template.export",
         "support.template.export-dashboard",
         "support.workspace.ai.report",
+        # Prints a new key it shows only once, so only with --reveal, which would put the key
+        # in the app's chat transcript (runtime/reveal.py).
+        "support.notification.tools-key.create",
     }
 )
 
@@ -120,8 +123,9 @@ def recipe_hidden_embedded(recipe: dict[str, Any]) -> bool:
 
 #: A word before a full stop that does not end the sentence (``e.g. pages.0.added``).
 _ABBREVIATION_BEFORE_STOP = re.compile(r"(?:^|[\s(])(?:e\.g|i\.e|vs|cf)$", re.IGNORECASE)
-#: A list number written inline (``Steps: 1. Read it. 2. Write it.``): its full stop ends nothing.
-_NUMBER_BEFORE_STOP = re.compile(r"(?:^|[:;.!?)]\s+|\n\s*)\d{1,2}$")
+#: A list number written inline after a sentence end or at a line start (``Read it. 2. Write
+#: it.``): its full stop ends nothing. After ``:`` or ``;`` a number is a value (``Limit: 10.``).
+_NUMBER_BEFORE_STOP = re.compile(r"(?:^|[.!?)]\s+|\n\s*)\d{1,2}$")
 #: A line that starts a list item, so the line before it ended there.
 _LIST_ITEM = re.compile(r"(?:[-*+\u2022]|\d{1,2}[.)])\s")
 _SENTENCE_END = ".!?"

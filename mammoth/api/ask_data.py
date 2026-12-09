@@ -3,15 +3,13 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
-from urllib.parse import quote
 
+from mammoth.api._args import given, path_id, positive_id
 from mammoth.exceptions import MammothValidationError
 
 if TYPE_CHECKING:
     from mammoth.client import MammothClient
 
-ERR_ID_REQUIRED = "`{0}` must be a non-empty string, got {1!r}."
-ERR_POSITIVE_ID = "`{0}` must be a positive integer, got {1!r}."
 ERR_NAME_REQUIRED = "`name` must be a non-empty string."
 ERR_NOTHING_TO_CHANGE = "Give at least one field to change."
 ERR_PAUSE_DAYS = "`days` must be a whole number from 0 to 90 (0 resumes the alert), got {0!r}."
@@ -41,42 +39,6 @@ VALID_ALERT_RULES = (
 VALID_ALERT_UNITS = ("percent", "number")
 #: The most days an alert can be paused for.
 ALERT_PAUSE_MAX_DAYS = 90
-
-
-def _require_id(name: str, value: str) -> str:
-    """Check that a string id is not empty and make it safe for a URL path.
-
-    Args:
-        name: The argument's name, for the error message.
-        value: The id.
-
-    Returns:
-        The id, percent-encoded for use inside a path.
-
-    Raises:
-        MammothValidationError: If the id is not a non-empty string.
-    """
-    if not isinstance(value, str) or not value:
-        raise MammothValidationError(ERR_ID_REQUIRED.format(name, value))
-    return quote(value, safe="")
-
-
-def _require_positive(name: str, value: int) -> int:
-    """Check that an id is a positive whole number.
-
-    Args:
-        name: The argument's name, for the error message.
-        value: The id.
-
-    Returns:
-        The id as an int.
-
-    Raises:
-        MammothValidationError: If the id is not a positive whole number.
-    """
-    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-        raise MammothValidationError(ERR_POSITIVE_ID.format(name, value))
-    return value
 
 
 def _require_text(name: str, value: str) -> str:
@@ -112,18 +74,6 @@ def _require_one_of(name: str, value: Any, allowed: tuple[str, ...]) -> None:
         raise MammothValidationError(ERR_VALUE_INVALID.format(name, ", ".join(allowed), value))
 
 
-def _given(**fields: Any) -> dict[str, Any]:
-    """Keep only the fields that were given (not None).
-
-    Args:
-        **fields: Field names and values.
-
-    Returns:
-        The fields whose value is not None.
-    """
-    return {key: value for key, value in fields.items() if value is not None}
-
-
 class AskDataAPI:
     """The caller's data for Ask, Explore files and canvases.
 
@@ -156,7 +106,7 @@ class AskDataAPI:
             Dict with ``all``, ``explore_cards``, ``files``, ``folders``, ``left_out``,
             ``names`` and ``nudged``.
         """
-        params = _given(preview_user_id=preview_user_id)
+        params = given(preview_user_id=preview_user_id)
         return await self._client._request_json("GET", "/agents/access/ask-data", params=params)
 
     async def ask_data_save(
@@ -190,7 +140,7 @@ class AskDataAPI:
         Returns:
             Dict with the saved data, as :meth:`ask_data_get` reads it.
         """
-        body = _given(
+        body = given(
             all=all,
             explore_cards=explore_cards,
             files=files,
@@ -200,7 +150,7 @@ class AskDataAPI:
             nudged=nudged,
             projects=projects,
         )
-        params = _given(preview_user_id=preview_user_id)
+        params = given(preview_user_id=preview_user_id)
         return await self._client._request_json(
             "PUT", "/agents/access/ask-data", params=params, json=body
         )
@@ -218,7 +168,7 @@ class AskDataAPI:
             Dict with the tables Ask reads, those inside others (``inside``) and those that
             failed their checks (``checks_failed``).
         """
-        params = _given(preview_user_id=preview_user_id)
+        params = given(preview_user_id=preview_user_id)
         return await self._client._request_json(
             "GET", "/agents/access/ask-data/discovery", params=params
         )
@@ -255,7 +205,7 @@ class AskDataAPI:
         Returns:
             Dict with ``topics``, ``questions``, ``simple``, ``left_out`` and ``giver``.
         """
-        params = _given(preview_user_id=preview_user_id)
+        params = given(preview_user_id=preview_user_id)
         return await self._client._request_json(
             "GET", "/agents/access/ask-data/welcome", params=params
         )
@@ -293,8 +243,8 @@ class AskDataAPI:
         Raises:
             MammothValidationError: If ``file_id`` is not a positive integer.
         """
-        body = {"file_id": _require_positive("file_id", file_id), "use": bool(use)}
-        body.update(_given(asked=asked, drop_boards=drop_boards))
+        body = {"file_id": positive_id("file_id", file_id), "use": bool(use)}
+        body.update(given(asked=asked, drop_boards=drop_boards))
         return await self._client._request_json("PUT", "/agents/access/ask-data/tables", json=body)
 
     async def ask_data_tables_confirm(self) -> dict[str, Any]:
@@ -333,7 +283,7 @@ class AskDataAPI:
         Raises:
             MammothValidationError: If ``view_id`` is not a positive integer.
         """
-        view = _require_positive("view_id", view_id)
+        view = positive_id("view_id", view_id)
         return await self._client._request_json(
             "POST", f"/agents/access/explore-files/{view}/cards"
         )
@@ -365,10 +315,10 @@ class AskDataAPI:
             MammothValidationError: If ``view_id`` is not a positive integer or ``format`` is
                 not ``csv`` or ``xlsx``.
         """
-        view = _require_positive("view_id", view_id)
+        view = positive_id("view_id", view_id)
         if format is not None:
             _require_one_of("format", format, VALID_EXPLORE_FORMATS)
-        body = _given(condition=condition, format=format)
+        body = given(condition=condition, format=format)
         return await self._client._request_binary(
             "POST", f"/agents/access/explore-files/{view}/download", json=body
         )
@@ -401,13 +351,13 @@ class AskDataAPI:
             MammothValidationError: If ``view_id`` is not a positive integer or a required
                 text is empty.
         """
-        view = _require_positive("view_id", view_id)
+        view = positive_id("view_id", view_id)
         body: dict[str, Any] = {
             "breakdown": _require_text("breakdown", breakdown),
             "number": _require_text("number", number),
             "groups": groups,
         }
-        body.update(_given(months=months))
+        body.update(given(months=months))
         return await self._client._request_json(
             "POST", f"/agents/access/explore-files/{view}/highlights", json=body
         )
@@ -431,8 +381,8 @@ class AskDataAPI:
         Raises:
             MammothValidationError: If ``view_id`` is not a positive integer.
         """
-        view = _require_positive("view_id", view_id)
-        params = _given(preview_user_id=preview_user_id)
+        view = positive_id("view_id", view_id)
+        params = given(preview_user_id=preview_user_id)
         return await self._client._request_json(
             "GET", f"/agents/access/explore-files/{view}/preview", params=params
         )
@@ -451,7 +401,7 @@ class AskDataAPI:
         Raises:
             MammothValidationError: If ``view_id`` is not a positive integer.
         """
-        view = _require_positive("view_id", view_id)
+        view = positive_id("view_id", view_id)
         return await self._client._request_json(
             "GET", f"/agents/access/explore-files/{view}/questions"
         )
@@ -472,7 +422,7 @@ class AskDataAPI:
         Raises:
             MammothValidationError: If ``view_id`` is not a positive integer.
         """
-        view = _require_positive("view_id", view_id)
+        view = positive_id("view_id", view_id)
         return await self._client._request_json(
             "GET", f"/agents/access/explore-files/{view}/display"
         )
@@ -501,7 +451,7 @@ class AskDataAPI:
         Returns:
             The caller's Explore list after the change, as :meth:`explore_list_get` reads it.
         """
-        body = _given(add=add, remove=remove)
+        body = given(add=add, remove=remove)
         return await self._client._request_list("PUT", "/agents/access/explore-list", json=body)
 
     # ------------------------------------------------------------------ canvases
@@ -574,7 +524,7 @@ class AskDataAPI:
         Raises:
             MammothValidationError: If ``canvas_id`` is not a positive integer.
         """
-        canvas = _require_positive("canvas_id", canvas_id)
+        canvas = positive_id("canvas_id", canvas_id)
         return await self._client._request_json("GET", f"/agents/access/canvases/{canvas}")
 
     async def canvas_rename(
@@ -598,8 +548,8 @@ class AskDataAPI:
             MammothValidationError: If ``canvas_id`` is not a positive integer or nothing is
                 given to change.
         """
-        canvas = _require_positive("canvas_id", canvas_id)
-        body = _given(name=name, look=look)
+        canvas = positive_id("canvas_id", canvas_id)
+        body = given(name=name, look=look)
         if not body:
             raise MammothValidationError(ERR_NOTHING_TO_CHANGE)
         return await self._client._request_json(
@@ -620,7 +570,7 @@ class AskDataAPI:
         Raises:
             MammothValidationError: If ``canvas_id`` is not a positive integer.
         """
-        canvas = _require_positive("canvas_id", canvas_id)
+        canvas = positive_id("canvas_id", canvas_id)
         return await self._client._request_json("DELETE", f"/agents/access/canvases/{canvas}")
 
     async def canvas_figure_add(
@@ -651,13 +601,13 @@ class AskDataAPI:
         Raises:
             MammothValidationError: If an id is not a positive integer or ``title`` is empty.
         """
-        canvas = _require_positive("canvas_id", canvas_id)
+        canvas = positive_id("canvas_id", canvas_id)
         body: dict[str, Any] = {
-            "view_id": _require_positive("view_id", view_id),
+            "view_id": positive_id("view_id", view_id),
             "figure": figure,
             "title": _require_text("title", title),
         }
-        body.update(_given(derived=derived))
+        body.update(given(derived=derived))
         return await self._client._request_json(
             "POST", f"/agents/access/canvases/{canvas}/figures", json=body
         )
@@ -686,7 +636,7 @@ class AskDataAPI:
             MammothValidationError: If ``canvas_id`` is not a positive integer or
                 ``base_version`` is not a whole number from 0.
         """
-        canvas = _require_positive("canvas_id", canvas_id)
+        canvas = positive_id("canvas_id", canvas_id)
         if isinstance(base_version, bool) or not isinstance(base_version, int) or base_version < 0:
             raise MammothValidationError(
                 ERR_VALUE_INVALID.format("base_version", "0 or more", base_version)
@@ -721,12 +671,12 @@ class AskDataAPI:
             MammothValidationError: If ``canvas_id`` is not a positive integer, or
                 ``session_id`` or ``text`` is empty.
         """
-        canvas = _require_positive("canvas_id", canvas_id)
+        canvas = positive_id("canvas_id", canvas_id)
         body: dict[str, Any] = {
             "session_id": _require_text("session_id", session_id),
             "text": _require_text("text", text),
         }
-        body.update(_given(turn_id=turn_id))
+        body.update(given(turn_id=turn_id))
         return await self._client._request_json(
             "POST", f"/agents/access/canvases/{canvas}/snippets", json=body
         )
@@ -749,7 +699,7 @@ class AskDataAPI:
             MammothValidationError: If ``canvas_id`` is not a positive integer or
                 ``figure_id`` is empty.
         """
-        canvas = _require_positive("canvas_id", canvas_id)
+        canvas = positive_id("canvas_id", canvas_id)
         body = {"figure_id": _require_text("figure_id", figure_id), "on": bool(on)}
         return await self._client._request_json(
             "PUT", f"/agents/access/canvases/{canvas}/star", json=body
@@ -776,12 +726,12 @@ class AskDataAPI:
             MammothValidationError: If an id is not a positive integer, or ``kind`` or
                 ``size`` is not one the server lists.
         """
-        canvas = _require_positive("canvas_id", canvas_id)
+        canvas = positive_id("canvas_id", canvas_id)
         _require_one_of("kind", kind, VALID_CANVAS_TILE_KINDS)
         if size is not None:
             _require_one_of("size", size, VALID_CANVAS_TILE_SIZES)
-        body: dict[str, Any] = {"kind": kind, "ref": _require_positive("ref", ref)}
-        body.update(_given(size=size))
+        body: dict[str, Any] = {"kind": kind, "ref": positive_id("ref", ref)}
+        body.update(given(size=size))
         return await self._client._request_json(
             "POST", f"/agents/access/canvases/{canvas}/tiles", json=body
         )
@@ -802,7 +752,7 @@ class AskDataAPI:
         Raises:
             MammothValidationError: If ``session_id`` is empty.
         """
-        session = _require_id("session_id", session_id)
+        session = path_id("session_id", session_id)
         return await self._client._request_json(
             "GET", f"/agents/access/canvases/chats/{session}/charts"
         )
@@ -838,13 +788,13 @@ class AskDataAPI:
             MammothValidationError: If ``session_id``, ``chart`` or ``title`` is empty or
                 ``view_id`` is not a positive integer.
         """
-        session = _require_id("session_id", session_id)
+        session = path_id("session_id", session_id)
         new_figure: dict[str, Any] = {
-            "view_id": _require_positive("view_id", view_id),
+            "view_id": positive_id("view_id", view_id),
             "figure": figure,
             "title": _require_text("title", title),
         }
-        new_figure.update(_given(derived=derived))
+        new_figure.update(given(derived=derived))
         body = {"chart": _require_text("chart", chart), "figure": new_figure}
         return await self._client._request_json(
             "POST", f"/agents/access/canvases/chats/{session}/charts", json=body
@@ -866,7 +816,7 @@ class AskDataAPI:
         Raises:
             MammothValidationError: If ``session_id`` or ``chart`` is empty.
         """
-        session = _require_id("session_id", session_id)
+        session = path_id("session_id", session_id)
         params = {"chart": _require_text("chart", chart)}
         return await self._client._request_json(
             "DELETE", f"/agents/access/canvases/chats/{session}/charts", params=params
@@ -888,7 +838,7 @@ class AskDataAPI:
         Raises:
             MammothValidationError: If ``session_id`` is empty.
         """
-        session = _require_id("session_id", session_id)
+        session = path_id("session_id", session_id)
         result = await self._client._request_json("GET", f"/agents/access/chats/{session}/share")
         if result.get("response", True) is None and "access" not in result:
             return None
@@ -915,10 +865,10 @@ class AskDataAPI:
             MammothValidationError: If ``session_id`` is empty or ``access`` is not one the
                 server lists.
         """
-        session = _require_id("session_id", session_id)
+        session = path_id("session_id", session_id)
         _require_one_of("access", access, VALID_SHARE_ACCESS)
         body: dict[str, Any] = {"access": access}
-        body.update(_given(people=people))
+        body.update(given(people=people))
         return await self._client._request_json(
             "PUT", f"/agents/access/chats/{session}/share", json=body
         )
@@ -935,7 +885,7 @@ class AskDataAPI:
         Raises:
             MammothValidationError: If ``session_id`` is empty.
         """
-        session = _require_id("session_id", session_id)
+        session = path_id("session_id", session_id)
         return await self._client._request_json(
             "POST", f"/agents/access/chats/{session}/share/refresh"
         )
@@ -950,7 +900,7 @@ class AskDataAPI:
             List of dicts with ``id``, ``name``, ``email`` and ``kind`` (``builder`` or
             ``ask``).
         """
-        params = _given(q=q)
+        params = given(q=q)
         return await self._client._request_list("GET", "/agents/access/share-people", params=params)
 
     async def chart_excel(
@@ -992,7 +942,7 @@ class AskDataAPI:
             "columns": columns,
             "rows": rows,
         }
-        body.update(_given(chart=chart, source=source, total=total))
+        body.update(given(chart=chart, source=source, total=total))
         return await self._client._request_binary("POST", "/agents/access/chart-excel", json=body)
 
     # ------------------------------------------------------------------ alerts
@@ -1074,7 +1024,7 @@ class AskDataAPI:
         """
         if fn is not None:
             _require_one_of("fn", fn, VALID_ALERT_FUNCTIONS)
-        body = _given(
+        body = given(
             intent=intent,
             session_id=session_id,
             block_id=block_id,
@@ -1157,7 +1107,7 @@ class AskDataAPI:
             MammothValidationError: If ``alert_id`` or ``when`` is empty, or ``channels`` or
                 ``created_from`` has a value the server does not list.
         """
-        alert = _require_id("alert_id", alert_id)
+        alert = path_id("alert_id", alert_id)
         body = _alert_body(when, condition, name, channels, created_from)
         return await self._client._request_json("PUT", f"/agents/access/alerts/{alert}", json=body)
 
@@ -1173,7 +1123,7 @@ class AskDataAPI:
         Raises:
             MammothValidationError: If ``alert_id`` is empty.
         """
-        alert = _require_id("alert_id", alert_id)
+        alert = path_id("alert_id", alert_id)
         return await self._client._request_json("DELETE", f"/agents/access/alerts/{alert}")
 
     async def alert_pause(self, alert_id: str, days: int) -> dict[str, Any]:
@@ -1190,7 +1140,7 @@ class AskDataAPI:
             MammothValidationError: If ``alert_id`` is empty or ``days`` is not a whole
                 number from 0 to 90.
         """
-        alert = _require_id("alert_id", alert_id)
+        alert = path_id("alert_id", alert_id)
         if (
             isinstance(days, bool)
             or not isinstance(days, int)
@@ -1225,7 +1175,7 @@ class AskDataAPI:
             MammothValidationError: If ``report_id`` is empty or ``action`` is not one the
                 server lists.
         """
-        report = _require_id("report_id", report_id)
+        report = path_id("report_id", report_id)
         _require_one_of("action", action, VALID_REPORT_ACTIONS)
         return await self._client._request_list(
             "POST", f"/agents/access/reports/{report}/act", json={"action": action}
@@ -1274,11 +1224,11 @@ def _alert_condition(
         if value is not None:
             _require_one_of(name, value, allowed)
     body: dict[str, Any] = {
-        "file_id": _require_positive("file_id", file_id),
+        "file_id": positive_id("file_id", file_id),
         "date_column": _require_text("date_column", date_column),
     }
     body.update(
-        _given(
+        given(
             fn=fn,
             column=column,
             each=each,
@@ -1320,5 +1270,5 @@ def _alert_body(
     if created_from is not None:
         _require_one_of("created_from", created_from, VALID_ALERT_ORIGINS)
     body: dict[str, Any] = {"when": _require_text("when", when), "condition": condition}
-    body.update(_given(name=name, channels=channels, created_from=created_from))
+    body.update(given(name=name, channels=channels, created_from=created_from))
     return body
