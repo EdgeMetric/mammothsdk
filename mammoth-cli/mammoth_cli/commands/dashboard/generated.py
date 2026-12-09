@@ -31,7 +31,7 @@ from mammoth_cli.errors.envelope import (
     CliError,
 )
 from mammoth_cli.manifest.loader import command_by_id
-from mammoth_cli.output.normalize import Revealed, normalize
+from mammoth_cli.output.normalize import REDACTED, Revealed, normalize
 from mammoth_cli.runtime import parents
 from mammoth_cli.runtime.confirm import (
     POLICY_NONE,
@@ -41,7 +41,7 @@ from mammoth_cli.runtime.dryrun import DryRunStop
 from mammoth_cli.runtime.input_loader import refuse_inline_secrets
 from mammoth_cli.runtime.intent_only import mode_allowed_fixes
 from mammoth_cli.runtime.invocation import Invocation
-from mammoth_cli.runtime.reveal import REVEAL_COMMANDS
+from mammoth_cli.runtime.reveal import ONCE_ONLY_SECRETS, REVEAL_COMMANDS, SECRET_OUTPUT_FIELDS
 from mammoth_cli.runtime.session import open_service, resolved_project
 from mammoth_cli.services.argspec import arg_spec
 from mammoth_cli.services.board_style_write import (
@@ -257,18 +257,7 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
             )
 
     _check_sdk_rules(invocation.command_id, kwargs)
-    if (
-        invocation.command_id == "workflow.run.start"
-        and kwargs.get("callback_url") is not None
-        and not invocation.reveal_secrets
-    ):
-        # Masked, the only copy of the secret is lost and the run's callback cannot be checked.
-        raise CliError(
-            code=CODE_MISSING_FIELD,
-            message="A callback_url needs --reveal: the run's callback_secret is shown only once.",
-            exit_status=EXIT_USAGE,
-            hint="Nothing was started. Run it again with --reveal and save the callback_secret.",
-        )
+    _require_reveal_for_once_only_secret(invocation, kwargs)
     if (
         invocation.project is not None
         and spec is not None
@@ -350,7 +339,38 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
         forget(service)
     if invocation.reveal_secrets and invocation.command_id in REVEAL_COMMANDS:
         data = Revealed(normalize(data, redact_secrets=False))
+    elif isinstance(data, dict) and invocation.command_id in SECRET_OUTPUT_FIELDS:
+        data = {
+            key: REDACTED if key in SECRET_OUTPUT_FIELDS[invocation.command_id] and value else value
+            for key, value in data.items()
+        }
     return data, _meta(invocation, auth.workspace_id)
+
+
+def _require_reveal_for_once_only_secret(invocation: Any, kwargs: dict[str, Any]) -> None:
+    """Refuse, before anything is sent, a call whose answer carries a credential shown once.
+
+    Masked, that only copy would be lost (a run's ``callback_secret``, a new tools key).
+
+    Args:
+        invocation: The command invocation.
+        kwargs: The bound SDK arguments.
+
+    Raises:
+        CliError: The call would return a once-only credential and ``--reveal`` is not given.
+    """
+    if invocation.command_id not in ONCE_ONLY_SECRETS or invocation.reveal_secrets:
+        return
+    field = ONCE_ONLY_SECRETS[invocation.command_id]
+    if field is not None and kwargs.get(field) is None:
+        return
+    reason = f"A {field}" if field else "This command"
+    raise CliError(
+        code=CODE_MISSING_FIELD,
+        message=f"{reason} needs --reveal: the secret in its answer is shown only once.",
+        exit_status=EXIT_USAGE,
+        hint="Nothing was sent. Run it again with --reveal and save the secret.",
+    )
 
 
 def _canvas_save_checks(

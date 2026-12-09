@@ -464,7 +464,7 @@ class AskPeopleAPI:
             json={"email": email, "values": values},
         )
 
-    async def room_split_values(self, room_id: int, column: str) -> list[Any]:
+    async def room_split_values(self, room_id: int, column: str) -> list[str]:
         """List every value of a split column in the room's tables, to pick from.
 
         Args:
@@ -479,7 +479,7 @@ class AskPeopleAPI:
         """
         if not isinstance(column, str) or not column.strip():
             raise MammothValidationError(ERR_COLUMN_REQUIRED.format(column))
-        return await self._client._request_list(
+        return await self._client._request_strings(
             "GET",
             f"/agents/access/rooms/{int(room_id)}/split/values",
             params={"column": column},

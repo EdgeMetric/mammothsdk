@@ -128,10 +128,24 @@ def test_server_status_lookup_defaults_to_served(pending_manifest: None) -> None
 
 def test_the_pinned_prod_spec_is_the_production_server() -> None:
     meta = json.loads((derivation.OPENAPI_DIR / "metadata.json").read_text(encoding="utf-8"))
-    # The release server stands for prod when prod's own spec cannot be fetched.
-    assert derivation.PROD_HOST in meta["source_url"] or (
-        derivation.RELEASE_HOST in meta["source_url"] and meta.get("provenance")
+    if derivation.PROD_HOST in meta["source_url"]:
+        return
+    # The release server stands for prod when prod's staff spec cannot be fetched; the content
+    # is then the named master snapshot, operation for operation (release's /docs strips the
+    # staff routes), with release's key order and examples.
+    assert derivation.RELEASE_HOST in meta["source_url"]
+    snapshot = meta["content_from"].split(" ", 1)[0]
+    assert snapshot.startswith("spec/openapi/master-"), meta["content_from"]
+    pinned = derivation.spec_operations(
+        json.loads((derivation.OPENAPI_DIR / "openapi.json").read_text(encoding="utf-8"))
     )
+    master = derivation.spec_operations(
+        json.loads((derivation.OPENAPI_DIR.parent.parent / snapshot).read_text(encoding="utf-8"))
+    )
+    assert {route: op["operation_id"] for route, op in pinned.items()} == {
+        route: op["operation_id"] for route, op in master.items()
+    }
+    assert meta["operation_count"] == len(pinned)
 
 
 def test_server_status_file_is_fresh() -> None:

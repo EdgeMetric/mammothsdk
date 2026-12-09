@@ -1679,6 +1679,50 @@ class MammothClient:
             return [result]
         return result
 
+    async def _request_strings(
+        self,
+        method: str,
+        endpoint: str,
+        params: dict[str, Any] | None = None,
+        json: dict[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> list[str]:
+        """Make an authenticated request whose answer is a list of strings.
+
+        Args:
+            method: HTTP method.
+            endpoint: API endpoint (without base URL).
+            params: Query parameters.
+            json: JSON body for the request.
+            **kwargs: Additional arguments passed to :meth:`_request`.
+
+        Returns:
+            The strings, in the order the API sent them.
+
+        Raises:
+            MammothAPIError: The API answered something other than a list of strings.
+        """
+        # Typed Any: ``_request`` declares dict items, and these lists hold strings.
+        result: Any = await self._request(
+            method,
+            endpoint,
+            params=params,
+            json=json,
+            expected_response_shape="list_or_dict",
+            **kwargs,
+        )
+        strings = (
+            [item for item in result if isinstance(item, str)] if isinstance(result, list) else []
+        )
+        if not isinstance(result, list) or len(strings) != len(result):
+            raise MammothAPIError(
+                "Expected a list of strings from the API",
+                details={"received_type": type(result).__name__},
+                method=method,
+                endpoint=endpoint,
+            )
+        return strings
+
     async def _wait_if_job(
         self,
         response: dict[str, Any],

@@ -820,7 +820,7 @@ class AskHomeAPI:
                 one the API lists.
         """
         body = _block_body(about, id, shape, only_when, shows_landing)
-        return await self._client._request_list(
+        return await self._client._request_strings(
             "POST",
             "/agents/access/today/blocks/follow-ups",
             params=_query(preview_user_id=preview_user_id),
@@ -930,7 +930,7 @@ class AskHomeAPI:
         Returns:
             List of ask texts.
         """
-        return await self._client._request_list(
+        return await self._client._request_strings(
             "GET", "/agents/access/today/asks/ideas", headers=_room_headers(room_id)
         )
 

@@ -10,5 +10,34 @@
     "source_sha": "e9d5adc33c58747d94c73122a8c1a910e88297b3",
     "sha256": "8551768374dfae4c4572073b0bb132661491e51947f3cb8dee16838e447137ae"
   },
-  "commands": {}
+  "commands": {
+    "user.agent-email.ask.get": {
+      "server_status": "pending",
+      "routes": [
+        "GET /self/agent-email/ask"
+      ],
+      "waits_on": "mvc-service#8520 (agent-email routes for the CLI sign-in token)"
+    },
+    "user.agent-email.ask.set": {
+      "server_status": "pending",
+      "routes": [
+        "PUT /self/agent-email/ask"
+      ],
+      "waits_on": "mvc-service#8520 (agent-email routes for the CLI sign-in token)"
+    },
+    "user.agent-email.get": {
+      "server_status": "pending",
+      "routes": [
+        "GET /self/agent-email"
+      ],
+      "waits_on": "mvc-service#8520 (agent-email routes for the CLI sign-in token)"
+    },
+    "user.agent-email.set-workspace": {
+      "server_status": "pending",
+      "routes": [
+        "PATCH /self/agent-email"
+      ],
+      "waits_on": "mvc-service#8520 (agent-email routes for the CLI sign-in token)"
+    }
+  }
 }

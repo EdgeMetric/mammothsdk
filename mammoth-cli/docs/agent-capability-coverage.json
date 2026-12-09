@@ -61532,14 +61532,12 @@
         "wait_policy": "not_async"
       },
       "availability": {
-        "cli_manifest": "present",
+        "cli_manifest": "removed",
         "openapi": "mapped",
         "proof_boundary": "live-read-only-bounded",
         "routed_handler": {
-          "file": "mammoth-cli/mammoth_cli/commands/workspace.py",
-          "line": 229,
-          "status": "present",
-          "symbol": "workspace_segment_list"
+          "note": "Removed in the 2026-12-08 API sync: the route answers 404 on prod and release; the SDK keeps the method, deprecated.",
+          "status": "removed"
         },
         "sdk": "mapped"
       },
@@ -61636,14 +61634,12 @@
         "wait_policy": "not_async"
       },
       "availability": {
-        "cli_manifest": "present",
+        "cli_manifest": "removed",
         "openapi": "mapped",
         "proof_boundary": "contract-only-high-impact",
         "routed_handler": {
-          "file": "mammoth-cli/mammoth_cli/commands/workspace.py",
-          "line": 236,
-          "status": "present",
-          "symbol": "workspace_segment_update"
+          "note": "Removed in the 2026-12-08 API sync: the route answers 404 on prod and release; the SDK keeps the method, deprecated.",
+          "status": "removed"
         },
         "sdk": "mapped"
       },

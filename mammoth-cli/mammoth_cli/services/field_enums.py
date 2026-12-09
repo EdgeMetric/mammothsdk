@@ -22,7 +22,20 @@ from __future__ import annotations
 import difflib
 from typing import Any
 
-from mammoth.api.datasets import CHECK_ANSWER_ACTIONS
+#: How a data check's finding is answered (``mammoth.api.datasets.CHECK_ANSWER_ACTIONS``). A
+#: literal: importing the SDK module costs every command that loads this one about 200 ms.
+_CHECK_ANSWER_ACTIONS = (
+    "leave",
+    "leave_all",
+    "reopen",
+    "keep_checking",
+    "fix",
+    "fix_all",
+    "undo_fix",
+    "bring_in",
+    "took",
+    "undo_tidy",
+)
 
 #: The support deal / partner billing vocabularies (``mmsubscription`` constants).
 _BILLING_INTERVALS = ("monthly", "yearly", "annual")
@@ -70,7 +83,7 @@ FIELD_ENUMS: dict[str, dict[str, tuple[str, ...]]] = {
     "agent.access.slack.resolve-waiting": {"action": ("give", "decline")},
     "automation.receipts.list": {"status": ("moving", "needs_you", "added", "skipped", "left_out")},
     "dataset.accounts.set": {"mode": ("all", "picked", "off")},
-    "dataset.check.answer": {"action": CHECK_ANSWER_ACTIONS},
+    "dataset.check.answer": {"action": _CHECK_ANSWER_ACTIONS},
     "room.invite.set-mode": {"mode": ("ask", "domain", "off")},
     "support.workspace.ai.set": {"mode": ("on", "off", "locked_off")},
     "workflow.for-each.set": {"param_type": ("TEXT", "NUMERIC", "DATE")},

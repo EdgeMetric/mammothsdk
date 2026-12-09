@@ -87,7 +87,7 @@ class AskRoomsAPI:
 
     async def room_file_columns(
         self, items: list[dict[str, Any]], file_id: int, view_id: int | None = None
-    ) -> list[Any]:
+    ) -> list[str]:
         """List a file's columns, for a room's Columns picker. Workspace owners only.
 
         The columns are read through *view_id* when people given the room may read it, else
@@ -108,7 +108,7 @@ class AskRoomsAPI:
         if not items:
             raise MammothValidationError(ERR_ITEMS_REQUIRED)
         body = {"items": items, "file_id": file_id, **_given(view_id=view_id)}
-        return await self._client._request_list(
+        return await self._client._request_strings(
             "POST", "/agents/access/presets/file-columns", json=body
         )
 

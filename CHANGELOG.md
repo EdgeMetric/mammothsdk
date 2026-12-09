@@ -20,6 +20,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed (next mammoth-cli)
 - The pinned production spec is now the one the release server serves (2026-12-08), not the one from 2026-10-22. About 40 commands that were marked as not released yet, among them `workflow delete`, `workflow run status`, `topic ...` and `room rules ...`, are listed again where the CLI hides commands the server has not released (the hosted MCP server).
 
+- New commands that print a credential mask it unless given `--reveal`: `view export live-link key` (`key` and `url_with_key`), `support notification tools-key create` and `workflow start`. The last two show their secret only once, so they are refused without `--reveal` (`workflow start` only when it has a `callback_url`) before anything is sent.
+- `user agent-email get/set-workspace/ask get/ask set` are marked as waiting on a server release (`server_status: pending`) until mvc-service#8520 is on prod; until then the server refuses them to a CLI sign-in.
+- Inside the app, `support workspace ai report` is refused: it writes a PDF to the host's working directory.
+
 ### Deprecated (next mammoth-io)
 - `WorkspacesAPI.segment_list` and `segment_update` warn (`DeprecationWarning`): the server removed split-test segments with Split.io, and `/split-segments` answers 404 on prod and release.
 

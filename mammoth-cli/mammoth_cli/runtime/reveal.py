@@ -8,7 +8,11 @@ never holds them; ``--reveal`` prints them, the way ``client-app create`` shows
 its token. A secure webhook's ``secret`` (``webhook create``/``get``/``update``) is the
 same: masked, it read as a usable value and every post with it failed (mammothsdk#373).
 ``workflow run start`` with a ``callback_url`` returns the run's ``callback_secret`` once,
-and is refused without ``--reveal``: masked, the only copy would be lost.
+and is refused without ``--reveal``: masked, the only copy would be lost. ``workflow start``
+is the same run with a different address. ``support notification tools-key create`` shows its
+new key only once, so it is refused without ``--reveal`` too. A view's live-link ``key`` (and
+the address carrying it) is a bare ``key``, which the name rule does not mask: it is masked
+here by name for that command, and printed with ``--reveal``.
 """
 
 from __future__ import annotations
@@ -25,5 +29,22 @@ REVEAL_COMMANDS = frozenset(
         "webhook.update",
         # The run's callback_secret, shown only in the answer that started the run.
         "workflow.run.start",
+        "workflow.start",
+        "view.export.live-link.key",
+        "support.notification.tools-key.create",
     }
 )
+
+#: Commands whose credential is shown once: refused without ``--reveal`` before anything is
+#: sent, with the input field that makes the answer carry it (``None``: always).
+ONCE_ONLY_SECRETS: dict[str, str | None] = {
+    "workflow.run.start": "callback_url",
+    "workflow.start": "callback_url",
+    "support.notification.tools-key.create": None,
+}
+
+#: Output fields the name rule leaves alone but that are this command's credential.
+SECRET_OUTPUT_FIELDS: dict[str, tuple[str, ...]] = {
+    "view.export.live-link.key": ("key", "url_with_key"),
+    "support.notification.tools-key.create": ("key",),
+}

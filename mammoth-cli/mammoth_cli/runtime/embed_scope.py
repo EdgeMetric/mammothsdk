@@ -54,6 +54,7 @@ EMBEDDED_UNAVAILABLE = frozenset(
         "view.explore-panel.export-image",
         "support.template.export",
         "support.template.export-dashboard",
+        "support.workspace.ai.report",
     }
 )
 

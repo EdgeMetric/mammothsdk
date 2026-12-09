@@ -3916,7 +3916,7 @@ methods:
   reviewed_by: primary
 - sdk_symbol: mammoth.api.ask_people.AskPeopleAPI.room_split_values
   implementation_origin: mammoth.api.ask_people.AskPeopleAPI.room_split_values
-  signature: 'room_split_values(self, room_id: ''int'', column: ''str'') -> ''list[Any]'''
+  signature: 'room_split_values(self, room_id: ''int'', column: ''str'') -> ''list[str]'''
   openapi_operation_ids: []
   canonical_command: agent.access.room.split.values
   alias_of: null
@@ -4239,7 +4239,7 @@ methods:
 - sdk_symbol: mammoth.api.ask_rooms.AskRoomsAPI.room_file_columns
   implementation_origin: mammoth.api.ask_rooms.AskRoomsAPI.room_file_columns
   signature: 'room_file_columns(self, items: ''list[dict[str, Any]]'', file_id: ''int'', view_id: ''int
-    | None'' = None) -> ''list[Any]'''
+    | None'' = None) -> ''list[str]'''
   openapi_operation_ids: []
   canonical_command: room.file-columns
   alias_of: null

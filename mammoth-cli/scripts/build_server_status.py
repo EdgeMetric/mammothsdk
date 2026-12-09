@@ -58,6 +58,18 @@ RELEASE_HOST = "release.mammoth.io"
 
 Route = tuple[str, str]
 
+#: Commands whose routes prod serves but refuses to the CLI's sign-in token until a server
+#: change ships: pending, whatever their routes say. Drop an entry once that change is on prod.
+PENDING_SERVER_CHANGE: dict[str, str] = {
+    command_id: "mvc-service#8520 (agent-email routes for the CLI sign-in token)"
+    for command_id in (
+        "user.agent-email.get",
+        "user.agent-email.set-workspace",
+        "user.agent-email.ask.get",
+        "user.agent-email.ask.set",
+    )
+}
+
 
 def _routes(operations: dict[tuple[str, str], dict[str, Any]]) -> dict[Route, str | None]:
     """Normalised ``(METHOD, path)`` -> operation id for one spec."""
@@ -108,7 +120,13 @@ def derive() -> dict[str, Any]:
             if operation_id in by_operation:
                 routes.add(by_operation[operation_id])
         status = classify(prod, master, routes)
-        if status != "served":
+        if command_id in PENDING_SERVER_CHANGE:
+            commands[command_id] = {
+                "server_status": "pending",
+                "routes": sorted(f"{method} {path}" for method, path in routes),
+                "waits_on": PENDING_SERVER_CHANGE[command_id],
+            }
+        elif status != "served":
             commands[command_id] = {
                 "server_status": status,
                 "routes": sorted(
