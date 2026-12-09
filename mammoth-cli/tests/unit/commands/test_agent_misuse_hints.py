@@ -9,6 +9,7 @@ discovery offering a dashboard command the app refuses; a Postgres-only function
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,7 @@ from mammoth import MammothAPIError
 
 from mammoth_cli.commands import browse as browse_cmd
 from mammoth_cli.commands import registry
+from mammoth_cli.commands.capabilities import unsupported
 from mammoth_cli.commands.capability import find_capabilities
 from mammoth_cli.commands.schema import get_schema, schema_entries
 from mammoth_cli.commands.schema.find import find_schemas
@@ -25,8 +27,10 @@ from mammoth_cli.commands.view import aggregate as aggregate_cmd
 from mammoth_cli.commands.view_ops import transforms as view_transforms
 from mammoth_cli.context.resolver import ExplicitLogin
 from mammoth_cli.errors.envelope import CliError
+from mammoth_cli.manifest.loader import load_commands
 from mammoth_cli.runtime import embedded
-from mammoth_cli.runtime.embed_scope import recipe_hidden_embedded
+from mammoth_cli.runtime.embed_scope import recipe_hidden_embedded, without_refused_commands
+from mammoth_cli.runtime.intent_only import HAND_CRAFT_COMMANDS
 from mammoth_cli.runtime.invocation import Invocation, ResourceRef
 from mammoth_cli.runtime.strict import apply_input_aliases, validate_input_fields
 from mammoth_cli.services.mapping import map_sdk_exception
@@ -199,6 +203,134 @@ def test_the_same_recipe_is_shown_outside_the_app() -> None:
 def test_discovery_outside_the_app_still_lists_them() -> None:
     for command, answer in _offered().items():
         assert "dashboard.pages.add" in answer, command
+
+
+# ── text that sends the agent to a refused command ──
+
+
+def _named_refused(text: str) -> set[str]:
+    """The hand-crafting commands a text names, as words or as a dotted id."""
+    found = set()
+    for command_id in HAND_CRAFT_COMMANDS:
+        words = r"\s+".join(re.escape(part) for part in command_id.split("."))
+        pattern = rf"(?<![\w.-])(?:{words}(?![\w-])|{re.escape(command_id)}(?![\w-]|\.\w))"
+        if re.search(pattern, text):
+            found.add(command_id)
+    return found
+
+
+def _restricted_records() -> list[dict[str, Any]]:
+    """Records of a command the app runs whose ``known_restrictions`` name a refused command."""
+    return [
+        record
+        for record in load_commands()
+        if record.get("disposition") != "alias"
+        and record["command_id"] not in HAND_CRAFT_COMMANDS
+        and _named_refused(str(record.get("known_restrictions") or ""))
+    ]
+
+
+@pytest.mark.parametrize(
+    ("text", "kept"),
+    [
+        ("Use dashboard canvas save to write it.", ""),
+        ("Use dashboard.canvas.save to write it.", ""),
+        ("Use mammoth dashboard canvas save to write it.", ""),
+        ("Use `mammoth dashboard canvas save`. Say it in a sentence.", "Say it in a sentence."),
+        ("Reads a board. Then dashboard pages add. Done.", "Reads a board. Done."),
+        ("Say it in a sentence; use dashboard canvas save for units.", "Say it in a sentence."),
+        ("Use dashboard canvas save first; then read it back.", "then read it back."),
+        (
+            "Reads a board; dashboard pages add writes one; lists pages.",
+            "Reads a board; lists pages.",
+        ),
+        ("Use it (e.g. dashboard canvas save) for units. Read it.", "Read it."),
+        (
+            'Body {"note": "dashboard canvas save. then x"}. Done.',
+            "Done.",
+        ),
+        (
+            'Body {"note": "x. y"}; use dashboard canvas save. Done.',
+            'Body {"note": "x. y"}. Done.',
+        ),
+        (
+            "Takes 1.5 s. Run dashboard chat edit. It is fast.",
+            "Takes 1.5 s. Run dashboard chat edit. It is fast.",
+        ),
+        (
+            "Read it; dashboard canvas save-draft is another command.",
+            "Read it; dashboard canvas save-draft is another command.",
+        ),
+        ("Read the dashboard canvas saved earlier.", "Read the dashboard canvas saved earlier."),
+        ("See dashboard.canvas.save.x for more.", "See dashboard.canvas.save.x for more."),
+        ("A board. dashboard create-blank is for authoring by hand.", "A board."),
+        ("Nothing to drop here.", "Nothing to drop here."),
+    ],
+)
+def test_a_clause_naming_a_refused_command_is_dropped_in_app(
+    in_app: None, text: str, kept: str
+) -> None:
+    assert without_refused_commands(text) == kept
+
+
+def test_a_clause_naming_a_refused_command_is_kept_outside_the_app() -> None:
+    for text in (
+        "Use dashboard canvas save to write it.",
+        "Use dashboard.canvas.save to write it.",
+        "Use mammoth dashboard canvas save to write it. Read it.",
+    ):
+        assert without_refused_commands(text) == text
+
+
+def test_the_text_keeps_the_whitespace_it_ended_with_in_app(in_app: None) -> None:
+    assert without_refused_commands("Read it. Use dashboard canvas save.\n") == "Read it.\n"
+
+
+def test_some_commands_name_a_refused_one_in_their_notes() -> None:
+    assert _restricted_records()
+
+
+def test_schema_get_in_app_names_no_refused_command_in_any_record(in_app: None) -> None:
+    leaks = {
+        record["command_id"]: _named_refused(json.dumps(get_schema(record["command_id"])))
+        for record in load_commands()
+        if record.get("disposition") != "alias" and record["command_id"] not in HAND_CRAFT_COMMANDS
+    }
+    assert {command_id: named for command_id, named in leaks.items() if named} == {}
+
+
+def test_schema_get_in_app_keeps_the_rest_of_a_note(in_app: None) -> None:
+    served = str(get_schema("dashboard.chat.edit")["preconditions"])
+    assert "dashboard canvas save" not in served
+    assert served.startswith("Changes an existing board from one sentence")
+    assert served.endswith("Use it for a change you can say in a sentence.")
+
+
+def test_the_other_discovery_commands_in_app_name_no_refused_command(in_app: None) -> None:
+    answers = [
+        json.dumps(schema_entries()),
+        json.dumps(unsupported()),
+        json.dumps(unsupported("workbook")),
+    ]
+    for record in _restricted_records():
+        query = str(record["command_path"])
+        answers.append(json.dumps(find_schemas(query)))
+        answers.append(json.dumps(find_capabilities(query)))
+    assert {command_id for answer in answers for command_id in _named_refused(answer)} == set()
+
+
+def test_a_limitation_about_a_refused_command_is_left_out_in_app(in_app: None) -> None:
+    ids = {entry["id"] for entry in unsupported()["limitations"]}
+    assert "workbook-synthetic-data" not in ids
+    assert ids
+
+
+def test_schema_get_outside_the_app_still_names_them() -> None:
+    assert "dashboard canvas save" in str(get_schema("dashboard.chat.edit")["preconditions"])
+    for record in _restricted_records():
+        served = json.dumps(get_schema(record["command_id"]))
+        assert _named_refused(served), record["command_id"]
+    assert "workbook-synthetic-data" in {entry["id"] for entry in unsupported()["limitations"]}
 
 
 # ── add-sql on DuckDB ──

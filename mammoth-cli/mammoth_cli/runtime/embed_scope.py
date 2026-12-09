@@ -8,10 +8,12 @@ agent is never offered a command that can only fail.
 
 from __future__ import annotations
 
+import re
+from functools import cache
 from typing import Any
 
 from mammoth_cli.runtime import embedded
-from mammoth_cli.runtime.intent_only import refused_here
+from mammoth_cli.runtime.intent_only import HAND_CRAFT_COMMANDS, refused_here
 from mammoth_cli.runtime.local_paths import local_path_commands
 
 # Commands that act on the host machine (login, config, installs, upgrade); an
@@ -113,3 +115,135 @@ def recipe_hidden_embedded(recipe: dict[str, Any]) -> bool:
             step["command_id"] for step in recipe.get("steps", []) if step.get("command_id")
         ]
     return any(_refused(command_id) for command_id in commands)
+
+
+#: A word before a full stop that does not end the sentence (``e.g. pages.0.added``).
+_ABBREVIATION_BEFORE_STOP = re.compile(r"(?:^|[\s(])(?:e\.g|i\.e|vs|cf)$", re.IGNORECASE)
+_SENTENCE_END = ".!?"
+_OPENING = "{[("
+_CLOSING = "}])"
+
+
+@cache
+def _refused_command_pattern() -> re.Pattern[str]:
+    """One pattern for every hand-crafting command, as its words or as its dotted id.
+
+    Group 1 is a command written as words (``dashboard canvas save``), group 2 as an id
+    (``dashboard.canvas.save``). Both are whole words: ``dashboard canvas save-draft`` and
+    ``dashboard.canvas.save.x`` are other names.
+    """
+    ordered = sorted(HAND_CRAFT_COMMANDS, key=len, reverse=True)
+    words = "|".join(" +".join(re.escape(part) for part in name.split(".")) for name in ordered)
+    ids = "|".join(re.escape(name) for name in ordered)
+    return re.compile(rf"(?<![\w.-])(?:({words})(?![\w-])|({ids})(?![\w-]|\.\w))")
+
+
+def _names_refused_command(clause: str) -> bool:
+    """Whether a clause names a command this embedded call refuses, in either spelling."""
+    for match in _refused_command_pattern().finditer(clause):
+        words, dotted = match.groups()
+        command_id = dotted or ".".join(words.split())
+        if refused_here(command_id):
+            return True
+    return False
+
+
+def _clauses(text: str) -> list[list[tuple[str, str]]]:
+    """Split a text into sentences, each a list of ``(clause, delimiter)`` pairs.
+
+    A sentence ends at ``.``, ``!`` or ``?`` followed by whitespace (or the end), and a clause
+    ends at ``;`` followed by whitespace; the delimiter is the punctuation plus the whitespace
+    after it, so joining every pair gives back ``text``. Nothing splits inside brackets or
+    double quotes (the JSON examples in a note), or after ``e.g.``, ``i.e.``, ``vs.``, ``cf.``.
+    """
+    sentences: list[list[tuple[str, str]]] = []
+    current: list[tuple[str, str]] = []
+    start = depth = 0
+    quoted = False
+    i, size = 0, len(text)
+    while i < size:
+        char = text[i]
+        if quoted:
+            if char == "\\":
+                i += 1
+            elif char == '"':
+                quoted = False
+        elif char == '"':
+            quoted = True
+        elif char in _OPENING:
+            depth += 1
+        elif char in _CLOSING:
+            depth = max(0, depth - 1)
+        elif depth == 0 and (char == ";" or char in _SENTENCE_END):
+            end = i + 1
+            while end < size and text[end].isspace():
+                end += 1
+            spaced = end > i + 1 or end == size
+            if spaced and (char == ";" or not _ABBREVIATION_BEFORE_STOP.search(text[:i])):
+                current.append((text[start:i], text[i:end]))
+                if char != ";":
+                    sentences.append(current)
+                    current = []
+                start = i = end
+                continue
+        i += 1
+    if start < size:
+        current.append((text[start:], ""))
+    if current:
+        sentences.append(current)
+    return sentences
+
+
+def without_refused_commands(text: str) -> str:
+    """Drop each clause of a record's text that names a command this embedded call refuses.
+
+    The manifest text is right for a terminal user (``dashboard chat edit`` says to use
+    ``dashboard canvas save`` to author a canvas by hand), but an in-product agent that
+    follows it gets ``intent_only_dashboards``. Served inside an embedded call, the text
+    keeps only the clauses that name no refused command: a sentence, or a ``;`` part of one.
+    Everything else stays as written.
+
+    Args:
+        text: A record's free text (``known_restrictions``, ``no_readback``, a limitation).
+
+    Returns:
+        The text unchanged outside an embedded call, or when it names no refused command.
+        Otherwise the kept clauses, an empty string when none is left (callers then leave
+        the field out).
+    """
+    if not embedded.active():
+        return text
+    sentences = _clauses(text)
+    if not any(_names_refused_command(body) for sentence in sentences for body, _ in sentence):
+        return text
+    kept: list[str] = []
+    for sentence in sentences:
+        survivors = [
+            (body, delimiter) for body, delimiter in sentence if not _names_refused_command(body)
+        ]
+        if not survivors:
+            continue
+        # A ``;`` part dropped from the end hands its full stop to the part before it.
+        survivors[-1] = (survivors[-1][0], sentence[-1][1])
+        kept.append("".join(body + delimiter for body, delimiter in survivors))
+    joined = "".join(kept).rstrip()
+    if not joined:
+        return ""
+    return joined + text[len(text.rstrip()) :]
+
+
+def served_text(value: Any) -> Any:
+    """A record's free-text field as an embedded call may be shown it.
+
+    Args:
+        value: A record field such as ``known_restrictions``; anything but a string is
+            returned as is.
+
+    Returns:
+        ``value`` unchanged outside an embedded call. Inside one, the text without the
+        clauses that name a refused command (see :func:`without_refused_commands`), or None
+        when none is left, so the caller falls back to its default or leaves the field out.
+    """
+    if isinstance(value, str) and embedded.active():
+        return without_refused_commands(value) or None
+    return value

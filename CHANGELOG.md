@@ -15,6 +15,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - Inside the app, `schema find`, `schema list`, `capability find`, `recipe list` and `how` no longer offer the hand-made dashboard writes (`dashboard pages add`, `dashboard templates use` and the rest), which the app refuses.
   - `view transform add-sql`: when the SQL uses a function DuckDB does not have, the error names the function and says the SQL runs in DuckDB. For `INITCAP` it points to `view transform text` with `"case": "TITLE"`. Before, it was a bare validation error.
   - An empty `view data aggregate` call shows an example of each input: a group-by and a single number.
+- Inside the app, the notes `schema get`, `schema find`, `capability find` and `schema list` give for a command, and the `capabilities` list, no longer tell the agent to run a hand-made dashboard write the app refuses: a sentence (or `;` part) that names one, such as `dashboard canvas save` in the notes of `dashboard chat edit`, is left out. A limitation that is only about a refused command (`dashboard import-workbook`) is not listed. Outside the app nothing changes.
 - `view data aggregate` and the other reads that group a TEXT date column read dates that start with a weekday, such as `Sat, Aug 1, 2026` or `Saturday 1 August 2026`. A weekday that the date does not fall on is refused, not ignored. Before, the column was refused as not holding dates.
 
 ## mammoth-mcp-server 0.3.1 (2026-12-08)
