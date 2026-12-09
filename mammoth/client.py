@@ -44,7 +44,12 @@ import httpx
 
 from mammoth.etag import MAX_BODY_BYTES as MAX_ETAG_BODY_BYTES
 from mammoth.etag import CachedResponse, ETagCache, MemoryETagCache
-from mammoth.exceptions import MammothAPIError, MammothAuthError, safe_response_body
+from mammoth.exceptions import (
+    MammothAPIError,
+    MammothAuthError,
+    MammothValidationError,
+    safe_response_body,
+)
 
 
 # Lazy __version__ import to avoid circular dependency with __init__
@@ -68,6 +73,10 @@ def _is_loopback_host(hostname: str | None) -> bool:
     except ValueError:
         return False
 
+
+ERR_DOT_SEGMENT_ENDPOINT = (
+    "Refused {0!r}: a `.` or `..` path part would send the request to another route."
+)
 
 # ── Configurable defaults ─────────────────────────────────────
 DEFAULT_TIMEOUT = 30  # seconds — max time for any single API call
@@ -1278,6 +1287,8 @@ class MammothClient:
             MammothAuthError: If authentication fails.
             MammothAPIError: If the API returns an error or network fails.
         """
+        if any(part in (".", "..") for part in urlsplit(endpoint).path.split("/")):
+            raise MammothValidationError(ERR_DOT_SEGMENT_ENDPOINT.format(endpoint))
         url = urljoin(self.base_url + "/", endpoint.lstrip("/"))
         api_origin = urlsplit(self.base_url)
         request_origin = urlsplit(url)

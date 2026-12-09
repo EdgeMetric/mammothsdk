@@ -26,7 +26,10 @@ ERR_DESTINATION = "`destination_name` must be 1 to 120 characters."
 ERR_VIEW_ID = "`view_id` must be a positive integer, got {0!r}."
 ERR_FILE = "File not found: {0}"
 ERR_SCHEDULE = "`schedule` must be a clock: {frequency, interval?, by_week_day?, ...}."
-ERR_KEEP = "`keep` must be a non-empty string without `/`, got {0!r}."
+ERR_KEEP = (
+    "`keep` must be a non-empty string of letters, digits, `-`, `_`, `.` or `~`, "
+    "not `.` or `..`, got {0!r}."
+)
 ERR_FILE_ID = "`file_id` must be a positive integer, got {0!r}."
 ERR_MERGE_DATASETS = "`dataset_ids` must be 2 to 50 positive dataset ids, got {0!r}."
 ERR_MERGE_NAME = "`name` must be 1 to 120 characters."
@@ -323,7 +326,7 @@ class WorkflowDescribeAPI:
         Raises:
             MammothValidationError: If *keep* is empty or *project_id* <= 0.
         """
-        if not isinstance(keep, str) or not keep.strip() or "/" in keep:
+        if not isinstance(keep, str) or keep in ("", ".", "..") or quote(keep, safe="") != keep:
             raise MammothValidationError(ERR_KEEP.format(keep))
         return await self._client._request_json("GET", f"{self._base(project_id)}/kept/{keep}")
 

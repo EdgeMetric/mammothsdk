@@ -8739,7 +8739,7 @@ Total commands: 1384.
 - Mutation class: `high_impact`
 - Confirmation: `confirm_target`
 - Backing SDK: `mammoth.api.support.SupportAPI.notification_tools_key_create`
-- Agent example: `mammoth support notification tools-key create --yes`
+- Agent example: `mammoth support notification tools-key create --yes --reveal`
 
 ### `mammoth support ownership transfer`
 

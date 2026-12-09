@@ -714,9 +714,6 @@ S6_COMMANDS = frozenset(
     for record in load_commands()
     if str(record["command_id"]).split(".", 1)[0] in {"dashboard", "report", "template"}
 )
-# S7 owns these remaining families.  Exporting the manifest-derived inventory
-# here keeps the shared interface available to its worker without claiming
-# that this slice has admitted or bound those handlers yet.
 #: Commands in the S7 families that came with the server master routes of 2026-12-08, after
 #: the S7 cohort was frozen. Their SDK methods take no extra keywords, so their input is
 #: closed without the cohort.
@@ -927,6 +924,9 @@ _AFTER_S7_COHORT = frozenset(
     }
 )
 
+# S7 owns these remaining families.  Exporting the manifest-derived inventory
+# here keeps the shared interface available to its worker without claiming
+# that this slice has admitted or bound those handlers yet.
 S7_COMMANDS = frozenset(
     record["command_id"]
     for record in load_commands()

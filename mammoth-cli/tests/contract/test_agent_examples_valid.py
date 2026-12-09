@@ -20,6 +20,7 @@ from typing import Any
 import pytest
 
 from mammoth_cli.manifest.loader import load_commands
+from mammoth_cli.runtime.reveal import ONCE_ONLY_SECRETS
 from mammoth_cli.runtime.strict import validate_input_fields
 from mammoth_cli.services.command_contract import resolve_command_contract
 from mammoth_cli.services.positionals import resolve_positionals
@@ -103,6 +104,8 @@ def example_problems(record: dict[str, Any]) -> list[str]:
     if example.startswith(_HANDOFF):
         return ["the example is a pointer to 'schema get', not a runnable command"]
     tokens = shlex.split(example)
+    if ONCE_ONLY_SECRETS.get(command_id, "") is None and "--reveal" not in tokens:
+        problems.append("the secret comes back once, so the example needs --reveal")
     policy = record.get("confirmation", "none")
     if policy != "none":
         if "--yes" not in tokens:

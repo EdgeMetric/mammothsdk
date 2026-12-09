@@ -343,6 +343,8 @@ def _restricted_records() -> list[dict[str, Any]]:
         # A number after a colon is a value: its sentence ends there and stays.
         ("Limit: 10. Use dashboard canvas save for more. Done.", "Limit: 10. Done."),
         ("Max rows: 10. Use dashboard canvas save for more.", "Max rows: 10."),
+        # A first list number after a colon goes with its item, not with the colon.
+        ("Steps: 1. Use dashboard canvas save. 2. Read the board.", "2. Read the board."),
     ],
 )
 def test_a_clause_naming_a_refused_command_is_dropped_in_app(

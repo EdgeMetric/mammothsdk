@@ -6,6 +6,7 @@ import base64
 from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import quote
 
+from mammoth.api._args import path_id
 from mammoth.exceptions import MammothValidationError
 from mammoth.models.connectors import DsConfigPatchOp, DsConfigPatchPath
 
@@ -648,8 +649,10 @@ class ConnectorsAPI:
             raise MammothValidationError(ERR_AUGMENT_SPEC_EMPTY)
         ws = self._ws()
         proj = self._proj(project_id)
+        connector = _encode_connector_key(connector_key)
+        connection = path_id("connection_key", connection_key)
         return await self._client._request_json(
             "POST",
-            f"/workspaces/{ws}/projects/{proj}/connectors/{_encode_connector_key(connector_key)}/connections/{connection_key}",
+            f"/workspaces/{ws}/projects/{proj}/connectors/{connector}/connections/{connection}",
             json=spec,
         )

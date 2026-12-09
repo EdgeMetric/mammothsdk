@@ -1882,7 +1882,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth support notification test` [external_effect/yes_always] -> mammoth.api.support.SupportAPI.notification_test
   example: mammoth support notification test Status --yes
 - `mammoth support notification tools-key create` [high_impact/confirm_target] -> mammoth.api.support.SupportAPI.notification_tools_key_create
-  example: mammoth support notification tools-key create --yes
+  example: mammoth support notification tools-key create --yes --reveal
 - `mammoth support ownership transfer` [high_impact/confirm_target] -> mammoth.api.support.SupportAPI.ownership_transfer
   example: mammoth support ownership transfer 123 456 --yes --confirm 123
 - `mammoth support partner activity` [read/none] -> mammoth.api.support.SupportAPI.partner_activity

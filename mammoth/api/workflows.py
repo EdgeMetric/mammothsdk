@@ -17,7 +17,9 @@ _list = list  # Alias to avoid shadowing by the `list` method name
 ERR_PROJECT_ID_POSITIVE = "`project_id` must be a positive integer, got {0}."
 ERR_WORKFLOW_ID_POSITIVE = "`workflow_id` must be a positive integer, got {0}."
 ERR_BLOCK_ID_POSITIVE = "`block_id` must be a positive integer, got {0}."
-ERR_RUN_ID_EMPTY = "`run_id` must be a non-empty string."
+ERR_RUN_ID_EMPTY = (
+    "`run_id` must be a non-empty string of letters, digits, `-`, `_`, `.` or `~`, not `.` or `..`."
+)
 ERR_STEP_NEGATIVE = "`step` must be an integer >= 0, got {0!r}."
 ERR_DUPLICATE_NAME = "`name` must be 1 to 255 characters."
 ERR_DUPLICATE_DATASETS = "`dataset_ids` must be a non-empty list of positive dataset ids."
@@ -107,7 +109,11 @@ class WorkflowsAPI:
 
     @staticmethod
     def _check_run_id(run_id: str) -> None:
-        if not isinstance(run_id, str) or not run_id.strip() or "/" in run_id:
+        if (
+            not isinstance(run_id, str)
+            or run_id in ("", ".", "..")
+            or quote(run_id, safe="") != run_id
+        ):
             raise MammothValidationError(ERR_RUN_ID_EMPTY)
 
     @staticmethod

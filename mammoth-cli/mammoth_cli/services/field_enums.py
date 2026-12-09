@@ -71,10 +71,10 @@ _CF_COLORS = (
     "text-lime",
 )
 
-#: command id -> field -> accepted spellings (canonical casing).
 #: How an agent page orders its blocks.
 _BLOCK_ORDERS = ("lift", "unusual", "arranged")
 
+#: command id -> field -> accepted spellings (canonical casing).
 FIELD_ENUMS: dict[str, dict[str, tuple[str, ...]]] = {
     # Routes of server master, 2026-12-08 (values from the SDK docstrings and the server).
     "agent.access.assistant.person.brief-update": {"order": _BLOCK_ORDERS},

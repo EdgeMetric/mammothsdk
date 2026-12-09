@@ -17,6 +17,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `workspace email-group list/create/update/delete/mark-used` and `WorkspacesAPI.email_group_*`.
 - New optional parameters on existing calls: `agent access today` takes `room_page`, `ahead` and `preview_user_id`; `file upload` takes `add_once` and `replace`; `workflow describe start` takes `example_id` and `wanted`; `workflow before-after` takes `for_save`; `connector draft source list` takes `profile`; `workspace accept-invite` takes `landing_path` and returns `login_url`.
 
+### Changed (next mammoth-io, next mammoth-cli)
+- String ids that go into a URL path can no longer send a call to another route. Ask facts, asks, agent changes and connection keys are quoted; workflow draft, review and run ids and `kept_state` keys are refused when they hold `?`, `#`, `/` or a space. Any path part that is `.` or `..` is refused before the request is sent.
+
 ### Changed (next mammoth-cli)
 - The pinned production spec is now the one the release server serves (2026-12-08), not the one from 2026-10-22. About 40 commands that were marked as not released yet, among them `workflow delete`, `workflow run status`, `topic ...` and `room rules ...`, are listed again where the CLI hides commands the server has not released (the hosted MCP server).
 
@@ -26,7 +29,6 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Inside the Mammoth app, `view export live-link key --reveal` and `support notification tools-key create` are refused; the live-link key is still read there, masked.
 - `--help` of a command that prints a credential says whether it is masked (pass `--reveal`) or shown only once (refused without `--reveal`).
 - A delete whose read-back the network edge blocked reads it back again, up to the usual attempts, before it reports the delete as not verified.
-- String ids that go into a URL path (Ask facts, asks and agent changes; workflow drafts and reviews) can no longer send a call to another route: they are quoted, or refused when they hold `?`, `#`, `/`, a space, or are `.` or `..`.
 - The in-app filter that drops sentences naming a refused command keeps a sentence that ends in a value after a colon (`Limit: 10.`); it used to drop it together with the next one.
 - Inside the app, `support workspace ai report` is refused: it writes a PDF to the host's working directory.
 

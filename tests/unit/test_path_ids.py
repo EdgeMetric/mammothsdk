@@ -38,3 +38,36 @@ async def test_a_workflow_draft_id_that_would_leave_its_segment_is_refused(
     with pytest.raises(MammothValidationError, match="draft_id"):
         await client.workflows.draft_get(bad)
     assert server.requests == []
+
+
+@pytest.mark.parametrize("bad", ["..", ".", "r?x=1", "r#1", "a b"])
+async def test_a_run_id_that_would_leave_its_segment_is_refused(
+    server: RecordingServer, client: MammothClient, bad: str  # noqa: F811
+) -> None:
+    with pytest.raises(MammothValidationError, match="run_id"):
+        await client.workflows.run_email(42, bad)
+    assert server.requests == []
+
+
+@pytest.mark.parametrize("bad", ["..", "k?x=1"])
+async def test_a_kept_key_that_would_leave_its_segment_is_refused(
+    server: RecordingServer, client: MammothClient, bad: str  # noqa: F811
+) -> None:
+    with pytest.raises(MammothValidationError, match="keep"):
+        await client.workflow_describe.kept_state(bad)
+    assert server.requests == []
+
+
+async def test_a_quoted_dot_segment_never_reaches_the_server(
+    server: RecordingServer, client: MammothClient  # noqa: F811
+) -> None:
+    with pytest.raises(MammothValidationError, match="another route"):
+        await client.ask_rooms.room_person_alert_remove(5, 7, "..")
+    assert server.requests == []
+
+
+async def test_a_connection_key_stays_in_its_segment(
+    server: RecordingServer, client: MammothClient  # noqa: F811
+) -> None:
+    await client.connectors.augment_ds_config("netsuite", "abc/ds_configs", {"a": 1})
+    assert [r["path"].rsplit("/", 1)[-1] for r in server.requests] == ["abc%2Fds_configs"]

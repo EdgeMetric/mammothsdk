@@ -510,7 +510,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth support notification tools-key create`. Exact input fields: `mammoth schema get support.notification.tools-key.create`.
 
-Example: `mammoth support notification tools-key create --yes`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+Example: `mammoth support notification tools-key create --yes --reveal`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
 
 Result: `SupportNotificationToolsKeyCreateResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
 
