@@ -9,7 +9,7 @@ agent is never offered a command that can only fail.
 from __future__ import annotations
 
 import re
-from functools import cache
+from functools import cache, lru_cache
 from typing import Any
 
 from mammoth_cli.runtime import embedded
@@ -119,67 +119,130 @@ def recipe_hidden_embedded(recipe: dict[str, Any]) -> bool:
 
 #: A word before a full stop that does not end the sentence (``e.g. pages.0.added``).
 _ABBREVIATION_BEFORE_STOP = re.compile(r"(?:^|[\s(])(?:e\.g|i\.e|vs|cf)$", re.IGNORECASE)
+#: A list number written inline (``Steps: 1. Read it. 2. Write it.``): its full stop ends nothing.
+_NUMBER_BEFORE_STOP = re.compile(r"(?:^|[:;.!?)]\s+|\n\s*)\d{1,2}$")
+#: A line that starts a list item, so the line before it ended there.
+_LIST_ITEM = re.compile(r"(?:[-*+\u2022]|\d{1,2}[.)])\s")
 _SENTENCE_END = ".!?"
-_OPENING = "{[("
-_CLOSING = "}])"
+_CLOSER = {"{": "}", "[": "]", "(": ")"}
+_OPENING = "".join(_CLOSER)
+_CLOSING = "".join(_CLOSER.values())
+#: Characters whose closer, found on the same line, makes the text between them one unit.
+_QUOTES = '"`'
 
 
 @cache
 def _refused_command_pattern() -> re.Pattern[str]:
     """One pattern for every hand-crafting command, as its words or as its dotted id.
 
-    Group 1 is a command written as words (``dashboard canvas save``), group 2 as an id
+    A command written as words (``dashboard canvas save``, in any case, with any whitespace
+    between the words, a hyphen of the name read as a space too) or as an id
     (``dashboard.canvas.save``). Both are whole words: ``dashboard canvas save-draft`` and
     ``dashboard.canvas.save.x`` are other names.
     """
     ordered = sorted(HAND_CRAFT_COMMANDS, key=len, reverse=True)
-    words = "|".join(" +".join(re.escape(part) for part in name.split(".")) for name in ordered)
+    words = "|".join(
+        r"\s+".join(r"[\s-]+".join(map(re.escape, part.split("-"))) for part in name.split("."))
+        for name in ordered
+    )
     ids = "|".join(re.escape(name) for name in ordered)
-    return re.compile(rf"(?<![\w.-])(?:({words})(?![\w-])|({ids})(?![\w-]|\.\w))")
+    return re.compile(
+        rf"(?<![\w.-])(?:(?:{words})(?![\w-])|(?:{ids})(?![\w-]|\.\w))", re.IGNORECASE
+    )
 
 
 def _names_refused_command(clause: str) -> bool:
     """Whether a clause names a command this embedded call refuses, in either spelling."""
-    for match in _refused_command_pattern().finditer(clause):
-        words, dotted = match.groups()
-        command_id = dotted or ".".join(words.split())
-        if refused_here(command_id):
-            return True
-    return False
+    return _refused_command_pattern().search(clause) is not None
+
+
+def _is_inch_mark(text: str, index: int) -> bool:
+    """Whether the ``"`` at ``index`` is an inch mark (``a 5" screen``), not a quote."""
+    after = text[index + 1 : index + 2]
+    return index > 0 and text[index - 1].isdigit() and (not after or after.isspace())
+
+
+def _unit_end(text: str, index: int) -> int | None:
+    """Where the quoted or bracketed unit that opens at ``index`` ends, if it closes in time.
+
+    A unit is a ``"`` string, a backtick span, or a bracket pair (nesting counted). It must
+    close on the same line: an opener with no closer there (a stray ``(``, a ``"`` that is an
+    inch mark) is plain text, so it cannot swallow the text after it.
+
+    Args:
+        text: The whole text.
+        index: Position of the candidate opener.
+
+    Returns:
+        The index just past the closer, or None when the character opens nothing.
+    """
+    opener = text[index]
+    if opener == '"' and _is_inch_mark(text, index):
+        return None
+    depth = 0
+    i = index
+    while i < len(text) and text[i] != "\n":
+        char = text[i]
+        if opener in _QUOTES:
+            if char == "\\" and opener == '"':
+                i += 1
+            elif i > index and char == opener and not (opener == '"' and _is_inch_mark(text, i)):
+                return i + 1
+        elif char in _OPENING:
+            depth += 1
+        elif char in _CLOSING:
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    return None
 
 
 def _clauses(text: str) -> list[list[tuple[str, str]]]:
     """Split a text into sentences, each a list of ``(clause, delimiter)`` pairs.
 
-    A sentence ends at ``.``, ``!`` or ``?`` followed by whitespace (or the end), and a clause
-    ends at ``;`` followed by whitespace; the delimiter is the punctuation plus the whitespace
-    after it, so joining every pair gives back ``text``. Nothing splits inside brackets or
-    double quotes (the JSON examples in a note), or after ``e.g.``, ``i.e.``, ``vs.``, ``cf.``.
+    A sentence ends at ``.``, ``!`` or ``?`` followed by whitespace (or the end), at a line
+    break before a list item or a blank line, and a clause ends at ``;`` followed by
+    whitespace; the delimiter is the punctuation plus the whitespace after it, so joining
+    every pair gives back ``text``. Nothing splits inside a quoted or bracketed unit that
+    closes on its line (the JSON examples in a note), inside backticks, after ``e.g.``,
+    ``i.e.``, ``vs.``, ``cf.``, or after an inline list number (``2.``). A line break inside
+    a sentence is just whitespace.
     """
     sentences: list[list[tuple[str, str]]] = []
     current: list[tuple[str, str]] = []
-    start = depth = 0
-    quoted = False
+    start = 0
     i, size = 0, len(text)
     while i < size:
         char = text[i]
-        if quoted:
-            if char == "\\":
-                i += 1
-            elif char == '"':
-                quoted = False
-        elif char == '"':
-            quoted = True
-        elif char in _OPENING:
-            depth += 1
-        elif char in _CLOSING:
-            depth = max(0, depth - 1)
-        elif depth == 0 and (char == ";" or char in _SENTENCE_END):
+        if char in _OPENING or char in _QUOTES:
+            end = _unit_end(text, i)
+            if end is not None:
+                i = end
+                continue
+        elif char == "\n":
+            end = i
+            while end < size and text[end].isspace():
+                end += 1
+            run = text[i:end]
+            if end < size and (run.count("\n") > 1 or _LIST_ITEM.match(text, end)):
+                current.append((text[start:i], run))
+                sentences.append(current)
+                current = []
+                start = i = end
+                continue
+        elif char == ";" or char in _SENTENCE_END:
             end = i + 1
             while end < size and text[end].isspace():
                 end += 1
             spaced = end > i + 1 or end == size
-            if spaced and (char == ";" or not _ABBREVIATION_BEFORE_STOP.search(text[:i])):
+            if spaced and (
+                char == ";"
+                or not (
+                    _ABBREVIATION_BEFORE_STOP.search(text[:i])
+                    or (char == "." and _NUMBER_BEFORE_STOP.search(text[:i]))
+                )
+            ):
                 current.append((text[start:i], text[i:end]))
                 if char != ";":
                     sentences.append(current)
@@ -194,30 +257,25 @@ def _clauses(text: str) -> list[list[tuple[str, str]]]:
     return sentences
 
 
-def without_refused_commands(text: str) -> str:
-    """Drop each clause of a record's text that names a command this embedded call refuses.
+@lru_cache(maxsize=4096)
+def _kept_in_app(text: str) -> str:
+    """``text`` without the clauses that name a refused command, as an embedded call is served.
 
-    The manifest text is right for a terminal user (``dashboard chat edit`` says to use
-    ``dashboard canvas save`` to author a canvas by hand), but an in-product agent that
-    follows it gets ``intent_only_dashboards``. Served inside an embedded call, the text
-    keeps only the clauses that name no refused command: a sentence, or a ``;`` part of one.
-    Everything else stays as written.
+    Pure: the refused set is the fixed ``HAND_CRAFT_COMMANDS``, so one text always gives one
+    answer in the app, and the discovery commands (which serve every record on each call)
+    pay for the scan once per text.
 
     Args:
-        text: A record's free text (``known_restrictions``, ``no_readback``, a limitation).
+        text: A record's free text.
 
     Returns:
-        The text unchanged outside an embedded call, or when it names no refused command.
-        Otherwise the kept clauses, an empty string when none is left (callers then leave
-        the field out).
+        ``text`` itself when it names no refused command; otherwise the kept clauses, an empty
+        string when none is left.
     """
-    if not embedded.active():
-        return text
-    sentences = _clauses(text)
-    if not any(_names_refused_command(body) for sentence in sentences for body, _ in sentence):
+    if not _names_refused_command(text):
         return text
     kept: list[str] = []
-    for sentence in sentences:
+    for sentence in _clauses(text):
         survivors = [
             (body, delimiter) for body, delimiter in sentence if not _names_refused_command(body)
         ]
@@ -230,6 +288,28 @@ def without_refused_commands(text: str) -> str:
     if not joined:
         return ""
     return joined + text[len(text.rstrip()) :]
+
+
+def without_refused_commands(text: str) -> str:
+    """Drop each clause of a record's text that names a command this embedded call refuses.
+
+    The manifest text is right for a terminal user (``dashboard chat edit`` says to use
+    ``dashboard canvas save`` to author a canvas by hand), but an in-product agent that
+    follows it gets ``intent_only_dashboards``. Served inside an embedded call, the text
+    keeps only the clauses that name no refused command: a sentence, a list item, or a ``;``
+    part of one. Everything else stays as written.
+
+    Args:
+        text: A record's free text (``known_restrictions``, a limitation).
+
+    Returns:
+        The text unchanged outside an embedded call, or when it names no refused command.
+        Otherwise the kept clauses, an empty string when none is left (callers then leave
+        the field out).
+    """
+    if not embedded.active():
+        return text
+    return _kept_in_app(text)
 
 
 def served_text(value: Any) -> Any:

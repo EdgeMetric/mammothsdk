@@ -65,9 +65,21 @@ _FORBIDDEN_STATUS = 403
 _FORBIDDEN_BACKEND_CODE = "4PERM002"
 
 
-def _is_forbidden(error: CliError) -> bool:
-    """Whether ``error`` is a permission denial (HTTP 403 or the generic 4PERM002)."""
+def _is_edge_block(error: CliError) -> bool:
+    """Whether ``error`` is a 403 page the network edge sent instead of Mammoth's service."""
     details = error.details or {}
+    return details.get("status_code") == _FORBIDDEN_STATUS and bool(details.get("gateway_reply"))
+
+
+def _is_forbidden(error: CliError) -> bool:
+    """Whether ``error`` is a permission denial (HTTP 403 or the generic 4PERM002).
+
+    A 403 the network edge sent is not one: the service never answered, so it says nothing
+    about the resource, gone or not.
+    """
+    details = error.details or {}
+    if _is_edge_block(error):
+        return False
     return (
         details.get("status_code") == _FORBIDDEN_STATUS
         or details.get("backend_code") == _FORBIDDEN_BACKEND_CODE
@@ -151,7 +163,9 @@ def ensure_deleted(
         CliError: ``has_dependents`` when the server reported what depends on it,
             otherwise ``delete_not_applied``; the resource is still there either way.
             ``delete_unverified`` when the read-back was refused with a 403 that
-            ``forbidden_means_gone`` does not vouch for: whether it is gone is not known.
+            ``forbidden_means_gone`` does not vouch for, or blocked by the network edge
+            (a 403 page that is not Mammoth's, never a proof of deletion): whether it is
+            gone is not known.
     """
     dependents = next(
         (found for found in (find_dependents(r, resource_id) for r in responses) if found), None
@@ -166,6 +180,25 @@ def ensure_deleted(
         except CliError as error:
             if _is_gone(error, forbidden_means_gone=forbidden_means_gone):
                 return
+            if _is_edge_block(error):
+                raise CliError(
+                    code=CODE_DELETE_UNVERIFIED,
+                    message=(
+                        f"The {noun} {resource_id} delete was accepted, but reading it back "
+                        "was blocked by the network edge, so it is not known whether it is gone."
+                    ),
+                    exit_status=EXIT_API,
+                    hint=(
+                        f"Wait a few seconds and check with the {noun} list command before "
+                        f"deleting it a second time."
+                    ),
+                    details={
+                        f"{noun}_id": resource_id,
+                        "deleted": None,
+                        "read_back": 403,
+                        "gateway_reply": True,
+                    },
+                ) from error
             if _is_forbidden(error):
                 raise CliError(
                     code=CODE_DELETE_UNVERIFIED,

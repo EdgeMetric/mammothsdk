@@ -152,6 +152,7 @@ def _is_refused_poll(exc: BaseException) -> TypeGuard[MammothAPIError]:
     return (
         isinstance(exc, MammothAPIError)
         and exc.status_code in AUTH_STATUSES
+        and not exc.details.get("gateway_reply")
         and exc.operation_state == CODE_OUTCOME_UNKNOWN
         and exc.phase == "polling"
         and exc.job_handle is not None
@@ -161,6 +162,41 @@ def _is_refused_poll(exc: BaseException) -> TypeGuard[MammothAPIError]:
 #: A gateway page faster than this came back before Mammoth's service could have worked on
 #: the request: the service was down or restarting (NetSuite friction 11-03, #11).
 _FAST_GATEWAY_MS = 250
+
+
+def _edge_block_text(details: dict[str, Any], method: object) -> tuple[str, str]:
+    """Message and hint for a 403 page the network edge sent instead of Mammoth's service.
+
+    The retry is bounded in the hint: once more after a few seconds, then stop; a rule that
+    matches the request refuses the identical request every time. A write is repeated at once
+    only when it most likely never reached the service: CloudFront's own error page, or any
+    page faster than ``_FAST_GATEWAY_MS`` (the same test as a gateway 502/503). Any other page
+    on a write says to read first, as only a read proves nothing changed.
+
+    Args:
+        details: The error's details (``edge``, ``elapsed_ms``).
+        method: The HTTP method of the refused request.
+
+    Returns:
+        The ``(message, hint)`` pair.
+    """
+    elapsed = details.get("elapsed_ms")
+    never_reached = details.get("edge") == "cloudfront" or (
+        isinstance(elapsed, int) and elapsed < _FAST_GATEWAY_MS
+    )
+    stop = "if it is refused again, stop and tell the user."
+    if never_reached or _is_known_read(method):
+        return (
+            "The network edge refused the request before Mammoth's service saw it; "
+            "this is not a permission problem.",
+            f"Wait a few seconds and run the same command once more; {stop}",
+        )
+    return (
+        "A page that is not Mammoth's refused the request (a proxy in front of the service); "
+        "this is not a permission problem, but the service may have seen the request.",
+        "Confirm with a read that nothing changed, wait a few seconds and run the same command "
+        f"once more; {stop}",
+    )
 
 
 def _uncertain_write_text(details: dict[str, Any]) -> tuple[str, str]:
@@ -897,17 +933,12 @@ def map_sdk_exception(
             # The 403 came from the network edge, not from Mammoth (prod 2026-12-05: CloudFront
             # blocked a POST in 4 ms and a retry seconds later worked). It says nothing about
             # the user's permissions, so it is not ``authorization_required``.
+            edge_message, edge_hint = _edge_block_text(details, method)
             return CliError(
                 code=CODE_RETRYABLE,
-                message=(
-                    "The network edge refused the request before Mammoth's service saw it; "
-                    "this is not a permission problem."
-                ),
+                message=edge_message,
                 exit_status=EXIT_RETRYABLE,
-                hint=(
-                    "Wait a few seconds and run the same command again; if it repeats, tell "
-                    "the user."
-                ),
+                hint=edge_hint,
                 details=details,
                 request_id=request_id,
                 retryable=True,

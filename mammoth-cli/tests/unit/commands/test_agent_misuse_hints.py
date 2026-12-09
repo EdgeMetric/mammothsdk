@@ -9,7 +9,6 @@ discovery offering a dashboard command the app refuses; a Postgres-only function
 from __future__ import annotations
 
 import json
-import re
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -208,14 +207,37 @@ def test_discovery_outside_the_app_still_lists_them() -> None:
 # ── text that sends the agent to a refused command ──
 
 
+def _spellings(command_id: str) -> list[str]:
+    """Every way a command can be written in a note, lower case: id, words, hyphen as space."""
+    words = command_id.replace(".", " ")
+    return sorted({command_id, words, words.replace("-", " ")})
+
+
+def _is_name_part(char: str) -> bool:
+    """Whether ``char`` would make a match a part of a longer name (``save-draft``, ``x_save``)."""
+    return char.isalnum() or char in "_-"
+
+
 def _named_refused(text: str) -> set[str]:
-    """The hand-crafting commands a text names, as words or as a dotted id."""
+    """The hand-crafting commands a text names, found with plain string operations.
+
+    Independent of the filter under test: the text is lower-cased and every run of whitespace
+    (and a JSON-escaped ``\\n``) is one space, then each spelling of each command is looked up
+    with ``str.find`` and kept only when it is a whole name: no name character before it, none
+    after it, and no ``.word`` after it either.
+    """
+    flat = " ".join(text.lower().replace("\\n", " ").split())
     found = set()
     for command_id in HAND_CRAFT_COMMANDS:
-        words = r"\s+".join(re.escape(part) for part in command_id.split("."))
-        pattern = rf"(?<![\w.-])(?:{words}(?![\w-])|{re.escape(command_id)}(?![\w-]|\.\w))"
-        if re.search(pattern, text):
-            found.add(command_id)
+        for spelling in _spellings(command_id):
+            at = flat.find(spelling)
+            while at != -1:
+                before = flat[at - 1] if at else " "
+                after = flat[at + len(spelling) :]
+                longer = _is_name_part(after[:1]) or (after[:1] == "." and after[1:2].isalnum())
+                if not (_is_name_part(before) or before == ".") and not longer:
+                    found.add(command_id)
+                at = flat.find(spelling, at + 1)
     return found
 
 
@@ -265,6 +287,39 @@ def _restricted_records() -> list[dict[str, Any]]:
         ("See dashboard.canvas.save.x for more.", "See dashboard.canvas.save.x for more."),
         ("A board. dashboard create-blank is for authoring by hand.", "A board."),
         ("Nothing to drop here.", "Nothing to drop here."),
+        # A name in any case, or wrapped over lines, is still the name.
+        ("Dashboard canvas save writes a canvas by hand. Read it.", "Read it."),
+        ("Use DASHBOARD CANVAS SAVE now. Fine.", "Fine."),
+        ("Use dashboard\ncanvas save to write. Read it.", "Read it."),
+        ("Use dashboard   canvas\tsave to write. Read it.", "Read it."),
+        ("Use dashboard create blank by hand. Read it.", "Read it."),
+        # An opener that never closes on its line swallows nothing after it.
+        (
+            "First (see below. Then dashboard canvas save. Last sentence stays.",
+            "First (see below. Last sentence stays.",
+        ),
+        (
+            'Say "x. Use dashboard canvas save. Then more.',
+            'Say "x. Then more.',
+        ),
+        (
+            'Say "x. Use dashboard canvas save. Real info about the 5" screen. More.',
+            'Say "x. Real info about the 5" screen. More.',
+        ),
+        # A line that starts a list item ends the clause before it.
+        (
+            "Do A.\n- use dashboard pages add\n- do B\n- do C",
+            "Do A.\n- do B\n- do C",
+        ),
+        ("Do A\n1. use dashboard pages add\n2. do B", "Do A\n2. do B"),
+        # Backticks hold a unit: a ``;`` inside them splits nothing.
+        ("Use `a; b dashboard canvas save; c` for it. Done.", "Done."),
+        ("Use `a; b` for it; dashboard canvas save too. Done.", "Use `a; b` for it. Done."),
+        # A list number written inline goes with its item.
+        (
+            "Steps: 1. Read the board. 2. Use dashboard canvas save. 3. Verify it.",
+            "Steps: 1. Read the board. 3. Verify it.",
+        ),
     ],
 )
 def test_a_clause_naming_a_refused_command_is_dropped_in_app(
@@ -284,6 +339,26 @@ def test_a_clause_naming_a_refused_command_is_kept_outside_the_app() -> None:
 
 def test_the_text_keeps_the_whitespace_it_ended_with_in_app(in_app: None) -> None:
     assert without_refused_commands("Read it. Use dashboard canvas save.\n") == "Read it.\n"
+
+
+@pytest.mark.parametrize(
+    ("text", "named"),
+    [
+        ("Use dashboard canvas save.", {"dashboard.canvas.save"}),
+        ("Dashboard Canvas Save writes it.", {"dashboard.canvas.save"}),
+        ("Use dashboard\ncanvas save.", {"dashboard.canvas.save"}),
+        ('{"note": "dashboard\\ncanvas save"}', {"dashboard.canvas.save"}),
+        ("Run dashboard.pages.add now.", {"dashboard.pages.add"}),
+        ("A dashboard create blank board.", {"dashboard.create-blank"}),
+        ("Run dashboard.create-blank.", {"dashboard.create-blank"}),
+        ("Read dashboard canvas save-draft.", set()),
+        ("See dashboard.canvas.save.x.", set()),
+        ("Read the dashboard canvas saved earlier.", set()),
+        ("Nothing here.", set()),
+    ],
+)
+def test_the_leak_check_finds_a_name_by_plain_string_search(text: str, named: set[str]) -> None:
+    assert _named_refused(text) == named
 
 
 def test_some_commands_name_a_refused_one_in_their_notes() -> None:

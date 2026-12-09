@@ -10,12 +10,15 @@ from mammoth.exceptions import MammothAPIError
 from mammoth_cli.errors.envelope import EXIT_API, EXIT_AUTH, EXIT_NOT_FOUND, CliError
 from mammoth_cli.services.delete_check import (
     GONE_BACKEND_CODES,
+    _is_forbidden,
     _is_gone,
     _is_removing,
     _still_there,
+    ensure_deleted,
     listed_ids,
 )
 from mammoth_cli.services.mapping import map_sdk_exception
+from mammoth_cli.services.testing import FakeMammothService
 
 
 def _forbidden() -> CliError:
@@ -102,3 +105,88 @@ def test_a_deleting_record_is_removing_and_not_yet_gone() -> None:
     assert _is_removing({"id": 7, "status": "Deleting"})
     assert _still_there({"id": 7, "status": "deleting"}, 7)
     assert not _is_removing({"id": 7, "status": "ready"})
+
+
+_READ = "mammoth.api.dashboards.DashboardsAPI.get"
+
+
+def _read_back_error(*, edge: bool) -> CliError:
+    """What the read-back raises for a 403, mapped from the SDK error as the service does.
+
+    Args:
+        edge: True for the CDN's own page (the SDK marks it ``gateway_reply``); False for the
+            API's JSON 403.
+
+    Returns:
+        The mapped error.
+    """
+    return map_sdk_exception(
+        MammothAPIError(
+            "forbidden",
+            status_code=403,
+            method="GET",
+            operation_state="failed",
+            details={"gateway_reply": True, "edge": "cloudfront", "elapsed_ms": 4} if edge else {},
+            response_body={} if edge else {"detail": "forbidden"},
+        )
+    )
+
+
+def test_a_403_page_from_the_edge_is_neither_forbidden_nor_gone() -> None:
+    edge = _read_back_error(edge=True)
+
+    assert edge.details["status_code"] == 403
+    assert not _is_forbidden(edge)
+    assert not _is_gone(edge, forbidden_means_gone=True)
+
+
+def test_the_apis_json_403_is_still_forbidden_and_gone_when_the_caller_vouches() -> None:
+    refused = _read_back_error(edge=False)
+
+    assert _is_forbidden(refused)
+    assert _is_gone(refused, forbidden_means_gone=True)
+    assert not _is_gone(refused)
+
+
+def test_a_delete_read_back_the_edge_blocked_is_unverified_not_deleted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Even for a caller that vouches for a 403 (``dashboard delete``): the edge's page proves
+    nothing, so the delete is reported as not verified and the read-back is not repeated."""
+    monkeypatch.setattr("mammoth_cli.services.delete_check.time.sleep", lambda _s: None)
+    service = FakeMammothService()
+    service.responses[_READ] = _read_back_error(edge=True)
+
+    with pytest.raises(CliError) as excinfo:
+        ensure_deleted(
+            service,
+            noun="dashboard",
+            resource_id=7,
+            read_symbol=_READ,
+            read_kwargs={"dashboard_id": 7},
+            responses=({},),
+            forbidden_means_gone=True,
+        )
+
+    error = excinfo.value
+    assert error.code == "delete_unverified"
+    assert error.details["deleted"] is None
+    assert error.details["gateway_reply"] is True
+    assert "network edge" in error.message
+    assert "permission" not in error.message and "refused (403)" not in error.message
+    assert service.calls == [_READ]
+
+
+def test_a_delete_read_back_the_api_refused_with_json_is_gone_when_the_caller_vouches() -> None:
+    service = FakeMammothService()
+    service.responses[_READ] = _read_back_error(edge=False)
+
+    ensure_deleted(
+        service,
+        noun="dashboard",
+        resource_id=7,
+        read_symbol=_READ,
+        read_kwargs={"dashboard_id": 7},
+        responses=({},),
+        forbidden_means_gone=True,
+    )
