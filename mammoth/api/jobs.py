@@ -80,7 +80,9 @@ def _polling_failure(error: MammothAPIError, job_ids: list[int]) -> None:
     The error is changed in place to ``outcome_unknown`` in phase ``polling``, with
     ``job_handle`` set (``job_handles`` lists every job when there are several). When the
     poll was refused for its credentials (401 or 403) the label is the same, and
-    ``details["next_step"]`` says to sign in again and then read the job.
+    ``details["next_step"]`` says to sign in again and then read the job. A 403 the network
+    edge sent (``details["gateway_reply"]``) says nothing about the credentials, so it gets no
+    such step.
     """
     state = {"operation_state": "outcome_unknown", "phase": "polling", "job_handle": job_ids[0]}
     error.operation_state = "outcome_unknown"
@@ -89,22 +91,36 @@ def _polling_failure(error: MammothAPIError, job_ids: list[int]) -> None:
     error.details.update(state)
     if len(job_ids) > 1:
         error.details["job_handles"] = list(job_ids)
-    if error.status_code in AUTH_STATUSES:
+    if error.status_code in AUTH_STATUSES and not _edge_reply(error):
         error.details["next_step"] = AUTH_POLL_NEXT.format(job_ids[0])
 
 
 _TRANSIENT_POLL_STATUSES = frozenset({429, 502, 503, 504})
 
 
+def _edge_reply(error: MammothAPIError) -> bool:
+    """Whether a 403 is the network edge's own page (the client marked it ``gateway_reply``).
+
+    Args:
+        error: The failure of a request.
+
+    Returns:
+        True for a 403 whose details carry ``gateway_reply``.
+    """
+    return error.status_code == 403 and bool(error.details.get("gateway_reply"))
+
+
 def _transient_poll_failure(error: MammothAPIError) -> bool:
     """Whether a failed poll is a gateway/transport blip worth polling again.
 
     A status of ``None`` with no ``protocol_error`` is a transport failure (dropped
-    connection, request timeout); a malformed answer is not retried.
+    connection, request timeout); a malformed answer is not retried. A 403 the network
+    edge sent instead of the API is a blip too: it is not a refusal of the credentials, and
+    the same request passes seconds later.
     """
     if error.status_code is None:
         return "protocol_error" not in error.details
-    return error.status_code in _TRANSIENT_POLL_STATUSES
+    return error.status_code in _TRANSIENT_POLL_STATUSES or _edge_reply(error)
 
 
 def _poll_request_timeout(budget: float) -> float:
