@@ -429,6 +429,12 @@ _SAMPLE_OVERRIDES: dict[str, dict[str, Any] | Callable[[dict[str, Any]], dict[st
         ],
     },
     "AddDataview": {"id": 124},
+    # The sample fills every optional field: these say "refused", which the API sends only
+    # when the write cannot go ahead.
+    "GetDeletePlan": {"blocked": None},
+    "ViewLinkRead": {"sample_data": False},
+    "ViewLinkCreate": {"sample_data": False},
+    "ViewLinkSettings": {"sample_data": False},
     "GetResource": _resource_with_dataset,
     "ListFolders": _folders_with_integer_parents,
     "GetCurrentWorkspace": {"id": _WORKSPACE},
