@@ -32,6 +32,7 @@ from mammoth_cli.commands.schema import dry_run_output_schema, output_schema
 from mammoth_cli.context import resolver
 from mammoth_cli.manifest.loader import command_by_id, load_commands
 from mammoth_cli.runtime import verify
+from mammoth_cli.runtime.reveal import ONCE_ONLY_SECRETS
 from mammoth_cli.services import openapi_types
 from mammoth_cli.services.explore_cards import card_for_column
 from mammoth_cli.services.openapi_types import openapi_response_schema_for
@@ -671,6 +672,9 @@ def _run(record: dict[str, Any], workdir: Path, *, dry_run: bool = False) -> dic
         argv.append("--dry-run")
     if record["mutation_class"] != "read":
         argv.append("--yes")
+    if command_id in ONCE_ONLY_SECRETS:
+        # its secret is shown once, so the CLI refuses to run it without --reveal
+        argv.append("--reveal")
     envelope = _invoke(argv)
     error = envelope.get("error") or {}
     if error.get("code") == "unknown_option" and "--yes" in argv:

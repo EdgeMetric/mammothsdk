@@ -200,9 +200,15 @@ def test_capability_entries_carry_the_status() -> None:
     entries = capability.capability_entries()
     by_command = {e["canonical_command"]: e for e in entries}
     assert by_command[SERVED]["server_status"] == "served"
-    # Every entry is a prod operation, so none is pending; one the master snapshot dropped
-    # ahead of a release is removed_on_server.
-    assert all(e["server_status"] in {None, "served", "removed_on_server"} for e in entries)
+    # Every entry is a prod operation, so only one waiting on a server change prod has yet
+    # to ship is pending; one the master snapshot dropped ahead of a release is
+    # removed_on_server.
+    assert {e["canonical_command"] for e in entries if e["server_status"] == "pending"} == set(
+        derivation.PENDING_SERVER_CHANGE
+    )
+    assert all(
+        e["server_status"] in {None, "served", "pending", "removed_on_server"} for e in entries
+    )
 
 
 # --- embed opt-in --------------------------------------------------------------
