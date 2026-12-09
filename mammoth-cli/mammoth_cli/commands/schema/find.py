@@ -19,6 +19,7 @@ from mammoth_cli.commands.schema.examples import _positionals
 from mammoth_cli.discovery.purposes import COMMAND_DISCOVERY_PURPOSES, GROUP_DISCOVERY_PURPOSES
 from mammoth_cli.errors.envelope import is_feature_unavailable
 from mammoth_cli.manifest.loader import command_by_id, load_commands
+from mammoth_cli.runtime.embed_scope import served_text
 
 _MAX_FIND_RESULTS = 20
 
@@ -329,7 +330,7 @@ def _inline_call_detail(entries: list[dict[str, Any]]) -> None:
             entry["accepted_fields"] = fields
         if record.get("agent_example"):
             entry["agent_example"] = record["agent_example"]
-        notes = record.get("known_restrictions")
+        notes = served_text(record.get("known_restrictions"))
         if isinstance(notes, str) and notes:
             cut = notes[:_INLINE_NOTES_MAX_CHARS]
             entry["known_restrictions"] = cut + ("..." if len(notes) > len(cut) else "")

@@ -16,6 +16,8 @@ from importlib import resources
 from typing import Any
 
 from mammoth_cli.commands.registry import HandlerResult
+from mammoth_cli.runtime.embed_scope import served_text
+from mammoth_cli.runtime.intent_only import refused_here
 from mammoth_cli.runtime.invocation import Invocation
 
 _HINT = (
@@ -38,12 +40,21 @@ def _command_path(command_id: str) -> str:
     return "mammoth " + (str(record["command_path"]) if record else command_id.replace(".", " "))
 
 
+def _served(limitation: dict[str, Any]) -> bool:
+    """Whether an embedded call may be told of this limitation at all.
+
+    One about a command the call refuses (``dashboard import-workbook``) has nothing to say
+    there; it is left out rather than shown with its text cut away.
+    """
+    return served_text(limitation["limitation"]) is not None
+
+
 def _entry(limitation: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": limitation["id"],
         "area": limitation["area"],
-        "limitation": limitation["limitation"],
-        "instead": limitation["instead"],
+        "limitation": served_text(limitation["limitation"]),
+        "instead": served_text(limitation["instead"]) or "",
         "workarounds": [
             {
                 "command": _command_path(item["command_id"]),
@@ -51,6 +62,7 @@ def _entry(limitation: dict[str, Any]) -> dict[str, Any]:
                 "example": item["example"],
             }
             for item in limitation["workarounds"]
+            if not refused_here(item["command_id"])
         ],
         "doc": limitation["doc"],
     }
@@ -76,7 +88,7 @@ def unsupported(words: str = "") -> dict[str, Any]:
     """Every known limitation, or those that match ``words`` when any match."""
     from mammoth_cli.commands.schema.find import _query_tokens
 
-    entries = list(load_limitations())
+    entries = [entry for entry in load_limitations() if _served(entry)]
     terms = _query_tokens(words) if words.strip() else ()
     result: dict[str, Any] = {}
     if terms:

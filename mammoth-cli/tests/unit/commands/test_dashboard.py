@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+from mammoth.exceptions import MammothAPIError
 
 from mammoth_cli.commands import dashboard as dashboard_cmd
 from mammoth_cli.commands.dashboard import generated as dashboard_generated
@@ -16,6 +17,7 @@ from mammoth_cli.errors.envelope import CliError
 from mammoth_cli.manifest.loader import load_commands
 from mammoth_cli.runtime import embedded
 from mammoth_cli.runtime.invocation import Invocation
+from mammoth_cli.services.mapping import map_sdk_exception
 from mammoth_cli.services.testing import FakeMammothService
 from mammoth_cli.testing import login_default_profile
 
@@ -24,6 +26,7 @@ _ARCHIVE = "mammoth.api.dashboards.DashboardsAPI.archive"
 _ANALYTICS = "mammoth.api.dashboards.DashboardsAPI.get_analytics"
 _CANCEL_GENERATION = "mammoth.api.dashboards.DashboardsAPI.cancel_generation"
 _CREATE_BLANK = "mammoth.api.dashboards.DashboardsAPI.create_blank"
+_DELETE = "mammoth.api.dashboards.DashboardsAPI.delete"
 _DATA_DRAFT = "mammoth.api.dashboards.DashboardsAPI.get_draft_data"
 _GENERATE = "mammoth.api.dashboards.DashboardsAPI.generate_v3"
 _DATA_PUBLISHED = "mammoth.api.dashboards.DashboardsAPI.get_publish_data"
@@ -826,6 +829,55 @@ def test_delete_blocked_without_confirmation(fake_service: FakeMammothService) -
         dashboard_cmd.dashboard_delete(_inv("dashboard.delete", extra_args=["7"], output="json"))
     assert excinfo.value.code == "confirmation_required"
     assert fake_service.call_log == []
+
+
+def test_delete_read_back_blocked_by_the_edge_is_not_reported_as_deleted(
+    fake_service: FakeMammothService,
+) -> None:
+    """The read before the delete had access, so a JSON 403 afterwards would mean gone. A 403
+    page from the network edge proves nothing: the dashboard may still be there."""
+
+    def get(log: list[tuple[str, dict[str, object]]]) -> dict[str, object]:
+        if any(symbol == _DELETE for symbol, _ in log):
+            raise map_sdk_exception(
+                MammothAPIError(
+                    "forbidden",
+                    status_code=403,
+                    method="GET",
+                    operation_state="failed",
+                    details={"gateway_reply": True, "edge": "cloudfront", "elapsed_ms": 4},
+                )
+            )
+        return {"id": 7}
+
+    fake_service.responses[_GET] = get  # type: ignore[assignment]
+    with pytest.raises(CliError) as excinfo:
+        dashboard_cmd.dashboard_delete(_inv("dashboard.delete", extra_args=["7"], yes=True))
+    assert excinfo.value.code == "delete_unverified"
+    assert excinfo.value.details["deleted"] is None
+
+
+def test_delete_succeeds_when_the_read_back_answers_a_json_403(
+    fake_service: FakeMammothService,
+) -> None:
+    def get(log: list[tuple[str, dict[str, object]]]) -> dict[str, object]:
+        if any(symbol == _DELETE for symbol, _ in log):
+            raise map_sdk_exception(
+                MammothAPIError(
+                    "forbidden",
+                    status_code=403,
+                    method="GET",
+                    operation_state="failed",
+                    response_body={"detail": "forbidden"},
+                )
+            )
+        return {"id": 7}
+
+    fake_service.responses[_GET] = get  # type: ignore[assignment]
+    data, _meta = dashboard_cmd.dashboard_delete(
+        _inv("dashboard.delete", extra_args=["7"], yes=True)
+    )
+    assert data["deleted"] == [7]
 
 
 def test_delete_without_id_is_usage_error(fake_service: FakeMammothService) -> None:

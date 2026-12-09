@@ -14,7 +14,7 @@ from mammoth_cli.commands.how import runnable_for
 from mammoth_cli.commands.schema import command_scope
 from mammoth_cli.errors.envelope import is_feature_unavailable
 from mammoth_cli.manifest.loader import command_by_id, load_operations
-from mammoth_cli.runtime.embed_scope import hidden_embedded
+from mammoth_cli.runtime.embed_scope import hidden_embedded, served_text
 from mammoth_cli.services.command_contract import resolve_command_contract
 
 _MAX_FIND_RESULTS = 20
@@ -101,7 +101,7 @@ def _contract_fields(command: dict[str, Any]) -> dict[str, Any]:
     # consumed by runtime admission and binding. The manifest fallback is for
     # genuinely local/bespoke records without a resolvable SDK signature.
     mutation = resolved.effects if resolved is not None else command.get("mutation_class")
-    restrictions = command.get("known_restrictions")
+    restrictions = served_text(command.get("known_restrictions"))
     if restrictions is None:
         required_positionals = [
             str(item.get("metavar") or item.get("name"))
