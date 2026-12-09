@@ -547,6 +547,9 @@ class SdkMammothService:
         """
         if not (isinstance(exc, MammothAPIError) and exc.status_code == 403):
             return None
+        if exc.details.get("gateway_reply"):
+            # The edge blocked the request (not Mammoth), so there is no membership to check.
+            return None
         project_id = kwargs.get("project_id") or self._project_id
         if not isinstance(project_id, int):
             return None

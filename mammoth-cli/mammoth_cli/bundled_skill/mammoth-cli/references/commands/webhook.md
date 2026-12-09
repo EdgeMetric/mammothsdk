@@ -72,6 +72,16 @@ Result: `WebhookSendGetResult`; mutation `benign_mutation`, confirmation `none`,
 
 Status on release: untried; no live run recorded.
 
+### `webhook.test-row`
+
+Run: `mammoth webhook test-row`. Exact input fields: `mammoth schema get webhook.test-row`.
+
+Example: `mammoth webhook test-row 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `WebhookTestRowResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `webhook.update`
 
 Run: `mammoth webhook update`. Exact input fields: `mammoth schema get webhook.update`.

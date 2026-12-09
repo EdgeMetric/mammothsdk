@@ -29,7 +29,7 @@ from mammoth_cli.manifest.loader import (
     load_output_schemas,
 )
 from mammoth_cli.output.normalize import trusted_json_schema
-from mammoth_cli.runtime.embed_scope import hidden_embedded
+from mammoth_cli.runtime.embed_scope import hidden_embedded, served_text
 from mammoth_cli.runtime.local_paths import local_path_fields
 from mammoth_cli.services.command_contract import LOCAL_COMMANDS, resolve_command_contract
 from mammoth_cli.services.field_enums import field_enum, with_enum
@@ -309,7 +309,7 @@ def _compact_contract(record: dict[str, Any]) -> dict[str, Any]:
             "Reconcile target/job state before retry; retain returned IDs and verify "
             "the intended postcondition."
         )
-    restrictions = record.get("known_restrictions")
+    restrictions = served_text(record.get("known_restrictions"))
     if edits_view_in_place(record):
         restrictions = f"{IN_PLACE_RECIPE} {restrictions or ''}".strip()
     elif restrictions is None:

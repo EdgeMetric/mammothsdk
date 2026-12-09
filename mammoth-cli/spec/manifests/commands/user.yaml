@@ -53,3 +53,46 @@ commands:
     command: user.get
     ids: {}
     kind: object
+- command_id: user.agent-email.set-workspace
+  known_restrictions: Needs a browser sign-in (`mammoth auth login`); the server refuses API tokens
+    here. Linking, unlinking and adding an address happen in the web app.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: user.agent-email.get
+    ids: {}
+    kind: object
+- command_id: user.agent-email.ask.set
+  known_restrictions: Needs a browser sign-in (`mammoth auth login`); the server refuses API tokens
+    here. Linking, unlinking and adding an address happen in the web app.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: user.agent-email.ask.get
+    ids: {}
+    kind: object
+- command_id: user.join-suggestion.get
+  known_restrictions: Empty output means there is nothing to offer (the server answers 204).
+  output_schema:
+    ref: OpenObject
+- command_id: user.join-request.create
+  known_restrictions: 'Safe to repeat: a pending request is returned as it is. Fails with 404 when join-suggestion
+    has nothing to offer.'
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: user.verification-email.send
+  known_restrictions: Nothing is sent when the email is already confirmed.
+  output_schema:
+    ref: WriteResult
+  no_readback: no CLI read command shows what this write changes
+- command_id: user.agent-email.ask.get
+  known_restrictions: Needs a browser sign-in (`mammoth auth login`); the server refuses API tokens
+    here. Linking, unlinking and adding an address happen in the web app.
+  output_schema:
+    ref: OpenObject
+- command_id: user.agent-email.get
+  known_restrictions: Needs a browser sign-in (`mammoth auth login`); the server refuses API tokens
+    here. Linking, unlinking and adding an address happen in the web app.
+  output_schema:
+    ref: OpenObject

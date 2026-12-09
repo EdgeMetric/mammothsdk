@@ -230,3 +230,40 @@ class DataChecksAPI:
             "DELETE",
             f"{self._url(dataset_id, dataview_id, project_id)}/{data_check_id}",
         )
+
+    async def failing_condition(
+        self,
+        dataset_id: int,
+        dataview_id: int,
+        data_check_id: int,
+        project_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Get the rows a data check finds failing, as a grid filter.
+
+        The filter shows blanks, duplicates or values out of range (the failed
+        sub-checks, once the check has failed). The condition is null when the check
+        picks no rows, as a row count or a metric does.
+
+        Args:
+            dataset_id: ID of the dataset containing the dataview.
+            dataview_id: ID of the dataview.
+            data_check_id: ID of the data check.
+            project_id: Project ID (uses client default if not provided).
+
+        Returns:
+            Dict with ``condition``: the grid filter, or None.
+
+        Raises:
+            MammothValidationError: If any of *dataset_id*, *dataview_id*,
+                *data_check_id*, or *project_id* is not a positive integer.
+        """
+        self._check_ids(dataset_id, dataview_id, project_id)
+        if data_check_id <= 0:
+            raise MammothValidationError(ERR_DATA_CHECK_ID_POSITIVE.format(data_check_id))
+        ws = self._ws()
+        proj = self._proj(project_id)
+        return await self._client._request_json(
+            "GET",
+            f"/workspaces/{ws}/projects/{proj}/datasets/{dataset_id}/dataviews/{dataview_id}"
+            f"/pipeline/data-checks/{data_check_id}/failing-condition",
+        )

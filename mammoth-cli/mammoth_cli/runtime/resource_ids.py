@@ -62,6 +62,20 @@ class Created(NamedTuple):
 #: ids (``view variants create`` answers with ``view_ids``), or a reply nobody has verified.
 #: ``plain_id`` is set only where the reply's ``id`` is known to be the new resource's.
 CREATE_RESOURCES: dict[str, Created | None] = {
+    # Routes of server master, 2026-12-08. None: the reply nests the alert, or holds a
+    # hand-off link, a key or a mail address, not the id of something made.
+    "agent.access.alert.create": None,
+    "agent.access.announcement.create": Created("announcement", plain_id=True),
+    "agent.access.canvas.create": Created("canvas", plain_id=True),
+    "agent.session.connector-handoff.create": None,
+    "connector.draft.script-handoff.create": None,
+    "room.duplicate": Created("room", plain_id=True),
+    "support.notification.tools-key.create": None,
+    "user.join-request.create": Created("join_request", plain_id=True),
+    "workflow.email.create": None,
+    "workspace.email-group.create": Created("email_group", plain_id=True),
+    "workspace.role.create": Created("role", plain_id=True),
+    "workspace.view-template.create": Created("view_template", plain_id=True),
     "agent.access.request.create": Created("access_request"),
     "annotation.create": Created("annotation"),
     "room.create": Created("room", plain_id=True),

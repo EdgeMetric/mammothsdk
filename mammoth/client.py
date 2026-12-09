@@ -44,7 +44,12 @@ import httpx
 
 from mammoth.etag import MAX_BODY_BYTES as MAX_ETAG_BODY_BYTES
 from mammoth.etag import CachedResponse, ETagCache, MemoryETagCache
-from mammoth.exceptions import MammothAPIError, MammothAuthError, safe_response_body
+from mammoth.exceptions import (
+    MammothAPIError,
+    MammothAuthError,
+    MammothValidationError,
+    safe_response_body,
+)
 
 
 # Lazy __version__ import to avoid circular dependency with __init__
@@ -68,6 +73,10 @@ def _is_loopback_host(hostname: str | None) -> bool:
     except ValueError:
         return False
 
+
+ERR_DOT_SEGMENT_ENDPOINT = (
+    "Refused {0!r}: a `.` or `..` path part would send the request to another route."
+)
 
 # ── Configurable defaults ─────────────────────────────────────
 DEFAULT_TIMEOUT = 30  # seconds — max time for any single API call
@@ -623,6 +632,11 @@ if TYPE_CHECKING:
     from mammoth.api.agents import AgentsAPI
     from mammoth.api.ai import AIAPI
     from mammoth.api.annotations import AnnotationsAPI
+    from mammoth.api.ask_admin import AskAdminAPI
+    from mammoth.api.ask_data import AskDataAPI
+    from mammoth.api.ask_home import AskHomeAPI
+    from mammoth.api.ask_people import AskPeopleAPI
+    from mammoth.api.ask_rooms import AskRoomsAPI
     from mammoth.api.automations import AutomationsAPI
     from mammoth.api.batches import BatchesAPI
     from mammoth.api.billing import BillingAPI
@@ -716,6 +730,11 @@ SUB_CLIENTS: dict[str, tuple[str, str]] = {
     "workflow_templates": ("mammoth.api.workflow_templates", "WorkflowTemplatesAPI"),
     "workflow_triggers": ("mammoth.api.workflow_triggers", "WorkflowTriggersAPI"),
     "workflows": ("mammoth.api.workflows", "WorkflowsAPI"),
+    "ask_rooms": ("mammoth.api.ask_rooms", "AskRoomsAPI"),
+    "ask_people": ("mammoth.api.ask_people", "AskPeopleAPI"),
+    "ask_home": ("mammoth.api.ask_home", "AskHomeAPI"),
+    "ask_data": ("mammoth.api.ask_data", "AskDataAPI"),
+    "ask_admin": ("mammoth.api.ask_admin", "AskAdminAPI"),
     # ``workspaces`` (WorkspaceAPI) is the current-workspace CRUD seam kept
     # for backward compatibility; ``workspace`` (WorkspacesAPI) exposes the
     # workspace-collection, membership, invite, usage, and AI operations.
@@ -781,6 +800,11 @@ class MammothClient:
         parameters: ParametersAPI
         pipeline_versions: PipelineVersionsAPI
         snippets: SnippetsAPI
+        ask_rooms: AskRoomsAPI
+        ask_people: AskPeopleAPI
+        ask_home: AskHomeAPI
+        ask_data: AskDataAPI
+        ask_admin: AskAdminAPI
         support: SupportAPI
         templates: TemplatesAPI
         trash: TrashAPI
@@ -1263,6 +1287,8 @@ class MammothClient:
             MammothAuthError: If authentication fails.
             MammothAPIError: If the API returns an error or network fails.
         """
+        if any(part in (".", "..") for part in urlsplit(endpoint).path.split("/")):
+            raise MammothValidationError(ERR_DOT_SEGMENT_ENDPOINT.format(endpoint))
         url = urljoin(self.base_url + "/", endpoint.lstrip("/"))
         api_origin = urlsplit(self.base_url)
         request_origin = urlsplit(url)
@@ -1420,9 +1446,11 @@ class MammothClient:
 
         body: dict[str, Any] = {}
         app_replied = False
+        body_is_json = False
         if not 200 <= response.status_code < 300:
             try:
                 parsed_body = response.json()
+                body_is_json = True
                 if isinstance(parsed_body, dict):
                     body = safe_response_body(parsed_body)
                     app_replied = True
@@ -1461,6 +1489,23 @@ class MammothClient:
             # the service restarted). The CLI weighs it with ``elapsed_ms``.
             if response.status_code in (502, 503) and not app_replied:
                 error_details["gateway_reply"] = True
+            # A 403 the API did not write is the edge's own page: the CDN in front of the API
+            # blocked the request (prod 2026-12-05: CloudFront answered a POST in 4 ms with an
+            # HTML page and Mammoth never saw it; a retry seconds later worked). Mammoth's API
+            # answers its 403s with JSON, so any body that parses as JSON, a
+            # dict or a list, is the app's reply. A body that is not JSON counts as the edge's
+            # only when it has content (an HTML or text page): an empty 403 could as well come
+            # from an allowlist or a geo rule, and nothing then names the sender. The one other
+            # proof is the CloudFront marker below, which wins over the body.
+            if response.status_code == 403:
+                edge_error = "error from cloudfront" in (response_header("X-Cache") or "").lower()
+                page = not body_is_json and bool(response.content.strip())
+                if edge_error or page:
+                    error_details["gateway_reply"] = True
+                if edge_error:
+                    # ``Miss from`` and ``Hit from cloudfront`` also tag the origin's own replies;
+                    # only ``Error from cloudfront`` marks a page CloudFront made.
+                    error_details["edge"] = "cloudfront"
 
         if response.status_code == 401:
             detail = "Invalid API credentials"
@@ -1663,6 +1708,50 @@ class MammothClient:
         if isinstance(result, dict):
             return [result]
         return result
+
+    async def _request_strings(
+        self,
+        method: str,
+        endpoint: str,
+        params: dict[str, Any] | None = None,
+        json: dict[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> list[str]:
+        """Make an authenticated request whose answer is a list of strings.
+
+        Args:
+            method: HTTP method.
+            endpoint: API endpoint (without base URL).
+            params: Query parameters.
+            json: JSON body for the request.
+            **kwargs: Additional arguments passed to :meth:`_request`.
+
+        Returns:
+            The strings, in the order the API sent them.
+
+        Raises:
+            MammothAPIError: The API answered something other than a list of strings.
+        """
+        # Typed Any: ``_request`` declares dict items, and these lists hold strings.
+        result: Any = await self._request(
+            method,
+            endpoint,
+            params=params,
+            json=json,
+            expected_response_shape="list_or_dict",
+            **kwargs,
+        )
+        strings = (
+            [item for item in result if isinstance(item, str)] if isinstance(result, list) else []
+        )
+        if not isinstance(result, list) or len(strings) != len(result):
+            raise MammothAPIError(
+                "Expected a list of strings from the API",
+                details={"received_type": type(result).__name__},
+                method=method,
+                endpoint=endpoint,
+            )
+        return strings
 
     async def _wait_if_job(
         self,

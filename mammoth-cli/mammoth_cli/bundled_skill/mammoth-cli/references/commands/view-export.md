@@ -168,6 +168,56 @@ Result: `ViewExportLiveLinkResult`; mutation `external_effect`, confirmation `ye
 
 Status on release: untried; no live run recorded.
 
+### `view.export.live-link.fetches`
+
+Run: `mammoth view export live-link fetches`. Exact input fields: `mammoth schema get view.export.live-link.fetches`.
+
+Example: `mammoth view export live-link fetches 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewExportLiveLinkFetchesResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `view.export.live-link.get`
+
+Run: `mammoth view export live-link get`. Exact input fields: `mammoth schema get view.export.live-link.get`.
+
+Example: `mammoth view export live-link get 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewExportLiveLinkGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `view.export.live-link.key`
+
+Run: `mammoth view export live-link key`. Exact input fields: `mammoth schema get view.export.live-link.key`.
+
+Example: `mammoth view export live-link key 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewExportLiveLinkKeyResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `view.export.live-link.rotate`
+
+Run: `mammoth view export live-link rotate`. Exact input fields: `mammoth schema get view.export.live-link.rotate`.
+
+Example: `mammoth view export live-link rotate 123 456 --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+
+Result: `ViewExportLiveLinkRotateResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `view.export.live-link.update`
+
+Run: `mammoth view export live-link update`. Exact input fields: `mammoth schema get view.export.live-link.update`.
+
+Example: `mammoth view export live-link update 123 456 --yes --confirm 123`. Illustrative only: append `--yes --confirm <EXACT_TARGET>` after observing the target.
+
+Result: `ViewExportLiveLinkUpdateResult`; mutation `high_impact`, confirmation `confirm_target`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `view.export.managed-s3`
 
 Run: `mammoth view export managed-s3`. Exact input fields: `mammoth schema get view.export.managed-s3`.
@@ -258,6 +308,26 @@ Result: `ViewExportPublishDbUpdateResult`; mutation `external_effect`, confirmat
 
 Status on release: CLI defect fixed, untried since — CLI defect fixed in 2.0.16 (example value is the documented {"odbc_type": "postgres"} object (a bare string is rejected)); not re-verified live yet. re-verification 2026-09-18 (2.0.16 fixes) observed not_rerun: Not re-run: needs a live publish-to-database exp…
 
+### `view.export.published-table.drop`
+
+Run: `mammoth view export published-table drop`. Exact input fields: `mammoth schema get view.export.published-table.drop`.
+
+Example: `mammoth view export published-table drop 123 --input '{"published_table": "sales_2026"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `ViewExportPublishedTableDropResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `view.export.published-table.list`
+
+Run: `mammoth view export published-table list`. Exact input fields: `mammoth schema get view.export.published-table.list`.
+
+Example: `mammoth view export published-table list 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewExportPublishedTableListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `view.export.redshift`
 
 Run: `mammoth view export redshift`. Exact input fields: `mammoth schema get view.export.redshift`.
@@ -331,6 +401,16 @@ Example: `mammoth view export tableau 123 456 --input /private/path/request.json
 Secret fields: pass the body as `--input FILE` (mode 0600); never inline.
 
 Result: `ViewExportTableauResult`; mutation `external_effect`, confirmation `yes_always`, wait policy `returns_job`.
+
+Status on release: untried; no live run recorded.
+
+### `view.export.timing`
+
+Run: `mammoth view export timing`. Exact input fields: `mammoth schema get view.export.timing`.
+
+Example: `mammoth view export timing 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `ViewExportTimingResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 

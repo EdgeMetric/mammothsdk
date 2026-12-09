@@ -33,9 +33,23 @@ HAND_CRAFT_COMMANDS = frozenset(
 )
 
 
+def refused_here(command_id: str) -> bool:
+    """Whether this run refuses ``command_id`` as a hand-crafted dashboard write.
+
+    ``schema find`` leaves such a command out, so an in-product agent is never offered it.
+
+    Args:
+        command_id: A manifest command id.
+
+    Returns:
+        True when embedded and the command writes a dashboard from hand-made content.
+    """
+    return embedded.active() and command_id in HAND_CRAFT_COMMANDS
+
+
 def refuse_hand_crafted_write(command_id: str) -> None:
     """Raise ``intent_only_dashboards`` for a hand-crafting command when embedded."""
-    if embedded.active() and command_id in HAND_CRAFT_COMMANDS:
+    if refused_here(command_id):
         raise CliError(
             code=CODE_INTENT_ONLY_DASHBOARDS,
             message=f"`{command_id.replace('.', ' ')}` is not available here.",

@@ -404,6 +404,130 @@ def test_a_fast_gateway_page_on_a_write_says_it_most_likely_never_arrived(
     assert ("Do not replay" in (mapped.hint or "")) is not never_reached
 
 
+def _forbidden(
+    *, gateway: bool, method: str = "POST", edge_details: dict[str, object] | None = None
+) -> MammothAPIError:
+    """A 403 as the SDK raises it: from the network edge (``gateway``) or from the service.
+
+    Args:
+        gateway: True for the CDN's own HTML page (the SDK marks it ``gateway_reply``);
+            False for the service's JSON refusal.
+        method: The HTTP method of the failed request.
+        edge_details: The details of the edge page; default CloudFront's, answered in 4 ms.
+
+    Returns:
+        The SDK error for that 403.
+    """
+    return MammothAPIError(
+        "forbidden",
+        status_code=403,
+        method=method,
+        operation_state="failed",
+        details=(
+            (edge_details or {"gateway_reply": True, "elapsed_ms": 4, "edge": "cloudfront"})
+            if gateway
+            else {"elapsed_ms": 40}
+        ),
+        response_body={} if gateway else {"detail": "forbidden"},
+    )
+
+
+@pytest.mark.parametrize("method", ["POST", "GET"])
+def test_a_403_from_the_network_edge_is_retryable_not_a_permission_denial(method: str) -> None:
+    """Prod 2026-12-05: CloudFront answered POST .../dataviews with an HTML 403 in 4 ms and the
+    CLI told the agent it lacked permission; a retry seconds later worked."""
+    mapped = map_sdk_exception(_forbidden(gateway=True, method=method))
+
+    assert mapped.code == "retryable_error"
+    assert mapped.exit_status == EXIT_RETRYABLE
+    assert mapped.retryable is True
+    assert mapped.authorization_required is False
+    assert mapped.message == (
+        "The network edge refused the request before Mammoth's service saw it; "
+        "this is not a permission problem."
+    )
+    assert mapped.hint == (
+        "Wait a few seconds and run the same command once more; "
+        "if it is refused again, stop and tell the user."
+    )
+    assert mapped.details["gateway_reply"] is True
+    assert mapped.details["edge"] == "cloudfront"
+
+
+@pytest.mark.parametrize(
+    ("details", "method", "says_read_first"),
+    [
+        ({"gateway_reply": True, "elapsed_ms": 4000, "edge": "cloudfront"}, "POST", False),
+        ({"gateway_reply": True, "elapsed_ms": 4}, "POST", False),  # answered before the service
+        ({"gateway_reply": True, "elapsed_ms": 249}, "POST", False),  # just under _FAST_GATEWAY_MS
+        ({"gateway_reply": True, "elapsed_ms": 250}, "POST", True),  # at it: the service may run
+        ({"gateway_reply": True, "elapsed_ms": 4000}, "GET", False),  # a read is safe to repeat
+        ({"gateway_reply": True, "elapsed_ms": 4000}, "POST", True),  # the service may have run
+        ({"gateway_reply": True}, "DELETE", True),
+    ],
+)
+def test_the_edge_hint_bounds_the_retry_and_reads_first_only_when_a_write_may_have_run(
+    details: dict[str, object], method: str, says_read_first: bool
+) -> None:
+    mapped = map_sdk_exception(_forbidden(gateway=True, method=method, edge_details=details))
+
+    assert mapped.code == "retryable_error"
+    hint = mapped.hint or ""
+    assert hint.endswith(
+        "run the same command once more; if it is refused again, stop and tell the user."
+    )
+    assert hint.startswith("Confirm with a read") is says_read_first
+    assert ("the service may have seen the request" in mapped.message) is says_read_first
+    assert "not a permission problem" in mapped.message
+
+
+def _edge_blocked_poll() -> MammothAPIError:
+    """The failure of a job poll the edge answered with a block page."""
+    return MammothAPIError(
+        "forbidden",
+        status_code=403,
+        method="GET",
+        operation_state="outcome_unknown",
+        phase="polling",
+        job_handle=52618,
+        details={"gateway_reply": True, "edge": "cloudfront", "elapsed_ms": 5},
+    )
+
+
+def test_a_poll_the_edge_blocked_is_not_a_sign_in_problem() -> None:
+    """A block page on a poll that outlasted the wait: read the job, never sign in again."""
+    mapped = map_sdk_exception(_edge_blocked_poll())
+
+    assert mapped.code == "outcome_unknown"
+    assert mapped.recovery_commands[0].startswith("mammoth job get 52618")
+    assert "mammoth auth login" not in " ".join(mapped.recovery_commands)
+    assert "credentials" not in mapped.message
+    assert "Sign in" not in (mapped.hint or "")
+
+
+def test_a_403_from_the_network_edge_wins_over_the_non_member_answer() -> None:
+    mapped = map_sdk_exception(_forbidden(gateway=True), non_member_project_id=9)
+
+    assert mapped.code == "retryable_error"
+    assert "not a member" not in mapped.message
+
+
+def test_a_json_403_from_the_service_is_still_a_permission_denial() -> None:
+    mapped = map_sdk_exception(_forbidden(gateway=False))
+
+    assert mapped.code == "authorization_required"
+    assert mapped.exit_status == EXIT_AUTH
+    assert mapped.authorization_required is True
+    assert mapped.retryable is False
+
+
+def test_a_json_403_for_a_non_member_project_is_still_not_a_member() -> None:
+    mapped = map_sdk_exception(_forbidden(gateway=False), non_member_project_id=9)
+
+    assert mapped.code == "authorization_required"
+    assert mapped.message == "You are not a member of project 9."
+
+
 @pytest.mark.parametrize("status", [500, 502, 504, 200])
 def test_sdk_classified_ambiguous_mutation_is_unknown_regardless_of_status(status: int) -> None:
     error = MammothAPIError(

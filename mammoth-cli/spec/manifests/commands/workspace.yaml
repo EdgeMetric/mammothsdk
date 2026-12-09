@@ -188,15 +188,6 @@ commands:
     ids:
       workspace_id: positional.0
     kind: object
-- command_id: workspace.segment.list
-  output_schema: openapi
-- command_id: workspace.segment.update
-  output_schema:
-    ref: WriteResult
-  readback:
-    command: workspace.segment.list
-    ids: {}
-    kind: object
 - command_id: workspace.storage-breakdown
   output_schema: openapi
 - command_id: workspace.update
@@ -330,3 +321,138 @@ commands:
   agent_example: 'mammoth workspace export-hosts set --input ''{"restricted": true}'' --yes'
   known_restrictions: Sets which hosts exports may send data to for the whole workspace. Admins only.
     Needs --yes.
+- command_id: workspace.email-group.create
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workspace.email-group.list
+    ids: {}
+    kind: object
+- command_id: workspace.email-group.update
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workspace.email-group.list
+    ids: {}
+    kind: object
+- command_id: workspace.email-group.mark-used
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workspace.email-group.list
+    ids: {}
+    kind: object
+- command_id: workspace.role.create
+  known_restrictions: Needs the create_custom_roles capability.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workspace.role.list
+    ids: {}
+    kind: object
+- command_id: workspace.role.update
+  known_restrictions: Custom roles only; needs the update_custom_roles capability. A capabilities list
+    replaces the old one.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workspace.role.list
+    ids: {}
+    kind: object
+- command_id: workspace.role.delete
+  known_restrictions: Custom roles only; needs the delete_custom_roles capability.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workspace.role.list
+    ids: {}
+    kind: object
+- command_id: workspace.view-template.create
+  known_restrictions: Give dataview_id (current steps), dataview_id and version_id (a saved version) or
+    config (an imported file). Visibility is workspace (default) or private.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workspace.view-template.list
+    ids: {}
+    kind: object
+- command_id: workspace.view-template.delete
+  known_restrictions: 'The server decides who may delete: the template''s editors (see can_edit).'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workspace.view-template.list
+    ids: {}
+    kind: object
+- command_id: workspace.view-template.check
+  known_restrictions: Give template_id or config.
+  output_schema:
+    ref: OpenObject
+- command_id: workspace.view-template.apply
+  known_restrictions: 'Run view-template check first: columns and joins pick which view columns and views
+    the steps use. Returns a job to poll.'
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workspace.view-template.list
+    ids: {}
+    kind: object
+- command_id: workspace.join-request.list
+  known_restrictions: Owners and admins only.
+  output_schema:
+    ref: OpenObject
+- command_id: workspace.join-request.settings.set
+  known_restrictions: Owners and admins only.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workspace.join-request.settings.get
+    ids: {}
+    kind: object
+- command_id: workspace.join-request.decide
+  known_restrictions: Owners and admins only. The first answer counts for every admin; a second answer
+    gets 409.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workspace.join-request.list
+    ids: {}
+    kind: object
+- command_id: workspace.ai.get
+  known_restrictions: Any member of the workspace can read it; only Mammoth sets it (support workspace
+    ai set).
+  output_schema:
+    ref: OpenObject
+- command_id: workspace.own-project
+  known_restrictions: Does nothing for guests or for members who already hold a project.
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workspace.get
+    ids: {}
+    kind: object
+- command_id: workspace.built-summary
+  output_schema:
+    ref: OpenObject
+- command_id: workspace.email-group.delete
+  output_schema:
+    ref: WriteResult
+  readback:
+    command: workspace.email-group.list
+    ids: {}
+    kind: object
+- command_id: workspace.email-group.list
+  output_schema:
+    ref: OpenObject
+- command_id: workspace.join-request.settings.get
+  output_schema:
+    ref: OpenObject
+- command_id: workspace.role.list
+  output_schema:
+    ref: OpenObject
+- command_id: workspace.view-template.get
+  output_schema:
+    ref: OpenObject
+- command_id: workspace.view-template.list
+  output_schema:
+    ref: OpenObject

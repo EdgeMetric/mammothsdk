@@ -839,14 +839,14 @@ files = [
 
 [[package]]
 name = "mammoth-io"
-version = "0.8.64"
+version = "0.8.66"
 description = "Python SDK for Mammoth Analytics platform"
 optional = false
 python-versions = "<3.15,>=3.12"
 groups = ["main"]
 files = [
-    {file = "mammoth_io-0.8.64-py3-none-any.whl", hash = "sha256:1fd6c310345be9db30a1b995be97d84b9fedab31483c0fffa292a95a76ee4d42"},
-    {file = "mammoth_io-0.8.64.tar.gz", hash = "sha256:5fc50fbbbe040e3be6547c6a15127bb243c1f911fd7c9f6a7c261f4f233e2eee"},
+    {file = "mammoth_io-0.8.66-py3-none-any.whl", hash = "sha256:eba1b53daa64f27191d9789b840faf7e826c0baa7a5e0f369e663e10059ca164"},
+    {file = "mammoth_io-0.8.66.tar.gz", hash = "sha256:9ba338c7ab3b3278d874e27f6d8720649961e4f1c863ce5965586ccca90894a4"},
 ]
 
 [package.dependencies]
@@ -1849,4 +1849,4 @@ typing-extensions = ">=4.12.0"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.15"
-content-hash = "dd691046664ed65022e50c42212bfbbd0ba00963ed16133d9789529314c97a13"
+content-hash = "17dd05b49a73abdd40edeb6c51820627cd40a0eb7903579adaf3e9f79117df1b"

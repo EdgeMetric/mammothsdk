@@ -10,11 +10,14 @@ the SDK's expression parser reports a position, and the name that failed is read
 from __future__ import annotations
 
 import asyncio
+import threading
 from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from mammoth.client import MammothClient
 from mammoth.exceptions import MammothAPIError
 
 from mammoth_cli.context.resolver import ResolvedAuth
@@ -411,6 +414,118 @@ def test_a_403_is_not_a_member_error_only_when_the_member_list_lacks_the_project
     )
     assert service._non_member_project(_Forbidden(), {"project_id": 9}) == 9
     assert service._non_member_project(_Forbidden(), {"project_id": 2}) is None
+
+
+_BLOCK_PAGE = b"<html><body><h1>Blocked</h1>The request could not be satisfied.</body></html>"
+
+
+class _EdgeServer(HTTPServer):
+    """A loopback server: every dataset read is answered 403, and every path asked is kept.
+
+    The 403 is the CDN's HTML page (``edge``) or the API's own JSON (``not edge``). The
+    member-only project list answers with project 2 only.
+    """
+
+    edge = True
+
+    def __init__(self) -> None:
+        super().__init__(("127.0.0.1", 0), _EdgeHandler)
+        self.paths: list[str] = []
+
+
+class _EdgeHandler(BaseHTTPRequestHandler):
+    server: _EdgeServer
+
+    def do_GET(self) -> None:  # noqa: N802
+        path = self.path.split("?")[0]
+        self.server.paths.append(path)
+        if "/datasets/" not in path:
+            status, content_type, body = 200, "application/json", b'{"projects": [{"id": 2}]}'
+        elif self.server.edge:
+            status, content_type, body = 403, "text/html", _BLOCK_PAGE
+        else:
+            status, content_type, body = 403, "application/json", b'{"detail": "forbidden"}'
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        if status == 403 and self.server.edge:
+            self.send_header("X-Cache", "Error from cloudfront")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args: object) -> None:
+        return
+
+
+@pytest.fixture
+def edge_server() -> Iterator[_EdgeServer]:
+    srv = _EdgeServer()
+    threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
+    yield srv
+    srv.shutdown()
+    srv.server_close()
+
+
+@pytest.fixture
+def edge_service(edge_server: _EdgeServer) -> Iterator[SdkMammothService]:
+    """The real service for project 9, whose SDK client talks to the loopback server."""
+    instance = SdkMammothService(AUTH, project_id=9)
+    instance._client = MammothClient(
+        "key",
+        "secret",
+        workspace_id=4,
+        base_url=f"http://127.0.0.1:{edge_server.server_port}/api/v2",
+        allow_insecure_loopback_http=True,
+    )
+    instance._client.set_project_id(9)
+    try:
+        yield instance
+    finally:
+        instance.close()
+
+
+def _dataset_read(service: SdkMammothService) -> CliError:
+    """The error ``service.call`` raises for a dataset read the server answers with a 403.
+
+    Args:
+        service: The real service whose client talks to the loopback server.
+
+    Returns:
+        The mapped error.
+    """
+    with pytest.raises(CliError) as excinfo:
+        service.call("mammoth.api.datasets.DatasetsAPI.get", dataset_id=5)
+    return excinfo.value
+
+
+def test_a_403_from_the_network_edge_is_retryable_and_makes_no_membership_read(
+    edge_service: SdkMammothService, edge_server: _EdgeServer
+) -> None:
+    """Prod 2026-12-05: the extra projects.list_all behind a CloudFront 403 hit the same block.
+
+    The whole path runs: the SDK client marks the HTML page, the service skips the membership
+    read, and the mapping says retryable.
+    """
+    error = _dataset_read(edge_service)
+
+    assert error.code == "retryable_error"
+    assert error.exit_status == 7
+    assert error.details["gateway_reply"] is True
+    assert error.details["edge"] == "cloudfront"
+    assert [path.rsplit("/", 1)[-1] for path in edge_server.paths] == ["5"]
+    assert not any(path.endswith("/projects") for path in edge_server.paths)
+
+
+def test_a_json_403_still_makes_the_membership_read(
+    edge_service: SdkMammothService, edge_server: _EdgeServer
+) -> None:
+    edge_server.edge = False
+
+    error = _dataset_read(edge_service)
+
+    assert error.code == "authorization_required"
+    assert error.message == "You are not a member of project 9."
+    assert any(path.endswith("/projects") for path in edge_server.paths)
 
 
 def test_a_403_with_no_project_or_another_error_has_no_non_member_project(

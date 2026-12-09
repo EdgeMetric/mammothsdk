@@ -256,22 +256,6 @@ def workspace_reactivate(invocation: Invocation) -> HandlerResult:
     return data, _meta(invocation, auth.workspace_id)
 
 
-def workspace_segment_list(invocation: Invocation) -> HandlerResult:
-    """List split-test segments for the workspace."""
-    with open_service(invocation) as (service, auth):
-        data = service.call(_symbol(invocation))
-    return data, _meta(invocation, auth.workspace_id)
-
-
-def workspace_segment_update(invocation: Invocation) -> HandlerResult:
-    """Update split-test segments. ``patch`` comes from ``--input``."""
-    document = invocation.load_input()
-    patch = _require_field(document, "patch")
-    with open_service(invocation) as (service, auth):
-        data = service.call(_symbol(invocation), patch=patch)
-    return data, _meta(invocation, auth.workspace_id)
-
-
 def workspace_storage_breakdown(invocation: Invocation) -> HandlerResult:
     """Report a breakdown of storage usage for the workspace."""
     document = invocation.load_input() or {}

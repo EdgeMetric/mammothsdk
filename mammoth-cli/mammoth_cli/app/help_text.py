@@ -102,6 +102,133 @@ _AGENT_SUBGROUP_DESCRIPTIONS = {
 # One line per nested group below the top level, so ``mammoth view --help`` tells its
 # subgroups apart instead of repeating the top-level description. ``agent`` groups are above.
 _SUBGROUP_DESCRIPTIONS = {
+    "automation receipts": (
+        "List and summarize a receipts workflow's receipts, and manage the email address it "
+        "takes them at."
+    ),
+    "automation receipts email": (
+        "Make the address a receipts workflow takes receipts at, and allow or leave out waiting"
+        " emails."
+    ),
+    "automation schedulable-export": (
+        "List the export steps a Scheduled export can send, and place a Mammoth-dataset "
+        "export's result."
+    ),
+    "connector draft script-handoff": (
+        "Make, read and cancel the link an admin installs a connector draft's NetSuite script "
+        "from."
+    ),
+    "connector draft source stack": (
+        "Read a Google Sheets tab together with the other tabs that share its header, as one "
+        "table."
+    ),
+    "dashboard live-chart start-screen": (
+        "Add, arrange and remove the live charts on your Ask start screen."
+    ),
+    "dashboard published explore": (
+        "Read, query and download the Explore tables of a published board, as a reader."
+    ),
+    "dashboard published explore panel": (
+        "Keep a reader's own Explore panel on a table of a published board."
+    ),
+    "dashboard source-connect": (
+        "Connect a template board to its source: sign in, choose an account, retry or dismiss."
+    ),
+    "dashboard text-block": "Attach a source or caveat text block to a tile of a board.",
+    "dashboard view-as": "List the people an editor can view a published board as.",
+    "dashboard writing": "Queue the writing pass for a board's Notes and Report words.",
+    "dataset accounts": "Read and choose the accounts a connector dataset reads into its table.",
+    "dataset check": (
+        "Run and answer a dataset's data check, see the rows behind an item, and turn checks on"
+        " or off."
+    ),
+    "file read-same-way": (
+        "Read many PDFs or photos the way an earlier one was read (Extract all), or stop that "
+        "run."
+    ),
+    "room agent-settings": "Read and set a room's agent: its update, alerts and answer style.",
+    "room asks": "Count the asks made of a room's Today, or reset them.",
+    "room avatar": "Pick or make a room's avatar.",
+    "room builders": "Read and set who may build on a room's dashboards with their Ask agent.",
+    "room copies": (
+        "See who a change to a room's page or Explore reaches, and hand them the current one."
+    ),
+    "room dashboard": (
+        "Add, order and remove the dashboards in a room, and find ones to add or check."
+    ),
+    "room invite": "Set how a room takes members' invites, and answer the waiting ones.",
+    "room menu": "Read and keep a room's Ask menu.",
+    "room person-alert": "Set up, change, list and remove the alerts set up for people in a room.",
+    "room read-too": "Have Ask read a set-aside table of a room too, or take it back.",
+    "room table": "Change and confirm the tables a room uses, and read the history of its data.",
+    "room today": "Let the agent pick a room's Today blocks.",
+    "room topics": "Give a new room its topics.",
+    "room updates": "Read and set what a room sends you: its update email and its alerts.",
+    "support beta": (
+        "Manage the beta program: which features are in beta and which workspaces get them."
+    ),
+    "support beta feature": "Mark a feature as beta, or take it out of beta.",
+    "support beta workspace": "Add workspaces to the beta program, or remove them.",
+    "support notification": (
+        "Manage team notifications: routes, who may edit them, keys and tokens, and recent "
+        "sends."
+    ),
+    "support notification editors": "Set who may change the team-notification routes.",
+    "support notification posthog-key": (
+        "Set or remove PostHog's read key for the converters summary."
+    ),
+    "support notification route": "Change where one team-notification event goes.",
+    "support notification slack-token": "Set or remove the Slack bot token for team notifications.",
+    "support notification tools-key": "Make a new key for the free tools.",
+    "support workflow-template": "Review workflow templates waiting for the public gallery.",
+    "support workspace ai": "Read and set a workspace's AI mode, and download its AI report.",
+    "user agent-email": (
+        "Read and move where the agent answers your email (needs a browser sign-in)."
+    ),
+    "user agent-email ask": "Read and move the workspace your mail to ask@ is answered in.",
+    "user join-request": "Ask a workspace at your company to let you in.",
+    "user join-suggestion": "Read the workspace at your company you may ask to join.",
+    "user verification-email": "Send the email-confirmation link again.",
+    "view export live-link": "Read and change a view's live link, its key and its recent fetches.",
+    "view export published-table": (
+        "List and drop the tables published to the project's Mammoth-managed Postgres."
+    ),
+    "view my-display": "Save your own display properties on a view.",
+    "view pipeline join-key": (
+        "List join steps whose keys newly find no match, and put their flags away."
+    ),
+    "view pipeline trigger": (
+        'List a pipeline\'s export triggers and what its "One per value" steps split by.'
+    ),
+    "workflow approval": "List and answer the approval steps waiting in a workflow.",
+    "workflow draft": "List, open, save and delete New workflow drafts.",
+    "workflow drop-start": "Pause or resume a workflow that runs when a file is dropped on it.",
+    "workflow email": (
+        "Give a workflow an email address so a mailed file starts it, and manage its senders."
+    ),
+    "workflow feed-chart": "Point a dashboard chart at a view of a workflow's result.",
+    "workflow for-each": "Run a workflow once for each value, and set or read those values.",
+    "workflow health": "Read the health scores of workflows.",
+    "workflow name-suggestion": (
+        "Read or dismiss a better name for a workflow named after its file."
+    ),
+    "workflow pack": "List workflow packs and plan one on a project's tables.",
+    "workflow people": "Read and change a workflow's owner and watchers.",
+    "workflow production": "Mark a workflow as in production, or take the mark off.",
+    "workflow review": (
+        "Send a workflow's unsaved changes for review, and apply or decline a request."
+    ),
+    "workflow run-summary": "Turn a workflow's run summaries on or off.",
+    "workflow send": "Make a send go out on every run, or only when a data check passed or failed.",
+    "workflow version": "List, compare, rename and restore a workflow's versions.",
+    "workspace ai": "Read the workspace's AI settings.",
+    "workspace email-group": "Manage saved lists of emails to invite together.",
+    "workspace join-request": (
+        "List and decide the people asking to join the workspace, and its settings."
+    ),
+    "workspace join-request settings": "Turn asking to join the workspace on or off.",
+    "workspace role": "List, create, change and delete the workspace's custom roles.",
+    "workspace view-template": "Save, check, apply and delete view templates.",
     "addon connector": "Add or remove the connector add-on.",
     "addon storage": "Add or remove the storage add-on.",
     "addon user": "Add or remove the user add-on.",
@@ -280,7 +407,6 @@ _SUBGROUP_DESCRIPTIONS = {
     "workspace export-hosts": "Read and set the hosts exports may send data to.",
     "workspace invite": "List, resend, revoke and delete workspace invites.",
     "workspace oauth-client": "Register, list, delete and revoke OAuth client grants.",
-    "workspace segment": "List and update workspace segments.",
     "workspace user": "Add, list, update and remove workspace users.",
 }
 
@@ -586,13 +712,17 @@ def _command_help(command_id: str, record: dict[str, Any] | None) -> str | None:
             "The result is compact: ids, checks, verify and a canvas summary. "
             f"Pass {FULL_FLAG} for the complete response."
         )
-    from mammoth_cli.runtime.reveal import REVEAL_COMMANDS, REVEAL_FLAG
+    from mammoth_cli.runtime.reveal import ONCE_ONLY_SECRETS, REVEAL_COMMANDS, REVEAL_FLAG
 
-    if command_id in REVEAL_COMMANDS:
+    if command_id in ONCE_ONLY_SECRETS:
+        field = ONCE_ONLY_SECRETS[command_id]
+        when = f"With {field}, the" if field else "The"
         parts.append(
-            "The credential in the result is masked. Pass "
-            f"{REVEAL_FLAG} to print it; it is shown only once."
+            f"{when} credential in the result is shown only once, so the command is refused "
+            f"before anything is sent unless you pass {REVEAL_FLAG}. Save it when it prints."
         )
+    elif command_id in REVEAL_COMMANDS:
+        parts.append(f"The credential in the result is masked. Pass {REVEAL_FLAG} to print it.")
     return "\n\n".join(parts) or None
 
 

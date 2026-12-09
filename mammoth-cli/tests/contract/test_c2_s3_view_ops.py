@@ -472,6 +472,18 @@ def test_transform_dropped_field_is_rejected_before_dispatch(
     assert fake_service.view_call_log == []
 
 
+_AFTER_S3_SURFACE = frozenset(
+    {
+        "view.data-check.failing-condition",
+        "view.my-display.update",
+        "view.rooms-reached",
+        "view.step-left-out",
+        "view.step-row-counts",
+        "view.tally-check",
+    }
+)
+
+
 def test_s3_every_route_has_closed_shared_admission() -> None:
     """The 88-route S3 surface cannot silently accept a dropped field."""
     route_ids = {
@@ -485,6 +497,8 @@ def test_s3_every_route_has_closed_shared_admission() -> None:
         # ``view share`` and its settings, and ``view source`` (branch out to a view), came
         # after the S3 surface was counted.
         and not str(record["command_id"]).startswith(("view.share", "view.source"))
+        # Nor the view routes of server master on 2026-12-08.
+        and str(record["command_id"]) not in _AFTER_S3_SURFACE
     }
     assert len(route_ids) == 88
     for command_id in route_ids:

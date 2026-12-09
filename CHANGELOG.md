@@ -10,9 +10,81 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `numbers_stored_as_text` no longer suggests converting a column of codes with leading zeros (`00123`, `0042`) to NUMERIC, which would drop the zeros. Only a digits-only value starting with `0` counts as a code; dates, times, amounts and percentages that start with `0` still warn (PRD-3721).
 
+## mammoth-io 0.8.66, mammoth-cli 2.5.7 (2026-12-09)
+
+### Added (mammoth-io 0.8.66, mammoth-cli 2.5.7)
+- The SDK and CLI cover the server's new API routes, as of server master on 2026-12-08: about 420 SDK methods and one CLI command each, so every route in the pinned spec has a command or a reason why it has none. Run `mammoth schema find "WORDS"` to find one.
+  - Ask and room routes, under five new sub-clients: `client.ask_rooms` (`room ...`: dashboards, menus, invites, tables, tests, rules, agent settings, person alerts), `client.ask_people` (`topic ...`, `agent access grant/room/main-room ...`, `agent access room-map`, `invite-preview`, `file-reach`), `client.ask_home` (`agent access today ...`, `my-agent`, `pin`, `offer`, `menu`, `rules`, `welcome`, `your-data`, `start-over`), `client.ask_data` (`agent access ask-data`, `explore`, `canvas`, `chat share`, `chart-excel`, `alert`, `report`) and `client.ask_admin` (`agent access analytics`, `asked`, `announcement`, `assistant`, `usage`, `slack`).
+  - Workflows: versions, emails, for-each, people, reviews, approvals, audit (CSV), drafts, packs, pages, template sharing, describe samples, `workflow run-now` and `workflow start`.
+  - Datasets and views: data checks, accounts, step row counts, rows left out, rooms reached, tally check, export timing, live links (`view export live-link ...`; `key` shows a secret), published tables, pipeline triggers and flagged join keys.
+  - Files, automations and connectors: read the same way (Extract all), formula drafts, run-file checks, schedulable exports, receipts, connection tables, source first rows, interpretation, stacks, script hand-offs, `webhook test-row`.
+  - Workspace, self and support: roles, view templates, join requests, the workspace AI report, `user agent-email get/set-workspace/ask get/ask set` (read and move where your agent mail is answered; needs a browser sign-in and a server with mvc-service#8520; linking an address stays in the web app, the SDK has `client.user_profile.agent_email_link` and the rest), `support beta ...` (`beta workspace add` takes `workspace_ids`), `support notification ...`, template reviews, deletion cancel and delete-now.
+  - Dashboards and agent chats: published-board Explore, saved live charts and the start screen, own-data sheets, source connect, text blocks, view-as people, writing, chat connector hand-offs, chat workflows and `agent turn need`.
+- `workspace email-group list/create/update/delete/mark-used` and `WorkspacesAPI.email_group_*`.
+- New optional parameters on existing calls: `agent access today` takes `room_page`, `ahead` and `preview_user_id`; `file upload` takes `add_once` and `replace`; `workflow describe start` takes `example_id` and `wanted`; `workflow before-after` takes `for_save`; `connector draft source list` takes `profile`; `workspace accept-invite` takes `landing_path` and returns `login_url`.
+
+### Changed (mammoth-io 0.8.66, mammoth-cli 2.5.7)
+- String ids that go into a URL path can no longer send a call to another route. Ask facts, asks, agent changes and connection keys are quoted; workflow draft, review and run ids and `kept_state` keys are refused when they hold `?`, `#`, `/` or a space. Any path part that is `.` or `..` is refused before the request is sent.
+
+### Changed (mammoth-cli 2.5.7)
+- The pinned production spec is now the one the release server serves (2026-12-08), not the one from 2026-10-22. About 40 commands that were marked as not released yet, among them `workflow delete`, `workflow run status`, `topic ...` and `room rules ...`, are listed again where the CLI hides commands the server has not released (the hosted MCP server).
+
+- New commands that print a credential mask it unless given `--reveal`: `view export live-link key` (`key` and `url_with_key`), `support notification tools-key create` and `workflow start`. The last two show their secret only once, so they are refused without `--reveal` (`workflow start` only when it has a `callback_url`) before anything is sent.
+- `user agent-email get/set-workspace/ask get/ask set` are marked as waiting on a server release (`server_status: pending`) until mvc-service#8520 is on prod; until then the server refuses them to a CLI sign-in.
+- `view export branch-view-preview`, `view source get` and `view source unlink` are marked pending too: they wait on mvc-service#7701, which no server serves yet.
+- Inside the Mammoth app, `view export live-link key --reveal` and `support notification tools-key create` are refused; the live-link key is still read there, masked.
+- `--help` of a command that prints a credential says whether it is masked (pass `--reveal`) or shown only once (refused without `--reveal`).
+- A delete whose read-back the network edge blocked reads it back again, up to the usual attempts, before it reports the delete as not verified.
+- The in-app filter that drops sentences naming a refused command keeps a sentence that ends in a value after a colon (`Limit: 10.`); it used to drop it together with the next one.
+- Inside the app, `support workspace ai report` is refused: it writes a PDF to the host's working directory.
+
+### Deprecated (mammoth-io 0.8.66)
+- `WorkspacesAPI.segment_list` and `segment_update` warn (`DeprecationWarning`): the server removed split-test segments with Split.io, and `/split-segments` answers 404 on prod and release.
+
+### Removed (mammoth-cli 2.5.7)
+- `workspace segment list` and `workspace segment update`: their route is gone from the server (404 on prod and release).
+
+### Fixed (mammoth-io 0.8.66, mammoth-cli 2.5.7)
+- `file multi-sheet-preview` (`FilesAPI.preview_multi_sheet`) waits for the preview again. The server now answers with a job (202) instead of the preview, and the SDK returned the job handle.
+
+## mammoth-io 0.8.65, mammoth-cli 2.5.6 (2026-12-09)
+
+### Fixed (mammoth-io 0.8.65)
+
+- A 403 that the API did not write is marked `gateway_reply` in the error's `details`, as a bare 502 or 503 already was: a body that is not JSON and not empty (such as the HTML page a CDN returns when it blocks a request before it reaches the API), or an `X-Cache: Error from cloudfront` header. When that header is present, `details["edge"]` is `"cloudfront"`; `Miss from cloudfront` and `Hit from cloudfront` also tag the API's own replies, so they mark nothing. A 403 with any JSON body (an object or a list), or an empty one with no such header, is the API's reply as before. Before, an edge page looked like a refusal by Mammoth. A 403 is still never retried by the request, a read or a write. A job poll answered with such a page is now polled again, within the wait's time limit, instead of ending the wait with "sign in again"; a poll that is still blocked at the limit ends as an unknown outcome with no sign-in step.
+
+### Fixed (mammoth-cli 2.5.6)
+
+- A 403 sent by the network edge instead of Mammoth (an HTML block page, seen in prod on `view create`) now returns `retryable_error` with exit status 7 and the message "The network edge refused the request before Mammoth's service saw it; this is not a permission problem." The hint says to wait a few seconds, run the same command once more, and stop and tell the user if it is refused again. A write that the page may not have stopped (a page that is not CloudFront's and took 250 ms or more) first says to confirm with a read that nothing changed. Before, it read as `authorization_required` and sent the agent to check ids and ask an administrator, and the CLI made an extra project-list read that hit the same block. A 403 with Mammoth's JSON body is mapped as before.
+- `dashboard delete` and `dataset delete` no longer report a delete as done when the read-back after it is blocked by the network edge: they return `delete_unverified` (the delete was accepted, whether it is gone is not known), and the edge's 403 is no longer read as "gone". A job wait that outlasts a block page reports the job's unknown outcome and the job read to run, not a request to sign in again.
+- Inputs the in-product agent got wrong in prod are now answered before the call, with what to send instead:
+  - `browse resources` and `browse search` take `folder` as `parent_type`, and `dataset`, `folder`, `view` and `file` as `resource_type`. A `fields` value other than `minimal`, `standard` or `full`, such as a column list, is refused with the accepted tiers. Before, both came back as a bare 400.
+  - `view data explore` takes `top` as `limit`. A `condition` passed to `view data get` points to `view data query`. A `folder_ids` passed to `dataset list` points to `browse resources` with a folder parent.
+  - `schema get "dataset.download-plan --full"`: a flag quoted into the id is read as the flag.
+  - Inside the app, `schema find`, `schema list`, `capability find`, `recipe list` and `how` no longer offer the hand-made dashboard writes (`dashboard pages add`, `dashboard templates use` and the rest), which the app refuses.
+  - `view transform add-sql`: when the SQL uses a function DuckDB does not have, the error names the function and says the SQL runs in DuckDB. For `INITCAP` it points to `view transform text` with `"case": "TITLE"`. Before, it was a bare validation error.
+  - An empty `view data aggregate` call shows an example of each input: a group-by and a single number.
+- Inside the app, the notes `schema get`, `schema find`, `capability find` and `schema list` give for a command, and the `capabilities` list, no longer tell the agent to run a hand-made dashboard write the app refuses: a sentence, a list item or a `;` part that names one, such as `dashboard canvas save` in the notes of `dashboard chat edit`, is left out. The name is found in any case and wrapped over lines. A `(`, `"` or backtick that does not close on its line does not hide the text after it. A limitation that is only about a refused command (`dashboard import-workbook`) is not listed. Outside the app nothing changes.
+- `view data aggregate` and the other reads that group a TEXT date column read dates that start with a weekday, such as `Sat, Aug 1, 2026` or `Saturday 1 August 2026`. A weekday that the date does not fall on is refused, not ignored. Before, the column was refused as not holding dates.
+
+## mammoth-mcp-server 0.3.1 (2026-12-08)
+
+The MCP server parts of the mammoth-io 0.8.64 and mammoth-cli 2.5.5 entries below; it needs those versions.
+
+### Added (mammoth-mcp-server 0.3.1)
+
+- The `sql` step keeps the intent it wrote the query from, and the pipeline card shows it beside the query (A1185).
+
+### Fixed (mammoth-mcp-server 0.3.1)
+
+- `set_workflow_trigger` takes monthly days counted from the month's end: `by_month_day` -1 (the last day) to -31 (F-1123-qa7929-1).
+- The replace operations describe `match_words` as the whole-cell match the server does (A374).
+- An upload into a dataset with a mode applies that mode to this upload only, then puts the dataset's previous update method back (A307).
+- `add_export` no longer offers or accepts `internal_view`; it refuses it with a hint to use `internal_dataset` or `create_view`.
+
 ## mammoth-io 0.8.64, mammoth-cli 2.5.5 (2026-12-04)
 
-### Added (mammoth-io 0.8.64, mammoth-cli 2.5.5; the MCP server parts ship in the next mammoth-mcp-server)
+### Added (mammoth-io 0.8.64, mammoth-cli 2.5.5; the MCP server parts ship in mammoth-mcp-server 0.3.1)
 - `mammoth auth switch WORKSPACE_ID [--save-as NAME]` moves a browser, device or password sign-in to another workspace of the same user, for example one made with `support workspace create`, whose 401s came from a login bound to the old workspace. Without `--save-as` the profile itself moves; with it NAME, which must not exist yet, gets the new sign-in, and the profile is left as it was and still works. An API-token profile is refused (a token is bound to its workspace). Needs a server with the refresh-grant workspace switch (mvc-service#8360); an older server renews the sign-in in its own workspace and the command says so (mammothsdk#512).
 - `agent session credentials SESSION_ID` answers a credential card ("Test and connect") in an ordinary agent chat, such as a built-in SFTP connector the agent opened, which has no connector draft to name. It takes `credentials` from an --input file or stdin, and `widget_id` defaults to the chat's open card. Needs `--yes` (#508).
 - `view data aggregate` adds a `count_note` when a COUNT names a column: the server counts rows, blank cells in that column included. The note gives the `IS_NOT_EMPTY` condition that counts only the rows with a value (A217).
@@ -24,7 +96,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `connector draft save` takes `tables`, each `{source_id, dataset_name}`, to save a table added to an already saved draft as a dataset of its own. Before, a second save refreshed the main dataset and the added table got none. SDK: `ConnectorDraftsAPI.save(tables=...)`. Needs mvc-service #8251 on the server (mammothsdk#467).
 - Branch out to a view from the terminal (mammothsdk#452): `view export branch-view VIEW_ID` adds an `internal_view` action into an existing view (`target_dataview_id`) or a new one (`new_view_name`), optionally sending only `selected_columns`. `view export branch-view-update VIEW_ID EXPORT_ID` changes the columns it sends, and `view export branch-view-preview VIEW_ID TARGET_ID` lists the target's steps that would lose a column. `view source get VIEW_ID` reads the view a view branches out from, and `view source unlink VIEW_ID` removes the link. SDK: `ExportsAPI.to_view`, `to_view_update`, `branch_view_preview`, `view_source` and `view_source_unlink`, and `HandlerType.INTERNAL_VIEW`. Needs mvc-service #7701 on the server.
 
-### Fixed (mammoth-io 0.8.64, mammoth-cli 2.5.5; the MCP server parts ship in the next mammoth-mcp-server)
+### Fixed (mammoth-io 0.8.64, mammoth-cli 2.5.5; the MCP server parts ship in mammoth-mcp-server 0.3.1)
 - `agent access grant give` warns in `verify.warnings` when the new grant reads back with another `can_download` than the one asked for, for example "can_download ignored: downloads are allowed for this grant; room 18's setting and the workspace's downloads switch apply, not the request". With a `room_id` the room's setting (and the workspace's downloads switch) replaces `can_download`, and the command said nothing (mammothsdk#516).
 - `add_export` no longer offers or accepts `internal_view` (branch out to a view, not served yet); it refuses it with a hint to use `internal_dataset` or `create_view`.
 - A monthly schedule takes days counted from the month's end: `by_month_day` accepts -1 (the last day) to -31 as well as 1 to 31, in `automation create`/`update`, `workflow schedule set` and the MCP `set_workflow_trigger`, as the server has since mvc-service#7929. Before, the SDK refused -1 with "must be 1 to 31". SDK: `WorkflowTriggersAPI.schedule_set` and `AutomationsAPI.create` (F-1123-qa7929-1).

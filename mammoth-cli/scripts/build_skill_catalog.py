@@ -213,7 +213,10 @@ def _page_text(
 
 
 def _shard(
-    group: str, records: list[dict[str, object]], matrix: dict[str, dict[str, object]]
+    group: str,
+    records: list[dict[str, object]],
+    matrix: dict[str, dict[str, object]],
+    depth: int = 1,
 ) -> list[tuple[str, list[dict[str, object]]]]:
     """Split one family's records into cap-sized pages, named by sub-topic.
 
@@ -221,14 +224,26 @@ def _shard(
     second-command-id-segment groups (``view.transform``, ``view.export``,
     ...) are peeled off into their own page, largest first, until what is
     left fits; each peeled group keeps its own topic name so an agent still
-    loads exactly the file its goal needs.
+    loads exactly the file its goal needs. A peeled page still over the cap is
+    split the same way by the next segment (``agent-access`` into
+    ``agent-access-room``, ...).
+
+    Args:
+        group: The page name (the family, or a peeled page's name).
+        records: The page's command records.
+        matrix: The release capability matrix, by command id.
+        depth: The command-id segment that names a peeled page.
+
+    Returns:
+        ``(page name, records)`` pairs, every page under the cap.
     """
-    if _rendered_bytes(group, records, matrix) <= _MAX_REFERENCE_BYTES:
+    no_deeper = all(len(str(record["command_id"]).split(".")) <= depth for record in records)
+    if no_deeper or _rendered_bytes(group, records, matrix) <= _MAX_REFERENCE_BYTES:
         return [(group, records)]
     by_sub: dict[str, list[dict[str, object]]] = defaultdict(list)
     for record in records:
         parts = str(record["command_id"]).split(".")
-        by_sub[parts[1] if len(parts) > 1 else "misc"].append(record)
+        by_sub[parts[depth] if len(parts) > depth else "misc"].append(record)
     remaining = list(records)
     pages: list[tuple[str, list[dict[str, object]]]] = []
     for sub in sorted(by_sub, key=lambda key: -len(by_sub[key])):
@@ -237,7 +252,7 @@ def _shard(
         peeled = by_sub[sub]
         peeled_ids = {record["command_id"] for record in peeled}
         remaining = [record for record in remaining if record["command_id"] not in peeled_ids]
-        pages.append((f"{group}-{sub}", peeled))
+        pages.extend(_shard(f"{group}-{sub}", peeled, matrix, depth + 1))
     pages.append((group, remaining))
     return pages
 

@@ -8,10 +8,16 @@ fails in the backend's DuckDB with a Binder Error, so a dry run says so first.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Mapping
 
-from mammoth_cli.errors.envelope import CODE_WOULD_FAIL, EXIT_USAGE, CliError
+from mammoth_cli.errors.envelope import (
+    CODE_INVALID_ARGUMENT,
+    CODE_WOULD_FAIL,
+    EXIT_USAGE,
+    CliError,
+)
 
 _STRING = re.compile(r"'(?:[^']|'')*'")
 _QUOTED = re.compile(r'"((?:[^"]|"")+)"')
@@ -84,4 +90,44 @@ def _unbound(name: str, columns: list[str], was: str | None) -> CliError:
         exit_status=EXIT_USAGE,
         hint=hint or "Use one of the candidate columns; nothing was added.",
         details={"unknown_column": name, "candidate_columns": columns},
+    )
+
+
+_MISSING_FUNCTION = re.compile(r"Scalar Function with name (\w+) does not exist", re.IGNORECASE)
+#: Postgres functions an agent writes that DuckDB lacks: ``{name: what to use instead}``.
+_FUNCTION_INSTEAD = {
+    "initcap": (
+        "For title case use the text step, no SQL: mammoth view transform text VIEW_ID "
+        '--input \'{"columns": [COLUMN], "case": "TITLE"}\'.'
+    ),
+}
+
+
+def explain_unknown_function(error: CliError) -> CliError:
+    """``error`` restated when DuckDB refused a function name in a SQL step.
+
+    The backend runs a SQL step in DuckDB, so a Postgres-only function (``INITCAP``)
+    comes back as a bare validation 400; the agent then cannot tell what to change.
+
+    Args:
+        error: The error the add-sql call raised.
+
+    Returns:
+        An ``invalid_argument`` error naming the function and what to use, keeping the
+        original details and request id, or ``error`` unchanged when it is about
+        something else.
+    """
+    text = f"{error.message} {json.dumps(error.details, default=str)}"
+    found = _MISSING_FUNCTION.search(text)
+    if found is None:
+        return error
+    name = found.group(1)
+    instead = _FUNCTION_INSTEAD.get(name.casefold(), "Rewrite it with a DuckDB function.")
+    return CliError(
+        code=CODE_INVALID_ARGUMENT,
+        message=f"The SQL runs in DuckDB, which has no function {name.upper()}.",
+        exit_status=EXIT_USAGE,
+        hint=instead,
+        details={**error.details, "function": name, "engine": "duckdb"},
+        request_id=error.request_id,
     )
