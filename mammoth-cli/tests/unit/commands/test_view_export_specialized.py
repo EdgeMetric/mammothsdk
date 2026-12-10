@@ -1139,3 +1139,143 @@ def test_partial_mapping_with_drop_columns_is_not_refused_for_the_kept_columns(
 ) -> None:
     sent = _append_with(fake_service, tmp_path, {"drop_columns": ["SSN"]})
     assert sent["drop_columns"] == ["SSN"]
+
+
+def test_dataset_route_add_columns_lets_a_send_bring_new_columns(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """F-1209: a send into an existing dataset whose view has a column the target lacks
+    was refused with no way on but a new dataset. ``add_columns: true`` lets it through
+    (the backend adds the column), names it in ``added_columns`` and warns that the
+    target's earlier rows are blank in it; ``add_columns`` itself never reaches the SDK.
+    """
+    fake_service.view_responses[(7, "to_dataset")] = 9
+    fake_service.responses[_DATAVIEW_LIST] = {"dataviews": [{"id": 500, "row_count": 60}]}
+    fake_service.responses[_DATASET_GET] = _dataset_schema("Region")
+    fake_service.view_responses[(7, "columns")] = {"Region": "column_1", "Amount": "column_2"}
+    data, _meta = view_cmd.view_export_specialized(
+        _inv(
+            "view.export.dataset",
+            project=180,
+            extra_args=["7", "3"],
+            input_file=_doc(
+                tmp_path,
+                {"target_ds_id": 9, "save_as_mode": "REPLACE_IN_DS", "add_columns": True},
+            ),
+            yes=True,
+        )
+    )
+    assert data["added_columns"] == ["Amount"]
+    assert any(
+        "new column(s) added to dataset 9: Amount" in w for w in data["row_check"]["warnings"]
+    )
+    sent = [call for call in fake_service.view_call_log if call[1] == "to_dataset"]
+    assert sent and "add_columns" not in sent[0][2]
+
+
+def test_dataset_route_add_columns_allows_an_identity_mapping_to_a_new_column(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """With ``add_columns``, a column_mapping entry to the column's own (new) name is a new
+    column; a different new name is still refused, as the backend names the column after
+    the source."""
+    fake_service.view_responses[(7, "to_dataset")] = 9
+    fake_service.responses[_DATAVIEW_LIST] = {"dataviews": [{"id": 500, "row_count": 60}]}
+    fake_service.responses[_DATASET_GET] = _dataset_schema("Region")
+    fake_service.view_responses[(7, "columns")] = {"Region": "column_1", "Amount": "column_2"}
+    mapping = {"Region": "Region", "Amount": "Amount"}
+    data, _meta = view_cmd.view_export_specialized(
+        _inv(
+            "view.export.dataset",
+            project=180,
+            extra_args=["7", "3"],
+            input_file=_doc(
+                tmp_path,
+                {"target_ds_id": 9, "column_mapping": mapping, "add_columns": True},
+            ),
+            yes=True,
+        )
+    )
+    assert data["added_columns"] == ["Amount"]
+    with pytest.raises(CliError) as excinfo:
+        view_cmd.view_export_specialized(
+            _inv(
+                "view.export.dataset",
+                project=180,
+                extra_args=["7", "3"],
+                input_file=_doc(
+                    tmp_path,
+                    {
+                        "target_ds_id": 9,
+                        "column_mapping": {"Region": "Region", "Amount": "Total"},
+                        "add_columns": True,
+                    },
+                ),
+                yes=True,
+            )
+        )
+    assert excinfo.value.code == "append_mapping_incomplete"
+    assert "add_columns" in (excinfo.value.hint or "")
+
+
+def test_dataset_route_schema_mismatch_hint_names_add_columns(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """Without ``add_columns`` the refusal stays, and its hint names the way on."""
+    fake_service.responses[_DATASET_GET] = _dataset_schema("Region")
+    fake_service.view_responses[(7, "columns")] = {"Region": "column_1", "Amount": "column_2"}
+    with pytest.raises(CliError) as excinfo:
+        view_cmd.view_export_specialized(
+            _inv(
+                "view.export.dataset",
+                project=180,
+                extra_args=["7", "3"],
+                input_file=_doc(tmp_path, {"target_ds_id": 9}),
+                yes=True,
+            )
+        )
+    assert excinfo.value.code == "append_schema_mismatch"
+    assert '"add_columns": true' in (excinfo.value.hint or "")
+
+
+def test_dataset_route_refuses_add_columns_on_a_new_dataset(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """``add_columns`` on a send that makes a new dataset would change nothing: refused."""
+    with pytest.raises(CliError) as excinfo:
+        view_cmd.view_export_specialized(
+            _inv(
+                "view.export.dataset",
+                project=180,
+                extra_args=["7", "3"],
+                input_file=_doc(tmp_path, {"dataset_name": "x", "add_columns": True}),
+                yes=True,
+            )
+        )
+    assert excinfo.value.code == "unused_add_columns"
+    assert "to_dataset" not in [call[1] for call in fake_service.view_call_log]
+
+
+def test_dataset_route_row_check_counts_the_target_datasets_rows_not_its_view(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """F-1208: a REPLACE into a 4,933-row table reported row_check 144/144, the count of a
+    feed view on the target that filters it. The check now reads the dataset's own
+    ``stats.row_count`` and gives the differing view count beside it."""
+    fake_service.view_responses[(7, "to_dataset")] = 9
+    fake_service.responses[_DATAVIEW_LIST] = {"dataviews": [{"id": 500, "row_count": 144}]}
+    schema = _dataset_schema()
+    schema["dataset"]["stats"] = {"row_count": 4933}  # type: ignore[index]
+    fake_service.responses[_DATASET_GET] = schema
+    data, _meta = view_cmd.view_export_specialized(
+        _inv(
+            "view.export.dataset",
+            project=180,
+            extra_args=["7", "3"],
+            input_file=_doc(tmp_path, {"target_ds_id": 9, "save_as_mode": "REPLACE_IN_DS"}),
+            yes=True,
+        )
+    )
+    assert data["row_check"]["rows_before"] == 4933
+    assert data["row_check"]["rows_after"] == 4933
+    assert data["row_check"]["target_view"] == {"id": 500, "rows_after": 144}

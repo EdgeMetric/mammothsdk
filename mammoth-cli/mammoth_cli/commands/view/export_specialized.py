@@ -49,6 +49,43 @@ from mammoth_cli.services.append_blank_columns import (
     reject_unused_blank_columns,
 )
 
+#: The CLI-side yes to a dataset send that brings columns its existing target lacks.
+ADD_COLUMNS_FIELD = "add_columns"
+_DATASET_GET_SYMBOL = "mammoth.api.datasets.DatasetsAPI.get"
+
+
+def _dataset_row_count(service: Any, dataset_id: int) -> int | None:
+    """The dataset's own row count (``stats.row_count``), best effort; ``None`` if unread.
+
+    A dataset's views can filter or dedupe, so only the dataset's stats say how many rows a
+    send into it left there.
+    """
+    try:
+        response = service.call(_DATASET_GET_SYMBOL, dataset_id=dataset_id)
+    except Exception:  # noqa: BLE001 -- a count is advice; the caller falls back to the view's
+        return None
+    dataset = response.get("dataset") if isinstance(response, dict) else None
+    stats = dataset.get("stats") if isinstance(dataset, dict) else None
+    count = stats.get("row_count") if isinstance(stats, dict) else None
+    return int(count) if isinstance(count, int) and not isinstance(count, bool) else None
+
+
+def _reject_add_columns_without_target(add_columns: Any) -> None:
+    """Refuse ``add_columns`` on a send that makes a new dataset: it would change nothing."""
+    if add_columns in (None, False):
+        return
+    raise CliError(
+        code="unused_add_columns",
+        message=(
+            f"'{ADD_COLUMNS_FIELD}' only applies to a send into an existing dataset "
+            "(target_ds_id); a new dataset already gets every column sent."
+        ),
+        exit_status=EXIT_USAGE,
+        hint=f"Drop '{ADD_COLUMNS_FIELD}' from the input, or give target_ds_id.",
+        details={ADD_COLUMNS_FIELD: add_columns},
+    )
+
+
 #: How to keep source columns out of a dataset export, for a misused ``blank_columns``.
 _DROP_HINT = (
     'To keep source columns out of the target, pass "drop_columns": [names] (or '
@@ -322,7 +359,7 @@ def view_export_specialized(invocation: Invocation) -> HandlerResult:
     if invocation.command_id in _DB_REPLACE_ROUTES:
         allowed = allowed | {_REPLACE_TABLE_FIELD}
     if invocation.command_id == "view.export.dataset":
-        allowed = allowed | {BLANK_COLUMNS_FIELD}
+        allowed = allowed | {BLANK_COLUMNS_FIELD, ADD_COLUMNS_FIELD}
     unknown = sorted(set(document) - allowed)
     if unknown:
         raise CliError(
@@ -357,6 +394,7 @@ def view_export_specialized(invocation: Invocation) -> HandlerResult:
     kwargs.pop(_DATASET_ID_FIELD, None)
     kwargs.pop(_REPLACE_TABLE_FIELD, None)
     blank_columns = kwargs.pop(BLANK_COLUMNS_FIELD, None)
+    add_columns = kwargs.pop(ADD_COLUMNS_FIELD, False)
     is_dataset_route = invocation.command_id == "view.export.dataset"
     target_ds_id = kwargs.get("target_ds_id") if is_dataset_route else None
     save_as_mode = kwargs.get("save_as_mode") if is_dataset_route else None
@@ -378,6 +416,8 @@ def view_export_specialized(invocation: Invocation) -> HandlerResult:
         blank_warnings: list[str] = []
         target_only_columns: list[str] = []
         mapped_type_warnings: list[str] = []
+        added_columns: list[str] = []
+        target_rows_before: int | None = None
         hidden_left_out = (
             _hidden_column_names(service, dataset_id, dataview_id, project_id)
             if is_dataset_route and target_ds_id is None
@@ -387,17 +427,21 @@ def view_export_specialized(invocation: Invocation) -> HandlerResult:
             # rows_before is the target's own count ahead of this write, read
             # before the call so a later re-read can never be confused with it.
             target_view_before = _dataset_view_info(service, int(target_ds_id), result_project_id)
+            target_rows_before = _dataset_row_count(service, int(target_ds_id))
             # REPLACE_IN_DS into an existing target runs the same backend
             # append code as APPEND_TO_DS (same mapping and schema handling),
             # so both modes get the same guards.
-            target_only_columns, mapped_type_warnings = _reject_append_schema_mismatch(
-                service,
-                dataview_id,
-                dataset_id,
-                int(target_ds_id),
-                kwargs.get("column_mapping"),
-                keep=kwargs.get("columns"),
-                drop=kwargs.get("drop_columns"),
+            target_only_columns, mapped_type_warnings, added_columns = (
+                _reject_append_schema_mismatch(
+                    service,
+                    dataview_id,
+                    dataset_id,
+                    int(target_ds_id),
+                    kwargs.get("column_mapping"),
+                    keep=kwargs.get("columns"),
+                    drop=kwargs.get("drop_columns"),
+                    add_columns=add_columns is True,
+                )
             )
             reject_unused_blank_columns(
                 int(target_ds_id), target_only_columns, blank_columns, drop_hint=_DROP_HINT
@@ -407,6 +451,7 @@ def view_export_specialized(invocation: Invocation) -> HandlerResult:
             )
         elif is_dataset_route:
             reject_unused_blank_columns(None, [], blank_columns, drop_hint=_DROP_HINT)
+            _reject_add_columns_without_target(add_columns)
         waits_for_run = _waits_for_export_run(invocation.command_id, kwargs)
         known_exports = (
             read_export_ids(service, dataview_id, dataset_id) if waits_for_run else set()
@@ -466,6 +511,19 @@ def view_export_specialized(invocation: Invocation) -> HandlerResult:
             )
             rows_after = view_info["row_count"] if view_info is not None else None
             row_check: dict[str, Any] = {"rows_before": rows_before, "rows_after": rows_after}
+            if target_ds_id is not None:
+                # The count is the target DATASET's own rows. Its first view can have
+                # steps of its own (a filter, a dedupe), so the view's count says how
+                # many rows that view shows, not what the send wrote: a REPLACE into a
+                # 4,933-row table reported 144/144, its feed view's count (F-1208).
+                target_rows_after = _dataset_row_count(service, int(target_ds_id))
+                if target_rows_before is not None or target_rows_after is not None:
+                    row_check = {"rows_before": target_rows_before, "rows_after": target_rows_after}
+                    if view_info is not None and view_info["row_count"] != target_rows_after:
+                        row_check["target_view"] = {
+                            "id": view_info["id"],
+                            "rows_after": view_info["row_count"],
+                        }
             if save_as_mode == "APPEND_TO_DS":
                 # An append is expected to grow the target; verify.py treats
                 # a non-increase here as unverified, not just an omitted count.
@@ -477,6 +535,12 @@ def view_export_specialized(invocation: Invocation) -> HandlerResult:
                     + ", ".join(hidden_left_out)
                 )
             warnings[:0] = blank_warnings
+            if added_columns:
+                warnings.append(
+                    f"new column(s) added to dataset {target_ds_id}: {', '.join(added_columns)}; "
+                    "rows already in it are blank in them"
+                )
+                data["added_columns"] = added_columns
             if warnings:
                 row_check["warnings"] = warnings
             data["row_check"] = row_check

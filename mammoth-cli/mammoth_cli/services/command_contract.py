@@ -1171,12 +1171,15 @@ _S7_ADDITIONAL_INPUT_FIELDS: dict[str, tuple[FieldSpec, ...]] = {
     },
     # An append that leaves destination columns unfilled needs them named in
     # ``blank_columns`` (CLI-side acknowledgement, never forwarded to the SDK).
-    **{
-        route: (
-            FieldSpec("blank_columns", required=False, annotation=list[str] | None, default=None),
-        )
-        for route in ("view.export.dataset", "batch.create")
-    },
+    "batch.create": (
+        FieldSpec("blank_columns", required=False, annotation=list[str] | None, default=None),
+    ),
+    # A dataset send also takes ``add_columns``: the CLI-side yes to a send that brings
+    # columns its existing target lacks, which the backend adds (never forwarded to the SDK).
+    "view.export.dataset": (
+        FieldSpec("blank_columns", required=False, annotation=list[str] | None, default=None),
+        FieldSpec("add_columns", required=False, annotation=bool, default=False),
+    ),
     # user.update previously pinned name/email here as a guess, from when
     # UserProfileAPI.update took **fields and so had nothing introspectable.
     # The SDK method is now typed (first_name, last_name -- the backend's

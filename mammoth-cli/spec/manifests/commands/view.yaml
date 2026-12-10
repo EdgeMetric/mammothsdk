@@ -839,10 +839,15 @@ commands:
     APPEND_TO_DS or REPLACE_IN_DS; both run the same backend append code, so both get these guards): omit
     column_mapping and every column is mapped by name; a non-empty column_mapping is used as-is, so it
     must map every source column to an existing target column, and a partial mapping or an unknown destination
-    is refused (append_mapping_incomplete) before anything is written. A target column that nothing fills
+    is refused (append_mapping_incomplete) before anything is written. A source column the target lacks is
+    refused (append_schema_mismatch) unless the input has add_columns true: then the backend adds it to the
+    target as a new column named after the source column (the target''s earlier rows are blank in it; with a
+    column_mapping, map it to its own name), and the result names it in added_columns. A target column that nothing fills
     (a column the source view lacks and column_mapping does not target) would be NULL in every appended
     row: refused (append_leaves_columns_blank) unless the input lists exactly those column names in blank_columns
     (a blanket true or a different list is refused); the confirmed blanks are named in row_check.warnings.
+    For an existing target, row_check counts the target dataset''s own rows (its stats), not its first view''s,
+    which can filter; a view count that differs is given in row_check.target_view.
     Do not reshape the source view to dodge this. A mapped pair of different types is reported in row_check.warnings.
     A new dataset (no target_ds_id) leaves out the view''s hidden columns; they are named in row_check.warnings.
     To stack two datasets (a union, new rows below the old): there is no union step, so export the second

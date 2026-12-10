@@ -228,6 +228,7 @@ class View(
         self.column_types: dict[str, str] = {}
         self._internal_names: list[str] = []
         self._ambiguous_columns: set[str] = set()
+        self._pipeline_names: dict[str, str] = {}
 
         self._build_column_maps(dataview_data)
 
@@ -251,6 +252,7 @@ class View(
         self.column_types = {}
         self._internal_names = []
         self._ambiguous_columns = set()
+        self._pipeline_names = {}
 
         # taskwise_info keys are task sequence numbers (str in JSON).
         # The entry with the highest sequence holds the final column list.
@@ -281,8 +283,13 @@ class View(
 
         for col in columns_list:
             internal = col.get("internal_name") or col.get("name", "")
-            display = renamed.get(internal) or col.get("display_name") or col.get("name", "")
+            pipeline_name = col.get("display_name") or col.get("name", "")
+            display = renamed.get(internal) or pipeline_name
             col_type = col.get("type", "TEXT")
+            if display and display != pipeline_name:
+                # The server's export matches COLUMN_MAPPING keys against the pipeline's
+                # names, not the grid rename (see ``ViewExport._wire_column_mapping``).
+                self._pipeline_names[display] = pipeline_name
 
             if display:
                 if display in self._ambiguous_columns:
@@ -1619,13 +1626,33 @@ class ViewExport:
             dataset_name,
             target_ds_id=target_ds_id,
             save_as_mode=save_as_mode,
-            column_mapping=column_mapping,
+            column_mapping=self._wire_column_mapping(column_mapping),
             label_ids=label_ids,
             **cross_project,
         )
         return await self._view._run_internal_dataset_export(
             target_properties, timeout, condition, trigger
         )
+
+    def _wire_column_mapping(self, column_mapping: dict[str, str] | None) -> dict[str, str] | None:
+        """``column_mapping`` with each source key as the server's export matches it.
+
+        A column renamed in the grid (``rename_columns``) keeps its pipeline name in the
+        view's metadata; the new name is only a display setting. The server's dataset
+        export looks each COLUMN_MAPPING key up by the pipeline name, so a key under the
+        new name failed the whole export with "column mapping not valid" (F-1206). The
+        destination (value) stays as given: the new name is the one the target gets.
+
+        Args:
+            column_mapping: Source -> destination display names, as the caller sees them.
+
+        Returns:
+            The same map with renamed source keys put back to their pipeline names.
+        """
+        if not column_mapping:
+            return column_mapping
+        pipeline_names: dict[str, str] = getattr(self._view, "_pipeline_names", {}) or {}
+        return {pipeline_names.get(src, src): dest for src, dest in column_mapping.items()}
 
     def _selected_column_mapping(
         self,
