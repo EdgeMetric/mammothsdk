@@ -208,8 +208,13 @@ FIELD_ENUMS: dict[str, dict[str, tuple[str, ...]]] = {
 #: does. The rest need their own checks (an impact read, a draft apply, a new dataset) or name a
 #: column an earlier step creates. ``split`` only adds columns, as ``copy-columns`` does; ``unnest``
 #: and ``pivot`` replace the view's columns, so they are the batch's last step (``BATCH_LAST_OPS``).
+#: ``math``, ``set-values`` and ``lookup`` write one column (new or existing): the batch checks
+#: they name exactly one, as their own commands do; a math step's blank-input note is not given.
 BATCH_OPS: tuple[str, ...] = (
     "filter",
+    "math",
+    "set-values",
+    "lookup",
     "sort",
     "limit-rows",
     "discard-duplicates",

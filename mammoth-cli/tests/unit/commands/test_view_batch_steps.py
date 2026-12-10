@@ -160,3 +160,35 @@ def test_every_batch_op_that_makes_a_column_carries_it_forward() -> None:
         add_columns_to_view(view, _created_columns(spec))
     # A filter on the substring's column validates once it is carried, as the batch would.
     _built(view, "filter_rows", condition={"column": "Prefix", "operator": "EQ", "value": "Tom"})
+
+
+@pytest.mark.parametrize("op", ["math", "set-values", "lookup"])
+def test_a_batch_takes_math_set_values_and_lookup(op: str) -> None:
+    """F-1206: a batch refused lookup/math/set-values, so most prep steps could not go in one."""
+    steps = [{"op": op, "input": {}}, {"op": "limit-rows", "input": {"n": 3}}]
+
+    assert _batch_steps({"steps": steps}) == steps
+
+
+@pytest.mark.parametrize(
+    ("op", "payload"),
+    [
+        ("math", {"expression": "Year + 1"}),
+        ("math", {"expression": "Year + 1", "new_column": "N", "existing_column": "Year"}),
+        ("set-values", {"values": [{"value": "x"}]}),
+    ],
+)
+def test_a_one_column_step_needs_exactly_one_destination(op: str, payload: dict[str, Any]) -> None:
+    with pytest.raises(CliError) as excinfo:
+        _build([{"op": op, "input": payload}])
+    assert excinfo.value.message.startswith(f"steps[0] ({op}): ")
+    assert "new_column or existing_column" in excinfo.value.message
+
+
+def test_a_math_column_is_carried_to_a_later_step() -> None:
+    view = _view()
+    math = _built(view, "math", expression="Year + 1", new_column="Next year")
+    assert [c["COLUMN"] for c in _created_columns(math)] == ["Next year"]
+
+    add_columns_to_view(view, _created_columns(math))
+    _built(view, "filter_rows", condition={"column": "Next year", "operator": "GT", "value": 2000})

@@ -1289,12 +1289,13 @@ commands:
   known_restrictions: 'Use when several transforms go on one view in a row (filter, then limit, then a
     sort): one call, one pipeline run, one verified outcome (row_check, and tasks with each new task''s
     transform_status) instead of one call and one run per step. --input: "steps", a list of {"op", "input"};
-    op is filter, sort, limit-rows, discard-duplicates, fill-missing, bulk-replace, replace, text, substring,
-    extract-date, increment-date, copy-columns, split, unnest or pivot, and input is exactly what that
+    op is filter, math, set-values, lookup, sort, limit-rows, discard-duplicates, fill-missing, bulk-replace,
+    replace, text, substring, extract-date, increment-date, copy-columns, split, unnest or pivot, and input is exactly what that
     view transform command takes (display names). unnest and pivot replace the view''s columns, so they
     can only be the last step, and no sort step may come before them.  Every step is checked against the
     view''s columns as they are NOW before anything is sent, so a step can use a column an earlier step
-    adds (split, copy-columns, or the new_column of substring, extract-date, increment-date) but no other
+    adds (split, copy-columns, or the new_column of substring, extract-date, increment-date, math, set-values,
+    lookup) but no other
     column that does not exist yet. A sort is the view''s row order, not a task: it is set after the tasks
     have run. A batch skips the per-op no-op check (a filter that matches every row still adds its task).
     If a task fails the batch''s tasks are removed, the view is as before, and the error names steps[i]

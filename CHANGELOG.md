@@ -8,6 +8,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 - `view export dataset` into an existing dataset takes `add_columns: true`: a send can bring columns its target lacks, and the server adds them (named after the source column; the target's earlier rows are blank in them). The result names them in `added_columns`; the `append_schema_mismatch` hint says how.
+- `view transform batch` takes `math`, `set-values` and `lookup` steps; each must name exactly one of `new_column`/`existing_column`, and a later step can use the column it makes.
 - `view task add` returns `task_id`, `created_columns` (the internal names the server gave the step's new columns) and `renamed_internal_names` when it replaced an `INTERNAL_NAME` the task_spec gave.
 
 ### Fixed
