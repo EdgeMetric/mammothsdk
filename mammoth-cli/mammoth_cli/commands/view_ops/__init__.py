@@ -878,7 +878,7 @@ def _newest_task_created_at_or_after(tasks: list[Any], floor: datetime) -> dict[
 
 def reject_task_runtime_error(
     service: Any, view_id: int, dataset_id: Any, data: Any, submitted_at: datetime
-) -> None:
+) -> dict[str, Any] | None:
     """Fail a task add whose step errored at run time without flipping has_error.
 
     A GEN_AI (or other runtime-dependent) step can fail after the backend has
@@ -899,6 +899,9 @@ def reject_task_runtime_error(
     echoes the submitted ``task_param`` back), so the newest task by
     ``created_at`` -- accepted only if created at or after ``submitted_at``,
     with a small clock-skew allowance -- stands in for it.
+
+    Returns that task record (``None`` when none was found), so the caller can read
+    what the server stored without listing again.
     """
     kwargs: dict[str, Any] = {"dataview_id": view_id}
     if dataset_id is not None:
@@ -906,13 +909,13 @@ def reject_task_runtime_error(
     listing = service.call(_TASK_LIST_SYMBOL, **kwargs)
     tasks = listing.get("tasks") if isinstance(listing, dict) else None
     if not isinstance(tasks, list) or not tasks:
-        return
+        return None
     newest = _newest_task_created_at_or_after(tasks, submitted_at - _TASK_CLOCK_SKEW)
     if newest is None:
-        return
+        return None
     status = newest.get("transform_status")
     if status not in _ERROR_TRANSFORM_STATUSES:
-        return
+        return newest
     task_id = newest.get("id")
     dataset_kwarg = kwargs.get("dataset_id")
     recovery = f"mammoth view task get {view_id} {task_id}"
@@ -940,6 +943,60 @@ def reject_task_runtime_error(
         },
         recovery_commands=[recovery],
     )
+
+
+def _column_outputs(params: Any) -> dict[str, str]:
+    """``{display name: internal name}`` of each column a task's params create.
+
+    A created column is written as ``{"COLUMN": name, "INTERNAL_NAME": id, ...}`` (a
+    task's ``AS``, a split's list, a copy's items), at any depth of the params.
+    """
+    found: dict[str, str] = {}
+    stack = [params]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, list):
+            stack.extend(node)
+        elif isinstance(node, dict):
+            column, internal = node.get("COLUMN"), node.get("INTERNAL_NAME")
+            if isinstance(column, str) and isinstance(internal, str):
+                found.setdefault(column, internal)
+            stack.extend(node.values())
+    return found
+
+
+def with_created_columns(data: Any, task_spec: Any, task: dict[str, Any] | None) -> Any:
+    """Add the new task's id and the internal names the server gave its new columns.
+
+    The server names every column a step creates itself and drops an INTERNAL_NAME the
+    task_spec gave (rules.py ``add_internal_name_to_param``), so a later step that used
+    the given name failed 'Column(s) not found' and the real name was only readable from
+    the next step's prev_metadata (F-1209). ``created_columns`` lists the stored names,
+    and ``renamed_internal_names`` maps each given name the server replaced to its own.
+    """
+    if not isinstance(data, dict) or task is None:
+        return data
+    stored = _column_outputs(task.get("params"))
+    if not stored:
+        return {**data, "task_id": task.get("id")} if task.get("id") is not None else data
+    given = _column_outputs(task_spec)
+    renamed = {
+        given[name]: internal
+        for name, internal in stored.items()
+        if name in given and given[name] != internal
+    }
+    result = {
+        **data,
+        "task_id": task.get("id"),
+        "created_columns": [{"column": name, "internal_name": stored[name]} for name in stored],
+    }
+    if renamed:
+        result["renamed_internal_names"] = renamed
+        result["note"] = (
+            "The server names the columns a step creates itself, so the INTERNAL_NAME given "
+            "was replaced; use the names in created_columns in later steps."
+        )
+    return result
 
 
 def _profile_name(invocation: Invocation) -> str:

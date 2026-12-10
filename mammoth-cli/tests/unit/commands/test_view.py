@@ -3949,3 +3949,36 @@ def test_data_aggregate_refuses_an_unknown_function_before_any_call(
     assert "'MODE'" in excinfo.value.message
     assert "SUM, COUNT, AVG, MIN, MAX, STDDEV, DISTINCT_COUNT, MEDIAN" in (excinfo.value.hint or "")
     assert not [c for c in fake_service.call_log if c[0] == _DATA_AGGREGATE]
+
+
+def test_task_add_returns_the_internal_names_the_server_gave_its_new_columns(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """F-1209: a lookup inserted with SEQUENCE_NUMBER named its column column_rsitekey01;
+    the server replaced it (column_j1t2efxcxg), so the next step's add failed 'Column(s)
+    not found' and the real name was only readable from a later step. task add now reads
+    the stored task back and names the server's internal names."""
+    fake_service.responses[_TASK_ADD] = {"status": "done"}
+    fake_service.responses[_TASK_LIST] = {
+        "tasks": [
+            {
+                "id": 41,
+                "sequence": 1,
+                "created_at": datetime.now(UTC).isoformat(),
+                "transform_status": "DONE",
+                "params": {
+                    "LOOKUP": {"AS": {"COLUMN": "Site key", "INTERNAL_NAME": "column_j1t2efxcxg"}},
+                    "SEQUENCE_NUMBER": 1,
+                },
+            }
+        ]
+    }
+    spec = {
+        "LOOKUP": {"AS": {"COLUMN": "Site key", "INTERNAL_NAME": "column_rsitekey01"}},
+        "SEQUENCE_NUMBER": 1,
+    }
+    doc = _doc(tmp_path, {"task_spec": spec, "dataset_id": 9})
+    data, _meta = view_cmd.view_task_add(_inv("view.task.add", extra_args=["7"], input_file=doc))
+    assert data["task_id"] == 41
+    assert data["created_columns"] == [{"column": "Site key", "internal_name": "column_j1t2efxcxg"}]
+    assert data["renamed_internal_names"] == {"column_rsitekey01": "column_j1t2efxcxg"}

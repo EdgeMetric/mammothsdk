@@ -1163,6 +1163,10 @@ commands:
       view_id: positional.0
     kind: object
 - command_id: view.task.add
+  known_restrictions: 'The server names every column a step creates and replaces an INTERNAL_NAME the
+    task_spec gives, so the result carries task_id, created_columns ({column, internal_name}, the stored
+    names) and renamed_internal_names (given -> stored) when it replaced one; use the stored names in later
+    steps. task_spec.SEQUENCE_NUMBER inserts the step at that position.'
   output_schema:
     ref: WriteResult
   readback:

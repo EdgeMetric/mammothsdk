@@ -517,6 +517,7 @@ def view_task_add(invocation: Invocation) -> HandlerResult:
         reject_pipeline_reference_errors,
         reject_task_runtime_error,
         require_expected_task_count,
+        with_created_columns,
         with_in_place_note,
     )
 
@@ -526,9 +527,10 @@ def view_task_add(invocation: Invocation) -> HandlerResult:
         submitted_at = datetime.now(UTC)
         data = service.call(_symbol(invocation), **kwargs)
         reject_pipeline_reference_errors(service, dataview_id, kwargs.get("dataset_id"), data)
-        reject_task_runtime_error(
+        added_task = reject_task_runtime_error(
             service, dataview_id, kwargs.get("dataset_id"), data, submitted_at
         )
+    data = with_created_columns(data, task_spec, added_task)
     return with_in_place_note(data, dataview_id), _meta(invocation, auth.workspace_id, None)
 
 
