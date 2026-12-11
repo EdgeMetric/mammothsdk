@@ -3982,3 +3982,29 @@ def test_task_add_returns_the_internal_names_the_server_gave_its_new_columns(
     assert data["task_id"] == 41
     assert data["created_columns"] == [{"column": "Site key", "internal_name": "column_j1t2efxcxg"}]
     assert data["renamed_internal_names"] == {"column_rsitekey01": "column_j1t2efxcxg"}
+
+
+def test_task_add_lists_a_splits_created_columns_in_task_order(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """A caller maps created_columns back to a split's outputs by position, so they come
+    back in the order the task lists them, not reversed."""
+    outputs = [
+        {"COLUMN": name, "INTERNAL_NAME": f"column_{name.lower()}", "TYPE": "TEXT"}
+        for name in ("A", "B", "C")
+    ]
+    fake_service.responses[_TASK_ADD] = {"status": "done"}
+    fake_service.responses[_TASK_LIST] = {
+        "tasks": [
+            {
+                "id": 42,
+                "sequence": 1,
+                "created_at": datetime.now(UTC).isoformat(),
+                "transform_status": "DONE",
+                "params": {"SPLIT": {"SOURCE": "column_x", "AS": outputs}},
+            }
+        ]
+    }
+    doc = _doc(tmp_path, {"task_spec": {"SPLIT": {"SOURCE": "column_x"}}, "dataset_id": 9})
+    data, _meta = view_cmd.view_task_add(_inv("view.task.add", extra_args=["7"], input_file=doc))
+    assert [c["column"] for c in data["created_columns"]] == ["A", "B", "C"]

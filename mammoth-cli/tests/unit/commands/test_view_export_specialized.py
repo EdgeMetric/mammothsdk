@@ -5,6 +5,7 @@ from __future__ import annotations
 import inspect
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 from mammoth.models.exports import (
@@ -1279,3 +1280,42 @@ def test_dataset_route_row_check_counts_the_target_datasets_rows_not_its_view(
     assert data["row_check"]["rows_before"] == 4933
     assert data["row_check"]["rows_after"] == 4933
     assert data["row_check"]["target_view"] == {"id": 500, "rows_after": 144}
+
+
+def _replace_into_target(fake_service: FakeMammothService, tmp_path: Path) -> dict[str, Any]:
+    fake_service.view_responses[(7, "to_dataset")] = 9
+    data, _meta = view_cmd.view_export_specialized(
+        _inv(
+            "view.export.dataset",
+            project=180,
+            extra_args=["7", "3"],
+            input_file=_doc(tmp_path, {"target_ds_id": 9, "save_as_mode": "REPLACE_IN_DS"}),
+            yes=True,
+        )
+    )
+    return data  # type: ignore[no-any-return]
+
+
+def test_dataset_route_row_check_has_no_target_view_when_the_counts_agree(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    fake_service.responses[_DATAVIEW_LIST] = {"dataviews": [{"id": 500, "row_count": 144}]}
+    schema = _dataset_schema()
+    schema["dataset"]["stats"] = {"row_count": 144}  # type: ignore[index]
+    fake_service.responses[_DATASET_GET] = schema
+    row_check = _replace_into_target(fake_service, tmp_path)["row_check"]
+    assert (row_check["rows_before"], row_check["rows_after"]) == (144, 144)
+    assert "target_view" not in row_check
+    assert "warnings" not in row_check
+
+
+def test_dataset_route_row_check_keeps_the_view_count_and_warns_when_stats_are_unread(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """A dataset GET without stats leaves the view-based row_check whole, and says so."""
+    fake_service.responses[_DATAVIEW_LIST] = {"dataviews": [{"id": 500, "row_count": 144}]}
+    fake_service.responses[_DATASET_GET] = _dataset_schema()
+    row_check = _replace_into_target(fake_service, tmp_path)["row_check"]
+    assert (row_check["rows_before"], row_check["rows_after"]) == (144, 144)
+    assert "target_view" not in row_check
+    assert any("row count of dataset 9 could not be read" in w for w in row_check["warnings"])

@@ -876,9 +876,38 @@ def _newest_task_created_at_or_after(tasks: list[Any], floor: datetime) -> dict[
     return newest
 
 
-def reject_task_runtime_error(
-    service: Any, view_id: int, dataset_id: Any, data: Any, submitted_at: datetime
+def find_added_task(
+    service: Any, view_id: int, dataset_id: Any, submitted_at: datetime
 ) -> dict[str, Any] | None:
+    """Find the task record a task add just created.
+
+    Neither the add response nor its job names the created task's id (the server's
+    ``PipelineModificationResp`` has none; ``process_single_task`` only echoes the
+    submitted ``task_param`` back), so the newest task by ``created_at`` -- accepted
+    only if created at or after ``submitted_at``, with a small clock-skew allowance --
+    stands in for it. It is the task this call created, not the pipeline's last step
+    by sequence: a task can be inserted mid-pipeline.
+
+    Args:
+        service: The CLI service the add ran through.
+        view_id: The view the task was added to.
+        dataset_id: The view's dataset id, or ``None``.
+        submitted_at: When the add was submitted (UTC).
+
+    Returns:
+        The task record, read at ``__full``, or ``None`` when none was found.
+    """
+    kwargs: dict[str, Any] = {"dataview_id": view_id}
+    if dataset_id is not None:
+        kwargs["dataset_id"] = int(dataset_id)
+    listing = service.call(_TASK_LIST_SYMBOL, **kwargs)
+    tasks = listing.get("tasks") if isinstance(listing, dict) else None
+    if not isinstance(tasks, list) or not tasks:
+        return None
+    return _newest_task_created_at_or_after(tasks, submitted_at - _TASK_CLOCK_SKEW)
+
+
+def reject_task_runtime_error(task: dict[str, Any] | None, view_id: int, dataset_id: Any) -> None:
     """Fail a task add whose step errored at run time without flipping has_error.
 
     A GEN_AI (or other runtime-dependent) step can fail after the backend has
@@ -890,34 +919,26 @@ def reject_task_runtime_error(
     already raised via :func:`reject_pipeline_reference_errors` before this
     runs, so ``has_error`` here is always false or absent.
 
-    Checks the task *this call* created, not the pipeline's last step by
-    sequence: a task can be inserted mid-pipeline (lower sequence than an
-    existing later step), and a step already in ERROR before this call must
-    not fail every later add just because it sorts last. Neither the add
-    response nor its job names the created task's id (the server's
-    ``PipelineModificationResp`` has none; ``process_single_task`` only
-    echoes the submitted ``task_param`` back), so the newest task by
-    ``created_at`` -- accepted only if created at or after ``submitted_at``,
-    with a small clock-skew allowance -- stands in for it.
+    Checks the task *this call* created, as :func:`find_added_task` found it: a step
+    already in ERROR before this call must not fail every later add just because it
+    sorts last.
 
-    Returns that task record (``None`` when none was found), so the caller can read
-    what the server stored without listing again.
+    Args:
+        task: The added task's record from :func:`find_added_task`, or ``None``.
+        view_id: The view the task was added to.
+        dataset_id: The view's dataset id, or ``None``.
+
+    Raises:
+        CliError: ``CODE_TASK_RUNTIME_ERROR`` when the task's ``transform_status`` is an
+            error status.
     """
-    kwargs: dict[str, Any] = {"dataview_id": view_id}
-    if dataset_id is not None:
-        kwargs["dataset_id"] = int(dataset_id)
-    listing = service.call(_TASK_LIST_SYMBOL, **kwargs)
-    tasks = listing.get("tasks") if isinstance(listing, dict) else None
-    if not isinstance(tasks, list) or not tasks:
-        return None
-    newest = _newest_task_created_at_or_after(tasks, submitted_at - _TASK_CLOCK_SKEW)
-    if newest is None:
-        return None
-    status = newest.get("transform_status")
+    if task is None:
+        return
+    status = task.get("transform_status")
     if status not in _ERROR_TRANSFORM_STATUSES:
-        return newest
-    task_id = newest.get("id")
-    dataset_kwarg = kwargs.get("dataset_id")
+        return
+    task_id = task.get("id")
+    dataset_kwarg = int(dataset_id) if dataset_id is not None else None
     recovery = f"mammoth view task get {view_id} {task_id}"
     if dataset_kwarg is not None:
         recovery += f" --input '{{\"dataset_id\": {dataset_kwarg}}}'"
@@ -955,13 +976,15 @@ def _column_outputs(params: Any) -> dict[str, str]:
     stack = [params]
     while stack:
         node = stack.pop()
+        # Children go on reversed, so they pop in document order: a split's or a
+        # copy's outputs come back in the order the task lists them.
         if isinstance(node, list):
-            stack.extend(node)
+            stack.extend(reversed(node))
         elif isinstance(node, dict):
             column, internal = node.get("COLUMN"), node.get("INTERNAL_NAME")
             if isinstance(column, str) and isinstance(internal, str):
                 found.setdefault(column, internal)
-            stack.extend(node.values())
+            stack.extend(reversed(list(node.values())))
     return found
 
 

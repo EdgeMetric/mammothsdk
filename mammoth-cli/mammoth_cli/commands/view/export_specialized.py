@@ -55,14 +55,22 @@ _DATASET_GET_SYMBOL = "mammoth.api.datasets.DatasetsAPI.get"
 
 
 def _dataset_row_count(service: Any, dataset_id: int) -> int | None:
-    """The dataset's own row count (``stats.row_count``), best effort; ``None`` if unread.
+    """The dataset's own row count (``stats.row_count``); ``None`` if it could not be read.
 
     A dataset's views can filter or dedupe, so only the dataset's stats say how many rows a
     send into it left there.
+
+    Args:
+        service: The CLI service.
+        dataset_id: The dataset to count.
+
+    Returns:
+        The count, or ``None`` when the API call failed or the dataset has no stats; the
+        caller then keeps the view's count and says so in a warning.
     """
     try:
         response = service.call(_DATASET_GET_SYMBOL, dataset_id=dataset_id)
-    except Exception:  # noqa: BLE001 -- a count is advice; the caller falls back to the view's
+    except CliError:  # service.call maps every SDK/API error to CliError
         return None
     dataset = response.get("dataset") if isinstance(response, dict) else None
     stats = dataset.get("stats") if isinstance(dataset, dict) else None
@@ -511,19 +519,27 @@ def view_export_specialized(invocation: Invocation) -> HandlerResult:
             )
             rows_after = view_info["row_count"] if view_info is not None else None
             row_check: dict[str, Any] = {"rows_before": rows_before, "rows_after": rows_after}
+            count_warning: str | None = None
             if target_ds_id is not None:
                 # The count is the target DATASET's own rows. Its first view can have
                 # steps of its own (a filter, a dedupe), so the view's count says how
                 # many rows that view shows, not what the send wrote: a REPLACE into a
                 # 4,933-row table reported 144/144, its feed view's count (F-1208).
+                # Both counts or neither: a half-read pair would drop verify's
+                # expected_row_increase check or report rows_after as unknown.
                 target_rows_after = _dataset_row_count(service, int(target_ds_id))
-                if target_rows_before is not None or target_rows_after is not None:
+                if target_rows_before is not None and target_rows_after is not None:
                     row_check = {"rows_before": target_rows_before, "rows_after": target_rows_after}
                     if view_info is not None and view_info["row_count"] != target_rows_after:
                         row_check["target_view"] = {
                             "id": view_info["id"],
                             "rows_after": view_info["row_count"],
                         }
+                else:
+                    count_warning = (
+                        f"the row count of dataset {target_ds_id} could not be read; "
+                        "rows_before/rows_after are its first view's, which can filter rows"
+                    )
             if save_as_mode == "APPEND_TO_DS":
                 # An append is expected to grow the target; verify.py treats
                 # a non-increase here as unverified, not just an omitted count.
@@ -535,6 +551,8 @@ def view_export_specialized(invocation: Invocation) -> HandlerResult:
                     + ", ".join(hidden_left_out)
                 )
             warnings[:0] = blank_warnings
+            if count_warning is not None:
+                warnings.append(count_warning)
             if added_columns:
                 warnings.append(
                     f"new column(s) added to dataset {target_ds_id}: {', '.join(added_columns)}; "

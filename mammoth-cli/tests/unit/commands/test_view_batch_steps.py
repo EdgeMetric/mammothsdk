@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from mammoth import CopySpec, DateComponent, SplitColumnSpec, View
+from mammoth import CopySpec, DateComponent, SetValue, SplitColumnSpec, View
 
 from mammoth_cli.commands.view_ops.batch import _batch_steps, _build_batch, _created_columns
 from mammoth_cli.errors.envelope import CliError
@@ -176,6 +176,7 @@ def test_a_batch_takes_math_set_values_and_lookup(op: str) -> None:
         ("math", {"expression": "Year + 1"}),
         ("math", {"expression": "Year + 1", "new_column": "N", "existing_column": "Year"}),
         ("set-values", {"values": [{"value": "x"}]}),
+        ("lookup", {"source": "Year", "lookup_view_id": 5, "key": "k", "value": "v"}),
     ],
 )
 def test_a_one_column_step_needs_exactly_one_destination(op: str, payload: dict[str, Any]) -> None:
@@ -192,3 +193,23 @@ def test_a_math_column_is_carried_to_a_later_step() -> None:
 
     add_columns_to_view(view, _created_columns(math))
     _built(view, "filter_rows", condition={"column": "Next year", "operator": "GT", "value": 2000})
+
+
+def test_a_set_values_column_is_carried_to_a_later_step() -> None:
+    view = _view()
+    labels = _built(view, "set_values", values=[SetValue("x")], new_column="Label")
+    assert [c["COLUMN"] for c in _created_columns(labels)] == ["Label"]
+
+    add_columns_to_view(view, _created_columns(labels))
+    _built(view, "filter_rows", condition={"column": "Label", "operator": "EQ", "value": "x"})
+
+
+def test_a_lookup_column_is_carried_to_a_later_step() -> None:
+    view = _view()
+    found = _built(
+        view, "lookup", source="Year", lookup_view_id=5, key="k", value="v", new_column="Site"
+    )
+    assert [c["COLUMN"] for c in _created_columns(found)] == ["Site"]
+
+    add_columns_to_view(view, _created_columns(found))
+    _built(view, "filter_rows", condition={"column": "Site", "operator": "EQ", "value": "x"})

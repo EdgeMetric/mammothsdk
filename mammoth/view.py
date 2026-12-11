@@ -1651,7 +1651,7 @@ class ViewExport:
         """
         if not column_mapping:
             return column_mapping
-        pipeline_names: dict[str, str] = getattr(self._view, "_pipeline_names", {}) or {}
+        pipeline_names = self._view._pipeline_names
         return {pipeline_names.get(src, src): dest for src, dest in column_mapping.items()}
 
     def _selected_column_mapping(
