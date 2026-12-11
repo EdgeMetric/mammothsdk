@@ -1377,21 +1377,23 @@ def test_dataset_route_append_row_check_reads_rows_before_ahead_of_the_send(
 
 
 @pytest.mark.parametrize(
-    "after",
+    ("before", "after"),
     [
-        _dataset_schema(),
-        CliError(code="api_error", message="dataset 9 could not be read"),
+        (_with_stats(_dataset_schema(), 4933), _dataset_schema()),
+        (
+            _with_stats(_dataset_schema(), 4933),
+            CliError(code="api_error", message="dataset 9 could not be read"),
+        ),
+        (_dataset_schema(), _with_stats(_dataset_schema(), 4933)),
     ],
-    ids=["no-stats-after-the-send", "read-fails-after-the-send"],
+    ids=["no-stats-after-the-send", "read-fails-after-the-send", "no-stats-before-the-send"],
 )
-def test_dataset_route_row_check_keeps_the_view_count_when_only_the_first_count_is_read(
-    fake_service: FakeMammothService, tmp_path: Path, after: Any
+def test_dataset_route_row_check_keeps_the_view_count_when_only_one_count_is_read(
+    fake_service: FakeMammothService, tmp_path: Path, before: Any, after: Any
 ) -> None:
     """A half-read pair is not used: the view's counts stay whole, and a warning says so."""
     fake_service.responses[_DATAVIEW_LIST] = {"dataviews": [{"id": 500, "row_count": 144}]}
-    fake_service.responses[_DATASET_GET] = _dataset_get_by_phase(
-        fake_service, _with_stats(_dataset_schema(), 4933), after
-    )
+    fake_service.responses[_DATASET_GET] = _dataset_get_by_phase(fake_service, before, after)
     row_check = _replace_into_target(fake_service, tmp_path)["row_check"]
     assert (row_check["rows_before"], row_check["rows_after"]) == (144, 144)
     assert "target_view" not in row_check
