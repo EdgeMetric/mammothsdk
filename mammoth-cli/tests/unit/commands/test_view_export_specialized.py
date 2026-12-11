@@ -50,6 +50,12 @@ def _dataset_schema(*display_names: str) -> dict[str, object]:
     }
 
 
+def _with_stats(schema: dict[str, Any], row_count: int) -> dict[str, Any]:
+    # The real dataset GET carries the dataset's own row count in ``stats``.
+    schema["dataset"]["stats"] = {"row_count": row_count}
+    return schema
+
+
 def _exports_page(*items: ItemExportInfo) -> PipelineExportsPaginated:
     return PipelineExportsPaginated(limit=50, offset=0, next="", exports=list(items))
 
@@ -181,7 +187,7 @@ def test_dataset_route_reports_settled_row_counts_for_append_into_existing_targe
     """
     fake_service.view_responses[(7, "to_dataset")] = 9
     fake_service.responses[_DATAVIEW_LIST] = {"dataviews": [{"id": 500, "row_count": 60}]}
-    fake_service.responses[_DATASET_GET] = _dataset_schema()
+    fake_service.responses[_DATASET_GET] = _with_stats(_dataset_schema(), 60)
     data, _meta = view_cmd.view_export_specialized(
         _inv(
             "view.export.dataset",
@@ -390,7 +396,7 @@ def test_dataset_route_allows_append_when_column_mapping_covers_the_difference(
     fake_service: FakeMammothService, tmp_path: Path
 ) -> None:
     fake_service.view_responses[(7, "to_dataset")] = 9
-    fake_service.responses[_DATASET_GET] = _dataset_schema("Region", "Amount")
+    fake_service.responses[_DATASET_GET] = _with_stats(_dataset_schema("Region", "Amount"), 60)
     fake_service.view_responses[(7, "columns")] = {"Region": "column_1", "Amt": "column_2"}
     data, _meta = view_cmd.view_export_specialized(
         _inv(
@@ -418,7 +424,7 @@ def test_dataset_route_warns_when_target_has_columns_the_source_lacks(
 ) -> None:
     fake_service.view_responses[(7, "to_dataset")] = 9
     fake_service.responses[_DATAVIEW_LIST] = {"dataviews": [{"id": 500, "row_count": 60}]}
-    fake_service.responses[_DATASET_GET] = _dataset_schema("Region", "Notes")
+    fake_service.responses[_DATASET_GET] = _with_stats(_dataset_schema("Region", "Notes"), 60)
     fake_service.view_responses[(7, "columns")] = {"Region": "column_1"}
     data, _meta = view_cmd.view_export_specialized(
         _inv(
@@ -696,7 +702,15 @@ def test_dataset_route_inlines_the_target_view_instead_of_a_relist_hint(
         "refreshes_on_pipeline_run": True,
         "view_id": 220,
         "view_name": "Store sales combined",
-        "row_check": {"rows_before": None, "rows_after": None},
+        "row_check": {
+            "rows_before": None,
+            "rows_after": None,
+            # Neither the dataset nor its view gave a count here.
+            "warnings": [
+                "the row count of dataset 114 could not be read; "
+                "rows_before/rows_after are its first view's, which can filter rows"
+            ],
+        },
     }
     assert "next" not in data
     assert (
