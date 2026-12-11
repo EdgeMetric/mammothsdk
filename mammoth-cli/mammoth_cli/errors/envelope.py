@@ -269,6 +269,7 @@ ERROR_SUMMARIES: dict[str, str] = {
     "unknown_option": _S_BAD_REQUEST,
     "unknown_scope": _S_SETUP,
     "unused_blank_columns": "A column named as blank is not one this append leaves empty.",
+    "unused_add_columns": "Adding columns only applies to a send into a dataset that exists.",
     "unsupported_by_server": "This Mammoth does not support that yet, so it was not applied.",
     "unsupported_contract": _S_UNAVAILABLE,
     "unsupported_profile_base_url": _S_SETUP,
