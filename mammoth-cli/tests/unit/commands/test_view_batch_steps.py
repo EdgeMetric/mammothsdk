@@ -15,6 +15,8 @@ from mammoth import CopySpec, DateComponent, SplitColumnSpec, View
 
 from mammoth_cli.commands.view_ops.batch import _batch_steps, _build_batch, _created_columns
 from mammoth_cli.errors.envelope import CliError
+from mammoth_cli.services.coerce import coerce_arguments
+from mammoth_cli.services.conditions import CONDITION_KWARG, compile_condition
 from mammoth_cli.services.sdk_service import add_columns_to_view
 
 _BAD_OPERATOR = {"column": "Status", "operator": "NOT_EQUALS", "value": "x"}
@@ -189,7 +191,8 @@ def test_a_one_column_step_needs_exactly_one_destination(op: str, payload: dict[
 
 class _ViewBuilder:
     """A service whose ``call_view`` builds each step on a fresh real :class:`View`, told
-    only the columns the batch passes in ``added_columns``, as the SDK service does."""
+    only the columns the batch passes in ``added_columns``, and coerces and compiles the
+    step's inputs as the SDK service does."""
 
     def call_view(
         self,
@@ -203,6 +206,9 @@ class _ViewBuilder:
     ) -> dict[str, Any]:
         view = _view()
         add_columns_to_view(view, added_columns)
+        kwargs = coerce_arguments(getattr(view, method), kwargs)
+        if kwargs.get(CONDITION_KWARG) is not None:
+            kwargs[CONDITION_KWARG] = compile_condition(kwargs[CONDITION_KWARG])
         return {"task_spec": _built(view, method, **kwargs)}
 
 
