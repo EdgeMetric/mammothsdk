@@ -4008,3 +4008,16 @@ def test_task_add_lists_a_splits_created_columns_in_task_order(
     doc = _doc(tmp_path, {"task_spec": {"SPLIT": {"SOURCE": "column_x"}}, "dataset_id": 9})
     data, _meta = view_cmd.view_task_add(_inv("view.task.add", extra_args=["7"], input_file=doc))
     assert [c["column"] for c in data["created_columns"]] == ["A", "B", "C"]
+
+
+def test_task_add_says_so_when_the_added_task_cannot_be_identified(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """No task in the list at or after the add: task_id and created_columns cannot be read,
+    and a note says so rather than leaving them silently out."""
+    fake_service.responses[_TASK_ADD] = {"status": "done"}
+    fake_service.responses[_TASK_LIST] = {"tasks": []}
+    doc = _doc(tmp_path, {"task_spec": {"kind": "filter"}, "dataset_id": 9})
+    data, _meta = view_cmd.view_task_add(_inv("view.task.add", extra_args=["7"], input_file=doc))
+    assert "task_id" not in data and "created_columns" not in data
+    assert "could not be identified" in data["note"]

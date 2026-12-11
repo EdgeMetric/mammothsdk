@@ -6,14 +6,13 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Added
+### Added (next mammoth-io, next mammoth-cli)
 - `view export dataset` into an existing dataset takes `add_columns: true`: a send can bring columns its target lacks, and the server adds them (named after the source column; the target's earlier rows are blank in them). The result names them in `added_columns`; the `append_schema_mismatch` hint says how.
 - `view transform batch` takes `math`, `set-values` and `lookup` steps; each must name exactly one of `new_column`/`existing_column`, and a later step can use the column it makes.
-- `view task add` returns `task_id`, `created_columns` (the internal names the server gave the step's new columns) and `renamed_internal_names` when it replaced an `INTERNAL_NAME` the task_spec gave.
+- `view task add` returns `task_id`, `created_columns` (the internal names the server gave the step's new columns) and `renamed_internal_names` when it replaced an `INTERNAL_NAME` the task_spec gave; a `note` says so when the added task cannot be identified.
 
-### Fixed
+### Fixed (next mammoth-io, next mammoth-cli)
 - `view export dataset` into an existing dataset: `row_check` counts the target dataset's own rows (`stats.row_count`), not its first view's, which can filter; a differing view count is in `row_check.target_view`. When the dataset's count cannot be read, `row_check` keeps the view's count and a `row_check.warnings` entry says so.
-- `view task add` lists `created_columns` in the order the task gives them (a split's outputs came back reversed).
 - `ViewExport.to_dataset` (mammoth-io): a column renamed in the grid is sent under its pipeline name as the `COLUMN_MAPPING` key, so a send with `columns`/`drop_columns`/renames after `rename-columns` no longer fails "column mapping not valid".
 
 ## mammoth-io 0.8.66, mammoth-cli 2.5.7 (2026-12-09)

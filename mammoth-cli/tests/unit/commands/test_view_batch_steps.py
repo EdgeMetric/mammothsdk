@@ -1,16 +1,17 @@
 """A bad ``view transform batch`` step is named, and a bad operator is explained.
 
-The steps are bound before anything is sent, so these need no service.
+The steps are bound before anything is sent: these need no service, or one that only builds.
 """
 
 from __future__ import annotations
 
 import asyncio
+import json
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from mammoth import CopySpec, DateComponent, SetValue, SplitColumnSpec, View
+from mammoth import CopySpec, DateComponent, SplitColumnSpec, View
 
 from mammoth_cli.commands.view_ops.batch import _batch_steps, _build_batch, _created_columns
 from mammoth_cli.errors.envelope import CliError
@@ -186,30 +187,50 @@ def test_a_one_column_step_needs_exactly_one_destination(op: str, payload: dict[
     assert "new_column or existing_column" in excinfo.value.message
 
 
-def test_a_math_column_is_carried_to_a_later_step() -> None:
-    view = _view()
-    math = _built(view, "math", expression="Year + 1", new_column="Next year")
-    assert [c["COLUMN"] for c in _created_columns(math)] == ["Next year"]
+class _ViewBuilder:
+    """A service whose ``call_view`` builds each step on a fresh real :class:`View`, told
+    only the columns the batch passes in ``added_columns``, as the SDK service does."""
 
-    add_columns_to_view(view, _created_columns(math))
-    _built(view, "filter_rows", condition={"column": "Next year", "operator": "GT", "value": 2000})
+    def call_view(
+        self,
+        view_id: int,
+        method: str,
+        *,
+        dataset_id: int,
+        build_only: bool,
+        added_columns: list[dict[str, str]],
+        **kwargs: Any,
+    ) -> dict[str, Any]:
+        view = _view()
+        add_columns_to_view(view, added_columns)
+        return {"task_spec": _built(view, method, **kwargs)}
 
 
-def test_a_set_values_column_is_carried_to_a_later_step() -> None:
-    view = _view()
-    labels = _built(view, "set_values", values=[SetValue("x")], new_column="Label")
-    assert [c["COLUMN"] for c in _created_columns(labels)] == ["Label"]
-
-    add_columns_to_view(view, _created_columns(labels))
-    _built(view, "filter_rows", condition={"column": "Label", "operator": "EQ", "value": "x"})
+def _build_on_a_view(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    invocation = SimpleNamespace(command_id="view.transform.batch")
+    plan = _build_batch(invocation, _ViewBuilder(), 1, 2, steps)  # type: ignore[arg-type]
+    return plan.specs
 
 
-def test_a_lookup_column_is_carried_to_a_later_step() -> None:
-    view = _view()
-    found = _built(
-        view, "lookup", source="Year", lookup_view_id=5, key="k", value="v", new_column="Site"
-    )
-    assert [c["COLUMN"] for c in _created_columns(found)] == ["Site"]
-
-    add_columns_to_view(view, _created_columns(found))
-    _built(view, "filter_rows", condition={"column": "Site", "operator": "EQ", "value": "x"})
+@pytest.mark.parametrize(
+    ("op", "payload"),
+    [
+        ("math", {"expression": "Year + 1", "new_column": "N"}),
+        ("set-values", {"values": [{"value": "x"}], "new_column": "N"}),
+        (
+            "lookup",
+            {"source": "Year", "lookup_view_id": 5, "key": "k", "value": "v", "new_column": "N"},
+        ),
+    ],
+)
+def test_a_batch_carries_a_steps_new_column_to_the_next_step(
+    op: str, payload: dict[str, Any]
+) -> None:
+    """F-1206: a later step can use the column an earlier step of the same batch makes."""
+    steps = [
+        {"op": op, "input": payload},
+        {"op": "filter", "input": {"condition": {"column": "N", "operator": "EQ", "value": "x"}}},
+    ]
+    made, kept = _build_on_a_view(steps)
+    internal = _created_columns(made)[0]["INTERNAL_NAME"]
+    assert internal in json.dumps(kept)

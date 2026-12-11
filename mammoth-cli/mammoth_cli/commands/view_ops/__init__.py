@@ -996,9 +996,29 @@ def with_created_columns(data: Any, task_spec: Any, task: dict[str, Any] | None)
     the given name failed 'Column(s) not found' and the real name was only readable from
     the next step's prev_metadata (F-1209). ``created_columns`` lists the stored names,
     and ``renamed_internal_names`` maps each given name the server replaced to its own.
+    When the added task cannot be identified, a ``note`` says so, so that no caller
+    reads the missing ``created_columns`` as "no new columns".
+
+    Args:
+        data: The add's result.
+        task_spec: The task_spec the caller gave.
+        task: The added task's record from :func:`find_added_task`, or ``None``.
+
+    Returns:
+        ``data`` with ``task_id`` and ``created_columns`` (and ``renamed_internal_names``
+        when the server replaced a given name), or with a ``note`` when ``task`` is ``None``.
     """
-    if not isinstance(data, dict) or task is None:
+    if not isinstance(data, dict):
         return data
+    if task is None:
+        return {
+            **data,
+            "note": (
+                "The added task could not be identified in the view's task list, so "
+                "task_id and created_columns are missing; read them with 'mammoth view "
+                "task list' before a later step uses a column this one made."
+            ),
+        }
     stored = _column_outputs(task.get("params"))
     if not stored:
         return {**data, "task_id": task.get("id")} if task.get("id") is not None else data
