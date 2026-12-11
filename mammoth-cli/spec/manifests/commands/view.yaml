@@ -839,10 +839,15 @@ commands:
     APPEND_TO_DS or REPLACE_IN_DS; both run the same backend append code, so both get these guards): omit
     column_mapping and every column is mapped by name; a non-empty column_mapping is used as-is, so it
     must map every source column to an existing target column, and a partial mapping or an unknown destination
-    is refused (append_mapping_incomplete) before anything is written. A target column that nothing fills
+    is refused (append_mapping_incomplete) before anything is written. A source column the target lacks is
+    refused (append_schema_mismatch) unless the input has add_columns true: then the backend adds it to the
+    target as a new column named after the source column (the target''s earlier rows are blank in it; with a
+    column_mapping, map it to its own name), and the result names it in added_columns. A target column that nothing fills
     (a column the source view lacks and column_mapping does not target) would be NULL in every appended
     row: refused (append_leaves_columns_blank) unless the input lists exactly those column names in blank_columns
     (a blanket true or a different list is refused); the confirmed blanks are named in row_check.warnings.
+    For an existing target, row_check counts the target dataset''s own rows (its stats), not its first view''s,
+    which can filter; a view count that differs is given in row_check.target_view.
     Do not reshape the source view to dodge this. A mapped pair of different types is reported in row_check.warnings.
     A new dataset (no target_ds_id) leaves out the view''s hidden columns; they are named in row_check.warnings.
     To stack two datasets (a union, new rows below the old): there is no union step, so export the second
@@ -1158,6 +1163,10 @@ commands:
       view_id: positional.0
     kind: object
 - command_id: view.task.add
+  known_restrictions: 'The server names every column a step creates and replaces an INTERNAL_NAME the
+    task_spec gives, so the result carries task_id, created_columns ({column, internal_name}, the stored
+    names) and renamed_internal_names (given -> stored) when it replaced one; use the stored names in later
+    steps. task_spec.SEQUENCE_NUMBER inserts the step at that position.'
   output_schema:
     ref: WriteResult
   readback:
@@ -1280,12 +1289,13 @@ commands:
   known_restrictions: 'Use when several transforms go on one view in a row (filter, then limit, then a
     sort): one call, one pipeline run, one verified outcome (row_check, and tasks with each new task''s
     transform_status) instead of one call and one run per step. --input: "steps", a list of {"op", "input"};
-    op is filter, sort, limit-rows, discard-duplicates, fill-missing, bulk-replace, replace, text, substring,
-    extract-date, increment-date, copy-columns, split, unnest or pivot, and input is exactly what that
+    op is filter, math, set-values, lookup, sort, limit-rows, discard-duplicates, fill-missing, bulk-replace,
+    replace, text, substring, extract-date, increment-date, copy-columns, split, unnest or pivot, and input is exactly what that
     view transform command takes (display names). unnest and pivot replace the view''s columns, so they
     can only be the last step, and no sort step may come before them.  Every step is checked against the
     view''s columns as they are NOW before anything is sent, so a step can use a column an earlier step
-    adds (split, copy-columns, or the new_column of substring, extract-date, increment-date) but no other
+    adds (split, copy-columns, or the new_column of substring, extract-date, increment-date, math, set-values,
+    lookup) but no other
     column that does not exist yet. A sort is the view''s row order, not a task: it is set after the tasks
     have run. A batch skips the per-op no-op check (a filter that matches every row still adds its task).
     If a task fails the batch''s tasks are removed, the view is as before, and the error names steps[i]

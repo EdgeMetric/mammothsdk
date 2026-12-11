@@ -28,6 +28,7 @@ from mammoth_cli.commands.view_ops import (
     _profile_name,
     _read_before_write,
     _require_field,
+    _require_one_destination,
     _resolve_exact_dataset_id,
     _task_ids,
     _tasks,
@@ -57,6 +58,8 @@ _BATCH_OPS = BATCH_OPS
 _BATCH_SORT_OP = "sort"
 _ADD_TASKS_METHOD = "add_tasks"
 _BATCH_LIMIT_OP = "limit-rows"
+#: The batch ops that write one column, named by exactly one of new_column/existing_column.
+_ONE_DESTINATION_OPS = frozenset({"math", "set-values", "lookup"})
 _SORT_METHOD = "sort_rows"
 _TASK_DELETE_SYMBOL = "mammoth.api.pipeline.PipelineAPI.delete_task"
 CODE_BATCH_STEP_FAILED = "batch_step_failed"
@@ -64,7 +67,7 @@ CODE_UNKNOWN_COLUMN = "unknown_column"
 _BATCH_COLUMN_HINT = (
     "A batch is built against the view's columns plus the ones the earlier steps of the batch "
     "add (split, copy-columns, and any new_column of substring, extract-date, increment-date, "
-    "repeat-rows). "
+    "repeat-rows, math, set-values, lookup). "
     "A column in neither is unknown: check its name, or run the step that creates it first."
 )
 
@@ -110,7 +113,7 @@ def _batch_steps(document: dict[str, Any] | None) -> list[dict[str, Any]]:
                 exit_status=EXIT_USAGE,
                 hint=(
                     f"Allowed ops: {allowed_values_text(_BATCH_OPS)}. Run any other "
-                    "transform (join, math, ...) as its own `view transform` command."
+                    "transform (join, convert-type, ...) as its own `view transform` command."
                 ),
                 details={
                     "step": index,
@@ -196,6 +199,8 @@ def _build_batch(
             # The batch's own --input was admitted whole; check each step's input as
             # its own command would (types, conditions) so the error names the step.
             validate_input_fields(command_id, _without_resource_context(step["input"]))
+            if op in _ONE_DESTINATION_OPS:
+                _require_one_destination(step["input"], command_id)
             if "key_columns" in step["input"]:
                 raise CliError(
                     code=CODE_INVALID_ARGUMENT,

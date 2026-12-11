@@ -413,17 +413,25 @@ def _reject_partial_append_mapping(
     target_names: set[str],
     mapping: dict[str, str],
     ids: tuple[int, int],
+    add_columns: bool = False,
 ) -> None:
     """Refuse a non-empty append ``column_mapping`` that drops or invents columns.
 
     The backend maps every column by name when the mapping is empty, but uses
     a non-empty one as-is: unmapped source columns are not appended (their
     target cells stay NULL) and a destination the target lacks becomes a new
-    column named after the source.
+    column named after the source. With ``add_columns`` a new column is asked
+    for, so an unknown destination is allowed when it is the source's own name
+    (the name the backend gives the new column); any other name is refused,
+    as the column would not get it.
     """
     if not mapping:
         return
-    unknown = {src: dest for src, dest in sorted(mapping.items()) if dest not in target_names}
+    unknown = {
+        src: dest
+        for src, dest in sorted(mapping.items())
+        if dest not in target_names and not (add_columns and dest == src)
+    }
     unmapped = sorted(source_names - set(mapping))
     if not unknown and not unmapped:
         return
@@ -445,7 +453,9 @@ def _reject_partial_append_mapping(
         exit_status=EXIT_USAGE,
         hint=(
             "Omit column_mapping to map all columns by name, or map every source column to "
-            f"an existing column of dataset {target_ds_id}."
+            f"an existing column of dataset {target_ds_id}. To add a source column to the "
+            'target as a new column, pass "add_columns": true and map it to its own name '
+            "(the new column takes the source column's name)."
         ),
         details={
             "unknown_destinations": unknown,
@@ -479,7 +489,8 @@ def _reject_append_schema_mismatch(
     column_mapping: Any,
     keep: Any = None,
     drop: Any = None,
-) -> tuple[list[str], list[str]]:
+    add_columns: bool = False,
+) -> tuple[list[str], list[str], list[str]]:
     """Refuse an ``APPEND_TO_DS``/``REPLACE_IN_DS`` export into an existing target
     whose source has a column the target
     dataset's schema does not, and ``column_mapping`` does not cover.
@@ -501,6 +512,11 @@ def _reject_append_schema_mismatch(
     ``keep``/``drop`` are the export's ``columns``/``drop_columns`` selection: only the
     columns sent are checked against the target (mammothsdk#404). With a non-empty
     ``column_mapping``, the kept columns it omits map to themselves, as the SDK sends them.
+
+    ``add_columns`` is the caller's yes to a send that brings columns the target lacks: the
+    backend creates each as a new column of the target (``analyze_metadatas_and_column_mappings``
+    in mvc-service ``ds/sketch.py``), named after the source column, with the target's
+    earlier rows blank in it. Those columns are returned third, so the result can name them.
     """
     source_names = _source_column_names(service, dataview_id, dataset_id)
     if isinstance(keep, list):
@@ -516,12 +532,17 @@ def _reject_append_schema_mismatch(
     # View.columns (mammoth/view.py) maps display name -> internal name; these
     # dict keys are display names, matching what the backend's own schema
     # match compares by -- never the internal ids in the dict's values.
-    _reject_partial_append_mapping(source_names, target_names, mapping, (dataview_id, target_ds_id))
+    _reject_partial_append_mapping(
+        source_names, target_names, mapping, (dataview_id, target_ds_id), add_columns
+    )
     source_only = sorted(source_names - target_names - set(mapping))
     target_only = _blank_destination_columns(source_names, target_names, mapping)
     source_types = service.call_view(dataview_id, "column_types", dataset_id=dataset_id)
     _reject_append_type_mismatch(source_types, target_schema, mapping, (dataview_id, target_ds_id))
-    if source_only:
+    added = sorted(
+        set(source_only) | {dest for dest in mapping.values() if dest not in target_names}
+    )
+    if source_only and not add_columns:
         raise CliError(
             code="append_schema_mismatch",
             message=(
@@ -530,9 +551,15 @@ def _reject_append_schema_mismatch(
             ),
             exit_status=EXIT_USAGE,
             hint=(
-                "Map these in column_mapping (source column -> an existing target "
-                "column), or rename them in the source view to match the target schema."
+                'To add them to the target as new columns, pass "add_columns": true (the '
+                "target's earlier rows are blank in them). Otherwise map these in "
+                "column_mapping (source column -> an existing target column), or rename them "
+                "in the source view to match the target schema."
             ),
             details={"source_only": source_only, "target_only": target_only},
         )
-    return target_only, _mapped_type_warnings(source_types, target_schema, mapping)
+    return (
+        target_only,
+        _mapped_type_warnings(source_types, target_schema, mapping),
+        added if add_columns else [],
+    )

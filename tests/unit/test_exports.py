@@ -811,6 +811,20 @@ class TestToDataset:
             "col_a": "a",
         }
 
+    async def test_a_grid_rename_sends_the_pipeline_name_as_the_mapping_key(self, wire):
+        # F-1206: after `view transform rename-columns` (a display rename, stored in
+        # display_properties.COLUMN_NAMES), a column selection sent the NEW name as the
+        # COLUMN_MAPPING key. The server matches keys against the pipeline's names, so the
+        # export failed "column mapping not valid". The key goes back to the pipeline name;
+        # the destination keeps the new name.
+        renamed = {**_MULTI_COL_VIEW, "display_properties": {"COLUMN_NAMES": {"column_bbb": "B"}}}
+        view = View(wire.client, renamed, 501)
+        await view.export.to_dataset("New DS", drop_columns=["col_c"])
+        assert wire.sent()["target_properties"]["COLUMN_MAPPING"] == {
+            "col_a": "col_a",
+            "col_b": "B",
+        }
+
     @pytest.mark.parametrize(
         ("kwargs", "error"),
         [

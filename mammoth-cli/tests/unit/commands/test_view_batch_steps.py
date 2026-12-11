@@ -1,11 +1,12 @@
 """A bad ``view transform batch`` step is named, and a bad operator is explained.
 
-The steps are bound before anything is sent, so these need no service.
+The steps are bound before anything is sent: these need no service, or one that only builds.
 """
 
 from __future__ import annotations
 
 import asyncio
+import json
 from types import SimpleNamespace
 from typing import Any
 
@@ -14,6 +15,8 @@ from mammoth import CopySpec, DateComponent, SplitColumnSpec, View
 
 from mammoth_cli.commands.view_ops.batch import _batch_steps, _build_batch, _created_columns
 from mammoth_cli.errors.envelope import CliError
+from mammoth_cli.services.coerce import coerce_arguments
+from mammoth_cli.services.conditions import CONDITION_KWARG, compile_condition
 from mammoth_cli.services.sdk_service import add_columns_to_view
 
 _BAD_OPERATOR = {"column": "Status", "operator": "NOT_EQUALS", "value": "x"}
@@ -160,3 +163,80 @@ def test_every_batch_op_that_makes_a_column_carries_it_forward() -> None:
         add_columns_to_view(view, _created_columns(spec))
     # A filter on the substring's column validates once it is carried, as the batch would.
     _built(view, "filter_rows", condition={"column": "Prefix", "operator": "EQ", "value": "Tom"})
+
+
+@pytest.mark.parametrize("op", ["math", "set-values", "lookup"])
+def test_a_batch_takes_math_set_values_and_lookup(op: str) -> None:
+    """F-1206: a batch refused lookup/math/set-values, so most prep steps could not go in one."""
+    steps = [{"op": op, "input": {}}, {"op": "limit-rows", "input": {"n": 3}}]
+
+    assert _batch_steps({"steps": steps}) == steps
+
+
+@pytest.mark.parametrize(
+    ("op", "payload"),
+    [
+        ("math", {"expression": "Year + 1"}),
+        ("math", {"expression": "Year + 1", "new_column": "N", "existing_column": "Year"}),
+        ("set-values", {"values": [{"value": "x"}]}),
+        ("lookup", {"source": "Year", "lookup_view_id": 5, "key": "k", "value": "v"}),
+    ],
+)
+def test_a_one_column_step_needs_exactly_one_destination(op: str, payload: dict[str, Any]) -> None:
+    with pytest.raises(CliError) as excinfo:
+        _build([{"op": op, "input": payload}])
+    assert excinfo.value.message.startswith(f"steps[0] ({op}): ")
+    assert "new_column or existing_column" in excinfo.value.message
+
+
+class _ViewBuilder:
+    """A service whose ``call_view`` builds each step on a fresh real :class:`View`, told
+    only the columns the batch passes in ``added_columns``, and coerces and compiles the
+    step's inputs as the SDK service does."""
+
+    def call_view(
+        self,
+        view_id: int,
+        method: str,
+        *,
+        dataset_id: int,
+        build_only: bool,
+        added_columns: list[dict[str, str]],
+        **kwargs: Any,
+    ) -> dict[str, Any]:
+        view = _view()
+        add_columns_to_view(view, added_columns)
+        kwargs = coerce_arguments(getattr(view, method), kwargs)
+        if kwargs.get(CONDITION_KWARG) is not None:
+            kwargs[CONDITION_KWARG] = compile_condition(kwargs[CONDITION_KWARG])
+        return {"task_spec": _built(view, method, **kwargs)}
+
+
+def _build_on_a_view(steps: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    invocation = SimpleNamespace(command_id="view.transform.batch")
+    plan = _build_batch(invocation, _ViewBuilder(), 1, 2, steps)  # type: ignore[arg-type]
+    return plan.specs
+
+
+@pytest.mark.parametrize(
+    ("op", "payload"),
+    [
+        ("math", {"expression": "Year + 1", "new_column": "N"}),
+        ("set-values", {"values": [{"value": "x"}], "new_column": "N"}),
+        (
+            "lookup",
+            {"source": "Year", "lookup_view_id": 5, "key": "k", "value": "v", "new_column": "N"},
+        ),
+    ],
+)
+def test_a_batch_carries_a_steps_new_column_to_the_next_step(
+    op: str, payload: dict[str, Any]
+) -> None:
+    """F-1206: a later step can use the column an earlier step of the same batch makes."""
+    steps = [
+        {"op": op, "input": payload},
+        {"op": "filter", "input": {"condition": {"column": "N", "operator": "EQ", "value": "x"}}},
+    ]
+    made, kept = _build_on_a_view(steps)
+    internal = _created_columns(made)[0]["INTERNAL_NAME"]
+    assert internal in json.dumps(kept)

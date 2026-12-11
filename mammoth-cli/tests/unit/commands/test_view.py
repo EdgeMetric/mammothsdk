@@ -3949,3 +3949,75 @@ def test_data_aggregate_refuses_an_unknown_function_before_any_call(
     assert "'MODE'" in excinfo.value.message
     assert "SUM, COUNT, AVG, MIN, MAX, STDDEV, DISTINCT_COUNT, MEDIAN" in (excinfo.value.hint or "")
     assert not [c for c in fake_service.call_log if c[0] == _DATA_AGGREGATE]
+
+
+def test_task_add_returns_the_internal_names_the_server_gave_its_new_columns(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """F-1209: a lookup inserted with SEQUENCE_NUMBER named its column column_rsitekey01;
+    the server replaced it (column_j1t2efxcxg), so the next step's add failed 'Column(s)
+    not found' and the real name was only readable from a later step. task add now reads
+    the stored task back and names the server's internal names."""
+    fake_service.responses[_TASK_ADD] = {"status": "done"}
+    fake_service.responses[_TASK_LIST] = {
+        "tasks": [
+            {
+                "id": 41,
+                "sequence": 1,
+                "created_at": datetime.now(UTC).isoformat(),
+                "transform_status": "DONE",
+                "params": {
+                    "LOOKUP": {"AS": {"COLUMN": "Site key", "INTERNAL_NAME": "column_j1t2efxcxg"}},
+                    "SEQUENCE_NUMBER": 1,
+                },
+            }
+        ]
+    }
+    spec = {
+        "LOOKUP": {"AS": {"COLUMN": "Site key", "INTERNAL_NAME": "column_rsitekey01"}},
+        "SEQUENCE_NUMBER": 1,
+    }
+    doc = _doc(tmp_path, {"task_spec": spec, "dataset_id": 9})
+    data, _meta = view_cmd.view_task_add(_inv("view.task.add", extra_args=["7"], input_file=doc))
+    assert data["task_id"] == 41
+    assert data["created_columns"] == [{"column": "Site key", "internal_name": "column_j1t2efxcxg"}]
+    assert data["renamed_internal_names"] == {"column_rsitekey01": "column_j1t2efxcxg"}
+
+
+def test_task_add_lists_a_splits_created_columns_in_task_order(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """A caller maps created_columns back to a split's outputs by position, so they come
+    back in the order the task lists them, not reversed."""
+    outputs = [
+        {"COLUMN": name, "INTERNAL_NAME": f"column_{name.lower()}", "TYPE": "TEXT"}
+        for name in ("A", "B", "C")
+    ]
+    fake_service.responses[_TASK_ADD] = {"status": "done"}
+    fake_service.responses[_TASK_LIST] = {
+        "tasks": [
+            {
+                "id": 42,
+                "sequence": 1,
+                "created_at": datetime.now(UTC).isoformat(),
+                "transform_status": "DONE",
+                "params": {"SPLIT": {"SOURCE": "column_x", "AS": outputs}},
+            }
+        ]
+    }
+    doc = _doc(tmp_path, {"task_spec": {"SPLIT": {"SOURCE": "column_x"}}, "dataset_id": 9})
+    data, _meta = view_cmd.view_task_add(_inv("view.task.add", extra_args=["7"], input_file=doc))
+    assert [c["column"] for c in data["created_columns"]] == ["A", "B", "C"]
+
+
+def test_task_add_says_so_when_the_added_task_cannot_be_identified(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """No task in the list at or after the add: task_id and created_columns cannot be read,
+    and a note says so rather than leaving them silently out."""
+    fake_service.responses[_TASK_ADD] = {"status": "done"}
+    fake_service.responses[_TASK_LIST] = {"tasks": []}
+    doc = _doc(tmp_path, {"task_spec": {"kind": "filter"}, "dataset_id": 9})
+    data, _meta = view_cmd.view_task_add(_inv("view.task.add", extra_args=["7"], input_file=doc))
+    assert "task_id" not in data and "created_columns" not in data
+    assert "could not be identified" in data["note"]
