@@ -6,6 +6,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed (mammoth-cli)
+
+- `numbers_stored_as_text` no longer suggests converting a column of codes with leading zeros (`00123`, `0042`) to NUMERIC, which would drop the zeros. Only a digits-only value starting with `0` counts as a code; dates, times, amounts and percentages that start with `0` still warn (PRD-3721).
+
 ## mammoth-io 0.8.67, mammoth-cli 2.5.8 (2026-12-11)
 
 ### Added (mammoth-io 0.8.67, mammoth-cli 2.5.8)
