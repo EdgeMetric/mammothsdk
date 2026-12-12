@@ -465,7 +465,7 @@ def read_preview(preview: dict[str, JsonValue]) -> dict[str, JsonValue]:
         InterpretationFields.COMPATIBLE, True
     ):
         raise ToolError(
-            "Mammoth will not read the file that way:" f" {plan.get(InterpretationFields.REFUSED)}"
+            f"Mammoth will not read the file that way: {plan.get(InterpretationFields.REFUSED)}"
         )
     rows = preview.get(InterpretationFields.ROWS)
     return {

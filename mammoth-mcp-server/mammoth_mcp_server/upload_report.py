@@ -216,8 +216,9 @@ async def _maker_of(
 
 def is_ready_dataset(item: Item) -> bool:
     """A dataset Mammoth finished reading, which has its view."""
-    return item["resource_type"] == ResourceTypes.DATASET and item[UploadFields.STATUS] in (
-        FINISHED[ResourceTypes.DATASET]
+    return (
+        item["resource_type"] == ResourceTypes.DATASET
+        and item[UploadFields.STATUS] in (FINISHED[ResourceTypes.DATASET])
     )
 
 
