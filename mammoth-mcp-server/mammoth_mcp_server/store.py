@@ -1,4 +1,4 @@
-"""The short-lived records this server keeps: upload tickets.
+"""The short-lived records this server keeps: upload tickets, and the client each connection named.
 
 Each is one Redis key that expires by itself, so no worker keeps anything in
 memory and any worker can serve any request. A record that holds a credential

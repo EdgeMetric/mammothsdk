@@ -28,8 +28,9 @@ from mammoth.exceptions import MammothError
 from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.provider import AccessToken
 from mcp.server.context import HandlerResult, ServerRequestContext
+from redis.exceptions import RedisError
 
-from . import sdk
+from . import sdk, store
 from .config import SERVER_URL
 from .consts import TokenClaims
 
@@ -95,6 +96,10 @@ _ORIGIN = "mcp"
 _USER_EVENTS_PATH = "/workspaces/{workspace_id}/mm-ue"
 # Kept until done: the event loop holds a task only weakly.
 _sending: set[asyncio.Task[None]] = set()
+# The client a connection named at its handshake, kept so its tool calls can
+# name it too. A token lasts less than a day; a refreshed one starts over.
+_CLIENTS = "client"
+_CLIENT_SECONDS = 24 * 60 * 60
 
 
 def record(event: str, **fields: Any) -> None:
@@ -144,10 +149,14 @@ def _user_event(caller: AccessToken, event: str, fields: dict[str, Any]) -> dict
         "email_id": "",
         "user_name": "",
         "timestamp": time.time(),
-        # Without it Mammoth keeps the token's first characters. A hash of the
-        # token groups one connection's calls and keeps no part of the secret.
-        "session_identifier": hashlib.sha256(caller.token.encode()).hexdigest()[:32],
+        # Without it Mammoth keeps the token's first characters.
+        "session_identifier": _connection(caller),
     }
+
+
+def _connection(caller: AccessToken) -> str:
+    """A hash of the token: it groups one connection's calls and keeps no part of the secret."""
+    return hashlib.sha256(caller.token.encode()).hexdigest()[:32]
 
 
 class Telemetry:
@@ -170,13 +179,12 @@ class Telemetry:
     ) -> HandlerResult:
         """Who connected, which is the only place a client names itself."""
         client = (ctx.params or {}).get("clientInfo") or {}
-        record(
-            Events.INITIALIZE,
-            **{
-                TelemetryFields.CLIENT: client.get("name"),
-                TelemetryFields.CLIENT_VERSION: client.get("version"),
-            },
-        )
+        named = {
+            TelemetryFields.CLIENT: client.get("name"),
+            TelemetryFields.CLIENT_VERSION: client.get("version"),
+        }
+        record(Events.INITIALIZE, **named)
+        await _remember_client(named)
         return await call_next(ctx)
 
     async def _tool_call(
@@ -197,7 +205,7 @@ class Telemetry:
                 Events.TOOL_CALLED,
                 **{
                     TelemetryFields.TOOL: tool,
-                    TelemetryFields.CLIENT: _who(ctx),
+                    **await _who(ctx),
                     TelemetryFields.DURATION_MS: round((time.monotonic() - started) * 1000),
                     TelemetryFields.OUTCOME: outcome,
                     TelemetryFields.ERROR: error,
@@ -205,13 +213,53 @@ class Telemetry:
             )
 
 
-def _who(ctx: ServerRequestContext[Any, Any]) -> str | None:
-    """The client that opened this session, when the session remembers one.
+async def _who(ctx: ServerRequestContext[Any, Any]) -> dict[str, Any]:
+    """The client behind a tool call, as its handshake named it, or as its request does.
 
-    Stateless HTTP gives each request its own session, so a tool call often
-    carries no handshake to read. The `mcp_initialize` event is what ties a
-    client to its traffic there.
+    Stateless HTTP gives each request its own session, so a tool call carries
+    no handshake to read. The handshake's answer is kept per connection
+    (`_remember_client`) and read back here. Failing that, the request's
+    User-Agent is the client's own name for itself, if a less exact one.
     """
     params = getattr(getattr(ctx, "session", None), "client_params", None)
     info = getattr(params, "clientInfo", None)
-    return getattr(info, "name", None)
+    if name := getattr(info, "name", None):
+        return {
+            TelemetryFields.CLIENT: name,
+            TelemetryFields.CLIENT_VERSION: getattr(info, "version", None),
+        }
+    remembered = await _recall_client()
+    if remembered:
+        return remembered
+    return _from_user_agent(ctx)
+
+
+async def _remember_client(named: dict[str, Any]) -> None:
+    """Keep the client a connection named, for its tool calls. A failure is logged, never raised."""
+    caller = get_access_token()
+    if caller is None or not named[TelemetryFields.CLIENT]:
+        return
+    try:
+        await store.remember(_CLIENTS, _connection(caller), named, _CLIENT_SECONDS)
+    except RedisError:
+        _problems.warning("Could not keep the client this connection named", exc_info=True)
+
+
+async def _recall_client() -> dict[str, Any] | None:
+    """The client this caller's connection named at its handshake, when it is still kept."""
+    caller = get_access_token()
+    if caller is None:
+        return None
+    try:
+        return await store.recall(_CLIENTS, _connection(caller))
+    except RedisError:
+        _problems.warning("Could not read the client this connection named", exc_info=True)
+        return None
+
+
+def _from_user_agent(ctx: ServerRequestContext[Any, Any]) -> dict[str, Any]:
+    """The first product in the request's User-Agent: `claude-code/2.1.3` names a client and its version."""
+    headers = getattr(getattr(ctx, "request", None), "headers", None)
+    agent = (headers.get("user-agent") if headers is not None else None) or ""
+    name, _, version = agent.split(" ", 1)[0].partition("/")
+    return {TelemetryFields.CLIENT: name or None, TelemetryFields.CLIENT_VERSION: version or None}

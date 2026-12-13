@@ -561,6 +561,7 @@ Five tools fold into others, so the tool list a client sends with every request 
 
 ### Fixed (mammoth-mcp-server 0.2.9)
 
+- A tool call's `mcp_tool_called` event names the client (`client`, `client_version`) that connected. Over stateless HTTP a tool call carries no handshake, so the client was always empty: the handshake's client is now kept per connection for a day, and the request's User-Agent stands in when none is kept.
 - A column the view does not have is named, with the view's real columns, instead of being read as a missing view or as no rows. A word in a math expression that is no column is named the same way.
 - `get_data` `offset` counts rows to skip from 0, like every other paged tool.
 - Refreshing a dataset made from a file says why it cannot be refreshed and what to do instead.

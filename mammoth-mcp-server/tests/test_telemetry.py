@@ -12,7 +12,7 @@ import pytest
 
 from mammoth_mcp_server.telemetry import EVENT_LOGGER, Events, Telemetry, TelemetryFields
 
-from .helpers import TOKEN, FakeApi, a_fake_api, as_caller
+from .helpers import TOKEN, FakeApi, a_fake_api, a_fake_store, as_caller
 
 
 class Recorded:
@@ -36,7 +36,7 @@ def recorded(caplog: pytest.LogCaptureFixture) -> Recorded:
     return Recorded(caplog)
 
 
-def a_context(method: str, params: dict | None = None) -> object:
+def a_context(method: str, params: dict | None = None, user_agent: str | None = None) -> object:
     """Enough of a request context for the middleware to read."""
 
     class Ctx:
@@ -46,6 +46,8 @@ def a_context(method: str, params: dict | None = None) -> object:
     ctx.method = method
     ctx.params = params
     ctx.session = None
+    ctx.request = Ctx()
+    ctx.request.headers = {"user-agent": user_agent} if user_agent else {}
     return ctx
 
 
@@ -113,6 +115,72 @@ class TestWhatIsRecordedForAHandshake:
         await Telemetry()(a_context("initialize", {}), answers)
 
         assert recorded.of(Events.INITIALIZE)
+
+
+class TestAToolCallNamesItsClient:
+    """Stateless HTTP gives each request its own session, so a tool call never
+    carries the handshake. Without this every tool call's client was empty."""
+
+    @pytest.fixture(autouse=True)
+    def not_sent(self):
+        """These calls have a caller; what reaches Mammoth is tested below."""
+        from unittest.mock import AsyncMock, patch
+
+        with patch("mammoth_mcp_server.telemetry._send", AsyncMock()):
+            yield
+
+    async def test_a_tool_call_names_the_client_its_connection_named_at_the_handshake(
+        self, recorded: Recorded
+    ) -> None:
+        hello = {"clientInfo": {"name": "claude-ai", "version": "1.2.3"}}
+        with a_fake_store(), as_caller():
+            await Telemetry()(a_context("initialize", hello), answers)
+            await Telemetry()(a_context("tools/call", {"name": "get_data"}), answers)
+
+        [called] = recorded.of(Events.TOOL_CALLED)
+        assert called[TelemetryFields.CLIENT] == "claude-ai"
+        assert called[TelemetryFields.CLIENT_VERSION] == "1.2.3"
+
+    async def test_another_connection_does_not_borrow_that_client(self, recorded: Recorded) -> None:
+        hello = {"clientInfo": {"name": "claude-ai", "version": "1.2.3"}}
+        with a_fake_store():
+            with as_caller(token="mm_one"):
+                await Telemetry()(a_context("initialize", hello), answers)
+            with as_caller(token="mm_two"):
+                await Telemetry()(a_context("tools/call", {"name": "get_data"}), answers)
+
+        [called] = recorded.of(Events.TOOL_CALLED)
+        assert called[TelemetryFields.CLIENT] is None
+
+    async def test_with_no_handshake_kept_the_user_agent_names_the_client(
+        self, recorded: Recorded
+    ) -> None:
+        called = a_context("tools/call", {"name": "get_data"}, user_agent="claude-code/2.1.3 (cli)")
+        with a_fake_store(), as_caller():
+            await Telemetry()(called, answers)
+
+        [call] = recorded.of(Events.TOOL_CALLED)
+        assert call[TelemetryFields.CLIENT] == "claude-code"
+        assert call[TelemetryFields.CLIENT_VERSION] == "2.1.3"
+
+    async def test_a_store_that_is_down_does_not_fail_the_call(self, recorded: Recorded) -> None:
+        from unittest.mock import patch
+
+        from redis.exceptions import ConnectionError as RedisDown
+
+        from mammoth_mcp_server import store
+
+        hello = {"clientInfo": {"name": "claude-ai", "version": "1.2.3"}}
+        with (
+            as_caller(),
+            patch.object(store, "remember", side_effect=RedisDown("down")),
+            patch.object(store, "recall", side_effect=RedisDown("down")),
+        ):
+            await Telemetry()(a_context("initialize", hello), answers)
+            result = await Telemetry()(a_context("tools/call", {"name": "get_data"}), answers)
+
+        assert result == "done"
+        assert recorded.of(Events.TOOL_CALLED)
 
 
 class TestWhatIsNeverRecorded:
