@@ -145,8 +145,44 @@ class FakeRedis:
     async def get(self, key: str) -> str | None:
         return self.values.get(key)
 
-    async def delete(self, key: str) -> None:
-        self.values.pop(key, None)
+    async def delete(self, key: str) -> int:
+        found = self.values.pop(key, None) is not None
+        return int(self.hashes.pop(key, None) is not None or found)
+
+    # Hashes: a connection's record of what it did.
+    @property
+    def hashes(self) -> dict[str, dict[str, str]]:
+        return self.__dict__.setdefault("_hashes", {})
+
+    async def hincrby(self, key: str, name: str, amount: int) -> int:
+        held = self.hashes.setdefault(key, {})
+        held[name] = str(int(held.get(name, "0")) + amount)
+        return int(held[name])
+
+    async def hset(self, key: str, mapping: dict[str, str]) -> None:
+        self.hashes.setdefault(key, {}).update({k: str(v) for k, v in mapping.items()})
+
+    async def hsetnx(self, key: str, name: str, value: str) -> bool:
+        held = self.hashes.setdefault(key, {})
+        if name in held:
+            return False
+        held[name] = str(value)
+        return True
+
+    async def hget(self, key: str, name: str) -> str | None:
+        return self.hashes.get(key, {}).get(name)
+
+    async def hgetall(self, key: str) -> dict[str, str]:
+        return dict(self.hashes.get(key, {}))
+
+    async def expire(self, key: str, seconds: int) -> None:
+        self.seconds[key] = seconds
+
+    async def scan_iter(self, match: str) -> Any:
+        prefix = match.rstrip("*")
+        for key in [*self.values, *self.hashes]:
+            if key.startswith(prefix):
+                yield key
 
 
 @contextmanager
