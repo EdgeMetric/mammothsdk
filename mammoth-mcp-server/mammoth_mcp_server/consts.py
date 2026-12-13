@@ -391,7 +391,7 @@ class ApiPaths:
     FILES = "/workspaces/{workspace_id}/projects/{project_id}/files"
     FILE = FILES + "/{file_id}"
     FILE_SETTINGS = (
-        "/workspaces/{workspace_id}/projects/{project_id}" "/datasets/{dataset_id}/file_settings"
+        "/workspaces/{workspace_id}/projects/{project_id}/datasets/{dataset_id}/file_settings"
     )
     RESOURCES = "/workspaces/{workspace_id}/projects/{project_id}/resources"
     BROWSE = "/workspaces/{workspace_id}/browse"

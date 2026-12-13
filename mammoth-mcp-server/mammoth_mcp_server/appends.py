@@ -58,8 +58,7 @@ NOTHING_TO_REMOVE = (
     " To get them back, upload the old file again."
 )
 NO_MODE_NO_BATCH = (
-    "The update method of the dataset could not be read ({0}), so no batch is offered for"
-    " removal."
+    "The update method of the dataset could not be read ({0}), so no batch is offered for removal."
 )
 
 
