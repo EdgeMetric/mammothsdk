@@ -6,6 +6,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added (next mammoth-mcp-server)
+- What follows a connect is now in a person's activity, with none of their data: `mcp_tools_listed` the first time a connection lists the tools (`tools`: how many), and `mcp_session_ended` once a connection has made no request for 30 minutes (`minutes_open`, `requests`, `tool_calls`, `failed_calls`, `listed_tools`, `client`), stamped at its last request. Each connection's counts are kept in the store until then, with its token sealed; every worker looks for quiet connections every 5 minutes and each end is sent once.
+- `mcp_tool_called` carries `rows`: how many rows the tool's `data` held, never the rows.
+
+### Fixed (next mammoth-mcp-server)
+- A tool that answers with an error is recorded as `failed` (`error: tool_error`). The SDK turns a tool's error into an answer, so almost every failed call was recorded as `ok`.
+- A tool call's `mcp_tool_called` event names the client (`client`, `client_version`) that connected. Over stateless HTTP a tool call carries no handshake, so the client was always empty: the handshake's client is now kept per connection for a day, and the request's User-Agent stands in when none is kept.
+
 ## mammoth-io 0.8.67, mammoth-cli 2.5.8 (2026-12-11)
 
 ### Added (mammoth-io 0.8.67, mammoth-cli 2.5.8)
@@ -561,7 +569,6 @@ Five tools fold into others, so the tool list a client sends with every request 
 
 ### Fixed (mammoth-mcp-server 0.2.9)
 
-- A tool call's `mcp_tool_called` event names the client (`client`, `client_version`) that connected. Over stateless HTTP a tool call carries no handshake, so the client was always empty: the handshake's client is now kept per connection for a day, and the request's User-Agent stands in when none is kept.
 - A column the view does not have is named, with the view's real columns, instead of being read as a missing view or as no rows. A word in a math expression that is no column is named the same way.
 - `get_data` `offset` counts rows to skip from 0, like every other paged tool.
 - Refreshing a dataset made from a file says why it cannot be refreshed and what to do instead.

@@ -1,7 +1,8 @@
 """The MCP server as a process of its own: the ASGI app, and how to run it."""
 
+import asyncio
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 import uvicorn
 from mcp.server.transport_security import TransportSecuritySettings
@@ -14,7 +15,7 @@ from .cors import McpCors
 from .sdk import close_http_client
 from .server import mcp_server, register_tools
 from .store import cipher
-from .telemetry import write_events
+from .telemetry import watch_sessions, write_events
 
 
 class SlashedMcpPath:
@@ -86,10 +87,15 @@ def create_app() -> Starlette:
     @asynccontextmanager
     async def lifespan(scope: Starlette) -> AsyncIterator[None]:
         # The SDK's connection pool is opened by the first call and shared by all.
+        # Each worker looks for quiet sessions; each one's end is sent once.
+        watching = asyncio.create_task(watch_sessions())
         try:
             async with mcp_lifespan(scope):
                 yield
         finally:
+            watching.cancel()
+            with suppress(asyncio.CancelledError):
+                await watching
             await close_http_client()
             close_runtime()
 

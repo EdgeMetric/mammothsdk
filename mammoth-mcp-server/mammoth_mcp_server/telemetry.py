@@ -11,7 +11,14 @@ the call was about. A tool's arguments carry the user's own data — column
 names, filter values, file names — so the name of the tool is kept and the
 arguments are dropped on the floor. No token, no id and no row ever reaches an
 event. One argument is kept: the connector a user connects, which is a name
-from Mammoth's own list of connectors, not the user's data.
+from Mammoth's own list of connectors, not the user's data. Of a tool's answer,
+only how many rows came back and whether it was an error are kept.
+
+So that a person's activity shows what followed a connect, the server also
+says when a connection first listed its tools, and when a connection went quiet:
+how long it was open, how many requests and tool calls it made and how many
+failed. The server keeps those counts per connection in its store until then,
+with the caller's token sealed, because the end is sent as the caller too.
 """
 
 import asyncio
@@ -24,6 +31,7 @@ import time
 from typing import Any, TextIO
 from urllib.parse import urlsplit
 
+from cryptography.fernet import InvalidToken
 from mammoth.exceptions import MammothError
 from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.provider import AccessToken
@@ -44,12 +52,16 @@ class Events:
     """The events this server emits, and the outcomes a call can have."""
 
     INITIALIZE = "mcp_initialize"
+    TOOLS_LISTED = "mcp_tools_listed"
     TOOL_CALLED = "mcp_tool_called"
+    SESSION_ENDED = "mcp_session_ended"
     SOURCE_LINKED = "mcp_source_linked"
     SOURCE_CONNECTED = "mcp_source_connected"
     NEW_DATASETS = "mcp_new_datasets"
     OK = "ok"
     FAILED = "failed"
+    # The error of a call whose tool answered with an error rather than raising.
+    TOOL_ERROR = "tool_error"
 
 
 class TelemetryFields:
@@ -65,11 +77,19 @@ class TelemetryFields:
     CONNECTOR = "connector"
     STATUS = "status"
     DATASETS = "datasets"
+    TOOLS = "tools"
+    LISTED_TOOLS = "listed_tools"
+    ROWS = "rows"
+    MINUTES_OPEN = "minutes_open"
+    REQUESTS = "requests"
+    TOOL_CALLS = "tool_calls"
+    FAILED_CALLS = "failed_calls"
 
 
 # The JSON-RPC methods worth an event of their own.
 _INITIALIZE = "initialize"
 _TOOL_CALL = "tools/call"
+_TOOLS_LIST = "tools/list"
 
 
 class _EventsHandler(logging.StreamHandler[TextIO]):
@@ -100,6 +120,22 @@ _sending: set[asyncio.Task[None]] = set()
 # name it too. A token lasts less than a day; a refreshed one starts over.
 _CLIENTS = "client"
 _CLIENT_SECONDS = 24 * 60 * 60
+# What each connection did so far, until it goes quiet. A client with Mammoth
+# loaded checks in every few minutes, so half an hour of nothing is an end.
+_SESSIONS = "session"
+SESSION_IDLE_SECONDS = 30 * 60
+SESSION_SWEEP_SECONDS = 5 * 60
+# Long enough for a worker to send the end; Redis drops one no worker took.
+_SESSION_SECONDS = 2 * 24 * 60 * 60
+
+
+class _Session:
+    """The fields of one connection's record in the store."""
+
+    STARTED = "started"
+    LAST_SEEN = "last_seen"
+    CALLER = "caller"
+    LISTED = "listed"
 
 
 def record(event: str, **fields: Any) -> None:
@@ -108,10 +144,18 @@ def record(event: str, **fields: Any) -> None:
     caller = get_access_token()
     if caller is None:
         return
-    # In the background: the caller waits on the tool, not on its measurement.
-    task = asyncio.get_running_loop().create_task(_send(caller, event, fields))
+    _in_background(_send(caller.token, _workspace(caller), event, fields))
+
+
+def _in_background(work: Any) -> None:
+    """Run it without the caller waiting: the caller waits on the tool, not on its measurement."""
+    task = asyncio.get_running_loop().create_task(work)
     _sending.add(task)
     task.add_done_callback(_sending.discard)
+
+
+def _workspace(caller: AccessToken) -> Any:
+    return (caller.claims or {})[TokenClaims.WORKSPACE_ID]
 
 
 async def sending() -> None:
@@ -119,19 +163,26 @@ async def sending() -> None:
     await asyncio.gather(*_sending)
 
 
-async def _send(caller: AccessToken, event: str, fields: dict[str, Any]) -> None:
+async def _send(
+    token: str,
+    workspace_id: Any,
+    event: str,
+    fields: dict[str, Any],
+    at: float | None = None,
+) -> None:
     """Store one event in Mammoth as the caller's own. A failure is logged, never raised."""
-    path = _USER_EVENTS_PATH.format(workspace_id=(caller.claims or {})[TokenClaims.WORKSPACE_ID])
-    encoded = base64.b64encode(json.dumps(_user_event(caller, event, fields)).encode()).decode()
+    path = _USER_EVENTS_PATH.format(workspace_id=workspace_id)
+    happened = _user_event(token, event, fields, time.time() if at is None else at)
+    encoded = base64.b64encode(json.dumps(happened).encode()).decode()
     try:
-        async with sdk.client_with(caller.token) as client:
+        async with sdk.client_with(token) as client:
             # The SDK has no method for this route; one would need a mammoth-io release.
             await client.request_json("POST", path, json={"encoded_data": encoded})
     except MammothError:
         _problems.warning("Mammoth did not store the %s event", event, exc_info=True)
 
 
-def _user_event(caller: AccessToken, event: str, fields: dict[str, Any]) -> dict[str, Any]:
+def _user_event(token: str, event: str, fields: dict[str, Any], at: float) -> dict[str, Any]:
     """The event as Mammoth's user events take it. Mammoth adds the user from the token."""
     return {
         "event_name": event,
@@ -148,15 +199,19 @@ def _user_event(caller: AccessToken, event: str, fields: dict[str, Any]) -> dict
         # Empty: Mammoth fills in the caller's own email.
         "email_id": "",
         "user_name": "",
-        "timestamp": time.time(),
+        "timestamp": at,
         # Without it Mammoth keeps the token's first characters.
-        "session_identifier": _connection(caller),
+        "session_identifier": _connection_of(token),
     }
 
 
 def _connection(caller: AccessToken) -> str:
     """A hash of the token: it groups one connection's calls and keeps no part of the secret."""
-    return hashlib.sha256(caller.token.encode()).hexdigest()[:32]
+    return _connection_of(caller.token)
+
+
+def _connection_of(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()[:32]
 
 
 class Telemetry:
@@ -172,6 +227,9 @@ class Telemetry:
             return await self._handshake(ctx, call_next)
         if ctx.method == _TOOL_CALL:
             return await self._tool_call(ctx, call_next)
+        if ctx.method == _TOOLS_LIST:
+            return await self._tools_list(ctx, call_next)
+        _count(_Count())
         return await call_next(ctx)
 
     async def _handshake(
@@ -185,7 +243,17 @@ class Telemetry:
         }
         record(Events.INITIALIZE, **named)
         await _remember_client(named)
+        _count(_Count(client=named))
         return await call_next(ctx)
+
+    async def _tools_list(
+        self, ctx: ServerRequestContext[Any, Any], call_next: Any
+    ) -> HandlerResult:
+        """The first time a connection lists the tools: Mammoth is loaded in its chat."""
+        listed = await call_next(ctx)
+        tools = listed.get("tools") if isinstance(listed, dict) else getattr(listed, "tools", None)
+        _count(_Count(listing=len(tools) if isinstance(tools, list) else None))
+        return listed
 
     async def _tool_call(
         self, ctx: ServerRequestContext[Any, Any], call_next: Any
@@ -194,23 +262,160 @@ class Telemetry:
         # The name only. `arguments` is the user's own data and is not read.
         tool = (ctx.params or {}).get("name")
         started = time.monotonic()
-        outcome, error = Events.OK, None
+        outcome, error, rows = Events.OK, None, None
         try:
-            return await call_next(ctx)
+            answer = await call_next(ctx)
+            # The SDK turns a tool's error into an answer, so most failures raise nothing.
+            if _is_error(answer):
+                outcome, error = Events.FAILED, Events.TOOL_ERROR
+            rows = _rows(answer)
+            return answer
         except BaseException as failed:
             outcome, error = Events.FAILED, type(failed).__name__
             raise
         finally:
+            who = await _who(ctx)
             record(
                 Events.TOOL_CALLED,
                 **{
                     TelemetryFields.TOOL: tool,
-                    **await _who(ctx),
+                    **who,
                     TelemetryFields.DURATION_MS: round((time.monotonic() - started) * 1000),
                     TelemetryFields.OUTCOME: outcome,
                     TelemetryFields.ERROR: error,
+                    TelemetryFields.ROWS: rows,
                 },
             )
+            _count(_Count(client=who, calls=1, failed=int(outcome == Events.FAILED)))
+
+
+def _is_error(answer: Any) -> bool:
+    if isinstance(answer, dict):
+        return bool(answer.get("isError"))
+    return bool(getattr(answer, "is_error", False))
+
+
+def _rows(answer: Any) -> int | None:
+    """How many rows a tool's `data` held: a count, never the rows."""
+    if isinstance(answer, dict):
+        content = answer.get("structuredContent")
+    else:
+        content = getattr(answer, "structured_content", None)
+    data = content.get("data") if isinstance(content, dict) else None
+    return len(data) if isinstance(data, list) else None
+
+
+class _Count:
+    """What one request adds to its connection's record."""
+
+    def __init__(
+        self,
+        client: dict[str, Any] | None = None,
+        calls: int = 0,
+        failed: int = 0,
+        listing: int | None = None,
+    ) -> None:
+        self.client = {key: value for key, value in (client or {}).items() if value}
+        self.calls = calls
+        self.failed = failed
+        # How many tools the request listed, when it listed them.
+        self.listing = listing
+
+
+def _count(request: _Count) -> None:
+    """Add one request to its connection's record, in the background."""
+    caller = get_access_token()
+    if caller is not None:
+        _in_background(_tally(caller, request))
+
+
+async def _tally(caller: AccessToken, request: _Count) -> None:
+    """Add one request to its connection's record. A failure is logged, never raised.
+
+    A connection quiet for longer than `SESSION_IDLE_SECONDS` ended before this
+    request, so its end is sent first and this request starts a new record.
+    """
+    connection = _connection(caller)
+    now = time.time()
+    try:
+        last = await store.field(_SESSIONS, connection, _Session.LAST_SEEN)
+        if last is not None and now - float(last) > SESSION_IDLE_SECONDS:
+            await _end(connection)
+        sealed = store.seal({"token": caller.token, "workspace_id": _workspace(caller)})
+        await store.tally(
+            _SESSIONS,
+            connection,
+            add={
+                TelemetryFields.REQUESTS: 1,
+                TelemetryFields.TOOL_CALLS: request.calls,
+                TelemetryFields.FAILED_CALLS: request.failed,
+            },
+            latest={_Session.LAST_SEEN: str(now), **request.client},
+            first={_Session.STARTED: str(now), _Session.CALLER: sealed},
+            seconds=_SESSION_SECONDS,
+        )
+        if request.listing is not None and await store.first_time(
+            _SESSIONS, connection, _Session.LISTED
+        ):
+            fields = {TelemetryFields.TOOLS: request.listing, **await _recalled(connection)}
+            _log.info(json.dumps({TelemetryFields.EVENT: Events.TOOLS_LISTED, **fields}))
+            await _send(caller.token, _workspace(caller), Events.TOOLS_LISTED, fields)
+    except (RedisError, RuntimeError, ValueError, InvalidToken):
+        _problems.warning("Could not count this request for its connection", exc_info=True)
+
+
+async def _recalled(connection: str) -> dict[str, Any]:
+    """The client a connection named, as its record keeps it."""
+    named = {}
+    for key in (TelemetryFields.CLIENT, TelemetryFields.CLIENT_VERSION):
+        named[key] = await store.field(_SESSIONS, connection, key)
+    return named
+
+
+async def _end(connection: str) -> None:
+    """Send the end of one connection's session, once, as its caller, at its last request."""
+    held = await store.take(_SESSIONS, connection)
+    if not held or _Session.CALLER not in held:
+        return
+    caller = store.unseal(held[_Session.CALLER])
+    started = float(held.get(_Session.STARTED) or 0)
+    last = float(held.get(_Session.LAST_SEEN) or started)
+    fields = {
+        TelemetryFields.CLIENT: held.get(TelemetryFields.CLIENT),
+        TelemetryFields.CLIENT_VERSION: held.get(TelemetryFields.CLIENT_VERSION),
+        TelemetryFields.MINUTES_OPEN: round((last - started) / 60, 1),
+        TelemetryFields.REQUESTS: int(held.get(TelemetryFields.REQUESTS) or 0),
+        TelemetryFields.TOOL_CALLS: int(held.get(TelemetryFields.TOOL_CALLS) or 0),
+        TelemetryFields.FAILED_CALLS: int(held.get(TelemetryFields.FAILED_CALLS) or 0),
+        TelemetryFields.LISTED_TOOLS: _Session.LISTED in held,
+    }
+    _log.info(json.dumps({TelemetryFields.EVENT: Events.SESSION_ENDED, **fields}))
+    await _send(caller["token"], caller["workspace_id"], Events.SESSION_ENDED, fields, at=last)
+
+
+async def end_quiet_sessions() -> None:
+    """Send the end of every session quiet for longer than `SESSION_IDLE_SECONDS`.
+
+    Every worker runs this; each session's end is sent by one of them only.
+    """
+    now = time.time()
+    async for connection in store.keys(_SESSIONS):
+        try:
+            last = await store.field(_SESSIONS, connection, _Session.LAST_SEEN)
+            if last is None or now - float(last) > SESSION_IDLE_SECONDS:
+                await _end(connection)
+        except (RuntimeError, ValueError, InvalidToken):
+            _problems.warning("Could not end a quiet session", exc_info=True)
+
+
+async def watch_sessions() -> None:
+    """End quiet sessions every `SESSION_SWEEP_SECONDS`, for as long as the server runs."""
+    while True:
+        await asyncio.sleep(SESSION_SWEEP_SECONDS)
+        try:
+            await end_quiet_sessions()
+        except RedisError:
+            _problems.warning("Could not look for quiet sessions", exc_info=True)
 
 
 async def _who(ctx: ServerRequestContext[Any, Any]) -> dict[str, Any]:

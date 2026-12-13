@@ -348,3 +348,237 @@ class TestMammothKeepsTheEventsAsTheCallersOwn:
             [sent] = api.sent("POST", self.EVENTS_PATH)
 
         assert self.event_in(sent)["additional_info"][TelemetryFields.OUTCOME] == Events.FAILED
+
+
+def an_answer(data: list | None = None, is_error: bool = False):
+    """A tool's answer as the SDK hands it to the middleware."""
+    from mcp.types import CallToolResult, TextContent
+
+    return CallToolResult(
+        content=[TextContent(type="text", text="the answer")],
+        structured_content=None if data is None else {"data": data},
+        is_error=is_error,
+    )
+
+
+class TestWhatAToolsAnswerAddsToItsCall:
+    async def test_a_tool_that_answers_with_an_error_is_recorded_as_failed(
+        self, recorded: Recorded
+    ) -> None:
+        """The SDK turns a tool's error into an answer: such a call was being counted as ok."""
+
+        async def errs(_ctx: object):
+            return an_answer(is_error=True)
+
+        await Telemetry()(a_context("tools/call", {"name": "get_data"}), errs)
+
+        [called] = recorded.of(Events.TOOL_CALLED)
+        assert called[TelemetryFields.OUTCOME] == Events.FAILED
+        assert called[TelemetryFields.ERROR] == Events.TOOL_ERROR
+
+    async def test_how_many_rows_came_back_is_recorded_and_never_the_rows(
+        self, recorded: Recorded
+    ) -> None:
+        secret = "a-customers-value"
+
+        async def three_rows(_ctx: object):
+            return an_answer([{"Region": secret}, {"Region": "b"}, {"Region": "c"}])
+
+        await Telemetry()(a_context("tools/call", {"name": "get_data"}), three_rows)
+
+        [called] = recorded.of(Events.TOOL_CALLED)
+        assert called[TelemetryFields.ROWS] == 3
+        assert called[TelemetryFields.OUTCOME] == Events.OK
+        assert secret not in json.dumps(called)
+
+    async def test_an_answer_with_no_rows_records_none(self, recorded: Recorded) -> None:
+        async def no_rows(_ctx: object):
+            return an_answer()
+
+        await Telemetry()(a_context("tools/call", {"name": "list_projects"}), no_rows)
+
+        [called] = recorded.of(Events.TOOL_CALLED)
+        assert called[TelemetryFields.ROWS] is None
+
+
+async def lists(_ctx: object) -> dict:
+    return {"tools": [{"name": "get_data"}, {"name": "list_views"}]}
+
+
+class TestWhatFollowsAConnect:
+    """A person's activity should show what came after `mcp_initialize`: whether
+    their client loaded the tools, and how long it stayed with how many calls."""
+
+    @pytest.fixture
+    def sent(self):
+        from unittest.mock import AsyncMock, patch
+
+        with patch("mammoth_mcp_server.telemetry._send", AsyncMock()) as send:
+            yield send
+
+    @staticmethod
+    def at(seconds: float):
+        from unittest.mock import patch
+
+        return patch("mammoth_mcp_server.telemetry.time.time", return_value=seconds)
+
+    @staticmethod
+    async def request(method: str, handler=None, params: dict | None = None) -> None:
+        from mammoth_mcp_server.telemetry import sending
+
+        await Telemetry()(a_context(method, params), handler or answers)
+        await sending()
+
+    @staticmethod
+    def events(sent, event: str) -> list[dict]:
+        return [call.args[3] for call in sent.call_args_list if call.args[2] == event]
+
+    async def test_the_first_listing_of_the_tools_is_recorded_with_how_many(self, sent) -> None:
+        with a_fake_store(), as_caller():
+            await self.request("initialize", params={"clientInfo": {"name": "claude-ai"}})
+            await self.request("tools/list", lists)
+            await self.request("tools/list", lists)
+
+        [listed] = self.events(sent, Events.TOOLS_LISTED)
+        assert listed[TelemetryFields.TOOLS] == 2
+        assert listed[TelemetryFields.CLIENT] == "claude-ai"
+
+    async def test_a_quiet_connection_ends_with_what_it_did(self, sent) -> None:
+        from mammoth_mcp_server.telemetry import SESSION_IDLE_SECONDS, end_quiet_sessions
+
+        async def errs(_ctx: object):
+            return an_answer(is_error=True)
+
+        with a_fake_store(), as_caller():
+            with self.at(1000):
+                await self.request("initialize", params={"clientInfo": {"name": "claude-ai"}})
+                await self.request("tools/list", lists)
+            with self.at(1600):
+                await self.request("tools/call", params={"name": "get_data"})
+                await self.request("tools/call", errs, params={"name": "get_data"})
+            with self.at(1600 + SESSION_IDLE_SECONDS + 1):
+                await end_quiet_sessions()
+                await end_quiet_sessions()
+
+        [ended] = self.events(sent, Events.SESSION_ENDED)
+        assert ended[TelemetryFields.MINUTES_OPEN] == 10.0
+        assert ended[TelemetryFields.REQUESTS] == 4
+        assert ended[TelemetryFields.TOOL_CALLS] == 2
+        assert ended[TelemetryFields.FAILED_CALLS] == 1
+        assert ended[TelemetryFields.LISTED_TOOLS] is True
+        assert ended[TelemetryFields.CLIENT] == "claude-ai"
+        [call] = [c for c in sent.call_args_list if c.args[2] == Events.SESSION_ENDED]
+        assert call.args[0] == TOKEN
+        assert call.kwargs["at"] == 1600
+
+    async def test_a_connection_that_never_listed_or_called_says_so(self, sent) -> None:
+        from mammoth_mcp_server.telemetry import SESSION_IDLE_SECONDS, end_quiet_sessions
+
+        with a_fake_store(), as_caller():
+            with self.at(1000):
+                await self.request("initialize", params={"clientInfo": {"name": "claude-ai"}})
+            with self.at(1000 + SESSION_IDLE_SECONDS + 1):
+                await end_quiet_sessions()
+
+        [ended] = self.events(sent, Events.SESSION_ENDED)
+        assert ended[TelemetryFields.TOOL_CALLS] == 0
+        assert ended[TelemetryFields.LISTED_TOOLS] is False
+        assert ended[TelemetryFields.MINUTES_OPEN] == 0.0
+
+    async def test_a_connection_still_in_use_is_not_ended(self, sent) -> None:
+        from mammoth_mcp_server.telemetry import end_quiet_sessions
+
+        with a_fake_store(), as_caller():
+            with self.at(1000):
+                await self.request("initialize")
+            with self.at(1000 + 60):
+                await end_quiet_sessions()
+
+        assert self.events(sent, Events.SESSION_ENDED) == []
+
+    async def test_a_request_after_a_quiet_spell_ends_the_old_session_and_starts_one(
+        self, sent
+    ) -> None:
+        from mammoth_mcp_server.telemetry import SESSION_IDLE_SECONDS
+
+        with a_fake_store(), as_caller():
+            with self.at(1000):
+                await self.request("tools/call", params={"name": "get_data"})
+            later = 1000 + SESSION_IDLE_SECONDS + 1
+            with self.at(later):
+                await self.request("tools/list", lists)
+
+        [ended] = self.events(sent, Events.SESSION_ENDED)
+        assert ended[TelemetryFields.TOOL_CALLS] == 1
+        # The new session lists the tools for the first time.
+        assert self.events(sent, Events.TOOLS_LISTED)
+
+    async def test_two_connections_keep_their_own_counts(self, sent) -> None:
+        from mammoth_mcp_server.telemetry import SESSION_IDLE_SECONDS, end_quiet_sessions
+
+        with a_fake_store():
+            with self.at(1000):
+                with as_caller(token="mm_one"):
+                    await self.request("tools/call", params={"name": "get_data"})
+                with as_caller(token="mm_two"):
+                    await self.request("initialize")
+            with self.at(1000 + SESSION_IDLE_SECONDS + 1):
+                await end_quiet_sessions()
+
+        ended = {
+            c.args[0]: c.args[3] for c in sent.call_args_list if c.args[2] == Events.SESSION_ENDED
+        }
+        assert ended["mm_one"][TelemetryFields.TOOL_CALLS] == 1
+        assert ended["mm_two"][TelemetryFields.TOOL_CALLS] == 0
+
+    async def test_the_store_holds_the_token_sealed(self, sent) -> None:
+        with a_fake_store() as fake, as_caller():
+            await self.request("initialize")
+
+        assert fake.hashes
+        assert TOKEN not in json.dumps(fake.hashes)
+
+    async def test_a_store_that_is_down_does_not_fail_a_call(self, sent) -> None:
+        from unittest.mock import patch
+
+        from redis.exceptions import ConnectionError as RedisDown
+
+        from mammoth_mcp_server import store
+
+        with as_caller(), patch.object(store, "field", side_effect=RedisDown("down")):
+            await self.request("tools/call", params={"name": "get_data"})
+
+        assert self.events(sent, Events.TOOL_CALLED)
+
+
+class TestTheSessionEndReachesMammoth:
+    async def test_the_end_is_sent_as_the_caller_and_carries_no_token(self) -> None:
+        import base64
+        from unittest.mock import patch
+
+        from mammoth_mcp_server.telemetry import (
+            SESSION_IDLE_SECONDS,
+            end_quiet_sessions,
+            sending,
+        )
+
+        path = "/workspaces/7/mm-ue"
+        with a_fake_api() as api, a_fake_store():
+            api.answer("POST", path, None)
+            with as_caller(), patch("mammoth_mcp_server.telemetry.time.time", return_value=1000):
+                await Telemetry()(a_context("initialize", {}), answers)
+                await sending()
+            with patch(
+                "mammoth_mcp_server.telemetry.time.time",
+                return_value=1000 + SESSION_IDLE_SECONDS + 1,
+            ):
+                await end_quiet_sessions()
+            sent = api.sent("POST", path)
+
+        ends = [
+            (one, json.loads(base64.b64decode(FakeApi.body(one)["encoded_data"]))) for one in sent
+        ]
+        [(request, event)] = [e for e in ends if e[1]["event_name"] == Events.SESSION_ENDED]
+        assert request.headers["Authorization"] == f"Bearer {TOKEN}"
+        assert event["timestamp"] == 1000
+        assert TOKEN[:8] not in json.dumps(event)
