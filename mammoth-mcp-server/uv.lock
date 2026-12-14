@@ -562,21 +562,21 @@ wheels = [
 
 [[package]]
 name = "mammoth-io"
-version = "0.8.67"
+version = "0.8.68"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
     { name = "httpx" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/3d/c1/7394518a2c5d312d3a6f34a882962f79f34702138137b78281fdda7fa714/mammoth_io-0.8.67.tar.gz", hash = "sha256:b0595d0330c21bf3f0c1a189c19f289705686a3939e6c31e5bd72e69ebfcc23e", size = 1458697, upload-time = "2026-12-11T09:01:52.135Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/89/6c/46c07e59fd02f063d7462a137bdc255b7572b903dc81b1e69bb372051091/mammoth_io-0.8.68.tar.gz", hash = "sha256:8eb445f9680a9b9ebdd6dd20354f05386a6db302332da4db36d827f76a68bd52", size = 1459924, upload-time = "2026-12-14T13:58:08.653Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/79/0c/bfb6126674908f48cf22f77df9ee9d9ba69231f9e58cf53117d2d194d58d/mammoth_io-0.8.67-py3-none-any.whl", hash = "sha256:78bd3dcdb72277dfe12d09d2bea643805f696a0c5d4c9747b80a4458c02856a7", size = 524803, upload-time = "2026-12-11T09:01:49.129Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/78/a1dd23a35d68d58040139493eb4aa0be33d9cf3563d98f764b15bfdd2578/mammoth_io-0.8.68-py3-none-any.whl", hash = "sha256:e9f0a2b4a2c6649a10c7462161a430a212fa9ac98f5d2deba5e2e6c594e77a38", size = 525022, upload-time = "2026-12-14T13:58:03.41Z" },
 ]
 
 [[package]]
 name = "mammoth-mcp-server"
-version = "0.3.2"
+version = "0.3.3"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
@@ -603,7 +603,7 @@ dev = [
 requires-dist = [
     { name = "cryptography", specifier = ">=48.0.1,<50" },
     { name = "mammoth-cli", specifier = ">=2.5.5,<3" },
-    { name = "mammoth-io", specifier = ">=0.8.64,<0.9" },
+    { name = "mammoth-io", specifier = ">=0.8.68,<0.9" },
     { name = "mcp", specifier = ">=2.2.0,<3" },
     { name = "pydantic", specifier = ">=2.12.5,<3" },
     { name = "python-multipart", specifier = ">=0.0.18" },
