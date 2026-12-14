@@ -6,6 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed (next mammoth-io, mammoth-cli)
+- `connector_drafts.browse` and `mammoth connector draft browse` describe what a Google sign-in lists since Mammoth asks Google for `drive.file` (mvc-service#8768, R2026.51.1): only the spreadsheets or files chosen in Google's picker in the Mammoth app, and those Mammoth created, never the whole Drive. The picker opens only in the app, so a spreadsheet must be chosen there before the SDK or CLI can open it. Docs only; no code change.
+
 ### Added (next mammoth-io)
 - `CurrentWorkspace` carries `client`, the OAuth client that made the connection ("Claude"; None for an API token), and `connection`, an id for the credential that stays the same when its OAuth tokens are refreshed. A Mammoth that predates them sends neither (mvc-service: `/workspaces/current`).
 
