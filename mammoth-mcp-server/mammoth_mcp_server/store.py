@@ -73,6 +73,12 @@ async def recall(kind: str, key: str) -> Record | None:
     return typing.cast(Record, json.loads(stored)) if stored else None
 
 
+async def take_record(kind: str, key: str) -> Record | None:
+    """Read one record back and drop it. Of two workers taking it at once, only one gets it."""
+    stored = await connect().getdel(redis_key(kind, key))
+    return typing.cast(Record, json.loads(stored)) if stored else None
+
+
 async def forget(kind: str, key: str) -> None:
     """Drop one record."""
     await connect().delete(redis_key(kind, key))

@@ -23,6 +23,8 @@ class TestWhoATokenStandsFor:
         assert caller.claims == {
             TokenClaims.WORKSPACE_ID: WORKSPACE,
             TokenClaims.PROJECT_IDS: None,
+            TokenClaims.CLIENT: None,
+            TokenClaims.CONNECTION: None,
         }
 
     def test_the_caller_carries_the_project_they_are_pinned_to(self) -> None:
@@ -34,6 +36,8 @@ class TestWhoATokenStandsFor:
         assert caller.claims == {
             TokenClaims.WORKSPACE_ID: WORKSPACE,
             TokenClaims.PROJECT_IDS: [31],
+            TokenClaims.CLIENT: None,
+            TokenClaims.CONNECTION: None,
         }
 
     def test_the_caller_carries_every_project_they_picked(self) -> None:
@@ -52,6 +56,15 @@ class TestWhoATokenStandsFor:
 
         assert caller is not None
         assert caller.claims[TokenClaims.PROJECT_IDS] == [31]
+
+    def test_the_caller_carries_the_client_and_the_connection_mammoth_names(self) -> None:
+        with a_fake_api() as api:
+            knows_the_token(api, client="Claude", connection="12.34")
+            caller = run(token_verifier.verify_token(GOOD_TOKEN))
+
+        assert caller is not None
+        assert caller.claims[TokenClaims.CLIENT] == "Claude"
+        assert caller.claims[TokenClaims.CONNECTION] == "12.34"
 
     def test_a_connection_granted_read_only_carries_the_read_scope(self) -> None:
         # The scope is what the read-only check refuses every writing tool on.

@@ -43,11 +43,15 @@ def as_caller(
     workspace_id: int = WORKSPACE,
     project_id: int | None = None,
     project_ids: list[int] | None = None,
+    client: str | None = None,
+    connection: str | None = None,
 ) -> Generator[None]:
     """Run the block as a caller whose token Mammoth issued for this server.
 
     project_id is the one project the caller may act in, and project_ids the
     several; neither is a caller who picked "All projects" when they connected.
+    client and connection are what Mammoth names the connection by; None is a
+    Mammoth that predates them.
     """
     if project_ids is None and project_id is not None:
         project_ids = [project_id]
@@ -59,6 +63,8 @@ def as_caller(
         claims={
             TokenClaims.WORKSPACE_ID: workspace_id,
             TokenClaims.PROJECT_IDS: project_ids,
+            TokenClaims.CLIENT: client,
+            TokenClaims.CONNECTION: connection,
         },
     )
     reset = auth_context_var.set(AuthenticatedUser(access))
@@ -145,6 +151,9 @@ class FakeRedis:
     async def get(self, key: str) -> str | None:
         return self.values.get(key)
 
+    async def getdel(self, key: str) -> str | None:
+        return self.values.pop(key, None)
+
     async def delete(self, key: str) -> int:
         found = self.values.pop(key, None) is not None
         return int(self.hashes.pop(key, None) is not None or found)
@@ -211,6 +220,8 @@ def knows_the_token(
     project: int | None = None,
     read_only: bool | None = None,
     projects: list[int] | None = None,
+    client: str | None = None,
+    connection: str | None = None,
 ) -> None:
     """Have the fake Mammoth say what a bearer token is for."""
     issued: dict[str, Any] = {"id": workspace_id}
@@ -222,4 +233,8 @@ def knows_the_token(
         issued["projects"] = projects
     if read_only is not None:
         issued["read_only"] = read_only
+    if client is not None:
+        issued["client"] = client
+    if connection is not None:
+        issued["connection"] = connection
     api.answer("GET", "/workspaces/current", issued)

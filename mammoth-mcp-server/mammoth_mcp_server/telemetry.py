@@ -18,7 +18,13 @@ So that a person's activity shows what followed a connect, the server also
 says when a connection first listed its tools, and when a connection went quiet:
 how long it was open, how many requests and tool calls it made and how many
 failed. The server keeps those counts per connection in its store until then,
-with the caller's token sealed, because the end is sent as the caller too.
+with the caller's latest token sealed, because the end is sent as the caller too.
+
+A connection is what Mammoth names one (`TokenClaims.CONNECTION`), not the
+token: an OAuth client refreshes its token every hour, and each refresh would
+otherwise start a connection that never said which client it is. A token that
+has died by the time its session's end is sent cannot send it; the end then
+waits for the connection's next request, and goes with that request's token.
 """
 
 import asyncio
@@ -32,7 +38,7 @@ from typing import Any, TextIO
 from urllib.parse import urlsplit
 
 from cryptography.fernet import InvalidToken
-from mammoth.exceptions import MammothError
+from mammoth.exceptions import MammothAuthError, MammothError
 from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.provider import AccessToken
 from mcp.server.context import HandlerResult, ServerRequestContext
@@ -116,8 +122,8 @@ _ORIGIN = "mcp"
 _USER_EVENTS_PATH = "/workspaces/{workspace_id}/mm-ue"
 # Kept until done: the event loop holds a task only weakly.
 _sending: set[asyncio.Task[None]] = set()
-# The client a connection named at its handshake, kept so its tool calls can
-# name it too. A token lasts less than a day; a refreshed one starts over.
+# The client a connection named at its handshake, kept so its later requests
+# can name it too.
 _CLIENTS = "client"
 _CLIENT_SECONDS = 24 * 60 * 60
 # What each connection did so far, until it goes quiet. A client with Mammoth
@@ -127,6 +133,8 @@ SESSION_IDLE_SECONDS = 30 * 60
 SESSION_SWEEP_SECONDS = 5 * 60
 # Long enough for a worker to send the end; Redis drops one no worker took.
 _SESSION_SECONDS = 2 * 24 * 60 * 60
+# The end of a session whose token had died, until its connection comes back.
+_UNSENT = "unsent_end"
 
 
 class _Session:
@@ -144,7 +152,7 @@ def record(event: str, **fields: Any) -> None:
     caller = get_access_token()
     if caller is None:
         return
-    _in_background(_send(caller.token, _workspace(caller), event, fields))
+    _in_background(_send(caller.token, _workspace(caller), event, fields, _connection(caller)))
 
 
 def _in_background(work: Any) -> None:
@@ -168,21 +176,30 @@ async def _send(
     workspace_id: Any,
     event: str,
     fields: dict[str, Any],
+    connection: str,
     at: float | None = None,
-) -> None:
-    """Store one event in Mammoth as the caller's own. A failure is logged, never raised."""
+) -> bool:
+    """Store one event in Mammoth as the caller's own. A failure is logged, never raised.
+
+    Returns False only when Mammoth refused the token, so the event could go
+    again with a live one; any other failure is not worth a second try.
+    """
     path = _USER_EVENTS_PATH.format(workspace_id=workspace_id)
-    happened = _user_event(token, event, fields, time.time() if at is None else at)
+    happened = _user_event(connection, event, fields, time.time() if at is None else at)
     encoded = base64.b64encode(json.dumps(happened).encode()).decode()
     try:
         async with sdk.client_with(token) as client:
             # The SDK has no method for this route; one would need a mammoth-io release.
             await client.request_json("POST", path, json={"encoded_data": encoded})
+    except MammothAuthError:
+        _problems.warning("Mammoth refused the token the %s event was sent with", event)
+        return False
     except MammothError:
         _problems.warning("Mammoth did not store the %s event", event, exc_info=True)
+    return True
 
 
-def _user_event(token: str, event: str, fields: dict[str, Any], at: float) -> dict[str, Any]:
+def _user_event(connection: str, event: str, fields: dict[str, Any], at: float) -> dict[str, Any]:
     """The event as Mammoth's user events take it. Mammoth adds the user from the token."""
     return {
         "event_name": event,
@@ -201,17 +218,20 @@ def _user_event(token: str, event: str, fields: dict[str, Any], at: float) -> di
         "user_name": "",
         "timestamp": at,
         # Without it Mammoth keeps the token's first characters.
-        "session_identifier": _connection_of(token),
+        "session_identifier": connection,
     }
 
 
 def _connection(caller: AccessToken) -> str:
-    """A hash of the token: it groups one connection's calls and keeps no part of the secret."""
-    return _connection_of(caller.token)
+    """A hash of what Mammoth names the connection by, else of the token.
 
-
-def _connection_of(token: str) -> str:
-    return hashlib.sha256(token.encode()).hexdigest()[:32]
+    It groups one connection's requests and keeps no part of the secret. The
+    name survives a token refresh; a Mammoth that predates it gives none, and
+    then each token is a connection of its own.
+    """
+    named = (caller.claims or {}).get(TokenClaims.CONNECTION)
+    held = f"connection:{named}" if named else caller.token
+    return hashlib.sha256(held.encode()).hexdigest()[:32]
 
 
 class Telemetry:
@@ -225,11 +245,14 @@ class Telemetry:
     async def __call__(self, ctx: ServerRequestContext[Any, Any], call_next: Any) -> HandlerResult:
         if ctx.method == _INITIALIZE:
             return await self._handshake(ctx, call_next)
+        # Every request names its client: most connections never handshake
+        # again, and the first a record sees may be any of these.
+        who = await _who(ctx)
         if ctx.method == _TOOL_CALL:
-            return await self._tool_call(ctx, call_next)
+            return await self._tool_call(ctx, call_next, who)
         if ctx.method == _TOOLS_LIST:
-            return await self._tools_list(ctx, call_next)
-        _count(_Count())
+            return await self._tools_list(ctx, call_next, who)
+        _count(_Count(client=who))
         return await call_next(ctx)
 
     async def _handshake(
@@ -247,16 +270,16 @@ class Telemetry:
         return await call_next(ctx)
 
     async def _tools_list(
-        self, ctx: ServerRequestContext[Any, Any], call_next: Any
+        self, ctx: ServerRequestContext[Any, Any], call_next: Any, who: dict[str, Any]
     ) -> HandlerResult:
         """The first time a connection lists the tools: Mammoth is loaded in its chat."""
         listed = await call_next(ctx)
         tools = listed.get("tools") if isinstance(listed, dict) else getattr(listed, "tools", None)
-        _count(_Count(listing=len(tools) if isinstance(tools, list) else None))
+        _count(_Count(client=who, listing=len(tools) if isinstance(tools, list) else None))
         return listed
 
     async def _tool_call(
-        self, ctx: ServerRequestContext[Any, Any], call_next: Any
+        self, ctx: ServerRequestContext[Any, Any], call_next: Any, who: dict[str, Any]
     ) -> HandlerResult:
         """Which tool ran, how long it took, and whether it worked."""
         # The name only. `arguments` is the user's own data and is not read.
@@ -274,7 +297,6 @@ class Telemetry:
             outcome, error = Events.FAILED, type(failed).__name__
             raise
         finally:
-            who = await _who(ctx)
             record(
                 Events.TOOL_CALLED,
                 **{
@@ -333,14 +355,17 @@ async def _tally(caller: AccessToken, request: _Count) -> None:
     """Add one request to its connection's record. A failure is logged, never raised.
 
     A connection quiet for longer than `SESSION_IDLE_SECONDS` ended before this
-    request, so its end is sent first and this request starts a new record.
+    request, so its end is sent first, with this request's token, and this
+    request starts a new record. So is an end that could not be sent before.
+    The record keeps the latest token: an older one may have died.
     """
     connection = _connection(caller)
     now = time.time()
     try:
+        await _send_unsent(connection, caller)
         last = await store.field(_SESSIONS, connection, _Session.LAST_SEEN)
         if last is not None and now - float(last) > SESSION_IDLE_SECONDS:
-            await _end(connection)
+            await _end(connection, caller)
         sealed = store.seal({"token": caller.token, "workspace_id": _workspace(caller)})
         await store.tally(
             _SESSIONS,
@@ -350,8 +375,8 @@ async def _tally(caller: AccessToken, request: _Count) -> None:
                 TelemetryFields.TOOL_CALLS: request.calls,
                 TelemetryFields.FAILED_CALLS: request.failed,
             },
-            latest={_Session.LAST_SEEN: str(now), **request.client},
-            first={_Session.STARTED: str(now), _Session.CALLER: sealed},
+            latest={_Session.LAST_SEEN: str(now), _Session.CALLER: sealed, **request.client},
+            first={_Session.STARTED: str(now)},
             seconds=_SESSION_SECONDS,
         )
         if request.listing is not None and await store.first_time(
@@ -359,7 +384,7 @@ async def _tally(caller: AccessToken, request: _Count) -> None:
         ):
             fields = {TelemetryFields.TOOLS: request.listing, **await _recalled(connection)}
             _log.info(json.dumps({TelemetryFields.EVENT: Events.TOOLS_LISTED, **fields}))
-            await _send(caller.token, _workspace(caller), Events.TOOLS_LISTED, fields)
+            await _send(caller.token, _workspace(caller), Events.TOOLS_LISTED, fields, connection)
     except (RedisError, RuntimeError, ValueError, InvalidToken):
         _problems.warning("Could not count this request for its connection", exc_info=True)
 
@@ -372,12 +397,21 @@ async def _recalled(connection: str) -> dict[str, Any]:
     return named
 
 
-async def _end(connection: str) -> None:
-    """Send the end of one connection's session, once, as its caller, at its last request."""
+async def _end(connection: str, caller: AccessToken | None = None) -> None:
+    """Send the end of one connection's session, once, as its caller, at its last request.
+
+    With `caller`, the connection's request that found the session over, the
+    end goes with that request's live token; else with the latest one the
+    record kept. If Mammoth refuses that one, the end is kept for the next
+    request (`_send_unsent`).
+    """
     held = await store.take(_SESSIONS, connection)
     if not held or _Session.CALLER not in held:
         return
-    caller = store.unseal(held[_Session.CALLER])
+    kept = store.unseal(held[_Session.CALLER])
+    token, workspace_id = kept["token"], kept["workspace_id"]
+    if caller is not None:
+        token, workspace_id = caller.token, _workspace(caller)
     started = float(held.get(_Session.STARTED) or 0)
     last = float(held.get(_Session.LAST_SEEN) or started)
     fields = {
@@ -390,7 +424,24 @@ async def _end(connection: str) -> None:
         TelemetryFields.LISTED_TOOLS: _Session.LISTED in held,
     }
     _log.info(json.dumps({TelemetryFields.EVENT: Events.SESSION_ENDED, **fields}))
-    await _send(caller["token"], caller["workspace_id"], Events.SESSION_ENDED, fields, at=last)
+    if not await _send(token, workspace_id, Events.SESSION_ENDED, fields, connection, at=last):
+        unsent = {"fields": fields, "at": last}
+        await store.remember(_UNSENT, connection, unsent, _SESSION_SECONDS)
+
+
+async def _send_unsent(connection: str, caller: AccessToken) -> None:
+    """Send a session's end that waited for a live token, with this request's."""
+    unsent = await store.take_record(_UNSENT, connection)
+    if unsent is None:
+        return
+    await _send(
+        caller.token,
+        _workspace(caller),
+        Events.SESSION_ENDED,
+        unsent["fields"],
+        connection,
+        at=unsent["at"],
+    )
 
 
 async def end_quiet_sessions() -> None:
@@ -404,7 +455,7 @@ async def end_quiet_sessions() -> None:
             last = await store.field(_SESSIONS, connection, _Session.LAST_SEEN)
             if last is None or now - float(last) > SESSION_IDLE_SECONDS:
                 await _end(connection)
-        except (RuntimeError, ValueError, InvalidToken):
+        except (RedisError, RuntimeError, ValueError, InvalidToken):
             _problems.warning("Could not end a quiet session", exc_info=True)
 
 
@@ -419,12 +470,13 @@ async def watch_sessions() -> None:
 
 
 async def _who(ctx: ServerRequestContext[Any, Any]) -> dict[str, Any]:
-    """The client behind a tool call, as its handshake named it, or as its request does.
+    """The client behind a request, as its handshake named it, or as Mammoth or the request does.
 
-    Stateless HTTP gives each request its own session, so a tool call carries
+    Stateless HTTP gives each request its own session, so a request carries
     no handshake to read. The handshake's answer is kept per connection
-    (`_remember_client`) and read back here. Failing that, the request's
-    User-Agent is the client's own name for itself, if a less exact one.
+    (`_remember_client`) and read back here. Failing that, the OAuth client
+    Mammoth says made the connection ("Claude"), and last the request's
+    User-Agent: the client's own name for itself, or its HTTP library's.
     """
     params = getattr(getattr(ctx, "session", None), "client_params", None)
     info = getattr(params, "clientInfo", None)
@@ -436,6 +488,9 @@ async def _who(ctx: ServerRequestContext[Any, Any]) -> dict[str, Any]:
     remembered = await _recall_client()
     if remembered:
         return remembered
+    caller = get_access_token()
+    if caller is not None and (oauth := (caller.claims or {}).get(TokenClaims.CLIENT)):
+        return {TelemetryFields.CLIENT: oauth, TelemetryFields.CLIENT_VERSION: None}
     return _from_user_agent(ctx)
 
 
