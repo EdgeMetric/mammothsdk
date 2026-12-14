@@ -6,14 +6,16 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Changed (next mammoth-io, mammoth-cli)
+## mammoth-io 0.8.68, mammoth-cli 2.5.9, mammoth-mcp-server 0.3.3 (2026-12-14)
+
+### Changed (mammoth-io 0.8.68, mammoth-cli 2.5.9)
 - `connector_drafts.browse` and `mammoth connector draft browse` describe what a Google sign-in lists since Mammoth asks Google for `drive.file` (mvc-service#8768, R2026.51.1): only the spreadsheets or files chosen in Google's picker in the Mammoth app, and those Mammoth created, never the whole Drive. The picker opens only in the app, so a spreadsheet must be chosen there before the SDK or CLI can open it. Docs only; no code change.
 
-### Added (next mammoth-io)
+### Added (mammoth-io 0.8.68)
 - `CurrentWorkspace` carries `client`, the OAuth client that made the connection ("Claude"; None for an API token), and `connection`, an id for the credential that stays the same when its OAuth tokens are refreshed. A Mammoth that predates them sends neither (mvc-service: `/workspaces/current`).
 
-### Fixed (next mammoth-mcp-server)
-- A connection is what Mammoth names one (`connection`), not its access token. An OAuth client refreshes its token every hour and handshakes once in days, so each refresh began a new connection: `mcp_tools_listed` and `mcp_session_ended` named no client, and one session split into several. A Mammoth that predates `connection` keeps the old per-token grouping. Needs mammoth-io with `CurrentWorkspace.connection`: raise the `mammoth-io` floor in the release.
+### Fixed (mammoth-mcp-server 0.3.3)
+- A connection is what Mammoth names one (`connection`), not its access token. An OAuth client refreshes its token every hour and handshakes once in days, so each refresh began a new connection: `mcp_tools_listed` and `mcp_session_ended` named no client, and one session split into several. A Mammoth that predates `connection` keeps the old per-token grouping. Needs mammoth-io 0.8.68 or later (`CurrentWorkspace.connection`), now the floor.
 - Every request names its client, not only a tool call: the handshake kept for its connection, else the OAuth client Mammoth names, else the User-Agent.
 - A session's end goes with its connection's latest token, or with the token of the request that found it over. When Mammoth still refuses the token (it died: OAuth tokens last an hour and the old one dies at a refresh), the end is kept and sent with the connection's next request, stamped at its last request. Until now most `mcp_session_ended` events were refused with a 401 and lost.
 
