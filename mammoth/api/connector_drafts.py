@@ -609,7 +609,10 @@ class ConnectorDraftsAPI:
     async def browse(self, draft_id: int, folder: str | None = None) -> dict[str, Any]:
         """List a folder of a files-shaped source (the top when ``folder`` is omitted).
 
-        For Google Sheets, lists the account's most recent spreadsheets.
+        For Google Sheets, lists the spreadsheets this Google sign-in may open: those
+        chosen in Google's picker in the Mammoth app, and those Mammoth created. A
+        Google sign-in never sees the whole Drive, and the picker opens only in the
+        app, so choose a spreadsheet there first (Google Drive works the same way).
 
         Args:
             draft_id: ID of the draft.

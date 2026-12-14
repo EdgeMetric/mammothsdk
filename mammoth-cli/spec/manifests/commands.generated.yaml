@@ -14859,8 +14859,8 @@ commands:
   - CT-CONNECTOR-DRAFT-BROWSE-ERROR
   draft_test: null
   undo_test: null
-  known_restrictions: Read-only. A files-shaped source only; for Google Sheets it lists the account's
-    recent spreadsheets.
+  known_restrictions: Read-only. A files-shaped source only; for Google Sheets it lists only the spreadsheets
+    chosen in Google's picker in the Mammoth app (or created by Mammoth), never the whole Drive.
   reviewed_by: primary
 - command_id: connector.draft.create
   command_path: connector draft create
