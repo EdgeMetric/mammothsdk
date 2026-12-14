@@ -1005,6 +1005,11 @@ class TokenClaims:
     # The projects the user picked when they connected, sorted, or None when
     # they picked "All projects". Mammoth refuses the token on any other project.
     PROJECT_IDS = "project_ids"
+    # The OAuth client that made the connection ("Claude"), or None.
+    CLIENT = "client"
+    # What names the connection and stays the same when its tokens are
+    # refreshed, or None from a Mammoth that predates it.
+    CONNECTION = "connection"
 
 
 class PipelineFields:

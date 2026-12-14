@@ -582,3 +582,194 @@ class TestTheSessionEndReachesMammoth:
         assert request.headers["Authorization"] == f"Bearer {TOKEN}"
         assert event["timestamp"] == 1000
         assert TOKEN[:8] not in json.dumps(event)
+
+
+class TestAConnectionOutlivesItsTokens:
+    """An OAuth client refreshes its token every hour and handshakes once in
+    days. Keyed on the token, each refresh began a connection that named no
+    client, and the end of a session went with a token that had died."""
+
+    sent = TestWhatFollowsAConnect.sent
+    at = staticmethod(TestWhatFollowsAConnect.at)
+    request = staticmethod(TestWhatFollowsAConnect.request)
+    events = staticmethod(TestWhatFollowsAConnect.events)
+
+    async def test_a_listing_with_no_handshake_names_the_oauth_client(self, sent) -> None:
+        with a_fake_store(), as_caller(client="Claude", connection="12.34"):
+            await self.request("tools/list", lists)
+
+        [listed] = self.events(sent, Events.TOOLS_LISTED)
+        assert listed[TelemetryFields.CLIENT] == "Claude"
+
+    async def test_a_handshake_names_the_client_of_requests_after_a_refresh(self, sent) -> None:
+        hello = {"clientInfo": {"name": "claude-ai", "version": "1.2.3"}}
+        with a_fake_store():
+            with as_caller(token="mm_one", client="Claude", connection="12.34"):
+                await self.request("initialize", params=hello)
+            with as_caller(token="mm_two", client="Claude", connection="12.34"):
+                await self.request("tools/call", params={"name": "get_data"})
+
+        [called] = self.events(sent, Events.TOOL_CALLED)
+        assert called[TelemetryFields.CLIENT] == "claude-ai"
+
+    async def test_a_refresh_keeps_one_session_whose_end_goes_with_the_latest_token(
+        self, sent
+    ) -> None:
+        from mammoth_mcp_server.telemetry import SESSION_IDLE_SECONDS, end_quiet_sessions
+
+        with a_fake_store():
+            with self.at(1000), as_caller(token="mm_one", connection="12.34"):
+                await self.request("tools/list", lists)
+                await self.request("tools/call", params={"name": "get_data"})
+            with self.at(1300), as_caller(token="mm_two", connection="12.34"):
+                await self.request("tools/list", lists)
+                await self.request("tools/call", params={"name": "get_data"})
+            with self.at(1300 + SESSION_IDLE_SECONDS + 1):
+                await end_quiet_sessions()
+
+        assert len(self.events(sent, Events.TOOLS_LISTED)) == 1
+        [ended] = self.events(sent, Events.SESSION_ENDED)
+        assert ended[TelemetryFields.REQUESTS] == 4
+        assert ended[TelemetryFields.TOOL_CALLS] == 2
+        assert ended[TelemetryFields.MINUTES_OPEN] == 5.0
+        [call] = [c for c in sent.call_args_list if c.args[2] == Events.SESSION_ENDED]
+        assert call.args[0] == "mm_two"
+
+    async def test_two_connections_of_one_client_keep_their_own_sessions(self, sent) -> None:
+        from mammoth_mcp_server.telemetry import SESSION_IDLE_SECONDS, end_quiet_sessions
+
+        with a_fake_store():
+            with self.at(1000):
+                with as_caller(token="mm_one", connection="12.34"):
+                    await self.request("tools/call", params={"name": "get_data"})
+                with as_caller(token="mm_two", connection="12.35"):
+                    await self.request("tools/list", lists)
+            with self.at(1000 + SESSION_IDLE_SECONDS + 1):
+                await end_quiet_sessions()
+
+        assert len(self.events(sent, Events.SESSION_ENDED)) == 2
+
+    async def test_a_session_found_over_by_a_request_ends_with_that_requests_token(
+        self, sent
+    ) -> None:
+        from mammoth_mcp_server.telemetry import SESSION_IDLE_SECONDS
+
+        with a_fake_store():
+            with self.at(1000), as_caller(token="mm_one", connection="12.34"):
+                await self.request("tools/call", params={"name": "get_data"})
+            later = 1000 + SESSION_IDLE_SECONDS + 1
+            with self.at(later), as_caller(token="mm_two", connection="12.34"):
+                await self.request("tools/list", lists)
+
+        [call] = [c for c in sent.call_args_list if c.args[2] == Events.SESSION_ENDED]
+        assert call.args[0] == "mm_two"
+        assert call.kwargs["at"] == 1000
+
+
+class TestAnEndRefusedForADeadToken:
+    """A session ends half an hour after its last request; by then an OAuth
+    token may have died. Mammoth refuses it, and the end waits for the
+    connection's next request, whose token is live."""
+
+    PATH = "/workspaces/7/mm-ue"
+
+    @staticmethod
+    def ends_in(api) -> list[tuple[object, dict]]:
+        import base64
+
+        found = []
+        for one in api.sent("POST", TestAnEndRefusedForADeadToken.PATH):
+            event = json.loads(base64.b64decode(FakeApi.body(one)["encoded_data"]))
+            if event["event_name"] == Events.SESSION_ENDED:
+                found.append((one, event))
+        return found
+
+    async def test_the_end_is_sent_with_the_next_requests_token_at_its_own_time(self) -> None:
+        from unittest.mock import patch
+
+        from mammoth_mcp_server.telemetry import (
+            SESSION_IDLE_SECONDS,
+            end_quiet_sessions,
+            sending,
+        )
+
+        def at(seconds: float):
+            return patch("mammoth_mcp_server.telemetry.time.time", return_value=seconds)
+
+        with a_fake_api() as api, a_fake_store():
+            # The tool call's event is stored, the end is refused, the rest stored.
+            api.answer("POST", self.PATH, None)
+            api.answer("POST", self.PATH, None, status=401)
+            api.answer("POST", self.PATH, None)
+            with at(1000), as_caller(token="mm_old", connection="12.34"):
+                await Telemetry()(a_context("tools/call", {"name": "get_data"}), answers)
+                await sending()
+            with at(1000 + SESSION_IDLE_SECONDS + 1):
+                await end_quiet_sessions()
+            refused = self.ends_in(api)
+            with at(9000), as_caller(token="mm_new", connection="12.34"):
+                await Telemetry()(a_context("tools/list"), lists)
+                await sending()
+            ends = self.ends_in(api)
+
+        [(first_try, _)] = refused
+        assert first_try.headers["Authorization"] == "Bearer mm_old"
+        [_, (request, event)] = ends
+        assert request.headers["Authorization"] == "Bearer mm_new"
+        assert event["timestamp"] == 1000
+        assert event["additional_info"][TelemetryFields.TOOL_CALLS] == 1
+
+    async def test_an_end_mammoth_stored_is_not_sent_again(self) -> None:
+        from unittest.mock import patch
+
+        from mammoth_mcp_server.telemetry import (
+            SESSION_IDLE_SECONDS,
+            end_quiet_sessions,
+            sending,
+        )
+
+        def at(seconds: float):
+            return patch("mammoth_mcp_server.telemetry.time.time", return_value=seconds)
+
+        with a_fake_api() as api, a_fake_store():
+            api.answer("POST", self.PATH, None)
+            with at(1000), as_caller(token="mm_old", connection="12.34"):
+                await Telemetry()(a_context("tools/call", {"name": "get_data"}), answers)
+                await sending()
+            with at(1000 + SESSION_IDLE_SECONDS + 1):
+                await end_quiet_sessions()
+            with at(9000), as_caller(token="mm_new", connection="12.34"):
+                await Telemetry()(a_context("tools/list"), lists)
+                await sending()
+            ends = self.ends_in(api)
+
+        assert len(ends) == 1
+
+    async def test_a_store_that_fails_to_keep_the_end_does_not_stop_the_sweep(self) -> None:
+        from unittest.mock import patch
+
+        from redis.exceptions import ConnectionError as RedisDown
+
+        from mammoth_mcp_server import store
+        from mammoth_mcp_server.telemetry import (
+            SESSION_IDLE_SECONDS,
+            end_quiet_sessions,
+            sending,
+        )
+
+        def at(seconds: float):
+            return patch("mammoth_mcp_server.telemetry.time.time", return_value=seconds)
+
+        with a_fake_api() as api, a_fake_store():
+            api.answer("POST", self.PATH, None)
+            api.answer("POST", self.PATH, None, status=401)
+            with at(1000), as_caller(token="mm_old", connection="12.34"):
+                await Telemetry()(a_context("tools/call", {"name": "get_data"}), answers)
+                await sending()
+            with (
+                at(1000 + SESSION_IDLE_SECONDS + 1),
+                patch.object(store, "remember", side_effect=RedisDown("down")),
+            ):
+                await end_quiet_sessions()
+
+        assert len(self.ends_in(api)) == 1

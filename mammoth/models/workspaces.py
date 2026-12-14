@@ -41,6 +41,10 @@ class CurrentWorkspace(MammothModel):
     ``projects`` is every project a sign-in is limited to (sorted), and ``project``
     the lowest of them; both are None when it is not limited. A server older than
     multi-project sign-in sends only ``project``.
+
+    ``client`` is the OAuth client that made the connection ("Claude"), None for
+    an API token. ``connection`` names the credential and stays the same when its
+    OAuth tokens are refreshed. A server older than these sends neither.
     """
 
     id: int
@@ -48,6 +52,8 @@ class CurrentWorkspace(MammothModel):
     project: int | None = None
     projects: list[int] | None = None
     read_only: bool = False
+    client: str | None = None
+    connection: str | None = None
 
 
 class WorkspacesSchema(MammothModel):
