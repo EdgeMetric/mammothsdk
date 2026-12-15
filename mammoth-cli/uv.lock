@@ -546,7 +546,7 @@ wheels = [
 
 [[package]]
 name = "mammoth-cli"
-version = "2.5.9"
+version = "2.5.10"
 source = { editable = "." }
 dependencies = [
     { name = "certifi" },
@@ -580,7 +580,7 @@ requires-dist = [
     { name = "click", specifier = ">=8.1,<9" },
     { name = "jsonschema", specifier = ">=4.20" },
     { name = "keyring", specifier = ">=25.7,<26" },
-    { name = "mammoth-io", specifier = ">=0.8.68,<0.9" },
+    { name = "mammoth-io", specifier = ">=0.8.69,<0.9" },
     { name = "platformdirs", specifier = ">=4.10,<5" },
     { name = "pydantic", specifier = ">=2.12.5,<3" },
     { name = "pyyaml", specifier = ">=6,<7" },
@@ -603,16 +603,16 @@ dev = [
 
 [[package]]
 name = "mammoth-io"
-version = "0.8.68"
+version = "0.8.69"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
     { name = "httpx" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/89/6c/46c07e59fd02f063d7462a137bdc255b7572b903dc81b1e69bb372051091/mammoth_io-0.8.68.tar.gz", hash = "sha256:8eb445f9680a9b9ebdd6dd20354f05386a6db302332da4db36d827f76a68bd52", size = 1459924, upload-time = "2026-12-14T13:58:08.653Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b9/92/b26297c11f098ba2ff43b6fb118480a84df981aba9f1b5b82af1fce4be0a/mammoth_io-0.8.69.tar.gz", hash = "sha256:4ded93524b2ee229ed79567aaede390c499daa5a46d0feb277b37ec85a3b230a", size = 1462134, upload-time = "2026-12-15T06:02:40.801Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/cc/78/a1dd23a35d68d58040139493eb4aa0be33d9cf3563d98f764b15bfdd2578/mammoth_io-0.8.68-py3-none-any.whl", hash = "sha256:e9f0a2b4a2c6649a10c7462161a430a212fa9ac98f5d2deba5e2e6c594e77a38", size = 525022, upload-time = "2026-12-14T13:58:03.41Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/50/cf3599e36d5b3555124307431b3c98eb210f0e1fe4afa1fd4196fb0ff14d/mammoth_io-0.8.69-py3-none-any.whl", hash = "sha256:6096ade49f645418f758304869aeaf9ecf298d704410f5a6cd26e95ee54f7266", size = 526110, upload-time = "2026-12-15T06:02:38.295Z" },
 ]
 
 [[package]]
