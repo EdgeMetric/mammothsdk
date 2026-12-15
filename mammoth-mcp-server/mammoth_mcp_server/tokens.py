@@ -51,6 +51,10 @@ class MammothTokenVerifier:
             claims={
                 TokenClaims.WORKSPACE_ID: issued.id,
                 TokenClaims.PROJECT_IDS: pinned_projects(issued),
+                # Read loosely: the deployed server installs mammoth-io from PyPI,
+                # and one older than these fields must not fail every request.
+                TokenClaims.CLIENT: getattr(issued, "client", None),
+                TokenClaims.CONNECTION: getattr(issued, "connection", None),
             },
         )
 

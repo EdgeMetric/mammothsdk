@@ -74,6 +74,27 @@ async def test_list_sends_no_query_by_default_and_parses_the_page(
     assert page.exports[0].id == 5
 
 
+async def test_list_keeps_a_handler_type_this_release_does_not_know(
+    server: RecordingServer, client: MammothClient  # noqa: F811
+) -> None:
+    """A Google Sheets export (or one added later) never fails the whole list (#537)."""
+    server.answers[f"GET {EXPORTS}"] = {
+        "exports": [
+            {"id": 5, "handler_type": "google_sheets"},
+            {"id": 6, "handler_type": "postgres"},
+            {"id": 7, "handler_type": "a_later_destination"},
+        ],
+        "next": "",
+    }
+    page = await client.exports.list(3, dataset_id=7)
+    assert [e.handler_type for e in page.exports] == [
+        HandlerType.GOOGLE_SHEETS,
+        HandlerType.POSTGRES,
+        "a_later_destination",
+    ]
+    assert page.model_dump(mode="json")["exports"][2]["handler_type"] == "a_later_destination"
+
+
 async def test_list_sends_every_filter_under_the_spec_names(
     server: RecordingServer, client: MammothClient  # noqa: F811
 ) -> None:

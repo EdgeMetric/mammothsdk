@@ -67,6 +67,88 @@ async def test_a_wait_that_ends_first_says_running(
     assert (done["run"], done["result"]) == (None, "running")
 
 
+_ENDED = {
+    "id": "r-1",
+    "result": "success",
+    "rows_out": 12,
+    "seconds": 48,
+    "finished_at": "2026-12-13T10:00:48Z",
+    "reason": None,
+    "report_lines": ["12 rows out"],
+}
+#: Recent runs as a server since 2026-12-12 answers it: one record, the rows under ``runs``.
+_RUN_RECORD = {"as_of": "2026-12-13T10:00:50Z", "running": None, "latest": _ENDED, "runs": [_ENDED]}
+
+
+async def test_runs_keeps_the_record_a_newer_server_answers(
+    server: RecordingServer, client: MammothClient  # noqa: F811
+) -> None:
+    server.answers[f"GET {_WF}/runs"] = _RUN_RECORD
+    assert await client.workflow_triggers.runs(41) == _RUN_RECORD
+
+
+async def test_a_wait_finds_its_run_in_the_record_a_newer_server_answers(
+    server: RecordingServer, client: MammothClient  # noqa: F811
+) -> None:
+    """The wait read the record as one row with no id and ran out of time (10 minutes) on a
+    run that had ended in 48 s (token benchmark, 2026-12-13)."""
+    server.answers[f"POST {_WF}/run"] = (202, {"run_id": "r-1", "already_running": False})
+    server.answers[f"GET {_WF}/runs"] = _RUN_RECORD
+    done = await client.workflow_triggers.run(41, wait=True, timeout=5)
+    assert (done["result"], done["run"]) == ("success", _ENDED)
+    assert _routes(server) == [("POST", f"{_WF}/run"), ("GET", f"{_WF}/runs")]
+
+
+async def test_a_wait_stops_at_a_run_paused_for_approval(
+    server: RecordingServer, client: MammothClient  # noqa: F811
+) -> None:
+    """Only a person can answer an approval: the wait returns the held run at once rather
+    than spend its whole timeout on it."""
+    held = {"id": "r-1", "result": "waiting", "finished_at": None}
+    server.answers[f"POST {_WF}/run"] = (202, {"run_id": "r-1", "already_running": False})
+    server.answers[f"GET {_WF}/runs"] = {**_RUN_RECORD, "running": held, "runs": [held]}
+    done = await client.workflow_triggers.run(41, wait=True, timeout=30)
+    assert (done["result"], done["run"]) == (workflow_triggers.RUN_WAITING, held)
+    assert _routes(server) == [("POST", f"{_WF}/run"), ("GET", f"{_WF}/runs")]
+
+
+async def test_run_now_waits_only_when_asked(
+    server: RecordingServer, client: MammothClient  # noqa: F811
+) -> None:
+    server.answers[f"POST {_WF}/run"] = (202, {"run_id": "r-1", "already_running": False})
+    server.answers[f"GET {_WF}/runs"] = _RUN_RECORD
+    assert await client.workflows.run_now(41) == {"run_id": "r-1", "already_running": False}
+    done = await client.workflows.run_now(41, wait=True, timeout=5)
+    assert done["result"] == "success"
+    assert _routes(server) == [
+        ("POST", f"{_WF}/run"),
+        ("POST", f"{_WF}/run"),
+        ("GET", f"{_WF}/runs"),
+    ]
+
+
+def test_run_summary_keeps_what_a_caller_decides_on() -> None:
+    started = {"run_id": "r-1", "already_running": False, "callback_secret": "s"}
+    assert workflow_triggers.run_summary(
+        {**started, "run": _ENDED, "result": "success"}, _ENDED
+    ) == {
+        **started,
+        "result": "success",
+        "rows_out": 12,
+        "seconds": 48,
+        "finished_at": "2026-12-13T10:00:48Z",
+        "reason": None,
+    }
+    assert workflow_triggers.run_summary(started, None) == {
+        **started,
+        "result": "running",
+        "rows_out": None,
+        "seconds": None,
+        "finished_at": None,
+        "reason": None,
+    }
+
+
 @pytest.mark.parametrize("timeout", [-1, True, "5"])
 async def test_run_refuses_a_bad_wait_before_it_starts_a_run(
     server: RecordingServer, client: MammothClient, timeout: Any  # noqa: F811

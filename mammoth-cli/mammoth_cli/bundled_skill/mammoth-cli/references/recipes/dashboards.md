@@ -71,6 +71,18 @@ tile they do not want), say so in the next `chat edit` prompt in the user's
 words ("show revenue in pounds", "remove the Key insights tile"); the builder
 decides how.
 
+## A chart or table from another view
+
+A board reads one table per page. To show a second view on an existing board, add a
+page that reads it, with its chart; add more figures on that page with `figure add` and
+the page id (`mammoth how "add a table to an existing dashboard"`, or `mammoth recipe run
+add-to-existing-dashboard`). Do not build a blank board to borrow its table.
+
+```bash
+mammoth dashboard pages add DASHBOARD_ID --yes --confirm DASHBOARD_ID --input '{"body": {"params": {"pages": [{"title": "Orders", "dataset": {"dataview_id": VIEW_ID}, "charts": [{"kind": "hbar", "title": "Revenue by region", "dim": "Region", "measure": "Revenue", "agg": "sum"}]}]}}}'
+mammoth dashboard figure add DASHBOARD_ID --input '{"dataview_id": VIEW_ID, "page": {"id": "PAGE_ID"}, "figure": {"kind": "hbar", "title": "Revenue by region", "dim": "Region", "measure": "Revenue", "agg": "sum"}}'
+```
+
 ## A month axis
 
 To chart by month from a date, extract `year_month_number` ("2026-10") with

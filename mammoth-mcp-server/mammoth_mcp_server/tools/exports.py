@@ -77,7 +77,7 @@ DATASETS_PER_READ = 100
 # What `view export create` takes its export as.
 EXPORT_SPEC = "export_spec"
 ADDING_GOES_ON = (
-    "Mammoth is still adding the export. Do not add it again: call list_exports later" " to see it."
+    "Mammoth is still adding the export. Do not add it again: call list_exports later to see it."
 )
 NOT_LISTED_NOTE = (
     "Mammoth took the export, but the view lists no new export: its first run may"
@@ -454,7 +454,7 @@ def read_destination(destination: str) -> HandlerType:
         handler = HandlerType(destination)
     except ValueError as unknown:
         raise ToolError(
-            f"There is no export destination {destination!r}." f" Destinations: {DESTINATIONS}."
+            f"There is no export destination {destination!r}. Destinations: {DESTINATIONS}."
         ) from unknown
     if handler in HIDDEN:
         raise ToolError(HIDDEN[handler])

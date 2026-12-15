@@ -9,6 +9,7 @@ import pytest
 
 from mammoth_cli.commands import automation as automation_cmd
 from mammoth_cli.errors.envelope import CliError
+from mammoth_cli.runtime.confirm import refuse_mismatched_confirm
 from mammoth_cli.runtime.invocation import Invocation
 from mammoth_cli.services.testing import FakeMammothService
 from mammoth_cli.testing import login_default_profile
@@ -217,6 +218,65 @@ def test_create_blocked_without_confirmation(
     assert fake_service.call_log == []
 
 
+_RETENTION_NAME = "Per-pupil history retention (12 months)"
+_UNATTENDED_DELETE = {
+    "task_type": "apply_retention_policy",
+    "details": {"rule_type": "time_based", "action": "delete", "require_approval": False},
+}
+
+
+def _create_as_the_cli_runs_it(**overrides: object) -> None:
+    """Run ``automation create`` as the leaf does: the ``--confirm`` pre-check, then the handler."""
+    invocation = _inv("automation.create", extra_args=[_RETENTION_NAME], **overrides)
+    refuse_mismatched_confirm(invocation)
+    automation_cmd.automation_create(invocation)
+
+
+def test_an_unattended_delete_retention_is_created_with_confirm_unattended_delete(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """mammothsdk#550: the name pre-check and the retention gate each wanted their own
+    ``--confirm``, so no value passed both; ``unattended-delete`` alone now does."""
+    doc = _write_doc(tmp_path, {"tasks": [_UNATTENDED_DELETE]})
+    _create_as_the_cli_runs_it(input_file=doc, yes=True, confirm="unattended-delete")
+    assert fake_service.call_log == [
+        (_CREATE, {"name": _RETENTION_NAME, "description": "", "tasks": [_UNATTENDED_DELETE]})
+    ]
+
+
+@pytest.mark.parametrize("confirm", [None, _RETENTION_NAME, "unattended"])
+def test_an_unattended_delete_retention_needs_exactly_confirm_unattended_delete(
+    fake_service: FakeMammothService, tmp_path: Path, confirm: str | None
+) -> None:
+    doc = _write_doc(tmp_path, {"tasks": [_UNATTENDED_DELETE]})
+    with pytest.raises(CliError) as excinfo:
+        _create_as_the_cli_runs_it(input_file=doc, yes=True, confirm=confirm)
+    assert excinfo.value.code == "confirmation_target_mismatch"
+    assert excinfo.value.hint == "Pass --confirm unattended-delete."
+    assert fake_service.call_log == []
+
+
+@pytest.mark.parametrize("confirm", [None, _RETENTION_NAME])
+def test_an_automation_with_no_unattended_delete_takes_yes_or_its_name(
+    fake_service: FakeMammothService, tmp_path: Path, confirm: str | None
+) -> None:
+    doc = _write_doc(tmp_path, {"tasks": [{"task_type": "run_data_retrieval"}]})
+    _create_as_the_cli_runs_it(input_file=doc, yes=True, confirm=confirm)
+    assert [name for name, _kwargs in fake_service.call_log] == [_CREATE]
+
+
+@pytest.mark.parametrize("confirm", ["unattended-delete", "Nightly"])
+def test_a_confirm_that_names_nothing_here_is_still_refused(
+    fake_service: FakeMammothService, tmp_path: Path, confirm: str
+) -> None:
+    """With no unattended delete, a ``--confirm`` that is not the name is a typo or stale."""
+    doc = _write_doc(tmp_path, {"tasks": [{"task_type": "run_data_retrieval"}]})
+    with pytest.raises(CliError) as excinfo:
+        _create_as_the_cli_runs_it(input_file=doc, yes=True, confirm=confirm)
+    assert excinfo.value.code == "confirmation_target_mismatch"
+    assert fake_service.call_log == []
+
+
 def test_create_uses_positional_name(fake_service: FakeMammothService, tmp_path: Path) -> None:
     doc = _write_doc(tmp_path, {"description": "d", "tasks": [{"task_type": "run_data_retrieval"}]})
     automation_cmd.automation_create(
@@ -294,6 +354,144 @@ def test_update_proceeds_with_yes(fake_service: FakeMammothService, tmp_path: Pa
     assert fake_service.call_log == [
         (_UPDATE, {"automation_id": 7, "patch": [{"op": "command", "path": "run", "value": {}}]})
     ]
+
+
+# --- automation update: an unattended retention delete (mammothsdk#550 follow-up) ----------
+
+
+def _details_patch(*tasks: object) -> list[dict[str, object]]:
+    """The patch that replaces an automation's tasks."""
+    return [{"op": "replace", "path": "details", "value": {"tasks": list(tasks)}}]
+
+
+_UNATTENDED_PATCHES = {
+    "unattended-task": _details_patch(_UNATTENDED_DELETE),
+    "with-other-fields": [
+        {
+            "op": "replace",
+            "path": "details",
+            "value": {"name": "Nightly", "tasks": [_UNATTENDED_DELETE]},
+        }
+    ],
+}
+
+
+def _update_as_the_cli_runs_it(tmp_path: Path, patch: object, **overrides: object) -> None:
+    """Run ``automation update 7`` as the leaf does: the ``--confirm`` pre-check, then the
+    handler."""
+    doc = _write_doc(tmp_path, {"patch": patch})
+    invocation = _inv("automation.update", extra_args=["7"], input_file=doc, **overrides)
+    refuse_mismatched_confirm(invocation)
+    automation_cmd.automation_update(invocation)
+
+
+def _with_approval(value: object) -> dict[str, object]:
+    """The unattended retention task with ``require_approval`` set to *value*."""
+    details = {**_UNATTENDED_DELETE["details"], "require_approval": value}  # type: ignore[dict-item]
+    return {**_UNATTENDED_DELETE, "details": details}
+
+
+#: Values the route's bool reads as false: each must be gated like a real false.
+_FALSY_APPROVALS = ["false", 0, "no", "off"]
+
+
+@pytest.mark.parametrize("approval", _FALSY_APPROVALS)
+def test_a_create_with_a_falsy_require_approval_needs_confirm_unattended_delete(
+    fake_service: FakeMammothService, tmp_path: Path, approval: object
+) -> None:
+    doc = _write_doc(tmp_path, {"tasks": [_with_approval(approval)]})
+    with pytest.raises(CliError):
+        _create_as_the_cli_runs_it(input_file=doc, yes=True)
+    assert fake_service.call_log == []
+
+
+@pytest.mark.parametrize("task_type", [None, "missing"])
+def test_an_untyped_task_with_retention_details_is_gated(
+    fake_service: FakeMammothService, tmp_path: Path, task_type: str | None
+) -> None:
+    """Fail closed: a task with no ``task_type`` but retention details counts as one."""
+    task: dict[str, object] = {"details": _UNATTENDED_DELETE["details"]}
+    if task_type is None:
+        task["task_type"] = None
+    with pytest.raises(CliError):
+        _update_as_the_cli_runs_it(tmp_path, _details_patch(task), yes=True)
+    assert fake_service.call_log == []
+
+
+@pytest.mark.parametrize("approval", _FALSY_APPROVALS)
+def test_an_update_with_a_falsy_require_approval_needs_confirm_unattended_delete(
+    fake_service: FakeMammothService, tmp_path: Path, approval: object
+) -> None:
+    with pytest.raises(CliError):
+        _update_as_the_cli_runs_it(tmp_path, _details_patch(_with_approval(approval)), yes=True)
+    assert fake_service.call_log == []
+
+
+@pytest.mark.parametrize("patch", list(_UNATTENDED_PATCHES.values()), ids=list(_UNATTENDED_PATCHES))
+@pytest.mark.parametrize("confirm", [None, "7", "unattended"])
+def test_an_update_that_may_delete_unattended_needs_confirm_unattended_delete(
+    fake_service: FakeMammothService, tmp_path: Path, patch: object, confirm: str | None
+) -> None:
+    """``automation update`` switched a retention task to unattended deletes with ``--yes``
+    alone, past the gate ``automation create`` has."""
+    with pytest.raises(CliError) as excinfo:
+        _update_as_the_cli_runs_it(tmp_path, patch, yes=True, confirm=confirm)
+    assert excinfo.value.hint == "Pass --confirm unattended-delete."
+    assert fake_service.call_log == []
+
+
+@pytest.mark.parametrize("patch", list(_UNATTENDED_PATCHES.values()), ids=list(_UNATTENDED_PATCHES))
+def test_an_update_that_may_delete_unattended_goes_through_with_confirm_unattended_delete(
+    fake_service: FakeMammothService, tmp_path: Path, patch: object
+) -> None:
+    _update_as_the_cli_runs_it(tmp_path, patch, yes=True, confirm="unattended-delete")
+    assert fake_service.call_log == [(_UPDATE, {"automation_id": 7, "patch": patch})]
+
+
+_ATTENDED_TASK = {
+    **_UNATTENDED_DELETE,
+    "details": {**_UNATTENDED_DELETE["details"], "require_approval": True},  # type: ignore[dict-item]
+}
+_SUSPEND_TASK = {
+    **_UNATTENDED_DELETE,
+    "details": {**_UNATTENDED_DELETE["details"], "action": "suspend"},  # type: ignore[dict-item]
+}
+_ATTENDED_PATCHES = {
+    "approval-required": _details_patch(_ATTENDED_TASK),
+    "suspend-not-delete": _details_patch(_SUSPEND_TASK),
+    "rename": [{"op": "replace", "path": "details", "value": {"name": "Nightly"}}],
+    "run-now": [{"op": "command", "path": "run", "value": {}}],
+}
+
+
+@pytest.mark.parametrize("patch", list(_ATTENDED_PATCHES.values()), ids=list(_ATTENDED_PATCHES))
+@pytest.mark.parametrize("confirm", [None, "7"])
+def test_any_other_update_takes_yes_or_the_automation_id(
+    fake_service: FakeMammothService, tmp_path: Path, patch: object, confirm: str | None
+) -> None:
+    _update_as_the_cli_runs_it(tmp_path, patch, yes=True, confirm=confirm)
+    assert fake_service.call_log == [(_UPDATE, {"automation_id": 7, "patch": patch})]
+
+
+def test_an_update_defaults_a_retention_task_to_require_approval(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """As on create: the route defaults ``require_approval`` to false, so the CLI sends true."""
+    details = {k: v for k, v in _UNATTENDED_DELETE["details"].items() if k != "require_approval"}  # type: ignore[attr-defined]
+    task = {**_UNATTENDED_DELETE, "details": details}
+    _update_as_the_cli_runs_it(tmp_path, _details_patch(task), yes=True)
+    sent = {**task, "details": {**details, "require_approval": True}}
+    assert fake_service.call_log == [(_UPDATE, {"automation_id": 7, "patch": _details_patch(sent)})]
+
+
+@pytest.mark.parametrize("confirm", ["unattended-delete", "8"])
+def test_any_other_update_refuses_a_confirm_that_is_not_its_id(
+    fake_service: FakeMammothService, tmp_path: Path, confirm: str
+) -> None:
+    with pytest.raises(CliError) as excinfo:
+        _update_as_the_cli_runs_it(tmp_path, _ATTENDED_PATCHES["rename"], yes=True, confirm=confirm)
+    assert excinfo.value.code == "confirmation_target_mismatch"
+    assert fake_service.call_log == []
 
 
 # --- automation update: add or remove datasets (issue #328) ---------------

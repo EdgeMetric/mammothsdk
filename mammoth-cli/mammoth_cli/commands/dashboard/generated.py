@@ -100,6 +100,14 @@ from mammoth_cli.services.mapping import map_sdk_exception
 from mammoth_cli.services.published_descriptors import resolve_descriptor_ids
 from mammoth_cli.services.read_memo import forget, remember
 from mammoth_cli.services.unknown_outcome import settle_unknown_outcome
+from mammoth_cli.services.workflow_run_wait import (
+    RUN_STARTS,
+    RUN_WAIT,
+    settle_run,
+    settle_wait,
+    take_no_wait,
+    with_default_wait,
+)
 
 #: The fields of a workflow clock (``workflow schedule set`` input, ``schedule`` of a build).
 _SCHEDULE_FIELDS = (
@@ -222,9 +230,12 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
 
     if invocation.command_id in _SECRET_INPUT:
         refuse_inline_secrets(invocation.input_file)
+    invocation, no_wait = take_no_wait(invocation)
     document = _bound_document(invocation)
     positionals = _generated_positionals(invocation)
     kwargs = bind_command_inputs(invocation.command_id, document, **positionals)
+    if invocation.command_id in RUN_STARTS:
+        kwargs = with_default_wait(invocation.command_id, kwargs, no_wait=no_wait)
 
     # ``style_id`` / ``mode`` set the new board's look after it is created (mammothsdk#419);
     # they are not arguments of the SDK call.
@@ -320,6 +331,10 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
                 data = {**dumped, "figure_keys": turned} if isinstance(dumped, dict) else data
         handle = data.model_dump(mode="json") if hasattr(data, "model_dump") else data
         data = _resolve_job(service, invocation, data)
+        if invocation.command_id in RUN_STARTS:
+            data = settle_run(positionals["workflow_id"], data, waited=bool(kwargs.get("wait")))
+        elif invocation.command_id == RUN_WAIT:
+            data = settle_wait(positionals["workflow_id"], positionals["run_id"], data)
         if style:
             data = _with_style_saved(service, data, _created_id(data), style)
         if invocation.command_id in _HANDLE_KEPT and isinstance(handle, dict):

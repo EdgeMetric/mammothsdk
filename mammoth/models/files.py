@@ -110,7 +110,13 @@ class ExtractPdfTablesPatch(MammothModel):
     and not allowed with an ``initial`` or ``edited`` one).
     """
 
-    filename: str = Field(..., description="Name of the PDF file to extract from")
+    filename: str | None = Field(
+        None,
+        description=(
+            "Name of the PDF file to extract from. Left out, FilesAPI.update fills in the "
+            "file's own name, which the server requires."
+        ),
+    )
     extraction_method: Literal["tables_only", "all_content", "custom"] = Field(
         ..., description="What to extract from the document"
     )

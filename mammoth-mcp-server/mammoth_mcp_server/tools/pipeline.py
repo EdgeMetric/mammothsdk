@@ -61,8 +61,7 @@ STEPS_RUN_ON = (
     ' action "stop" to leave draft mode.'
 )
 DELETE_RUNS_ON = (
-    "The step was deleted and the view's run is still going. Call get_pipeline"
-    " later to see it end."
+    "The step was deleted and the view's run is still going. Call get_pipeline later to see it end."
 )
 NO_SQL_WRITTEN = (
     "Mammoth wrote no SQL query for that intent. Rephrase the transformation more"

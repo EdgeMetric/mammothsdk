@@ -1166,3 +1166,61 @@ def test_job_recovery_commands_keep_the_project_they_ran_in() -> None:
         "mammoth job wait 44 --project 3633",
     ]
     assert mapped.details["resume"] == "mammoth job wait 44 --project 3633"
+
+
+_PLAN_REFUSAL = {
+    "error_code": "4SUBS101",
+    "name": "FEATURE_NOT_AVAILABLE_ON_PLAN",
+    "message": "This feature is not included in your current plan.",
+}
+
+
+@pytest.mark.parametrize(
+    "details",
+    [
+        {"elapsed_ms": 40},
+        # An SDK before mammothsdk#550 read CloudFront's ``Error from cloudfront`` (which
+        # tags the origin's own errors too) as the edge's page.
+        {"gateway_reply": True, "edge": "cloudfront", "elapsed_ms": 40},
+    ],
+    ids=["sdk-now", "older-sdk-marked-it-the-edge"],
+)
+def test_a_plan_refusal_is_a_plan_limit_not_a_retryable_edge_block(
+    details: dict[str, object],
+) -> None:
+    """mammothsdk#550: ``automation create`` refused 403 4SUBS101 read "the network edge
+    refused the request", retryable, exit 7."""
+    mapped = map_sdk_exception(
+        MammothAPIError(
+            "forbidden",
+            status_code=403,
+            method="POST",
+            operation_state="failed",
+            details=details,
+            response_body=_PLAN_REFUSAL,
+        )
+    )
+
+    assert mapped.code == "plan_limit"
+    assert mapped.exit_status == EXIT_AUTH
+    assert mapped.retryable is False
+    assert mapped.message == "This feature is not included in your current plan."
+    assert "network edge" not in mapped.message
+    assert "Do not retry" in (mapped.hint or "")
+
+
+def test_a_plan_refusal_names_the_feature_its_body_carries() -> None:
+    mapped = map_sdk_exception(
+        MammothAPIError(
+            "forbidden",
+            status_code=403,
+            method="POST",
+            operation_state="failed",
+            response_body={**_PLAN_REFUSAL, "details": {"feature_key": "data_retention"}},
+        )
+    )
+
+    assert mapped.code == "plan_limit"
+    assert mapped.message == (
+        "This feature is not included in your current plan. (feature: data_retention)"
+    )

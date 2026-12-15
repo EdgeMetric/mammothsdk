@@ -38,6 +38,12 @@ class HandlerType(str, Enum):
     ONEDRIVE = "onedrive"
     TABLEAU_SERVER = "tableau_server"
     GENERIC_REST_API_EXPORT = "generic_rest_api_export"
+    SNOWFLAKE = "snowflake"
+    DATABRICKS = "databricks"
+    GOOGLE_SHEETS = "google_sheets"
+    CUSTOM_DESTINATION = "custom_destination"
+    SLACK_DM = "slack_dm"
+    TEAMS_MESSAGE = "teams_message"
 
 
 class TriggerType(str, Enum):
@@ -165,7 +171,11 @@ class ItemExportInfo(MammothModel):
     dataview_id: int | None = Field(None, description="ID of the dataview this export belongs to")
     sequence: int | None = Field(None, description="Position in the pipeline execution order")
     sub_sequence: int | None = Field(None, description="Sub-position within the same sequence")
-    handler_type: HandlerType | None = Field(None, description="Type of export handler")
+    # A handler the server added after this release is kept as its string, so one new
+    # destination never fails the whole list (mammothsdk#537).
+    handler_type: HandlerType | str | None = Field(
+        None, union_mode="left_to_right", description="Type of export handler"
+    )
     trigger_type: TriggerType | None = Field(None, description="Type of trigger for this export")
     end_of_pipeline: bool | None = Field(
         None, description="Whether this export executes at the end of the pipeline"

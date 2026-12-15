@@ -16527,7 +16527,8 @@ methods:
   reviewed_by: primary
 - sdk_symbol: mammoth.api.workflows.WorkflowsAPI.run_now
   implementation_origin: mammoth.api.workflows.WorkflowsAPI.run_now
-  signature: 'run_now(self, workflow_id: ''int'', project_id: ''int | None'' = None) -> ''dict[str, Any]'''
+  signature: 'run_now(self, workflow_id: ''int'', project_id: ''int | None'' = None, *, wait: ''bool''
+    = False, timeout: ''float'' = 600.0) -> ''dict[str, Any]'''
   openapi_operation_ids: []
   canonical_command: workflow.run-now
   alias_of: null

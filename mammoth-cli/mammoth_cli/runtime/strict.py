@@ -40,6 +40,7 @@ from typing import Any
 
 from mammoth_cli.errors.envelope import EXIT_USAGE, CliError
 from mammoth_cli.runtime.compact import FULL_FLAG, FULL_FLAG_COMMANDS
+from mammoth_cli.runtime.no_wait import NO_WAIT_COMMANDS, NO_WAIT_FLAG
 from mammoth_cli.runtime.reveal import REVEAL_COMMANDS, REVEAL_FLAG
 from mammoth_cli.services.argspec import FieldSpec
 from mammoth_cli.services.board_values import ALL_ROWS_FLAG
@@ -71,6 +72,8 @@ COMMAND_FLAGS: dict[str, frozenset[str]] = {
     "dashboard.get": frozenset({ALL_ROWS_FLAG}),
     # A once-shown credential is masked unless --reveal asks for it.
     **{command_id: frozenset({REVEAL_FLAG}) for command_id in REVEAL_COMMANDS},
+    # Start the run and return at once instead of waiting for it to end.
+    **{command_id: frozenset({NO_WAIT_FLAG}) for command_id in NO_WAIT_COMMANDS},
 }
 
 #: Commands whose trailing tokens are another command line, checked when that command runs.

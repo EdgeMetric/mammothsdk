@@ -73,10 +73,10 @@ commands:
       file_id: positional.0
     kind: object
   known_restrictions: Existing method waits but returns the pre-wait response; must return stable final
-    state. Path extract_pdf_tables takes a typed value (filename, extraction_method tables_only, all_content
-    or custom, optional user_instruction with instruction and instruction_type, preview_page, extract_full_document,
-    delete_file_after_extract) - the extraction setting a dataset's saved recipe replays for PDFs an automation
-    receives.
+    state. Path extract_pdf_tables takes a typed value (extraction_method tables_only, all_content or custom,
+    optional filename (the file's own name when left out), user_instruction with instruction and instruction_type,
+    preview_page, extract_full_document, delete_file_after_extract) - it extracts an uploaded PDF's tables, and is
+    the extraction setting a dataset's saved recipe replays for PDFs an automation receives.
 - command_id: file.upload
   output_schema: {ref: UploadResult}
   no_readback: the upload result already carries each ready dataset's post-processing view (columns, row_count,

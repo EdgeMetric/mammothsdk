@@ -61,6 +61,14 @@ def _required_error(action: str, *, target: str | None, need_target: bool) -> Cl
 #: their manifest does not say ``confirm_target``. The pre-check below would wrongly refuse their
 #: real ``--confirm`` value, so they are compared only by :func:`enforce_confirmation`.
 _CONFIRMS_NON_POSITIONAL = {
+    "automation.create": (
+        "a retention task that deletes unattended confirms 'unattended-delete'; otherwise "
+        "its handler compares --confirm with the name positional"
+    ),
+    "automation.update": (
+        "a details patch whose retention task deletes unattended confirms 'unattended-delete'; "
+        "otherwise its handler compares --confirm with the automation id"
+    ),
     "batch.create-spec": "only when delete_source_ds is set: confirms input.source_id",
     "user.delete": "confirms the workspace id, not a positional",
 }

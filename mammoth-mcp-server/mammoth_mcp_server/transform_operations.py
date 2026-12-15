@@ -35,7 +35,7 @@ from pydantic import (
 # Shared across every op that can target an existing column instead of a new one
 # (overwrite-in-place). One source of truth so the contract reads identically.
 _OVERWRITE_EXISTING_COLUMN_DESCRIPTION = (
-    "Display name of an existing column to overwrite. " "Provide this OR new_column (exactly one)."
+    "Display name of an existing column to overwrite. Provide this OR new_column (exactly one)."
 )
 
 

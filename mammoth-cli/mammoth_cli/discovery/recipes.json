@@ -3859,6 +3859,163 @@
       ]
     },
     {
+      "id": "add-to-existing-dashboard",
+      "version": 1,
+      "title": "Add a chart or table to an existing dashboard",
+      "goals": [
+        "add a table to an existing dashboard",
+        "add a chart from another view to my dashboard",
+        "put a second table on a dashboard",
+        "add a page to a dashboard reading another view"
+      ],
+      "keywords": [
+        "add",
+        "put",
+        "insert",
+        "another",
+        "second",
+        "existing",
+        "dashboard",
+        "board",
+        "table",
+        "chart",
+        "figure",
+        "page",
+        "view",
+        "dataview"
+      ],
+      "intent": [
+        [
+          "add",
+          "put",
+          "insert",
+          "append",
+          "include"
+        ],
+        [
+          "dashboard",
+          "board"
+        ],
+        [
+          "table",
+          "chart",
+          "charts",
+          "figure",
+          "graph",
+          "page",
+          "kpi",
+          "plot"
+        ]
+      ],
+      "doc": "references/recipes/dashboards.md",
+      "steps": [
+        {
+          "command_id": "dashboard.get",
+          "purpose": "Read the board: the view it reads (data.sources) and its pages.",
+          "example": "mammoth dashboard get DASHBOARD_ID",
+          "key_flags": []
+        },
+        {
+          "command_id": "dashboard.pages.add",
+          "purpose": "Add a page that reads the other view, with its chart. A board reads one table per page.",
+          "example": "mammoth dashboard pages add DASHBOARD_ID --yes --confirm DASHBOARD_ID --input '{\"body\": {\"params\": {\"pages\": [{\"title\": \"Orders\", \"dataset\": {\"dataview_id\": VIEW_ID}, \"charts\": [{\"kind\": \"hbar\", \"title\": \"Revenue by region\", \"dim\": \"Region\", \"measure\": \"Revenue\", \"agg\": \"sum\"}]}]}}}'",
+          "key_flags": [
+            "--input body.params.pages[].dataset.dataview_id",
+            "--input body.params.pages[].charts",
+            "--yes",
+            "--confirm"
+          ]
+        },
+        {
+          "command_id": "dashboard.figure.add",
+          "purpose": "More figures on that page later: figure add with its page id and the view's columns.",
+          "example": "mammoth dashboard figure add DASHBOARD_ID --input '{\"dataview_id\": VIEW_ID, \"page\": {\"id\": \"PAGE_ID\"}, \"figure\": {\"kind\": \"hbar\", \"title\": \"Revenue by region\", \"dim\": \"Region\", \"measure\": \"Revenue\", \"agg\": \"sum\"}}'",
+          "key_flags": [
+            "--input dataview_id",
+            "--input page.id",
+            "--input figure"
+          ]
+        },
+        {
+          "command_id": "dashboard.get",
+          "purpose": "Read the board back.",
+          "example": "mammoth dashboard get DASHBOARD_ID",
+          "key_flags": []
+        }
+      ],
+      "notes": [
+        "From the board's own view, one step is enough: mammoth dashboard figure add DASHBOARD_ID --input '{\"intent\": \"Top 10 products by revenue\"}' (the server picks the chart). Another view needs its own page first; do not build a blank board to borrow its table."
+      ],
+      "inputs": {
+        "dashboard_id": {
+          "type": "integer",
+          "required": true,
+          "example": 1,
+          "help": "The existing dashboard."
+        },
+        "view_id": {
+          "type": "integer",
+          "required": true,
+          "example": 2,
+          "help": "The other view the new page reads."
+        },
+        "title": {
+          "type": "string",
+          "required": true,
+          "example": "Orders",
+          "help": "The new page's title."
+        },
+        "chart": {
+          "type": "object",
+          "required": true,
+          "example": {
+            "kind": "hbar",
+            "title": "Revenue by region",
+            "dim": "Region",
+            "measure": "Revenue",
+            "agg": "sum"
+          },
+          "help": "The chart on the page: kind, title, dim, measure and agg, columns of that view."
+        }
+      },
+      "run": [
+        {
+          "name": "page",
+          "cmd": "dashboard pages add",
+          "args": [
+            "{{inputs.dashboard_id}}"
+          ],
+          "input": {
+            "body": {
+              "params": {
+                "pages": [
+                  {
+                    "title": "{{inputs.title}}",
+                    "dataset": {
+                      "dataview_id": "{{inputs.view_id}}"
+                    },
+                    "charts": [
+                      "{{inputs.chart}}"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "flags": {
+            "confirm": "{{inputs.dashboard_id}}"
+          }
+        },
+        {
+          "name": "readback",
+          "cmd": "dashboard get",
+          "args": [
+            "{{inputs.dashboard_id}}"
+          ]
+        }
+      ]
+    },
+    {
       "id": "summarize-by",
       "version": 2,
       "title": "Total, count or average a column per group, one or several groups (read only)",

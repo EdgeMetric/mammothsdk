@@ -6,9 +6,69 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Fixed (mammoth-cli)
+### Fixed (next mammoth-cli)
 
 - `numbers_stored_as_text` no longer suggests converting a column of codes with leading zeros (`00123`, `0042`) to NUMERIC, which would drop the zeros. Only a digits-only value starting with `0` counts as a code; dates, times, amounts and percentages that start with `0` still warn (PRD-3721).
+
+## mammoth-io 0.8.70, mammoth-cli 2.5.11 (2026-12-15)
+
+### Added (mammoth-cli 2.5.11)
+- `mammoth workflow run-now --no-wait` starts the run and returns at once, the same as `--input '{"wait": false}'`: the answer says `status: processing` with a `next_command` that waits. `--no-wait` with `{"wait": true}` is refused before anything starts.
+- `mammoth how "add a table to an existing dashboard"` answers a recipe for it (#526): add a page that reads the other view (`dashboard pages add`), then `dashboard figure add` with `dataview_id`, `page` and `figure`. It used to route to the new-dashboard recipe, and agents built a blank board to borrow its table.
+
+### Fixed (mammoth-io 0.8.70)
+- `exports.list` keeps an export whose `handler_type` this release does not know, as its string, instead of failing the whole list (#537). `HandlerType` gains `google_sheets`, `snowflake`, `databricks`, `custom_destination`, `slack_dm` and `teams_message`, the destinations the server already takes.
+- `files.update` with an `extract_pdf_tables` patch fills in `filename` from the file when it is left out (#520). The server requires it, and the caller has only the id.
+
+### Fixed (mammoth-cli 2.5.11)
+- `mammoth workflow run wait` exits 7 (`timeout`, not retryable, with the wait command) when the run is still going or has not shown in Recent runs as the wait runs out. It answered exit 0 with `data: null`, which reads as done (seen live on challenger, 2026-12-15). A run not yet listed also gets `workflow run list` in its recovery, in case the run id is wrong. A run paused at an approval step is marked `status: processing` with the approval note. An ended run's row is answered as before. For a paused run, `run wait`, `run-now` and `run start` name `mammoth workflow approval list` as `next_command`, where they named another wait, which returns at once on a paused run.
+- `mammoth file update FILE_ID` extracts an uploaded PDF's tables with the object value as the issue typed it, `{"extraction_method": ..., "extract_full_document": true}` without `filename` (#520). It failed with "must be a FilePatchRequest" at `value.str`. A PDF upload that made no dataset now names that command as its `next_command`, not "do that in the Mammoth app", and the expired-extraction hint wraps its patch in `patch_request` as `file update` takes it.
+- The CLI's usage sender drops a login's waiting events when Mammoth itself refuses it (its own 401 or 403, not a network-edge page) (#540). It put them back and retried on every run for up to 7 days, about 1,500 refused posts from one workspace since 2026-12-09. Any other failure is tried at most 5 times. Installed 2.5.5-2.5.10 clients keep retrying until they upgrade.
+- `mammoth automation update` gates an unattended retention delete as `automation create` does (#550 follow-up). A `replace details` patch whose tasks hold a retention task with `require_approval` anything but true (`false`, or `"false"`, `0` and the like that the route reads as false) and the `delete` action needs `--yes --confirm unattended-delete`. A retention task that leaves `require_approval` out is sent with it true. It took `--yes` alone, and the route defaults `require_approval` to false. Any other update still takes `--yes`, and refuses a `--confirm` that is not the automation id.
+
+## mammoth-mcp-server 0.3.5 (2026-12-15)
+
+### Changed (mammoth-mcp-server 0.3.5)
+- mammoth-mcp-server needs `cryptography>=50.0.1,<51` (was `>=48.0.1,<50`), so installs pick up the fix for GHSA-g6cj-pr64-35w5 (a Bleichenbacher oracle in PKCS#7 EnvelopedData decryption). The server only uses Fernet, so it was not exposed through its own code.
+
+## mammoth-io 0.8.69, mammoth-cli 2.5.10, mammoth-mcp-server 0.3.4 (2026-12-15)
+
+### Added (mammoth-io 0.8.69)
+- `workflows.run_now(..., wait=True, timeout=600)` follows Recent runs until the run ends, as `workflow_triggers.run` does; without `wait` it still returns on the server's 202.
+- `mammoth.api.workflow_triggers.run_summary(started, row)`: a started run plus how it ended (`result`, `rows_out`, `seconds`, `finished_at`, `reason`) in about a hundred bytes, without the Recent runs row's report lines, deliveries and fallout.
+
+### Changed (mammoth-cli 2.5.10, mammoth-mcp-server 0.3.4)
+- `mammoth workflow run-now` waits for the run to end by default and answers `run_id`, `already_running`, `result`, `rows_out`, `seconds`, `finished_at` and `reason`. It used to return on the server's 202 with output that read as done, so agents read the previous run's results. `--input '{"wait": false}'` keeps the old behaviour, now marked `status: processing` with a `next_command` that waits; `{"timeout": SECONDS}` (default 600) bounds the wait. A workflow already running is waited for, and the answer says so.
+- `mammoth workflow run start --input '{"wait": true}'` and `workflow run-now` answer that summary, not the full Recent runs row. A failed run exits 1 (`job_failed`, with its reason and `workflow run result`). A run still going when the wait ran out exits 7 (`timeout`, not retryable) with the run id and `workflow run wait`. A run paused at an approval step (`result: waiting`) is never reported as done: it answers `status: processing` with a note naming `workflow approval list` and a `next_command` that waits. The SDK's wait stops there too, since only a person can answer the approval.
+- MCP `run_workflow` answers the same summary. Read the run's report with `get_workflow`. Needs mammoth-io 0.8.69 or later (`run_summary`, `RUN_WAITING`), now the floor of mammoth-cli and mammoth-mcp-server.
+
+### Fixed (mammoth-io 0.8.69, mammoth-cli 2.5.10, mammoth-mcp-server 0.3.4)
+- `workflow_triggers.runs` reads Recent runs as Mammoth answers them since 2026-12-12 (`{as_of, running, latest, runs}`), keeping the record. It took the record for one row, so a wait (`run(wait=True)`, `wait_for_run`, `mammoth workflow run start` with `wait`, `workflow run wait`, MCP `run_workflow`) never found its run and waited out the whole timeout. `mammoth workflow run list` and MCP `get_workflow` listed one entry holding everything. An older Mammoth's bare array still works.
+- A 403 whose body is Mammoth's own JSON is never taken for the network edge's page (#550). CloudFront writes `X-Cache: Error from cloudfront` on every error it passes on, the API's JSON 401, 403 and 404 included, and the SDK and CLI read that header as an edge block. So every permission or plan refusal read "The network edge refused the request", retryable, exit 7. A plan refusal (403 `4SUBS101`) now reads as `plan_limit`, exit 4, not retryable, and names the feature when the body carries one. A non-JSON page (HTML or text, or empty with the CloudFront marker) is still the edge's.
+- `mammoth automation create` with a retention task that deletes with `require_approval: false` takes `--yes --confirm unattended-delete` (#550). The `--confirm` pre-check compared the value with the automation's name while the retention gate asked for `unattended-delete`, so no value passed both. Without such a task, a `--confirm` other than the name is still refused.
+
+## mammoth-io 0.8.68, mammoth-cli 2.5.9, mammoth-mcp-server 0.3.3 (2026-12-14)
+
+### Changed (mammoth-io 0.8.68, mammoth-cli 2.5.9)
+- `connector_drafts.browse` and `mammoth connector draft browse` describe what a Google sign-in lists since Mammoth asks Google for `drive.file` (mvc-service#8768, R2026.51.1): only the spreadsheets or files chosen in Google's picker in the Mammoth app, and those Mammoth created, never the whole Drive. The picker opens only in the app, so a spreadsheet must be chosen there before the SDK or CLI can open it. Docs only; no code change.
+
+### Added (mammoth-io 0.8.68)
+- `CurrentWorkspace` carries `client`, the OAuth client that made the connection ("Claude"; None for an API token), and `connection`, an id for the credential that stays the same when its OAuth tokens are refreshed. A Mammoth that predates them sends neither (mvc-service: `/workspaces/current`).
+
+### Fixed (mammoth-mcp-server 0.3.3)
+- A connection is what Mammoth names one (`connection`), not its access token. An OAuth client refreshes its token every hour and handshakes once in days, so each refresh began a new connection: `mcp_tools_listed` and `mcp_session_ended` named no client, and one session split into several. A Mammoth that predates `connection` keeps the old per-token grouping. Needs mammoth-io 0.8.68 or later (`CurrentWorkspace.connection`), now the floor.
+- Every request names its client, not only a tool call: the handshake kept for its connection, else the OAuth client Mammoth names, else the User-Agent.
+- A session's end goes with its connection's latest token, or with the token of the request that found it over. When Mammoth still refuses the token (it died: OAuth tokens last an hour and the old one dies at a refresh), the end is kept and sent with the connection's next request, stamped at its last request. Until now most `mcp_session_ended` events were refused with a 401 and lost.
+
+## mammoth-mcp-server 0.3.2 (2026-12-13)
+
+### Added (mammoth-mcp-server 0.3.2)
+- What follows a connect is now in a person's activity, with none of their data: `mcp_tools_listed` the first time a connection lists the tools (`tools`: how many), and `mcp_session_ended` once a connection has made no request for 30 minutes (`minutes_open`, `requests`, `tool_calls`, `failed_calls`, `listed_tools`, `client`), stamped at its last request. Each connection's counts are kept in the store until then, with its token sealed; every worker looks for quiet connections every 5 minutes and each end is sent once.
+- `mcp_tool_called` carries `rows`: how many rows the tool's `data` held, never the rows.
+
+### Fixed (mammoth-mcp-server 0.3.2)
+- A tool that answers with an error is recorded as `failed` (`error: tool_error`). The SDK turns a tool's error into an answer, so almost every failed call was recorded as `ok`.
+- A tool call's `mcp_tool_called` event names the client (`client`, `client_version`) that connected. Over stateless HTTP a tool call carries no handshake, so the client was always empty: the handshake's client is now kept per connection for a day, and the request's User-Agent stands in when none is kept.
 
 ## mammoth-io 0.8.67, mammoth-cli 2.5.8 (2026-12-11)
 

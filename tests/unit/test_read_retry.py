@@ -178,6 +178,10 @@ _JSON_WRONG_TYPE = ("text/html", b'{"detail": "forbidden"}')
         (_EMPTY, None, False, None),  # an allowlist or a geo rule answers like this too
         (_JSON_OBJECT, None, False, None),
         (_JSON_OBJECT, "Miss from cloudfront", False, None),
+        # CloudFront writes the marker on every error it passes on, the app's JSON
+        # included (mammothsdk#550: a plan refusal, 403 4SUBS101, read as an edge block).
+        (_JSON_OBJECT, "Error from cloudfront", False, None),
+        (_JSON_LIST, "Error from cloudfront", False, None),
         (_JSON_LIST, None, False, None),  # the API's own answers are JSON, a list included
         (_JSON_LIST, "Miss from cloudfront", False, None),
         (_JSON_WRONG_TYPE, None, False, None),  # JSON with the wrong content type
@@ -194,6 +198,8 @@ _JSON_WRONG_TYPE = ("text/html", b'{"detail": "forbidden"}')
         "empty-no-header",
         "json-object",
         "json-object-miss-from-cloudfront",
+        "json-object-error-from-cloudfront",
+        "json-list-error-from-cloudfront",
         "json-list",
         "json-list-miss-from-cloudfront",
         "json-wrong-content-type",

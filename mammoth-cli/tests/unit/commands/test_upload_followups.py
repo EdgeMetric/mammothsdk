@@ -46,6 +46,16 @@ def test_a_password_protected_file_names_set_password() -> None:
     assert data["next_command"].startswith("mammoth file set-password 5 --input ./password.json")
 
 
+def test_a_waiting_pdf_names_the_command_that_extracts_its_tables() -> None:
+    pdf = {"file_id": 31, "name": "invoices.pdf", "status": "action_needed"}
+    data = file_cmd._upload_result([], _no_status, files=[pdf])
+    assert data["status"] == "no_dataset"
+    assert data["next_command"] == file_cmd.extract_pdf_command(31)
+    assert data["next_command"].startswith("mammoth file update 31 --input ")
+    assert "Mammoth app" not in data["message"]
+    assert "dataset create-from-pdf" in data["message"]
+
+
 def test_a_pdf_with_no_explaining_file_keeps_the_pdf_message() -> None:
     data = file_cmd._upload_result([], _no_status, files=[])
     assert data["status"] == "no_dataset"

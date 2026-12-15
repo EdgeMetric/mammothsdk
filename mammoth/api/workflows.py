@@ -2389,19 +2389,37 @@ class WorkflowsAPI:
     # Runs: start, summaries, comparison and report delivery
     # ------------------------------------------------------------------
 
-    async def run_now(self, workflow_id: int, project_id: int | None = None) -> dict[str, Any]:
+    async def run_now(
+        self,
+        workflow_id: int,
+        project_id: int | None = None,
+        *,
+        wait: bool = False,
+        timeout: float = 600.0,
+    ) -> dict[str, Any]:
         """Run a workflow now.
+
+        The server answers as soon as it has started the run; with *wait* this follows
+        Recent runs until the run ends, as ``client.workflow_triggers.run`` does.
 
         Args:
             workflow_id: ID of the workflow (must be > 0).
             project_id: Project ID (uses client default if not provided).
+            wait: Poll Recent runs until the run ends or *timeout* passes.
+            timeout: Seconds to wait when *wait* is true.
 
         Returns:
-            Dict with ``run_id`` and ``already_running`` (the server answers 202).
+            Dict with ``run_id`` and ``already_running`` (the server answers 202); with
+            *wait*, also ``run`` (the Recent runs row, or ``None`` before it shows) and
+            ``result``: ``running`` when the wait ended first, else how the run ended.
 
         Raises:
-            MammothValidationError: If an id is not positive.
+            MammothValidationError: If an id is not positive or *timeout* is negative.
         """
+        if wait:
+            return await self._client.workflow_triggers.run(
+                workflow_id, wait=True, timeout=timeout, project_id=project_id
+            )
         return await self._client._request_json("POST", self._path(workflow_id, project_id, "run"))
 
     async def start(

@@ -43,11 +43,15 @@ def as_caller(
     workspace_id: int = WORKSPACE,
     project_id: int | None = None,
     project_ids: list[int] | None = None,
+    client: str | None = None,
+    connection: str | None = None,
 ) -> Generator[None]:
     """Run the block as a caller whose token Mammoth issued for this server.
 
     project_id is the one project the caller may act in, and project_ids the
     several; neither is a caller who picked "All projects" when they connected.
+    client and connection are what Mammoth names the connection by; None is a
+    Mammoth that predates them.
     """
     if project_ids is None and project_id is not None:
         project_ids = [project_id]
@@ -59,6 +63,8 @@ def as_caller(
         claims={
             TokenClaims.WORKSPACE_ID: workspace_id,
             TokenClaims.PROJECT_IDS: project_ids,
+            TokenClaims.CLIENT: client,
+            TokenClaims.CONNECTION: connection,
         },
     )
     reset = auth_context_var.set(AuthenticatedUser(access))
@@ -145,8 +151,47 @@ class FakeRedis:
     async def get(self, key: str) -> str | None:
         return self.values.get(key)
 
-    async def delete(self, key: str) -> None:
-        self.values.pop(key, None)
+    async def getdel(self, key: str) -> str | None:
+        return self.values.pop(key, None)
+
+    async def delete(self, key: str) -> int:
+        found = self.values.pop(key, None) is not None
+        return int(self.hashes.pop(key, None) is not None or found)
+
+    # Hashes: a connection's record of what it did.
+    @property
+    def hashes(self) -> dict[str, dict[str, str]]:
+        return self.__dict__.setdefault("_hashes", {})
+
+    async def hincrby(self, key: str, name: str, amount: int) -> int:
+        held = self.hashes.setdefault(key, {})
+        held[name] = str(int(held.get(name, "0")) + amount)
+        return int(held[name])
+
+    async def hset(self, key: str, mapping: dict[str, str]) -> None:
+        self.hashes.setdefault(key, {}).update({k: str(v) for k, v in mapping.items()})
+
+    async def hsetnx(self, key: str, name: str, value: str) -> bool:
+        held = self.hashes.setdefault(key, {})
+        if name in held:
+            return False
+        held[name] = str(value)
+        return True
+
+    async def hget(self, key: str, name: str) -> str | None:
+        return self.hashes.get(key, {}).get(name)
+
+    async def hgetall(self, key: str) -> dict[str, str]:
+        return dict(self.hashes.get(key, {}))
+
+    async def expire(self, key: str, seconds: int) -> None:
+        self.seconds[key] = seconds
+
+    async def scan_iter(self, match: str) -> Any:
+        prefix = match.rstrip("*")
+        for key in [*self.values, *self.hashes]:
+            if key.startswith(prefix):
+                yield key
 
 
 @contextmanager
@@ -175,6 +220,8 @@ def knows_the_token(
     project: int | None = None,
     read_only: bool | None = None,
     projects: list[int] | None = None,
+    client: str | None = None,
+    connection: str | None = None,
 ) -> None:
     """Have the fake Mammoth say what a bearer token is for."""
     issued: dict[str, Any] = {"id": workspace_id}
@@ -186,4 +233,8 @@ def knows_the_token(
         issued["projects"] = projects
     if read_only is not None:
         issued["read_only"] = read_only
+    if client is not None:
+        issued["client"] = client
+    if connection is not None:
+        issued["connection"] = connection
     api.answer("GET", "/workspaces/current", issued)
