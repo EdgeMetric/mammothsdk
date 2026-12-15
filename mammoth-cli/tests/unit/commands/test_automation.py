@@ -356,6 +356,76 @@ def test_update_proceeds_with_yes(fake_service: FakeMammothService, tmp_path: Pa
     ]
 
 
+# --- automation update: an unattended retention delete (mammothsdk#550 follow-up) ----------
+
+_UNATTENDED_PATCHES = {
+    "require-approval-false": [
+        {"op": "replace", "path": "/tasks/0/details/require_approval", "value": False}
+    ],
+    "action-delete": [{"op": "replace", "path": "/tasks/0/details/action", "value": "delete"}],
+    "add-unattended-task": [{"op": "add", "path": "/tasks/-", "value": _UNATTENDED_DELETE}],
+    "replace-tasks": [{"op": "replace", "path": "/tasks", "value": [_UNATTENDED_DELETE]}],
+}
+
+
+def _update_as_the_cli_runs_it(tmp_path: Path, patch: object, **overrides: object) -> None:
+    """Run ``automation update 7`` as the leaf does: the ``--confirm`` pre-check, then the
+    handler."""
+    doc = _write_doc(tmp_path, {"patch": patch})
+    invocation = _inv("automation.update", extra_args=["7"], input_file=doc, **overrides)
+    refuse_mismatched_confirm(invocation)
+    automation_cmd.automation_update(invocation)
+
+
+@pytest.mark.parametrize("patch", list(_UNATTENDED_PATCHES.values()), ids=list(_UNATTENDED_PATCHES))
+@pytest.mark.parametrize("confirm", [None, "7", "unattended"])
+def test_an_update_that_may_delete_unattended_needs_confirm_unattended_delete(
+    fake_service: FakeMammothService, tmp_path: Path, patch: object, confirm: str | None
+) -> None:
+    """``automation update`` switched a retention task to unattended deletes with ``--yes``
+    alone, past the gate ``automation create`` has."""
+    with pytest.raises(CliError) as excinfo:
+        _update_as_the_cli_runs_it(tmp_path, patch, yes=True, confirm=confirm)
+    assert excinfo.value.hint == "Pass --confirm unattended-delete."
+    assert fake_service.call_log == []
+
+
+@pytest.mark.parametrize("patch", list(_UNATTENDED_PATCHES.values()), ids=list(_UNATTENDED_PATCHES))
+def test_an_update_that_may_delete_unattended_goes_through_with_confirm_unattended_delete(
+    fake_service: FakeMammothService, tmp_path: Path, patch: object
+) -> None:
+    _update_as_the_cli_runs_it(tmp_path, patch, yes=True, confirm="unattended-delete")
+    assert fake_service.call_log == [(_UPDATE, {"automation_id": 7, "patch": patch})]
+
+
+_ATTENDED_PATCHES = {
+    "require-approval-true": [
+        {"op": "replace", "path": "/tasks/0/details/require_approval", "value": True}
+    ],
+    "rename": [{"op": "replace", "path": "/name", "value": "Nightly"}],
+    "run-now": [{"op": "command", "path": "run", "value": {}}],
+}
+
+
+@pytest.mark.parametrize("patch", list(_ATTENDED_PATCHES.values()), ids=list(_ATTENDED_PATCHES))
+@pytest.mark.parametrize("confirm", [None, "7"])
+def test_any_other_update_takes_yes_or_the_automation_id(
+    fake_service: FakeMammothService, tmp_path: Path, patch: object, confirm: str | None
+) -> None:
+    _update_as_the_cli_runs_it(tmp_path, patch, yes=True, confirm=confirm)
+    assert fake_service.call_log == [(_UPDATE, {"automation_id": 7, "patch": patch})]
+
+
+@pytest.mark.parametrize("confirm", ["unattended-delete", "8"])
+def test_any_other_update_refuses_a_confirm_that_is_not_its_id(
+    fake_service: FakeMammothService, tmp_path: Path, confirm: str
+) -> None:
+    with pytest.raises(CliError) as excinfo:
+        _update_as_the_cli_runs_it(tmp_path, _ATTENDED_PATCHES["rename"], yes=True, confirm=confirm)
+    assert excinfo.value.code == "confirmation_target_mismatch"
+    assert fake_service.call_log == []
+
+
 # --- automation update: add or remove datasets (issue #328) ---------------
 
 
