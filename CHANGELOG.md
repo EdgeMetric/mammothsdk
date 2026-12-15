@@ -6,15 +6,17 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Added (next mammoth-cli)
+## mammoth-io 0.8.70, mammoth-cli 2.5.11 (2026-12-15)
+
+### Added (mammoth-cli 2.5.11)
 - `mammoth workflow run-now --no-wait` starts the run and returns at once, the same as `--input '{"wait": false}'`: the answer says `status: processing` with a `next_command` that waits. `--no-wait` with `{"wait": true}` is refused before anything starts.
 - `mammoth how "add a table to an existing dashboard"` answers a recipe for it (#526): add a page that reads the other view (`dashboard pages add`), then `dashboard figure add` with `dataview_id`, `page` and `figure`. It used to route to the new-dashboard recipe, and agents built a blank board to borrow its table.
 
-### Fixed (next mammoth-io)
+### Fixed (mammoth-io 0.8.70)
 - `exports.list` keeps an export whose `handler_type` this release does not know, as its string, instead of failing the whole list (#537). `HandlerType` gains `google_sheets`, `snowflake`, `databricks`, `custom_destination`, `slack_dm` and `teams_message`, the destinations the server already takes.
 - `files.update` with an `extract_pdf_tables` patch fills in `filename` from the file when it is left out (#520). The server requires it, and the caller has only the id.
 
-### Fixed (next mammoth-cli)
+### Fixed (mammoth-cli 2.5.11)
 - `mammoth workflow run wait` exits 7 (`timeout`, not retryable, with the wait command) when the run is still going or has not shown in Recent runs as the wait runs out. It answered exit 0 with `data: null`, which reads as done (seen live on challenger, 2026-12-15). A run not yet listed also gets `workflow run list` in its recovery, in case the run id is wrong. A run paused at an approval step is marked `status: processing` with the approval note. An ended run's row is answered as before. For a paused run, `run wait`, `run-now` and `run start` name `mammoth workflow approval list` as `next_command`, where they named another wait, which returns at once on a paused run.
 - `mammoth file update FILE_ID` extracts an uploaded PDF's tables with the object value as the issue typed it, `{"extraction_method": ..., "extract_full_document": true}` without `filename` (#520). It failed with "must be a FilePatchRequest" at `value.str`. A PDF upload that made no dataset now names that command as its `next_command`, not "do that in the Mammoth app", and the expired-extraction hint wraps its patch in `patch_request` as `file update` takes it.
 - The CLI's usage sender drops a login's waiting events when Mammoth itself refuses it (its own 401 or 403, not a network-edge page) (#540). It put them back and retried on every run for up to 7 days, about 1,500 refused posts from one workspace since 2026-12-09. Any other failure is tried at most 5 times. Installed 2.5.5-2.5.10 clients keep retrying until they upgrade.
