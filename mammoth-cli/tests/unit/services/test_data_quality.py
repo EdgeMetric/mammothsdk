@@ -52,7 +52,11 @@ def test_mostly_placeholders_is_too_few_values_to_call() -> None:
 
 def test_codes_with_leading_zeros_are_not_numbers_stored_as_text() -> None:
     """Converting ``00123`` to NUMERIC strips its zeros: a code column is left alone."""
-    for codes in (["00123", "00456", "00789"], ["123", "456", "0789", "42"]):
+    for codes in (
+        ["00123", "00456", "00789"],
+        ["123", "456", "0789", "42"],
+        ["01", "02", "03", "12"],
+    ):
         warnings = column_warnings(_rows(codes, column="code"), {"code": "TEXT"})
         assert not [w for w in warnings if w["issue"] == "numbers_stored_as_text"]
 
