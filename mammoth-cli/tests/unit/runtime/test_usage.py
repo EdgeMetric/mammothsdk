@@ -362,14 +362,19 @@ def test_an_edge_403_page_is_tried_again(service: type[_Service]) -> None:
     assert [line["tries"] for line in _lines()] == [1]
 
 
-def test_a_line_is_dropped_after_its_last_try(service: type[_Service]) -> None:
+def test_a_line_is_dropped_after_its_last_try_and_only_the_failed_line_spends_one(
+    service: type[_Service],
+) -> None:
     service.fail_after = 0
-    _record()
+    for _ in range(3):
+        _record()
     for tries in range(1, usage_sender.MAX_TRIES):
         usage_sender.drain()
-        assert [line["tries"] for line in _lines()] == [tries]
+        # The lines behind the one that failed were never sent: they keep their tries.
+        assert sorted(line.get("tries") or 0 for line in _lines()) == [0, 0, tries]
     usage_sender.drain()
-    assert _lines() == []
+    assert len(_lines()) == 2
+    assert all(not line.get("tries") for line in _lines())
 
 
 def test_a_line_another_token_holds_spends_no_try(

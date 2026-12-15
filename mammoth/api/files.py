@@ -544,7 +544,9 @@ class FilesAPI:
     async def update(self, file_id: int, patch_request: FilePatchRequest) -> ObjectJobSchema:
         """Update file configuration (e.g., set password, extract sheets).
 
-        Waits for the job to complete before returning.
+        Waits for the job to complete before returning. An ``extract_pdf_tables`` patch
+        that leaves out ``filename`` costs one ``files.get`` first, for the file's own name,
+        which the server requires.
 
         Args:
             file_id: ID of the file to update.
@@ -552,6 +554,10 @@ class FilesAPI:
 
         Returns:
             ObjectJobSchema with job information.
+
+        Raises:
+            MammothValidationError: An ``extract_pdf_tables`` patch has no ``filename`` and
+                the file has no name to fill in.
         """
         ws = self._ws()
         proj = self._proj()

@@ -120,10 +120,11 @@ def _send_login(lines: list[dict[str, Any]], claim: usage.Claim) -> list[dict[st
                 service.send_user_event(_user_event(line, auth))
                 usage.mark_delivered(claim, line)
                 sent += 1
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 -- a lost event must never fail or wedge the sender
         if _refused_by_mammoth(exc):
             return []
-        return _tried_again(lines[sent:])
+        # Only the line that failed was tried; the ones after it were never sent.
+        return _tried_again(lines[sent : sent + 1]) + lines[sent + 1 :]
     return []
 
 
