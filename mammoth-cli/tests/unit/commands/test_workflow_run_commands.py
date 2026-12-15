@@ -347,6 +347,36 @@ def test_run_start_does_not_take_no_wait(fake_service: FakeMammothService) -> No
     assert fake_service.call_log == []
 
 
+_WAIT_FOR_RUN = f"{_TRIGGERS}.wait_for_run"
+
+
+@pytest.mark.parametrize(
+    ("row", "shown"),
+    [(None, "had not shown in Recent runs"), ({"id": _RUN, "result": "running"}, "still running")],
+    ids=["not-listed-yet", "still-running"],
+)
+def test_run_wait_that_ran_out_exits_7_not_done(
+    fake_service: FakeMammothService, row: dict[str, Any] | None, shown: str
+) -> None:
+    """It answered exit 0 with data null (live on challenger, 2026-12-15)."""
+    fake_service.responses[_WAIT_FOR_RUN] = row
+    result = _invoke("workflow", "run", "wait", "42", _RUN)
+    assert result.exit_code == 7, result.output
+    error = json.loads(result.output)["error"]
+    assert error["code"] == "timeout"
+    assert shown in error["message"]
+    assert f"mammoth workflow run wait 42 {_RUN}" in json.dumps(error)
+
+
+def test_run_wait_answers_the_ended_runs_row(fake_service: FakeMammothService) -> None:
+    fake_service.responses[_WAIT_FOR_RUN] = {"id": _RUN, "result": "success", "rows_out": 4}
+    result = _invoke("workflow", "run", "wait", "42", _RUN)
+    assert result.exit_code == 0, result.output
+    data = _data(result)
+    assert data["result"] == "success"
+    assert data["rows_out"] == 4
+
+
 def test_schema_says_run_now_waits_by_default() -> None:
     fields = _accepted_fields(command_by_id("workflow.run-now") or {})
     assert {field["name"]: field["default"] for field in fields or []} == {

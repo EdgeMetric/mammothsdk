@@ -102,7 +102,9 @@ from mammoth_cli.services.read_memo import forget, remember
 from mammoth_cli.services.unknown_outcome import settle_unknown_outcome
 from mammoth_cli.services.workflow_run_wait import (
     RUN_STARTS,
+    RUN_WAIT,
     settle_run,
+    settle_wait,
     take_no_wait,
     with_default_wait,
 )
@@ -331,6 +333,8 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
         data = _resolve_job(service, invocation, data)
         if invocation.command_id in RUN_STARTS:
             data = settle_run(positionals["workflow_id"], data, waited=bool(kwargs.get("wait")))
+        elif invocation.command_id == RUN_WAIT:
+            data = settle_wait(positionals["workflow_id"], positionals["run_id"], data)
         if style:
             data = _with_style_saved(service, data, _created_id(data), style)
         if invocation.command_id in _HANDLE_KEPT and isinstance(handle, dict):

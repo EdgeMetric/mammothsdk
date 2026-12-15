@@ -32,6 +32,8 @@ from mammoth_cli.runtime.no_wait import NO_WAIT_COMMANDS, NO_WAIT_FLAG
 
 #: The commands that start a run and may follow it.
 RUN_STARTS = frozenset({"workflow.run.start", "workflow.run-now"})
+#: The command that follows a run already started.
+RUN_WAIT = "workflow.run.wait"
 #: Input fields whose CLI default differs from the SDK method's: ``run-now`` waits unless
 #: its input says ``{"wait": false}``. ``schema get`` shows these defaults.
 INPUT_DEFAULTS: dict[str, dict[str, Any]] = {"workflow.run-now": {"wait": True}}
@@ -159,3 +161,45 @@ def settle_run(workflow_id: int, data: Any, *, waited: bool) -> Any:
             recovery_commands=[f"mammoth workflow run result {workflow_id} {run_id}"],
         )
     return summary
+
+
+def settle_wait(workflow_id: int, run_id: object, row: Any) -> Any:
+    """What ``workflow run wait`` answers: the ended run's row, or a timeout that says so.
+
+    The SDK answers the row as it stood when the wait ran out, and ``None`` for a run not
+    in Recent runs yet; both read as done (exit 0, ``data: null``) though the run's results
+    were not in.
+
+    Args:
+        workflow_id: The workflow's id.
+        run_id: The run waited for.
+        row: What the SDK answered.
+
+    Returns:
+        *row* for a run that ended; for one paused at an approval step, *row* with
+        ``status`` ``processing`` and the command that waits again.
+
+    Raises:
+        CliError: ``timeout`` (exit 7, not retryable) when the run was still going, or had not
+            shown in Recent runs, as the wait ran out.
+    """
+    wait_command = f"mammoth workflow run wait {workflow_id} {run_id}"
+    result = row.get("result") if isinstance(row, dict) else None
+    if row is None or result == RUN_RUNNING:
+        shown = "was still running" if row is not None else "had not shown in Recent runs"
+        raise CliError(
+            code="timeout",
+            message=f"Workflow run {run_id} {shown} when the wait ran out.",
+            exit_status=EXIT_RETRYABLE,
+            hint=(
+                "The run goes on on the server. Wait again with the command below; do not "
+                "start the workflow again. Pass a longer wait with --input "
+                "'{\"timeout\": SECONDS}'."
+            ),
+            details={"run_id": str(run_id), "result": RUN_RUNNING},
+            retryable=False,
+            recovery_commands=[wait_command],
+        )
+    if result == RUN_WAITING:
+        return {**row, "status": _STARTED_STATUS, "next_command": wait_command}
+    return row
