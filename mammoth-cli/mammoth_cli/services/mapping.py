@@ -531,7 +531,32 @@ def _backend_refusal(body: Any, status: int | None) -> tuple[_Refusal, str] | No
     if refusal.message:
         return refusal, refusal.message
     message = body.get("message")
-    return refusal, message if isinstance(message, str) and message else str(backend_code)
+    text = message if isinstance(message, str) and message else str(backend_code)
+    feature = _refused_feature(body)
+    return refusal, f"{text} (feature: {feature})" if feature else text
+
+
+#: Keys under a refusal's ``details`` that name the feature the plan lacks.
+_FEATURE_KEYS = ("feature", "feature_key", "feature_name")
+
+
+def _refused_feature(body: dict[str, Any]) -> str | None:
+    """The feature a plan refusal names in its ``details``, when the backend sent one.
+
+    Args:
+        body: The parsed response body.
+
+    Returns:
+        The feature's name, or ``None`` when the body names none.
+    """
+    details = body.get("details")
+    if not isinstance(details, dict):
+        return None
+    for key in _FEATURE_KEYS:
+        value = details.get(key)
+        if isinstance(value, str) and value:
+            return value
+    return None
 
 
 #: A bare error name such as ``PERMISSION_ERROR``: a label, not a reason.
@@ -929,10 +954,13 @@ def map_sdk_exception(
                 details=details,
                 request_id=request_id,
             )
-        if status == 403 and details.get("gateway_reply"):
+        if status == 403 and details.get("gateway_reply") and not exc.response_body:
             # The 403 came from the network edge, not from Mammoth (prod 2026-12-05: CloudFront
             # blocked a POST in 4 ms and a retry seconds later worked). It says nothing about
-            # the user's permissions, so it is not ``authorization_required``.
+            # the user's permissions, so it is not ``authorization_required``. A 403 with a
+            # JSON body is Mammoth's own answer even when an older SDK marked it as the edge's
+            # (it read CloudFront's ``Error from cloudfront``, which tags every error the
+            # origin sends: mammothsdk#550, a plan refusal reported as an edge block).
             edge_message, edge_hint = _edge_block_text(details, method)
             return CliError(
                 code=CODE_RETRYABLE,

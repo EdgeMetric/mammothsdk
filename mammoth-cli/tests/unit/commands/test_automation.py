@@ -9,6 +9,7 @@ import pytest
 
 from mammoth_cli.commands import automation as automation_cmd
 from mammoth_cli.errors.envelope import CliError
+from mammoth_cli.runtime.confirm import refuse_mismatched_confirm
 from mammoth_cli.runtime.invocation import Invocation
 from mammoth_cli.services.testing import FakeMammothService
 from mammoth_cli.testing import login_default_profile
@@ -214,6 +215,65 @@ def test_create_blocked_without_confirmation(
     with pytest.raises(CliError) as excinfo:
         automation_cmd.automation_create(_inv("automation.create", input_file=doc, output="json"))
     assert excinfo.value.code == "confirmation_required"
+    assert fake_service.call_log == []
+
+
+_RETENTION_NAME = "Per-pupil history retention (12 months)"
+_UNATTENDED_DELETE = {
+    "task_type": "apply_retention_policy",
+    "details": {"rule_type": "time_based", "action": "delete", "require_approval": False},
+}
+
+
+def _create_as_the_cli_runs_it(**overrides: object) -> None:
+    """Run ``automation create`` as the leaf does: the ``--confirm`` pre-check, then the handler."""
+    invocation = _inv("automation.create", extra_args=[_RETENTION_NAME], **overrides)
+    refuse_mismatched_confirm(invocation)
+    automation_cmd.automation_create(invocation)
+
+
+def test_an_unattended_delete_retention_is_created_with_confirm_unattended_delete(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """mammothsdk#550: the name pre-check and the retention gate each wanted their own
+    ``--confirm``, so no value passed both; ``unattended-delete`` alone now does."""
+    doc = _write_doc(tmp_path, {"tasks": [_UNATTENDED_DELETE]})
+    _create_as_the_cli_runs_it(input_file=doc, yes=True, confirm="unattended-delete")
+    assert fake_service.call_log == [
+        (_CREATE, {"name": _RETENTION_NAME, "description": "", "tasks": [_UNATTENDED_DELETE]})
+    ]
+
+
+@pytest.mark.parametrize("confirm", [None, _RETENTION_NAME, "unattended"])
+def test_an_unattended_delete_retention_needs_exactly_confirm_unattended_delete(
+    fake_service: FakeMammothService, tmp_path: Path, confirm: str | None
+) -> None:
+    doc = _write_doc(tmp_path, {"tasks": [_UNATTENDED_DELETE]})
+    with pytest.raises(CliError) as excinfo:
+        _create_as_the_cli_runs_it(input_file=doc, yes=True, confirm=confirm)
+    assert excinfo.value.code == "confirmation_target_mismatch"
+    assert excinfo.value.hint == "Pass --confirm unattended-delete."
+    assert fake_service.call_log == []
+
+
+@pytest.mark.parametrize("confirm", [None, _RETENTION_NAME])
+def test_an_automation_with_no_unattended_delete_takes_yes_or_its_name(
+    fake_service: FakeMammothService, tmp_path: Path, confirm: str | None
+) -> None:
+    doc = _write_doc(tmp_path, {"tasks": [{"task_type": "run_data_retrieval"}]})
+    _create_as_the_cli_runs_it(input_file=doc, yes=True, confirm=confirm)
+    assert [name for name, _kwargs in fake_service.call_log] == [_CREATE]
+
+
+@pytest.mark.parametrize("confirm", ["unattended-delete", "Nightly"])
+def test_a_confirm_that_names_nothing_here_is_still_refused(
+    fake_service: FakeMammothService, tmp_path: Path, confirm: str
+) -> None:
+    """With no unattended delete, a ``--confirm`` that is not the name is a typo or stale."""
+    doc = _write_doc(tmp_path, {"tasks": [{"task_type": "run_data_retrieval"}]})
+    with pytest.raises(CliError) as excinfo:
+        _create_as_the_cli_runs_it(input_file=doc, yes=True, confirm=confirm)
+    assert excinfo.value.code == "confirmation_target_mismatch"
     assert fake_service.call_log == []
 
 

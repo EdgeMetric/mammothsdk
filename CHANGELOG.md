@@ -6,6 +6,20 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added (next mammoth-io)
+- `workflows.run_now(..., wait=True, timeout=600)` follows Recent runs until the run ends, as `workflow_triggers.run` does; without `wait` it still returns on the server's 202.
+- `mammoth.api.workflow_triggers.run_summary(started, row)`: a started run plus how it ended (`result`, `rows_out`, `seconds`, `finished_at`, `reason`) in about a hundred bytes, without the Recent runs row's report lines, deliveries and fallout.
+
+### Changed (next mammoth-cli, next mammoth-mcp-server)
+- `mammoth workflow run-now` waits for the run to end by default and answers `run_id`, `already_running`, `result`, `rows_out`, `seconds`, `finished_at` and `reason`. It used to return on the server's 202 with output that read as done, so agents read the previous run's results. `--input '{"wait": false}'` keeps the old behaviour, now marked `status: processing` with a `next_command` that waits; `{"timeout": SECONDS}` (default 600) bounds the wait. A workflow already running is waited for, and the answer says so.
+- `mammoth workflow run start --input '{"wait": true}'` and `workflow run-now` answer that summary, not the full Recent runs row. A failed run exits 1 (`job_failed`, with its reason and `workflow run result`). A run still going when the wait ran out exits 7 (`timeout`, not retryable) with the run id and `workflow run wait`.
+- MCP `run_workflow` answers the same summary. Read the run's report with `get_workflow`. Needs the next mammoth-io (`run_summary`): raise the floor in the MCP release.
+
+### Fixed (next mammoth-io, next mammoth-cli, next mammoth-mcp-server)
+- `workflow_triggers.runs` reads Recent runs as Mammoth answers them since 2026-12-12 (`{as_of, running, latest, runs}`), keeping the record. It took the record for one row, so a wait (`run(wait=True)`, `wait_for_run`, `mammoth workflow run start` with `wait`, `workflow run wait`, MCP `run_workflow`) never found its run and waited out the whole timeout. `mammoth workflow run list` and MCP `get_workflow` listed one entry holding everything. An older Mammoth's bare array still works.
+- A 403 whose body is Mammoth's own JSON is never taken for the network edge's page (#550). CloudFront writes `X-Cache: Error from cloudfront` on every error it passes on, the API's JSON 401, 403 and 404 included, and the SDK and CLI read that header as an edge block. So every permission or plan refusal read "The network edge refused the request", retryable, exit 7. A plan refusal (403 `4SUBS101`) now reads as `plan_limit`, exit 4, not retryable, and names the feature when the body carries one. A non-JSON page (HTML or text, or empty with the CloudFront marker) is still the edge's.
+- `mammoth automation create` with a retention task that deletes with `require_approval: false` takes `--yes --confirm unattended-delete` (#550). The `--confirm` pre-check compared the value with the automation's name while the retention gate asked for `unattended-delete`, so no value passed both. Without such a task, a `--confirm` other than the name is still refused.
+
 ## mammoth-io 0.8.68, mammoth-cli 2.5.9, mammoth-mcp-server 0.3.3 (2026-12-14)
 
 ### Changed (mammoth-io 0.8.68, mammoth-cli 2.5.9)

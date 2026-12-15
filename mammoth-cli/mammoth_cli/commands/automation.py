@@ -270,15 +270,30 @@ _RETENTION_TASK = "apply_retention_policy"
 _UNATTENDED_DELETE_TARGET = "unattended-delete"
 
 
-def _guard_retention_tasks(invocation: Invocation, tasks: Any) -> Any:
+def _guard_retention_tasks(invocation: Invocation, tasks: Any, name: str) -> Any:
     """Default retention tasks to ``require_approval`` and gate an unattended delete.
 
     The route defaults ``require_approval`` to false, so a retention task with
     the default ``delete`` action would hard-delete batches on every run with no
     one approving. Here an omitted ``require_approval`` becomes true; an explicit
-    false with a delete action needs ``--yes --confirm unattended-delete``.
+    false with a delete action needs ``--yes --confirm unattended-delete``, and that
+    one ``--confirm`` is all the create asks for (mammothsdk#550: the name check that
+    runs before the handler wanted the name too, so no value passed both). With no
+    unattended delete, a ``--confirm`` that is not the name is refused as a typo.
+
+    Args:
+        invocation: The current command's resolved options.
+        tasks: The ``tasks`` input field.
+        name: The automation's name.
+
+    Returns:
+        The tasks to send.
+
+    Raises:
+        CliError: ``confirmation_required`` or ``confirmation_target_mismatch``.
     """
     if not isinstance(tasks, list):
+        _refuse_confirm_other_than(invocation, name)
         return tasks
     guarded: list[Any] = []
     unattended = False
@@ -307,7 +322,34 @@ def _guard_retention_tasks(invocation: Invocation, tasks: Any) -> Any:
             ),
             target=_UNATTENDED_DELETE_TARGET,
         )
+    else:
+        _refuse_confirm_other_than(invocation, name)
     return guarded
+
+
+def _refuse_confirm_other_than(invocation: Invocation, name: str) -> None:
+    """Refuse a ``--confirm`` that is neither absent nor the automation's name.
+
+    Args:
+        invocation: The current command's resolved options.
+        name: The automation's name.
+
+    Raises:
+        CliError: ``confirmation_target_mismatch``.
+    """
+    confirm = invocation.confirm
+    if confirm is None or str(confirm).strip() == name.strip():
+        return
+    raise CliError(
+        code="confirmation_target_mismatch",
+        message=f"--confirm {confirm} does not match the target ({name}), so nothing was changed.",
+        exit_status=EXIT_USAGE,
+        hint=(
+            "Drop --confirm: --yes is enough to create an automation. --confirm "
+            f"{_UNATTENDED_DELETE_TARGET} is only for a retention task that deletes with "
+            "require_approval false."
+        ),
+    )
 
 
 def automation_create(invocation: Invocation) -> HandlerResult:
@@ -327,7 +369,7 @@ def automation_create(invocation: Invocation) -> HandlerResult:
             hint="Pass the name as a positional argument or a 'name' input field.",
         )
     description = document.get("description", "")
-    tasks = _guard_retention_tasks(invocation, _require_field(document, "tasks"))
+    tasks = _guard_retention_tasks(invocation, _require_field(document, "tasks"), str(name))
     kwargs: dict[str, Any] = {"name": name, "description": description, "tasks": tasks}
     _forward_optional(document, kwargs, ("conditions", "condition_mode"))
     enforce_confirmation(invocation, policy=POLICY_YES_ALWAYS, action="create an automation")

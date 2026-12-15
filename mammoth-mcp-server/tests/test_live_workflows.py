@@ -168,11 +168,13 @@ def test_run_once_and_not_twice(live: Live, built: int) -> None:
     if second["already_running"]:
         assert second["run_id"] == first["run_id"]
 
+    # run_workflow answers a summary; the run's row (trigger and all) is get_workflow's.
     deadline = time.monotonic() + _RUN_SECONDS
-    row = first["run"]
-    while (row is None or row["result"] == "running") and time.monotonic() < deadline:
-        time.sleep(_POLL_SECONDS)
+    while True:
         runs = live.tool("get_workflow", workflow_id=built)["runs"]
         row = next((r for r in runs if r["id"] == first["run_id"]), None)
+        if (row is not None and row["result"] != "running") or time.monotonic() >= deadline:
+            break
+        time.sleep(_POLL_SECONDS)
     assert row is not None and row["result"] == "success", row
     assert (row["trigger"], row["rows_out"] > 0) == ("manual", True)

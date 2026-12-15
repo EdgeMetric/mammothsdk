@@ -43,6 +43,7 @@ from mammoth_cli.services.openapi_types import (
 from mammoth_cli.services.positional_spec import LOCAL_PATH
 from mammoth_cli.services.positionals import resolve_positionals
 from mammoth_cli.services.type_system import is_opaque_mapping, json_schema
+from mammoth_cli.services.workflow_run_wait import INPUT_DEFAULTS
 
 _OPAQUE_EXPERT_COMMANDS = frozenset({"view.task.add", "view.task.preview", "view.task.update"})
 _TYPED_TRANSFORM_ALTERNATIVES = [
@@ -134,13 +135,16 @@ def _accepted_fields(record: dict[str, Any]) -> list[dict[str, Any]] | None:
     fallbacks = {
         item.falls_back_to_field for item in contract.positionals if item.falls_back_to_field
     }
+    cli_defaults = INPUT_DEFAULTS.get(str(record["command_id"]), {})
     return [
         {
             "name": field.name,
             "type": field.type_name,
             "required": field.required and field.name not in fallbacks,
             "enum": field.enum_values,
-            "default": field.default_value if field.has_default else None,
+            "default": cli_defaults.get(
+                field.name, field.default_value if field.has_default else None
+            ),
             "schema": (
                 body_schema
                 if field.name == "body"
