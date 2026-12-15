@@ -3917,17 +3917,18 @@
         },
         {
           "command_id": "dashboard.pages.add",
-          "purpose": "Only for another view: add a page that reads it. A board reads one table per page; the answer names the new page's id.",
-          "example": "mammoth dashboard pages add DASHBOARD_ID --yes --confirm DASHBOARD_ID --input '{\"body\": {\"params\": {\"pages\": [{\"title\": \"Orders\", \"dataset\": {\"dataview_id\": VIEW_ID}}]}}}'",
+          "purpose": "Add a page that reads the other view, with its chart. A board reads one table per page.",
+          "example": "mammoth dashboard pages add DASHBOARD_ID --yes --confirm DASHBOARD_ID --input '{\"body\": {\"params\": {\"pages\": [{\"title\": \"Orders\", \"dataset\": {\"dataview_id\": VIEW_ID}, \"charts\": [{\"kind\": \"hbar\", \"title\": \"Revenue by region\", \"dim\": \"Region\", \"measure\": \"Revenue\", \"agg\": \"sum\"}]}]}}}'",
           "key_flags": [
             "--input body.params.pages[].dataset.dataview_id",
+            "--input body.params.pages[].charts",
             "--yes",
             "--confirm"
           ]
         },
         {
           "command_id": "dashboard.figure.add",
-          "purpose": "Add the figure on that page, bound to that view's columns.",
+          "purpose": "More figures on that page later: figure add with its page id and the view's columns.",
           "example": "mammoth dashboard figure add DASHBOARD_ID --input '{\"dataview_id\": VIEW_ID, \"page\": {\"id\": \"PAGE_ID\"}, \"figure\": {\"kind\": \"hbar\", \"title\": \"Revenue by region\", \"dim\": \"Region\", \"measure\": \"Revenue\", \"agg\": \"sum\"}}'",
           "key_flags": [
             "--input dataview_id",
@@ -3944,6 +3945,74 @@
       ],
       "notes": [
         "From the board's own view, one step is enough: mammoth dashboard figure add DASHBOARD_ID --input '{\"intent\": \"Top 10 products by revenue\"}' (the server picks the chart). Another view needs its own page first; do not build a blank board to borrow its table."
+      ],
+      "inputs": {
+        "dashboard_id": {
+          "type": "integer",
+          "required": true,
+          "example": 1,
+          "help": "The existing dashboard."
+        },
+        "view_id": {
+          "type": "integer",
+          "required": true,
+          "example": 2,
+          "help": "The other view the new page reads."
+        },
+        "title": {
+          "type": "string",
+          "required": true,
+          "example": "Orders",
+          "help": "The new page's title."
+        },
+        "chart": {
+          "type": "object",
+          "required": true,
+          "example": {
+            "kind": "hbar",
+            "title": "Revenue by region",
+            "dim": "Region",
+            "measure": "Revenue",
+            "agg": "sum"
+          },
+          "help": "The chart on the page: kind, title, dim, measure and agg, columns of that view."
+        }
+      },
+      "run": [
+        {
+          "name": "page",
+          "cmd": "dashboard pages add",
+          "args": [
+            "{{inputs.dashboard_id}}"
+          ],
+          "input": {
+            "body": {
+              "params": {
+                "pages": [
+                  {
+                    "title": "{{inputs.title}}",
+                    "dataset": {
+                      "dataview_id": "{{inputs.view_id}}"
+                    },
+                    "charts": [
+                      "{{inputs.chart}}"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "flags": {
+            "confirm": "{{inputs.dashboard_id}}"
+          }
+        },
+        {
+          "name": "readback",
+          "cmd": "dashboard get",
+          "args": [
+            "{{inputs.dashboard_id}}"
+          ]
+        }
       ]
     },
     {

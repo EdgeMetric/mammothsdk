@@ -232,7 +232,7 @@ async def test_extract_pdf_tables_without_a_filename_sends_the_files_own_name(
     server: RecordingServer, client: MammothClient  # noqa: F811
 ) -> None:
     """The server requires filename; the caller has only the id (#520)."""
-    server.answers[f"GET {BASE}/11"] = {**FILE_ROW, "id": 11, "name": "invoices.pdf"}
+    server.answers[f"GET {BASE}/11"] = {"file": {**FILE_ROW, "id": 11, "name": "invoices.pdf"}}
     server.answers[f"PATCH {BASE}/11"] = {"job_id": 93}
     server.answers["GET /jobs/93"] = _job(93, {})
     request = FilePatchRequest.model_validate(

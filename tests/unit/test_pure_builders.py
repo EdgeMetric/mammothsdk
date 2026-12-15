@@ -1894,7 +1894,7 @@ class TestExportSpec:
 
     def test_unknown_handler_string_raises(self) -> None:
         with pytest.raises(MammothValidationError, match="unknown export handler"):
-            b.build_export_spec("snowflake", {"x": 1}, dataview_id=1)
+            b.build_export_spec("not_a_destination", {"x": 1}, dataview_id=1)
 
     def test_known_but_unsupported_handler_raises(self) -> None:
         # powerbi is a real HandlerType but has no agent export contract
