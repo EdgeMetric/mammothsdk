@@ -7,7 +7,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Fixed (next mammoth-cli)
-- `mammoth automation update` asks for `--confirm unattended-delete` when its patch may leave a retention task deleting without approval: `require_approval` set to false, `action` set to `delete`, or a retention task in any value that deletes unattended. It took `--yes` alone, past the gate `automation create` has (#550 follow-up). Any other update still takes `--yes`, and refuses a `--confirm` that is not the automation id.
+- `mammoth automation update` gates an unattended retention delete as `automation create` does (#550 follow-up). A `replace details` patch whose tasks hold a retention task with `require_approval: false` and the `delete` action needs `--yes --confirm unattended-delete`. A retention task that leaves `require_approval` out is sent with it true. It took `--yes` alone, and the route defaults `require_approval` to false. Any other update still takes `--yes`, and refuses a `--confirm` that is not the automation id.
 
 ## mammoth-io 0.8.69, mammoth-cli 2.5.10, mammoth-mcp-server 0.3.4 (2026-12-15)
 
