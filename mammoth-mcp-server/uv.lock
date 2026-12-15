@@ -575,16 +575,16 @@ wheels = [
 
 [[package]]
 name = "mammoth-io"
-version = "0.8.69"
+version = "0.8.70"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "certifi" },
     { name = "httpx" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b9/92/b26297c11f098ba2ff43b6fb118480a84df981aba9f1b5b82af1fce4be0a/mammoth_io-0.8.69.tar.gz", hash = "sha256:4ded93524b2ee229ed79567aaede390c499daa5a46d0feb277b37ec85a3b230a", size = 1462134, upload-time = "2026-12-15T06:02:40.801Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c0/7a/01bf8dd5a99b6881335c543733eeb29f6509e5cda68780c865bff6cc1d17/mammoth_io-0.8.70.tar.gz", hash = "sha256:852e352a393e5ef14e3e213a1a736adc8130eb8c4137f753846abdbb3d05650c", size = 1464391, upload-time = "2026-12-15T11:16:48.74Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/bf/50/cf3599e36d5b3555124307431b3c98eb210f0e1fe4afa1fd4196fb0ff14d/mammoth_io-0.8.69-py3-none-any.whl", hash = "sha256:6096ade49f645418f758304869aeaf9ecf298d704410f5a6cd26e95ee54f7266", size = 526110, upload-time = "2026-12-15T06:02:38.295Z" },
+    { url = "https://files.pythonhosted.org/packages/1f/57/5c05b30d48756da4641fec5d85e454058bc874323075b52f4ae04bad62b7/mammoth_io-0.8.70-py3-none-any.whl", hash = "sha256:10c9da770d192605dd3addc5b6afc91668eac505a923523b29a40986f394b8bc", size = 526871, upload-time = "2026-12-15T11:16:45.613Z" },
 ]
 
 [[package]]
