@@ -256,9 +256,10 @@ def test_a_run_paused_for_approval_is_still_going_not_done(
     data = _data(result)
     assert (data["result"], data["status"]) == ("waiting", "processing")
     assert data["verify"]["outcome"] == "pending"
-    assert data["next_command"] == f"mammoth workflow run wait 42 {_RUN}"
+    # A wait returns at once on a paused run: the next step is the approval, not a wait.
+    assert data["next_command"] == "mammoth workflow approval list 42"
     assert "approval" in data["note"]
-    assert "mammoth workflow approval list 42" in data["note"]
+    assert f"mammoth workflow run wait 42 {_RUN}" in data["note"]
 
 
 @pytest.mark.parametrize(
@@ -366,15 +367,28 @@ def test_run_wait_that_ran_out_exits_7_not_done(
     assert error["code"] == "timeout"
     assert shown in error["message"]
     assert f"mammoth workflow run wait 42 {_RUN}" in json.dumps(error)
+    # An unlisted run may be a wrong id: its recovery also lists the runs.
+    assert ("mammoth workflow run list 42" in json.dumps(error)) == (row is None)
 
 
-def test_run_wait_answers_the_ended_runs_row(fake_service: FakeMammothService) -> None:
+def test_run_wait_answers_the_ended_runs_row_and_a_paused_run_as_still_going(
+    fake_service: FakeMammothService,
+) -> None:
     fake_service.responses[_WAIT_FOR_RUN] = {"id": _RUN, "result": "success", "rows_out": 4}
     result = _invoke("workflow", "run", "wait", "42", _RUN)
     assert result.exit_code == 0, result.output
     data = _data(result)
     assert data["result"] == "success"
     assert data["rows_out"] == 4
+    assert "status" not in data
+    fake_service.responses[_WAIT_FOR_RUN] = {"id": _RUN, "result": "waiting"}
+    result = _invoke("workflow", "run", "wait", "42", _RUN)
+    assert result.exit_code == 0, result.output
+    data = _data(result)
+    assert (data["result"], data["status"]) == ("waiting", "processing")
+    assert data["next_command"] == "mammoth workflow approval list 42"
+    assert "Someone must approve it" in data["note"]
+    assert f"mammoth workflow run wait 42 {_RUN}" in data["note"]
 
 
 def test_schema_says_run_now_waits_by_default() -> None:
