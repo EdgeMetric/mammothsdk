@@ -1,4 +1,4 @@
-# SDK Architecture (v0.8.69)
+# SDK Architecture (v0.8.70)
 
 ## File Layout
 
