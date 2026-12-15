@@ -12,6 +12,7 @@ SDK method named by the command's reviewed manifest ``sdk_symbol``.
 from __future__ import annotations
 
 import json
+import shlex
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -752,9 +753,23 @@ _SHEETS_ACTION = "sheet_selection_required"
 _PASSWORD_ACTION = "password_required"  # noqa: S105
 _NO_DATASET_MESSAGE = (
     "The file was uploaded but no dataset was made from it. A PDF waits in the file list "
-    "as action_needed until its tables are extracted; do that in the Mammoth app. Do not "
-    "upload the file again."
+    "as action_needed until its tables are extracted: run the next_command, read the "
+    "tables from 'mammoth file get FILE_ID' (table_info), then make datasets with "
+    "'mammoth dataset create-from-pdf FILE_ID' and a table_list. Do not upload the file "
+    "again."
 )
+#: The ``file update`` patch that extracts a PDF's tables; the SDK names the file.
+_EXTRACT_PDF_PATCH = {
+    "patch_request": {
+        "patch": [
+            {
+                "op": "replace",
+                "path": "extract_pdf_tables",
+                "value": {"extraction_method": "tables_only", "extract_full_document": True},
+            }
+        ]
+    }
+}
 _NO_DATASET_OTHER = (
     "The file was uploaded but no dataset was made from it yet. Check 'mammoth file list' "
     "and 'mammoth dataset list' in a minute. Do not upload the file again."
@@ -830,8 +845,31 @@ def _follow_extracted_sheets(service: Any, files: Any, timeout: float | None = N
 
 def _no_dataset_message(waiting: list[dict[str, Any]]) -> str:
     """The PDF advice only when a PDF made no dataset; plain advice otherwise."""
-    pdf = any(str(item.get("name") or "").lower().endswith(".pdf") for item in waiting)
+    pdf = any(_is_pdf(item) for item in waiting)
     return _NO_DATASET_MESSAGE if pdf or not waiting else _NO_DATASET_OTHER
+
+
+def _is_pdf(item: dict[str, Any]) -> bool:
+    """Whether a waiting file is a PDF, by its name."""
+    return str(item.get("name") or "").lower().endswith(".pdf")
+
+
+def extract_pdf_command(file_id: object) -> str:
+    """The command that extracts an uploaded PDF's tables (mammothsdk#520).
+
+    Args:
+        file_id: The PDF's file id.
+
+    Returns:
+        A runnable ``mammoth file update`` line.
+    """
+    return f"mammoth file update {file_id} --input {shlex.quote(json.dumps(_EXTRACT_PDF_PATCH))}"
+
+
+def _no_dataset_command(waiting: list[dict[str, Any]]) -> str:
+    """What to run when an upload made no dataset: extract a waiting PDF, else list the files."""
+    pdf = next((item for item in waiting if _is_pdf(item) and item.get("file_id")), None)
+    return extract_pdf_command(pdf["file_id"]) if pdf else "mammoth file list"
 
 
 #: Words in a ``need_action`` ``status_info`` that point at a header or title-row problem
@@ -965,7 +1003,7 @@ def _upload_result(
         else:
             result["status"] = NO_DATASET_STATUS
             result["message"] = _no_dataset_message(waiting)
-            result["next_command"] = "mammoth file list"
+            result["next_command"] = _no_dataset_command(waiting)
     return result
 
 

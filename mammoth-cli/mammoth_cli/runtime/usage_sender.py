@@ -3,8 +3,11 @@
 :func:`mammoth_cli.runtime.usage.send_in_background` starts this once the CLI has work for it.
 It waits so a burst of commands goes out together, sends what it finds, and exits. It is not a
 daemon: nothing runs while the CLI is idle. Lines it cannot deliver go back to the spool until
-they age out. A sender marks each line it delivers, which also keeps its claim fresh, so a later
-sender takes over only a claim that went quiet for 5 minutes, and sends what was not marked.
+they age out or have failed :data:`MAX_TRIES` sends. When Mammoth itself refuses the login (its
+own 401 or 403, not an edge page), that login's lines are dropped: sending them again only
+repeats the refusal on every run (mammothsdk#540). A sender marks each line it delivers, which
+also keeps its claim fresh, so a later sender takes over only a claim that went quiet for 5
+minutes, and sends what was not marked.
 """
 
 from __future__ import annotations
@@ -14,6 +17,8 @@ import time
 from contextlib import closing
 from typing import Any
 from urllib.parse import urlsplit
+
+from mammoth.exceptions import MammothAPIError, MammothAuthError
 
 from mammoth_cli.context.resolver import ResolvedAuth, env_token_in_use, env_token_key, resolve_auth
 from mammoth_cli.runtime import runlog, usage
@@ -26,6 +31,10 @@ WAIT_SECONDS = 60
 MAX_BATCH = 500
 #: Older lines are dropped, as the run log drops its own.
 MAX_AGE_SECONDS = runlog.RETENTION_DAYS * 24 * 60 * 60
+#: A line that failed this many sends is dropped, whatever the reason.
+MAX_TRIES = 5
+#: The spool field counting a line's failed sends.
+_TRIES = "tries"
 
 _SEND_TIMEOUT_SECONDS = 10.0
 _DRAINS = 2
@@ -111,9 +120,45 @@ def _send_login(lines: list[dict[str, Any]], claim: usage.Claim) -> list[dict[st
                 service.send_user_event(_user_event(line, auth))
                 usage.mark_delivered(claim, line)
                 sent += 1
-    except Exception:
-        return lines[sent:]
+    except Exception as exc:
+        if _refused_by_mammoth(exc):
+            return []
+        return _tried_again(lines[sent:])
     return []
+
+
+def _refused_by_mammoth(exc: Exception) -> bool:
+    """Whether Mammoth's API itself refused the login, so a later send would be refused too.
+
+    Args:
+        exc: What the send raised.
+
+    Returns:
+        True for a 401, or for a 403 the API wrote. A 403 page from the network edge in
+        front of the API (``gateway_reply``) passes, so it is tried again.
+    """
+    if isinstance(exc, MammothAuthError):
+        return True
+    if not isinstance(exc, MammothAPIError) or exc.status_code != 403:
+        return False
+    return not (exc.details or {}).get("gateway_reply")
+
+
+def _tried_again(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Count one more failed send on each line, dropping those out of tries.
+
+    Args:
+        lines: The lines this send did not deliver.
+
+    Returns:
+        The lines to keep, each with its ``tries`` count raised by one.
+    """
+    kept = []
+    for line in lines:
+        tries = int(line.get(_TRIES) or 0) + 1
+        if tries < MAX_TRIES:
+            kept.append({**line, _TRIES: tries})
+    return kept
 
 
 def _user_event(line: dict[str, Any], auth: ResolvedAuth) -> dict[str, Any]:

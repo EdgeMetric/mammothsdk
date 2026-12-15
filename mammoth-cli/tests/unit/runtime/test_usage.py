@@ -12,6 +12,7 @@ from typing import Any
 
 import pytest
 import typer
+from mammoth.exceptions import MammothAPIError, MammothAuthError
 
 from mammoth_cli import __version__
 from mammoth_cli.context.resolver import ResolvedAuth
@@ -85,6 +86,7 @@ class _Service:
 
     sent: list[dict[str, Any]]
     fail_after: int | None = None
+    fail_with: Exception | None = None
     kill_after: int | None = None
     closed = 0
 
@@ -95,7 +97,7 @@ class _Service:
         if _Service.kill_after is not None and len(_Service.sent) >= _Service.kill_after:
             raise _Killed
         if _Service.fail_after is not None and len(_Service.sent) >= _Service.fail_after:
-            raise OSError("no route")
+            raise _Service.fail_with or OSError("no route")
         _Service.sent.append(event)
 
     def close(self) -> None:
@@ -107,6 +109,7 @@ def service(monkeypatch: pytest.MonkeyPatch) -> type[_Service]:
     """Send through :class:`_Service`, signed in as ``AUTH``."""
     _Service.sent = []
     _Service.fail_after = None
+    _Service.fail_with = None
     _Service.kill_after = None
     _Service.closed = 0
     monkeypatch.setattr(usage_sender, "SdkMammothService", _Service)
@@ -326,6 +329,58 @@ def test_a_settled_claim_leaves_nothing_but_the_undelivered_lines(
     usage_sender.drain()
     assert _claims() == []
     assert len(_lines()) == 2
+
+
+@pytest.mark.parametrize(
+    "refusal",
+    [
+        MammothAuthError("Token is invalid", error_code="4RESO003"),
+        MammothAPIError("Not allowed", status_code=403, response_body={"error_code": "4AUTH003"}),
+    ],
+    ids=["401", "json-403"],
+)
+def test_a_login_mammoth_refuses_is_dropped_not_retried(
+    service: type[_Service], refusal: Exception
+) -> None:
+    """Sending again only repeats the refusal on every later run (mammothsdk#540)."""
+    service.fail_after = 0
+    service.fail_with = refusal
+    for _ in range(3):
+        _record()
+    usage_sender.drain()
+    assert _claims() == []
+    assert not _spool().exists() or _lines() == []
+
+
+def test_an_edge_403_page_is_tried_again(service: type[_Service]) -> None:
+    service.fail_after = 0
+    service.fail_with = MammothAPIError(
+        "Forbidden", status_code=403, details={"gateway_reply": True, "edge": "cloudfront"}
+    )
+    _record()
+    usage_sender.drain()
+    assert [line["tries"] for line in _lines()] == [1]
+
+
+def test_a_line_is_dropped_after_its_last_try(service: type[_Service]) -> None:
+    service.fail_after = 0
+    _record()
+    for tries in range(1, usage_sender.MAX_TRIES):
+        usage_sender.drain()
+        assert [line["tries"] for line in _lines()] == [tries]
+    usage_sender.drain()
+    assert _lines() == []
+
+
+def test_a_line_another_token_holds_spends_no_try(
+    service: type[_Service], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _record()
+    monkeypatch.setattr(usage_sender, "env_token_in_use", lambda invocation: True)
+    monkeypatch.setattr(usage_sender, "env_token_key", lambda: "another-token")
+    usage_sender.drain()
+    assert [line.get("tries") for line in _lines()] == [None]
+    assert service.sent == []
 
 
 def test_a_claim_that_cannot_be_given_back_stays(

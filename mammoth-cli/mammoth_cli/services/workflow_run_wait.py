@@ -2,7 +2,8 @@
 
 ``workflow run-now`` and ``workflow run start`` share the server's run route, which answers
 as soon as the run has started (``run_id``, ``already_running``). ``run-now`` waits by
-default (``{"wait": false}`` starts it and returns at once); ``run start`` waits with
+default (``--no-wait`` or ``{"wait": false}`` starts it and returns at once); ``run start``
+waits with
 ``{"wait": true}``. A wait answers with :func:`mammoth.api.workflow_triggers.run_summary`,
 about a hundred bytes, never the Recent runs row (report lines, deliveries, fallout: KB an
 agent re-reads on every later turn). A run that failed exits 1 (``job_failed``); one still
@@ -13,11 +14,21 @@ again by the CLI. A run paused at an approval step (``waiting``) is reported as 
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 from mammoth.api.workflow_triggers import RUN_FAILURE, RUN_RUNNING, RUN_WAITING, run_summary
 
-from mammoth_cli.errors.envelope import CODE_JOB_FAILED, EXIT_API, EXIT_RETRYABLE, CliError
+from mammoth_cli.errors.envelope import (
+    CODE_INVALID_INPUT,
+    CODE_JOB_FAILED,
+    EXIT_API,
+    EXIT_RETRYABLE,
+    EXIT_USAGE,
+    CliError,
+)
+from mammoth_cli.runtime.invocation import Invocation
+from mammoth_cli.runtime.no_wait import NO_WAIT_COMMANDS, NO_WAIT_FLAG
 
 #: The commands that start a run and may follow it.
 RUN_STARTS = frozenset({"workflow.run.start", "workflow.run-now"})
@@ -28,16 +39,48 @@ INPUT_DEFAULTS: dict[str, dict[str, Any]] = {"workflow.run-now": {"wait": True}}
 _STARTED_STATUS = "processing"
 
 
-def with_default_wait(command_id: str, kwargs: dict[str, Any]) -> dict[str, Any]:
+def take_no_wait(invocation: Invocation) -> tuple[Invocation, bool]:
+    """Take :data:`NO_WAIT_FLAG` off a command line, before its ids are read.
+
+    Args:
+        invocation: The command as typed.
+
+    Returns:
+        The invocation without the flag, and whether the flag was given. Commands that do
+        not wait by default keep their arguments as typed (the flag is refused there).
+    """
+    if invocation.command_id not in NO_WAIT_COMMANDS or NO_WAIT_FLAG not in invocation.extra_args:
+        return invocation, False
+    kept = [arg for arg in invocation.extra_args if arg != NO_WAIT_FLAG]
+    return replace(invocation, extra_args=kept), True
+
+
+def with_default_wait(
+    command_id: str, kwargs: dict[str, Any], *, no_wait: bool = False
+) -> dict[str, Any]:
     """The SDK arguments of a run start, with ``wait`` on where the command waits by default.
 
     Args:
         command_id: The command being run.
         kwargs: The bound SDK arguments.
+        no_wait: Whether :data:`NO_WAIT_FLAG` was given.
 
     Returns:
-        *kwargs*, with ``wait`` set to true for ``workflow run-now`` when the input left it out.
+        *kwargs*, with ``wait`` set to true for ``workflow run-now`` when the input left it
+        out, or false with ``--no-wait``.
+
+    Raises:
+        CliError: ``invalid_input`` (exit 2) for ``--no-wait`` with ``{"wait": true}``.
     """
+    if no_wait:
+        if kwargs.get("wait") is True:
+            raise CliError(
+                code=CODE_INVALID_INPUT,
+                message=f'{NO_WAIT_FLAG} and {{"wait": true}} ask for opposite things.',
+                exit_status=EXIT_USAGE,
+                hint=f"Pass {NO_WAIT_FLAG} to return once the run has started, or neither to wait.",
+            )
+        return {**kwargs, "wait": False}
     defaults = INPUT_DEFAULTS.get(command_id, {})
     return {**defaults, **kwargs}
 

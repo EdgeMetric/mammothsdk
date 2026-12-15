@@ -15,6 +15,7 @@ if TYPE_CHECKING:
 
 from ..exceptions import MammothAPIError, MammothValidationError
 from ..models.files import (
+    ExtractPdfTablesPatch,
     FileDetails,
     FilePatchData,
     FilePatchOperation,
@@ -554,6 +555,7 @@ class FilesAPI:
         """
         ws = self._ws()
         proj = self._proj()
+        patch_request = await self._with_pdf_filename(file_id, patch_request)
         response = await self._client._request_json(
             "PATCH",
             f"/workspaces/{ws}/projects/{proj}/files/{file_id}",
@@ -566,6 +568,40 @@ class FilesAPI:
         completed = await self._client._wait_if_job(response)
         merged = {**response, **completed} if isinstance(completed, dict) else response
         return ObjectJobSchema(**merged)
+
+    async def _with_pdf_filename(
+        self, file_id: int, patch_request: FilePatchRequest
+    ) -> FilePatchRequest:
+        """The request, with the file's own name in each ``extract_pdf_tables`` that left it out.
+
+        The server requires ``filename`` there (mammothsdk#520); the caller knows only the id.
+
+        Args:
+            file_id: The file being patched.
+            patch_request: The patch as given.
+
+        Returns:
+            *patch_request*, or a copy whose PDF extractions name the file.
+
+        Raises:
+            MammothValidationError: When the file has no name to fill in.
+        """
+        if not any(_pdf_without_filename(item) for item in patch_request.patch):
+            return patch_request
+        name = (await self.get(file_id)).name
+        if not name:
+            raise MammothValidationError(
+                f"File {file_id} has no name to extract its PDF tables with; pass filename."
+            )
+        patch = [
+            (
+                item.model_copy(update={"value": item.value.model_copy(update={"filename": name})})
+                if _pdf_without_filename(item)
+                else item
+            )
+            for item in patch_request.patch
+        ]
+        return patch_request.model_copy(update={"patch": patch})
 
     async def set_password(self, file_id: int, password: str) -> ObjectJobSchema:
         """Set password for a password-protected file.
@@ -774,3 +810,8 @@ class FilesAPI:
             "POST",
             f"/workspaces/{self._ws()}/projects/{self._proj()}/files/{file_id}/apply-formula-drafts",
         )
+
+
+def _pdf_without_filename(item: FilePatchData) -> bool:
+    """Whether *item* extracts a PDF's tables without naming the file."""
+    return isinstance(item.value, ExtractPdfTablesPatch) and not item.value.filename

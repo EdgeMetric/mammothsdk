@@ -279,6 +279,7 @@ _STAGE = {
     "compare-views": 2,
     "upload-dashboard": 3,
     "dashboard-from-view": 3,
+    "add-to-existing-dashboard": 3,
     "share-dashboard": 4,
     "export-csv": 4,
     "filter-export-csv": 4,

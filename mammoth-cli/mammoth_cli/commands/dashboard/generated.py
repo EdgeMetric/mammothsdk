@@ -100,7 +100,12 @@ from mammoth_cli.services.mapping import map_sdk_exception
 from mammoth_cli.services.published_descriptors import resolve_descriptor_ids
 from mammoth_cli.services.read_memo import forget, remember
 from mammoth_cli.services.unknown_outcome import settle_unknown_outcome
-from mammoth_cli.services.workflow_run_wait import RUN_STARTS, settle_run, with_default_wait
+from mammoth_cli.services.workflow_run_wait import (
+    RUN_STARTS,
+    settle_run,
+    take_no_wait,
+    with_default_wait,
+)
 
 #: The fields of a workflow clock (``workflow schedule set`` input, ``schedule`` of a build).
 _SCHEDULE_FIELDS = (
@@ -223,11 +228,12 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
 
     if invocation.command_id in _SECRET_INPUT:
         refuse_inline_secrets(invocation.input_file)
+    invocation, no_wait = take_no_wait(invocation)
     document = _bound_document(invocation)
     positionals = _generated_positionals(invocation)
     kwargs = bind_command_inputs(invocation.command_id, document, **positionals)
     if invocation.command_id in RUN_STARTS:
-        kwargs = with_default_wait(invocation.command_id, kwargs)
+        kwargs = with_default_wait(invocation.command_id, kwargs, no_wait=no_wait)
 
     # ``style_id`` / ``mode`` set the new board's look after it is created (mammothsdk#419);
     # they are not arguments of the SDK call.

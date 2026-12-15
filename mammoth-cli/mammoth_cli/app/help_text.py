@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any, cast
 from mammoth_cli.commands import BESPOKE
 from mammoth_cli.commands.registry import HANDLERS
 from mammoth_cli.manifest.loader import command_by_id
+from mammoth_cli.runtime.no_wait import NO_WAIT_COMMANDS, NO_WAIT_FLAG
 
 if TYPE_CHECKING:
     pass
@@ -723,6 +724,11 @@ def _command_help(command_id: str, record: dict[str, Any] | None) -> str | None:
         )
     elif command_id in REVEAL_COMMANDS:
         parts.append(f"The credential in the result is masked. Pass {REVEAL_FLAG} to print it.")
+    if command_id in NO_WAIT_COMMANDS:
+        parts.append(
+            "Waits for the run to end and answers how it ended. Pass "
+            f"{NO_WAIT_FLAG} to return once the run has started (status processing)."
+        )
     return "\n\n".join(parts) or None
 
 
