@@ -358,13 +358,21 @@ def test_update_proceeds_with_yes(fake_service: FakeMammothService, tmp_path: Pa
 
 # --- automation update: an unattended retention delete (mammothsdk#550 follow-up) ----------
 
+
+def _details_patch(*tasks: object) -> list[dict[str, object]]:
+    """The patch that replaces an automation's tasks."""
+    return [{"op": "replace", "path": "details", "value": {"tasks": list(tasks)}}]
+
+
 _UNATTENDED_PATCHES = {
-    "require-approval-false": [
-        {"op": "replace", "path": "/tasks/0/details/require_approval", "value": False}
+    "unattended-task": _details_patch(_UNATTENDED_DELETE),
+    "with-other-fields": [
+        {
+            "op": "replace",
+            "path": "details",
+            "value": {"name": "Nightly", "tasks": [_UNATTENDED_DELETE]},
+        }
     ],
-    "action-delete": [{"op": "replace", "path": "/tasks/0/details/action", "value": "delete"}],
-    "add-unattended-task": [{"op": "add", "path": "/tasks/-", "value": _UNATTENDED_DELETE}],
-    "replace-tasks": [{"op": "replace", "path": "/tasks", "value": [_UNATTENDED_DELETE]}],
 }
 
 
@@ -398,11 +406,18 @@ def test_an_update_that_may_delete_unattended_goes_through_with_confirm_unattend
     assert fake_service.call_log == [(_UPDATE, {"automation_id": 7, "patch": patch})]
 
 
+_ATTENDED_TASK = {
+    **_UNATTENDED_DELETE,
+    "details": {**_UNATTENDED_DELETE["details"], "require_approval": True},  # type: ignore[dict-item]
+}
+_SUSPEND_TASK = {
+    **_UNATTENDED_DELETE,
+    "details": {**_UNATTENDED_DELETE["details"], "action": "suspend"},  # type: ignore[dict-item]
+}
 _ATTENDED_PATCHES = {
-    "require-approval-true": [
-        {"op": "replace", "path": "/tasks/0/details/require_approval", "value": True}
-    ],
-    "rename": [{"op": "replace", "path": "/name", "value": "Nightly"}],
+    "approval-required": _details_patch(_ATTENDED_TASK),
+    "suspend-not-delete": _details_patch(_SUSPEND_TASK),
+    "rename": [{"op": "replace", "path": "details", "value": {"name": "Nightly"}}],
     "run-now": [{"op": "command", "path": "run", "value": {}}],
 }
 
@@ -414,6 +429,17 @@ def test_any_other_update_takes_yes_or_the_automation_id(
 ) -> None:
     _update_as_the_cli_runs_it(tmp_path, patch, yes=True, confirm=confirm)
     assert fake_service.call_log == [(_UPDATE, {"automation_id": 7, "patch": patch})]
+
+
+def test_an_update_defaults_a_retention_task_to_require_approval(
+    fake_service: FakeMammothService, tmp_path: Path
+) -> None:
+    """As on create: the route defaults ``require_approval`` to false, so the CLI sends true."""
+    details = {k: v for k, v in _UNATTENDED_DELETE["details"].items() if k != "require_approval"}  # type: ignore[attr-defined]
+    task = {**_UNATTENDED_DELETE, "details": details}
+    _update_as_the_cli_runs_it(tmp_path, _details_patch(task), yes=True)
+    sent = {**task, "details": {**details, "require_approval": True}}
+    assert fake_service.call_log == [(_UPDATE, {"automation_id": 7, "patch": _details_patch(sent)})]
 
 
 @pytest.mark.parametrize("confirm", ["unattended-delete", "8"])

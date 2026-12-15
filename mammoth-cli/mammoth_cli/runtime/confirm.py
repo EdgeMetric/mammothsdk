@@ -66,7 +66,7 @@ _CONFIRMS_NON_POSITIONAL = {
         "its handler compares --confirm with the name positional"
     ),
     "automation.update": (
-        "a patch that may make a retention task delete unattended confirms 'unattended-delete'; "
+        "a details patch whose retention task deletes unattended confirms 'unattended-delete'; "
         "otherwise its handler compares --confirm with the automation id"
     ),
     "batch.create-spec": "only when delete_source_ds is set: confirms input.source_id",
