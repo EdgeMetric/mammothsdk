@@ -99,6 +99,19 @@ async def test_a_wait_finds_its_run_in_the_record_a_newer_server_answers(
     assert _routes(server) == [("POST", f"{_WF}/run"), ("GET", f"{_WF}/runs")]
 
 
+async def test_a_wait_stops_at_a_run_paused_for_approval(
+    server: RecordingServer, client: MammothClient  # noqa: F811
+) -> None:
+    """Only a person can answer an approval: the wait returns the held run at once rather
+    than spend its whole timeout on it."""
+    held = {"id": "r-1", "result": "waiting", "finished_at": None}
+    server.answers[f"POST {_WF}/run"] = (202, {"run_id": "r-1", "already_running": False})
+    server.answers[f"GET {_WF}/runs"] = {**_RUN_RECORD, "running": held, "runs": [held]}
+    done = await client.workflow_triggers.run(41, wait=True, timeout=30)
+    assert (done["result"], done["run"]) == (workflow_triggers.RUN_WAITING, held)
+    assert _routes(server) == [("POST", f"{_WF}/run"), ("GET", f"{_WF}/runs")]
+
+
 async def test_run_now_waits_only_when_asked(
     server: RecordingServer, client: MammothClient  # noqa: F811
 ) -> None:

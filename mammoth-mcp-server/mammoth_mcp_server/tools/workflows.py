@@ -353,6 +353,8 @@ async def _await_save(
         " exports. A workflow already running is not started twice: that run is"
         " waited for. `result` is `running` when the run outlasts this call: read it"
         " later with get_workflow, and do not read its result tables before it ends."
+        " `waiting` means it is paused at an approval step: it goes on only once someone"
+        " answers the approval, so tell the user; its results are not in either."
     ),
 )
 async def run_workflow(

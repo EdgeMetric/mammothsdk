@@ -243,6 +243,32 @@ def test_run_now_on_a_running_workflow_waits_for_that_run_and_says_so(
     ],
     ids=["run-now", "run-start-wait"],
 )
+def test_a_run_paused_for_approval_is_still_going_not_done(
+    fake_service: FakeMammothService, argv: list[str]
+) -> None:
+    """The server counts a held run as open (mvc-service ``_OPEN = {RUNNING, WAITING}``): its
+    result tables still hold the previous run's, so it must never read as done."""
+    held = _ended("waiting", rows_out=None, seconds=None, finished_at=None)
+    fake_service.responses[_RUN_NOW] = held
+    fake_service.responses[f"{_TRIGGERS}.run"] = held
+    result = _invoke(*argv)
+    assert result.exit_code == 0, result.output
+    data = _data(result)
+    assert (data["result"], data["status"]) == ("waiting", "processing")
+    assert data["verify"]["outcome"] == "pending"
+    assert data["next_command"] == f"mammoth workflow run wait 42 {_RUN}"
+    assert "approval" in data["note"]
+    assert "mammoth workflow approval list 42" in data["note"]
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["workflow", "run-now", "42", "--yes"],
+        ["workflow", "run", "start", "42", "--input", '{"wait": true}'],
+    ],
+    ids=["run-now", "run-start-wait"],
+)
 def test_a_failed_run_exits_1_with_its_reason(
     fake_service: FakeMammothService, argv: list[str]
 ) -> None:

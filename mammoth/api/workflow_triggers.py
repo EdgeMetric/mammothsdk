@@ -37,6 +37,8 @@ FREQUENCIES = ("hourly", "daily", "weekly", "monthly")
 WEEK_DAYS = ("mo", "tu", "we", "th", "fr", "sa", "su")
 #: How a run ends, as Recent runs says it.
 RUN_RUNNING = "running"
+#: A run paused at an approval step; it goes on only once someone answers the approval.
+RUN_WAITING = "waiting"
 RUN_SUCCESS = "success"
 RUN_FAILURE = "failure"
 _POLL_SECONDS = 3.0
@@ -131,7 +133,9 @@ class WorkflowTriggersAPI:
             ``{"run_id", "already_running"}``; with *callback_url*, also ``callback_secret``
             (shown only here); with *wait*, also ``run`` (the Recent runs
             row, or ``None`` before it shows) and ``result``: ``running`` (still running
-            when the wait ended), ``success`` or ``failure``.
+            when the wait ended), ``waiting`` (paused at an approval step: the wait stops
+            there, as only a person can let it go on), ``success``, ``failure`` or
+            ``skipped``.
 
         Raises:
             MammothValidationError: If an id is not positive, *timeout* is negative or
@@ -167,7 +171,7 @@ class WorkflowTriggersAPI:
         timeout: float = 600.0,
         project_id: int | None = None,
     ) -> dict[str, Any] | None:
-        """Poll Recent runs until the run ends or *timeout* passes.
+        """Poll Recent runs until the run ends, pauses for approval or *timeout* passes.
 
         Args:
             workflow_id: ID of the workflow.
@@ -176,8 +180,9 @@ class WorkflowTriggersAPI:
             project_id: Project ID (uses the client default if not provided).
 
         Returns:
-            The run's latest row (``result`` running, success or failure), or ``None``
-            when it has not shown in Recent runs yet.
+            The run's latest row (``result`` running when *timeout* passed; waiting when it
+            paused at an approval step, which only a person can answer; success, failure or
+            skipped once it ended), or ``None`` when it has not shown in Recent runs yet.
 
         Raises:
             MammothValidationError: If *timeout* is negative.

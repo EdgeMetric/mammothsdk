@@ -7,14 +7,15 @@ default (``{"wait": false}`` starts it and returns at once); ``run start`` waits
 about a hundred bytes, never the Recent runs row (report lines, deliveries, fallout: KB an
 agent re-reads on every later turn). A run that failed exits 1 (``job_failed``); one still
 running when the wait ran out exits 7 (``timeout``) with the run's id, and is never started
-again by the CLI.
+again by the CLI. A run paused at an approval step (``waiting``) is reported as still going
+(``status: processing``), never as done: only a person can answer the approval.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-from mammoth.api.workflow_triggers import RUN_FAILURE, RUN_RUNNING, run_summary
+from mammoth.api.workflow_triggers import RUN_FAILURE, RUN_RUNNING, RUN_WAITING, run_summary
 
 from mammoth_cli.errors.envelope import CODE_JOB_FAILED, EXIT_API, EXIT_RETRYABLE, CliError
 
@@ -53,7 +54,8 @@ def settle_run(workflow_id: int, data: Any, *, waited: bool) -> Any:
         Without a wait, *data* with ``status`` ``processing`` (shown as pending, never as
         done) and ``next_command``, the command that waits for it. With a wait, the run's
         summary: ``run_id``, ``already_running``, ``result``, ``rows_out``, ``seconds``,
-        ``finished_at`` and ``reason``.
+        ``finished_at`` and ``reason``; for a run paused at an approval step, also
+        ``status`` ``processing``, a ``note`` and ``next_command``.
 
     Raises:
         CliError: ``job_failed`` (exit 1) when the run failed; ``timeout`` (exit 7) when it was
@@ -89,6 +91,19 @@ def settle_run(workflow_id: int, data: Any, *, waited: bool) -> Any:
             retryable=False,
             recovery_commands=[wait_command],
         )
+    if summary["result"] == RUN_WAITING:
+        # The server counts a held run as open (mvc-service triggers/history.py ``_OPEN``):
+        # its results are not in, and the tables still hold the previous run's.
+        return {
+            **summary,
+            "status": _STARTED_STATUS,
+            "note": (
+                f"Run {run_id} is paused at an approval step; its results are not in yet. "
+                f"Someone must approve it (mammoth workflow approval list {workflow_id} shows "
+                "the request), then wait for the run."
+            ),
+            "next_command": wait_command,
+        }
     if summary["result"] == RUN_FAILURE:
         reason = summary.get("reason") or "no reason given"
         raise CliError(
