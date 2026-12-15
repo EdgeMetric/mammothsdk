@@ -270,6 +270,25 @@ _RETENTION_TASK = "apply_retention_policy"
 _UNATTENDED_DELETE_TARGET = "unattended-delete"
 
 
+def _is_retention(task: dict[str, Any]) -> bool:
+    """Whether *task* is, or may be taken for, a retention task.
+
+    A task with no ``task_type`` whose details carry a retention field (``rule_type`` or
+    ``action``) counts too, so the gate fails closed.
+
+    Args:
+        task: One task, as sent.
+
+    Returns:
+        True for ``apply_retention_policy``, or an untyped task with retention details.
+    """
+    task_type = task.get("task_type")
+    if task_type is not None:
+        return bool(task_type == _RETENTION_TASK)
+    details = task.get("details")
+    return isinstance(details, dict) and bool({"rule_type", "action"} & set(details))
+
+
 def _default_retention_approval(tasks: list[Any]) -> tuple[list[Any], bool]:
     """Default each retention task to ``require_approval`` and say if one deletes unattended.
 
@@ -284,11 +303,7 @@ def _default_retention_approval(tasks: list[Any]) -> tuple[list[Any], bool]:
     unattended = False
     for task in tasks:
         details = task.get("details") if isinstance(task, dict) else None
-        if not (
-            isinstance(task, dict)
-            and task.get("task_type") == _RETENTION_TASK
-            and isinstance(details, dict)
-        ):
+        if not (isinstance(task, dict) and isinstance(details, dict) and _is_retention(task)):
             guarded.append(task)
         elif "require_approval" not in details:
             guarded.append({**task, "details": {**details, "require_approval": True}})

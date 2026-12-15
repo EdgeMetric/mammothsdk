@@ -387,7 +387,8 @@ def _update_as_the_cli_runs_it(tmp_path: Path, patch: object, **overrides: objec
 
 def _with_approval(value: object) -> dict[str, object]:
     """The unattended retention task with ``require_approval`` set to *value*."""
-    return {**_UNATTENDED_DELETE, "details": {**_UNATTENDED_DELETE["details"], "require_approval": value}}  # type: ignore[dict-item]
+    details = {**_UNATTENDED_DELETE["details"], "require_approval": value}  # type: ignore[dict-item]
+    return {**_UNATTENDED_DELETE, "details": details}
 
 
 #: Values the route's bool reads as false: each must be gated like a real false.
@@ -401,6 +402,19 @@ def test_a_create_with_a_falsy_require_approval_needs_confirm_unattended_delete(
     doc = _write_doc(tmp_path, {"tasks": [_with_approval(approval)]})
     with pytest.raises(CliError):
         _create_as_the_cli_runs_it(input_file=doc, yes=True)
+    assert fake_service.call_log == []
+
+
+@pytest.mark.parametrize("task_type", [None, "missing"])
+def test_an_untyped_task_with_retention_details_is_gated(
+    fake_service: FakeMammothService, tmp_path: Path, task_type: str | None
+) -> None:
+    """Fail closed: a task with no ``task_type`` but retention details counts as one."""
+    task: dict[str, object] = {"details": _UNATTENDED_DELETE["details"]}
+    if task_type is None:
+        task["task_type"] = None
+    with pytest.raises(CliError):
+        _update_as_the_cli_runs_it(tmp_path, _details_patch(task), yes=True)
     assert fake_service.call_log == []
 
 
