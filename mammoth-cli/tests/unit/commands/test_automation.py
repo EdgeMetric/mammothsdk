@@ -385,6 +385,34 @@ def _update_as_the_cli_runs_it(tmp_path: Path, patch: object, **overrides: objec
     automation_cmd.automation_update(invocation)
 
 
+def _with_approval(value: object) -> dict[str, object]:
+    """The unattended retention task with ``require_approval`` set to *value*."""
+    return {**_UNATTENDED_DELETE, "details": {**_UNATTENDED_DELETE["details"], "require_approval": value}}  # type: ignore[dict-item]
+
+
+#: Values the route's bool reads as false: each must be gated like a real false.
+_FALSY_APPROVALS = ["false", 0, "no", "off"]
+
+
+@pytest.mark.parametrize("approval", _FALSY_APPROVALS)
+def test_a_create_with_a_falsy_require_approval_needs_confirm_unattended_delete(
+    fake_service: FakeMammothService, tmp_path: Path, approval: object
+) -> None:
+    doc = _write_doc(tmp_path, {"tasks": [_with_approval(approval)]})
+    with pytest.raises(CliError):
+        _create_as_the_cli_runs_it(input_file=doc, yes=True)
+    assert fake_service.call_log == []
+
+
+@pytest.mark.parametrize("approval", _FALSY_APPROVALS)
+def test_an_update_with_a_falsy_require_approval_needs_confirm_unattended_delete(
+    fake_service: FakeMammothService, tmp_path: Path, approval: object
+) -> None:
+    with pytest.raises(CliError):
+        _update_as_the_cli_runs_it(tmp_path, _details_patch(_with_approval(approval)), yes=True)
+    assert fake_service.call_log == []
+
+
 @pytest.mark.parametrize("patch", list(_UNATTENDED_PATCHES.values()), ids=list(_UNATTENDED_PATCHES))
 @pytest.mark.parametrize("confirm", [None, "7", "unattended"])
 def test_an_update_that_may_delete_unattended_needs_confirm_unattended_delete(

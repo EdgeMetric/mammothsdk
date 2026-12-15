@@ -278,7 +278,7 @@ def _default_retention_approval(tasks: list[Any]) -> tuple[list[Any], bool]:
 
     Returns:
         The tasks with an omitted ``require_approval`` set to true, and whether any
-        retention task sets it to false with the ``delete`` action (the default).
+        retention task sets it to anything but true with the ``delete`` action (the default).
     """
     guarded: list[Any] = []
     unattended = False
@@ -293,8 +293,11 @@ def _default_retention_approval(tasks: list[Any]) -> tuple[list[Any], bool]:
         elif "require_approval" not in details:
             guarded.append({**task, "details": {**details, "require_approval": True}})
         else:
+            # Anything but a real true: the route's bool reads "false", 0, "no" and "off" as
+            # false, so only ``is False`` would let those through ungated.
             unattended = unattended or (
-                details["require_approval"] is False and details.get("action", "delete") == "delete"
+                details["require_approval"] is not True
+                and details.get("action", "delete") == "delete"
             )
             guarded.append(task)
     return guarded, unattended
