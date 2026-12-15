@@ -270,6 +270,54 @@ _RETENTION_TASK = "apply_retention_policy"
 _UNATTENDED_DELETE_TARGET = "unattended-delete"
 
 
+def _is_retention(task: dict[str, Any]) -> bool:
+    """Whether *task* is, or may be taken for, a retention task.
+
+    A task with no ``task_type`` whose details carry a retention field (``rule_type`` or
+    ``action``) counts too, so the gate fails closed.
+
+    Args:
+        task: One task, as sent.
+
+    Returns:
+        True for ``apply_retention_policy``, or an untyped task with retention details.
+    """
+    task_type = task.get("task_type")
+    if task_type is not None:
+        return bool(task_type == _RETENTION_TASK)
+    details = task.get("details")
+    return isinstance(details, dict) and bool({"rule_type", "action"} & set(details))
+
+
+def _default_retention_approval(tasks: list[Any]) -> tuple[list[Any], bool]:
+    """Default each retention task to ``require_approval`` and say if one deletes unattended.
+
+    Args:
+        tasks: A task list, as ``automation create`` or a ``details`` patch sends it.
+
+    Returns:
+        The tasks with an omitted ``require_approval`` set to true, and whether any
+        retention task sets it to anything but true with the ``delete`` action (the default).
+    """
+    guarded: list[Any] = []
+    unattended = False
+    for task in tasks:
+        details = task.get("details") if isinstance(task, dict) else None
+        if not (isinstance(task, dict) and isinstance(details, dict) and _is_retention(task)):
+            guarded.append(task)
+        elif "require_approval" not in details:
+            guarded.append({**task, "details": {**details, "require_approval": True}})
+        else:
+            # Anything but a real true: the route's bool reads "false", 0, "no" and "off" as
+            # false, so only ``is False`` would let those through ungated.
+            unattended = unattended or (
+                details["require_approval"] is not True
+                and details.get("action", "delete") == "delete"
+            )
+            guarded.append(task)
+    return guarded, unattended
+
+
 def _guard_retention_tasks(invocation: Invocation, tasks: Any, name: str) -> Any:
     """Default retention tasks to ``require_approval`` and gate an unattended delete.
 
@@ -295,23 +343,7 @@ def _guard_retention_tasks(invocation: Invocation, tasks: Any, name: str) -> Any
     if not isinstance(tasks, list):
         _refuse_confirm_other_than(invocation, name)
         return tasks
-    guarded: list[Any] = []
-    unattended = False
-    for task in tasks:
-        details = task.get("details") if isinstance(task, dict) else None
-        if not (
-            isinstance(task, dict)
-            and task.get("task_type") == _RETENTION_TASK
-            and isinstance(details, dict)
-        ):
-            guarded.append(task)
-        elif "require_approval" not in details:
-            guarded.append({**task, "details": {**details, "require_approval": True}})
-        else:
-            unattended = unattended or (
-                details["require_approval"] is False and details.get("action", "delete") == "delete"
-            )
-            guarded.append(task)
+    guarded, unattended = _default_retention_approval(tasks)
     if unattended:
         enforce_confirmation(
             invocation,
@@ -327,12 +359,13 @@ def _guard_retention_tasks(invocation: Invocation, tasks: Any, name: str) -> Any
     return guarded
 
 
-def _refuse_confirm_other_than(invocation: Invocation, name: str) -> None:
-    """Refuse a ``--confirm`` that is neither absent nor the automation's name.
+def _refuse_confirm_other_than(invocation: Invocation, name: str, verb: str = "create") -> None:
+    """Refuse a ``--confirm`` that is neither absent nor the automation's name or id.
 
     Args:
         invocation: The current command's resolved options.
-        name: The automation's name.
+        name: The automation's name (create) or id (update).
+        verb: What the command does to the automation, for the hint.
 
     Raises:
         CliError: ``confirmation_target_mismatch``.
@@ -345,11 +378,46 @@ def _refuse_confirm_other_than(invocation: Invocation, name: str) -> None:
         message=f"--confirm {confirm} does not match the target ({name}), so nothing was changed.",
         exit_status=EXIT_USAGE,
         hint=(
-            "Drop --confirm: --yes is enough to create an automation. --confirm "
+            f"Drop --confirm: --yes is enough to {verb} an automation. --confirm "
             f"{_UNATTENDED_DELETE_TARGET} is only for a retention task that deletes with "
             "require_approval false."
         ),
     )
+
+
+def _guard_patch_tasks(patch: Any) -> tuple[Any, bool]:
+    """Apply create's retention defaults to the tasks in an automation patch.
+
+    Tasks change only through ``{"op": "replace", "path": "details", "value": {"tasks":
+    [...]}}``, and the route defaults ``require_approval`` to false there too, so a patch got
+    unattended deletes with ``--yes`` alone, past the gate ``automation create`` has
+    (mammothsdk#550 follow-up).
+
+    Args:
+        patch: The ``patch`` input field (a list of JSON-patch operations).
+
+    Returns:
+        The patch with each retention task's omitted ``require_approval`` set to true, and
+        whether a retention task sets it to false with the ``delete`` action.
+    """
+    if not isinstance(patch, list):
+        return patch, False
+    guarded: list[Any] = []
+    unattended = False
+    for op in patch:
+        value = op.get("value") if isinstance(op, dict) else None
+        if (
+            isinstance(op, dict)
+            and op.get("path") == "details"
+            and isinstance(value, dict)
+            and isinstance(value.get("tasks"), list)
+        ):
+            tasks, deletes = _default_retention_approval(value["tasks"])
+            unattended = unattended or deletes
+            guarded.append({**op, "value": {**value, "tasks": tasks}})
+        else:
+            guarded.append(op)
+    return guarded, unattended
 
 
 def automation_create(invocation: Invocation) -> HandlerResult:
@@ -421,11 +489,24 @@ def automation_update(invocation: Invocation) -> HandlerResult:
         )
     patch = document["patch"]
     automation_schedule.reject_conditions_without_tasks(patch)
-    enforce_confirmation(
-        invocation,
-        policy=POLICY_YES_ALWAYS,
-        action=f"update automation {automation_id}",
-    )
+    patch, unattended = _guard_patch_tasks(patch)
+    if unattended:
+        enforce_confirmation(
+            invocation,
+            policy=POLICY_CONFIRM_TARGET,
+            action=(
+                f"change automation {automation_id} so a retention task DELETES matching "
+                "batches on every run without approval (require_approval is false)"
+            ),
+            target=_UNATTENDED_DELETE_TARGET,
+        )
+    else:
+        _refuse_confirm_other_than(invocation, str(automation_id), verb="update")
+        enforce_confirmation(
+            invocation,
+            policy=POLICY_YES_ALWAYS,
+            action=f"update automation {automation_id}",
+        )
     with open_service(invocation) as (service, auth):
         data = service.call(_symbol(invocation), automation_id=automation_id, patch=patch)
     return data, _meta(invocation, auth.workspace_id, resolved_project(invocation))
