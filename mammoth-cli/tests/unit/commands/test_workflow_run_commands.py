@@ -256,9 +256,10 @@ def test_a_run_paused_for_approval_is_still_going_not_done(
     data = _data(result)
     assert (data["result"], data["status"]) == ("waiting", "processing")
     assert data["verify"]["outcome"] == "pending"
-    assert data["next_command"] == f"mammoth workflow run wait 42 {_RUN}"
+    # A wait returns at once on a paused run: the next step is the approval, not a wait.
+    assert data["next_command"] == "mammoth workflow approval list 42"
     assert "approval" in data["note"]
-    assert "mammoth workflow approval list 42" in data["note"]
+    assert f"mammoth workflow run wait 42 {_RUN}" in data["note"]
 
 
 @pytest.mark.parametrize(
@@ -313,6 +314,81 @@ def test_run_start_with_wait_answers_the_summary(fake_service: FakeMammothServic
     data = _data(result)
     assert (data["result"], data["rows_out"], data["seconds"]) == ("success", 12, 48)
     assert "run" not in data
+
+
+def test_run_now_no_wait_flag_returns_once_the_run_has_started(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_RUN_NOW] = {"run_id": _RUN, "already_running": False}
+    result = _invoke("workflow", "run-now", "42", "--no-wait", "--yes")
+    assert result.exit_code == 0, result.output
+    data = _data(result)
+    assert data["status"] == "processing"
+    assert data["verify"]["outcome"] == "pending"
+    assert data["next_command"] == f"mammoth workflow run wait 42 {_RUN}"
+    assert "has started" in data["note"]
+    assert fake_service.call_log == [
+        (_RUN_NOW, {"workflow_id": 42, "project_id": 25654, "wait": False})
+    ]
+
+
+def test_run_now_no_wait_with_wait_true_is_refused_before_anything_starts(
+    fake_service: FakeMammothService,
+) -> None:
+    result = _invoke("workflow", "run-now", "42", "--no-wait", "--yes", "--input", '{"wait": true}')
+    assert result.exit_code == 2, result.output
+    assert json.loads(result.output)["error"]["code"] == "invalid_input"
+    assert fake_service.call_log == []
+
+
+def test_run_start_does_not_take_no_wait(fake_service: FakeMammothService) -> None:
+    result = _invoke("workflow", "run", "start", "42", "--no-wait", "--yes")
+    assert result.exit_code == 2, result.output
+    assert json.loads(result.output)["error"]["code"] == "unknown_option"
+    assert fake_service.call_log == []
+
+
+_WAIT_FOR_RUN = f"{_TRIGGERS}.wait_for_run"
+
+
+@pytest.mark.parametrize(
+    ("row", "shown"),
+    [(None, "had not shown in Recent runs"), ({"id": _RUN, "result": "running"}, "still running")],
+    ids=["not-listed-yet", "still-running"],
+)
+def test_run_wait_that_ran_out_exits_7_not_done(
+    fake_service: FakeMammothService, row: dict[str, Any] | None, shown: str
+) -> None:
+    """It answered exit 0 with data null (live on challenger, 2026-12-15)."""
+    fake_service.responses[_WAIT_FOR_RUN] = row
+    result = _invoke("workflow", "run", "wait", "42", _RUN)
+    assert result.exit_code == 7, result.output
+    error = json.loads(result.output)["error"]
+    assert error["code"] == "timeout"
+    assert shown in error["message"]
+    assert f"mammoth workflow run wait 42 {_RUN}" in json.dumps(error)
+    # An unlisted run may be a wrong id: its recovery also lists the runs.
+    assert ("mammoth workflow run list 42" in json.dumps(error)) == (row is None)
+
+
+def test_run_wait_answers_the_ended_runs_row_and_a_paused_run_as_still_going(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_WAIT_FOR_RUN] = {"id": _RUN, "result": "success", "rows_out": 4}
+    result = _invoke("workflow", "run", "wait", "42", _RUN)
+    assert result.exit_code == 0, result.output
+    data = _data(result)
+    assert data["result"] == "success"
+    assert data["rows_out"] == 4
+    assert "status" not in data
+    fake_service.responses[_WAIT_FOR_RUN] = {"id": _RUN, "result": "waiting"}
+    result = _invoke("workflow", "run", "wait", "42", _RUN)
+    assert result.exit_code == 0, result.output
+    data = _data(result)
+    assert (data["result"], data["status"]) == ("waiting", "processing")
+    assert data["next_command"] == "mammoth workflow approval list 42"
+    assert "Someone must approve it" in data["note"]
+    assert f"mammoth workflow run wait 42 {_RUN}" in data["note"]
 
 
 def test_schema_says_run_now_waits_by_default() -> None:

@@ -838,8 +838,8 @@ commands:
   known_restrictions: 'Same route as workflow run start, but waits for the run to end by default and
     answers run_id, result, rows_out, seconds, finished_at and reason; a failed run exits 1 (job_failed)
     and one still running after timeout (input, seconds, default 600) exits 7 (timeout) with the run
-    id. A workflow already running is not started twice: that run is waited for. Input {wait: false}
-    returns once the run has started (status processing, next_command waits for it).'
+    id. A workflow already running is not started twice: that run is waited for. --no-wait (or input
+    {wait: false}) returns once the run has started (status processing, next_command waits for it).'
   output_schema:
     ref: WriteResult
   no_readback: the answer is the run, read from Recent runs when it ended

@@ -17,7 +17,7 @@ import pytest
 
 from mammoth.client import MammothClient
 from mammoth.exceptions import MammothValidationError
-from mammoth.models.files import FileSchema, FilesList
+from mammoth.models.files import FilePatchRequest, FileSchema, FilesList
 
 from ._loopback import RecordingServer
 from ._loopback import client as client  # noqa: F401
@@ -226,6 +226,53 @@ async def test_extract_sheets_defaults_match_the_spec(
     props = schema("ExtractSheetsPatch")["properties"]
     assert value["delete_file_after_extract"] is props["delete_file_after_extract"]["default"]
     assert value["combine_after_extract"] is props["combine_after_extract"]["default"]
+
+
+async def test_extract_pdf_tables_without_a_filename_sends_the_files_own_name(
+    server: RecordingServer, client: MammothClient  # noqa: F811
+) -> None:
+    """The server requires filename; the caller has only the id (#520)."""
+    server.answers[f"GET {BASE}/11"] = {"file": {**FILE_ROW, "id": 11, "name": "invoices.pdf"}}
+    server.answers[f"PATCH {BASE}/11"] = {"job_id": 93}
+    server.answers["GET /jobs/93"] = _job(93, {})
+    request = FilePatchRequest.model_validate(
+        {
+            "patch": [
+                {
+                    "op": "replace",
+                    "path": "extract_pdf_tables",
+                    "value": {"extraction_method": "all_content", "extract_full_document": True},
+                }
+            ]
+        }
+    )
+    await client.files.update(11, request)
+    patch = next(r for r in server.requests if r["method"] == "PATCH")
+    value = patch["body"]["patch"][0]["value"]
+    assert value["filename"] == "invoices.pdf"
+    assert value["extraction_method"] == "all_content"
+    assert value["extract_full_document"] is True
+
+
+async def test_extract_pdf_tables_with_a_filename_reads_no_file(
+    server: RecordingServer, client: MammothClient  # noqa: F811
+) -> None:
+    server.answers[f"PATCH {BASE}/11"] = {"job_id": 94}
+    server.answers["GET /jobs/94"] = _job(94, {})
+    request = FilePatchRequest.model_validate(
+        {
+            "patch": [
+                {
+                    "op": "replace",
+                    "path": "extract_pdf_tables",
+                    "value": {"filename": "a.pdf", "extraction_method": "tables_only"},
+                }
+            ]
+        }
+    )
+    await client.files.update(11, request)
+    assert [r["method"] for r in server.requests][0] == "PATCH"
+    assert server.requests[0]["body"]["patch"][0]["value"]["filename"] == "a.pdf"
 
 
 async def test_update_surfaces_a_failed_job(

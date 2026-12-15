@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shlex
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,7 @@ import pytest
 from mammoth_cli.commands import file as file_cmd
 from mammoth_cli.errors.envelope import CliError
 from mammoth_cli.runtime.invocation import Invocation
+from mammoth_cli.services import mapping
 from mammoth_cli.services.testing import FakeMammothService
 from mammoth_cli.testing import login_default_profile
 
@@ -124,6 +126,29 @@ def test_update_forwards_patch_request(fake_service: FakeMammothService, tmp_pat
     doc.write_text(json.dumps({"patch_request": patch_request}), encoding="utf-8")
     file_cmd.file_update(_inv("file.update", extra_args=["7"], input_file=str(doc)))
     assert fake_service.call_log == [(_UPDATE, {"file_id": 7, "patch_request": patch_request})]
+
+
+def _pdf_hint_inputs() -> list[str]:
+    """The ``--input`` of every command the CLI prints to extract a PDF's tables."""
+    printed = shlex.split(file_cmd.extract_pdf_command(7))
+    hint = mapping._PDF_EXTRACTION_EXPIRED_HINT
+    start = hint.index("--input '") + len("--input '")
+    return [printed[printed.index("--input") + 1], hint[start : hint.index("'", start)]]
+
+
+@pytest.mark.parametrize("given", _pdf_hint_inputs(), ids=["upload-next-command", "expired-hint"])
+def test_each_printed_pdf_extraction_command_binds(
+    fake_service: FakeMammothService, tmp_path: Path, given: str
+) -> None:
+    """An object value without filename is taken as typed (#520); the SDK names the file."""
+    doc = tmp_path / "in.json"
+    doc.write_text(given, encoding="utf-8")
+    file_cmd.file_update(_inv("file.update", extra_args=["7"], input_file=str(doc)))
+    [(symbol, kwargs)] = fake_service.call_log
+    assert symbol == _UPDATE
+    value = kwargs["patch_request"]["patch"][0]["value"]
+    assert value["extraction_method"] == "tables_only"
+    assert value["extract_full_document"] is True
 
 
 def test_set_password_requires_password(fake_service: FakeMammothService) -> None:

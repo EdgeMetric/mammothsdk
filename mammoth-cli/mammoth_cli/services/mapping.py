@@ -66,9 +66,9 @@ PINNED_PROJECT_HINT = (
 _PDF_EXTRACTION_EXPIRED = "pdf_extraction_expired"
 _PDF_EXTRACTION_EXPIRED_HINT = (
     "The PDF's extraction has expired. Extract its tables again with mammoth file update "
-    '<file_object_id> --input \'{"patch": [{"op": "replace", "path": '
-    '"extract_pdf_tables", "value": {"filename": "<name>.pdf", '
-    '"extraction_method": "tables_only", "extract_full_document": true}}]}\', '
+    '<file_object_id> --input \'{"patch_request": {"patch": [{"op": "replace", "path": '
+    '"extract_pdf_tables", "value": {"extraction_method": "tables_only", '
+    '"extract_full_document": true}}]}}\', '
     "read the tables from mammoth file get <file_object_id> (table_info), then run "
     "mammoth dataset create-from-pdf <file_object_id> with table_list."
 )

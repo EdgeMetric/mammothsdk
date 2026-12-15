@@ -1280,7 +1280,7 @@
   "workflow.run.slack": "Slack the caller a run's report (see 'slack_me_get' for whether it can go).",
   "workflow.run.start": "Run a workflow on the server now, as its clock would.",
   "workflow.run.status": "Read a workflow run's status.",
-  "workflow.run.wait": "Poll Recent runs until the run ends or *timeout* passes.",
+  "workflow.run.wait": "Poll Recent runs until the run ends, pauses for approval or *timeout* passes.",
   "workflow.runnable": "List the workflows you can run, newest first.",
   "workflow.save": "Save a workflow's unsaved canvas changes and wait for the run. Workflow id is positional.",
   "workflow.save-cancel-step": "Cancel one step of a workflow's running Save. Workflow id, run id and step are positional.",
