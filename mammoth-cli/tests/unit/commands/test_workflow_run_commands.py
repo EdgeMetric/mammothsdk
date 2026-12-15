@@ -15,6 +15,7 @@ from mammoth.workflow_callbacks import sign_callback
 
 from mammoth_cli.commands import workflow_callback as wf
 from mammoth_cli.commands.registry import HANDLERS
+from mammoth_cli.commands.schema import _accepted_fields
 from mammoth_cli.commands.schema.find import find_schemas
 from mammoth_cli.errors.envelope import CliError
 from mammoth_cli.manifest.loader import command_by_id
@@ -156,6 +157,170 @@ def test_run_start_dry_run_refuses_an_empty_callback_url(
     )
     assert result.exit_code == 2, result.output
     assert fake_service.call_log == []
+
+
+# --- waiting for a run (run-now waits by default; run start with wait) ----------------------
+
+_RUN_NOW = f"{_API}.run_now"
+
+
+def _ended(result: str, **row: Any) -> dict[str, Any]:
+    """What the SDK answers for a run it waited on: the start plus the Recent runs row."""
+    full_row = {
+        "id": _RUN,
+        "result": result,
+        "rows_out": 12,
+        "seconds": 48,
+        "finished_at": "2026-12-13T10:00:48Z",
+        "reason": None,
+        "report_lines": ["12 rows out"],
+        "deliveries": [],
+        **row,
+    }
+    return {"run_id": _RUN, "already_running": False, "run": full_row, "result": result}
+
+
+def _data(result: Any) -> dict[str, Any]:
+    return json.loads(result.output)["data"]  # type: ignore[no-any-return]
+
+
+def _error(result: Any) -> dict[str, Any]:
+    return json.loads(result.output)["error"]  # type: ignore[no-any-return]
+
+
+def test_run_now_waits_for_the_run_and_answers_a_short_summary(
+    fake_service: FakeMammothService,
+) -> None:
+    """Handoff 2026-12-14: run-now returned on the 202, so agents read last month's numbers."""
+    fake_service.responses[_RUN_NOW] = _ended("success")
+    result = _invoke("workflow", "run-now", "42", "--yes")
+    assert result.exit_code == 0, result.output
+    data = _data(result)
+    assert {key: data[key] for key in ("run_id", "result", "rows_out", "seconds")} == {
+        "run_id": _RUN,
+        "result": "success",
+        "rows_out": 12,
+        "seconds": 48,
+    }
+    assert "run" not in data and "report_lines" not in json.dumps(data)
+    assert fake_service.call_log == [
+        (_RUN_NOW, {"workflow_id": 42, "project_id": 25654, "wait": True})
+    ]
+
+
+def test_run_now_with_wait_false_says_the_run_is_still_going(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_RUN_NOW] = {"run_id": _RUN, "already_running": False}
+    result = _invoke("workflow", "run-now", "42", "--yes", "--input", '{"wait": false}')
+    assert result.exit_code == 0, result.output
+    data = _data(result)
+    assert data["status"] == "processing"
+    assert data["verify"]["outcome"] == "pending"
+    assert data["next_command"] == f"mammoth workflow run wait 42 {_RUN}"
+    assert "still going" in data["note"]
+    assert fake_service.call_log == [
+        (_RUN_NOW, {"workflow_id": 42, "project_id": 25654, "wait": False})
+    ]
+
+
+def test_run_now_on_a_running_workflow_waits_for_that_run_and_says_so(
+    fake_service: FakeMammothService,
+) -> None:
+    fake_service.responses[_RUN_NOW] = {**_ended("success"), "already_running": True}
+    result = _invoke("workflow", "run-now", "42", "--yes")
+    assert result.exit_code == 0, result.output
+    data = _data(result)
+    assert data["already_running"] is True
+    assert "already running" in data["note"]
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["workflow", "run-now", "42", "--yes"],
+        ["workflow", "run", "start", "42", "--input", '{"wait": true}'],
+    ],
+    ids=["run-now", "run-start-wait"],
+)
+def test_a_run_paused_for_approval_is_still_going_not_done(
+    fake_service: FakeMammothService, argv: list[str]
+) -> None:
+    """The server counts a held run as open (mvc-service ``_OPEN = {RUNNING, WAITING}``): its
+    result tables still hold the previous run's, so it must never read as done."""
+    held = _ended("waiting", rows_out=None, seconds=None, finished_at=None)
+    fake_service.responses[_RUN_NOW] = held
+    fake_service.responses[f"{_TRIGGERS}.run"] = held
+    result = _invoke(*argv)
+    assert result.exit_code == 0, result.output
+    data = _data(result)
+    assert (data["result"], data["status"]) == ("waiting", "processing")
+    assert data["verify"]["outcome"] == "pending"
+    assert data["next_command"] == f"mammoth workflow run wait 42 {_RUN}"
+    assert "approval" in data["note"]
+    assert "mammoth workflow approval list 42" in data["note"]
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["workflow", "run-now", "42", "--yes"],
+        ["workflow", "run", "start", "42", "--input", '{"wait": true}'],
+    ],
+    ids=["run-now", "run-start-wait"],
+)
+def test_a_failed_run_exits_1_with_its_reason(
+    fake_service: FakeMammothService, argv: list[str]
+) -> None:
+    failed = _ended("failure", reason="Stopped by a server restart; run it again")
+    fake_service.responses[_RUN_NOW] = failed
+    fake_service.responses[f"{_TRIGGERS}.run"] = failed
+    result = _invoke(*argv)
+    assert result.exit_code == 1, result.output
+    error = _error(result)
+    assert error["code"] == "job_failed"
+    assert "Stopped by a server restart" in error["message"]
+    assert error["recovery_commands"] == [f"mammoth workflow run result 42 {_RUN}"]
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["workflow", "run-now", "42", "--yes"],
+        ["workflow", "run", "start", "42", "--input", '{"wait": true, "timeout": 1}'],
+    ],
+    ids=["run-now", "run-start-wait"],
+)
+def test_a_run_still_going_when_the_wait_ran_out_exits_7_with_its_id(
+    fake_service: FakeMammothService, argv: list[str]
+) -> None:
+    going = {"run_id": _RUN, "already_running": False, "run": None, "result": "running"}
+    fake_service.responses[_RUN_NOW] = going
+    fake_service.responses[f"{_TRIGGERS}.run"] = going
+    result = _invoke(*argv)
+    assert result.exit_code == 7, result.output
+    error = _error(result)
+    assert error["code"] == "timeout"
+    assert error["retryable"] is False
+    assert _RUN in error["message"]
+    assert error["recovery_commands"] == [f"mammoth workflow run wait 42 {_RUN}"]
+
+
+def test_run_start_with_wait_answers_the_summary(fake_service: FakeMammothService) -> None:
+    fake_service.responses[f"{_TRIGGERS}.run"] = _ended("success")
+    result = _invoke("workflow", "run", "start", "42", "--input", '{"wait": true}')
+    assert result.exit_code == 0, result.output
+    data = _data(result)
+    assert (data["result"], data["rows_out"], data["seconds"]) == ("success", 12, 48)
+    assert "run" not in data
+
+
+def test_schema_says_run_now_waits_by_default() -> None:
+    fields = _accepted_fields(command_by_id("workflow.run-now") or {})
+    assert {field["name"]: field["default"] for field in fields or []} == {
+        "wait": True,
+        "timeout": 600.0,
+    }
 
 
 # --- workflow verify-callback ---------------------------------------------------------------

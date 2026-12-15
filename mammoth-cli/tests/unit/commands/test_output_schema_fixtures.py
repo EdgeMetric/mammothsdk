@@ -122,6 +122,9 @@ _EXEMPT: dict[str, str] = {
     "support.notification.slack-token.set": (
         "reads the token from a private file the sample run does not have"
     ),
+    "workflow.run-now": (
+        "waits for the run to end, and the sampled Recent runs never lists the started run"
+    ),
 }
 
 #: Commands left out of the dry-run check: they wait on a background job the sample never ends,
@@ -910,6 +913,25 @@ _VERIFY = {
     "outcome": "settled",
 }
 _EXEMPT_RESULTS: dict[str, dict[str, Any]] = {
+    # What vega answered on 2026-12-15 for a run it waited on (mammothsdk#550 handoff).
+    "workflow.run-now": {
+        "already_running": False,
+        "explanation": None,
+        "finished_at": "2026-12-15T05:33:20.063847",
+        "reason": None,
+        "result": "success",
+        "rows_out": 4,
+        "run_id": "b193e975-b17d-4967-8be3-521779d18667",
+        "seconds": 7,
+        "verify": {
+            "verified": True,
+            "state": "done",
+            "warnings": [],
+            "reason": None,
+            "needs_user": None,
+            "outcome": "settled",
+        },
+    },
     "agent.session.workflow.set": {
         "workflow_id": 52,
         "verify": {

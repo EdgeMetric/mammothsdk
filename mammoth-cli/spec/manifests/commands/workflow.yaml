@@ -303,15 +303,14 @@ commands:
   undo:
     strategy: irreversible
     reason: Starts a run; its result replaces the earlier result and the emails it sends cannot be unsent.
-  readback:
-    command: workflow.run.list
-    ids:
-      workflow_id: positional.0
-    kind: object
+  no_readback: 'the answer is the run: started (status processing, next_command waits for it) or, with
+    wait, how it ended, read from Recent runs'
   secret_fields: [callback_secret]
   known_restrictions: 'Runs the workflow on the server now, as its clock would; a workflow already running
     is not started twice (already_running: true names the run in flight). Input (optional): {wait: true,
-    timeout: SECONDS} follows Recent runs until the run ends; result is running when the wait ran out. With {callback_url: public https URL},
+    timeout: SECONDS (default 600)} follows Recent runs until the run ends and answers run_id, result,
+    rows_out, seconds, finished_at and reason; a failed run exits 1 (job_failed) and one still running
+    when the wait ran out exits 7 (timeout) with the run id. With {callback_url: public https URL},
     Mammoth POSTs a signed JSON there when the run ends; --reveal is required
     with it (callback_secret is shown only once) and workflow verify-callback checks the signature.'
 - command_id: workflow.run.wait
@@ -836,15 +835,14 @@ commands:
     ref: WriteResult
   no_readback: no CLI read command shows what this write changes
 - command_id: workflow.run-now
-  known_restrictions: Same route as workflow run start without wait or callback; a workflow already running
-    is named, not started twice.
+  known_restrictions: 'Same route as workflow run start, but waits for the run to end by default and
+    answers run_id, result, rows_out, seconds, finished_at and reason; a failed run exits 1 (job_failed)
+    and one still running after timeout (input, seconds, default 600) exits 7 (timeout) with the run
+    id. A workflow already running is not started twice: that run is waited for. Input {wait: false}
+    returns once the run has started (status processing, next_command waits for it).'
   output_schema:
     ref: WriteResult
-  readback:
-    command: workflow.get
-    ids:
-      workflow_id: positional.0
-    kind: object
+  no_readback: the answer is the run, read from Recent runs when it ended
 - command_id: workflow.start
   known_restrictions: 'Input (optional): {callback_url: public https URL}. With it, callback_secret comes
     back once (shown only with --reveal); verify the callback with workflow verify-callback.'

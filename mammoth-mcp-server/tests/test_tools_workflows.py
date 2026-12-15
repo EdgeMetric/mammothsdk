@@ -233,8 +233,44 @@ class TestRunWorkflow:
             api.answer("GET", f"{WORKFLOW}/runs", [{"id": "r-1", "result": "success"}])
             ran = _call("run_workflow", workflow_id=41)
 
-        assert ran["result"] == "success"
-        assert ran["run"] == {"id": "r-1", "result": "success"}
+        assert ran == {
+            "run_id": "r-1",
+            "already_running": False,
+            "result": "success",
+            "rows_out": None,
+            "seconds": None,
+            "finished_at": None,
+            "reason": None,
+        }
+
+    def test_a_run_is_found_in_the_runs_a_server_answers_as_one_record(self) -> None:
+        """Since 2026-12-12 Recent runs answers {as_of, running, latest, runs}; the wait read
+        it as one row with no id and ran out of time on a run that had ended."""
+        ended = {
+            "id": "r-1",
+            "result": "success",
+            "rows_out": 12,
+            "seconds": 48,
+            "finished_at": "2026-12-13T10:00:48Z",
+            "reason": None,
+            "report_lines": ["12 rows out"],
+        }
+        with a_fake_api() as api, as_caller():
+            api.answer("POST", f"{WORKFLOW}/run", {"run_id": "r-1", "already_running": False}, 202)
+            api.answer(
+                "GET",
+                f"{WORKFLOW}/runs",
+                {
+                    "as_of": "2026-12-13T10:00:50Z",
+                    "running": None,
+                    "latest": ended,
+                    "runs": [ended],
+                },
+            )
+            ran = _call("run_workflow", workflow_id=41)
+
+        assert (ran["result"], ran["rows_out"], ran["seconds"]) == ("success", 12, 48)
+        assert "report_lines" not in ran and "run" not in ran
 
     def test_a_run_that_has_not_shown_yet_is_still_running(
         self, monkeypatch: pytest.MonkeyPatch
@@ -245,7 +281,11 @@ class TestRunWorkflow:
             api.answer("GET", f"{WORKFLOW}/runs", [])
             ran = _call("run_workflow", workflow_id=41)
 
-        assert (ran["result"], ran["run"], ran["already_running"]) == ("running", None, True)
+        assert (ran["result"], ran["finished_at"], ran["already_running"]) == (
+            "running",
+            None,
+            True,
+        )
 
 
 class TestSetWorkflowTrigger:

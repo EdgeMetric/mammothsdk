@@ -37,7 +37,37 @@ FREQUENCIES = ("hourly", "daily", "weekly", "monthly")
 WEEK_DAYS = ("mo", "tu", "we", "th", "fr", "sa", "su")
 #: How a run ends, as Recent runs says it.
 RUN_RUNNING = "running"
+#: A run paused at an approval step; it goes on only once someone answers the approval.
+RUN_WAITING = "waiting"
+RUN_SUCCESS = "success"
+RUN_FAILURE = "failure"
 _POLL_SECONDS = 3.0
+#: The fields of a Recent runs row that :func:`run_summary` keeps.
+_SUMMARY_FIELDS = ("rows_out", "seconds", "finished_at", "reason")
+
+
+def run_summary(started: dict[str, Any], row: dict[str, Any] | None) -> dict[str, Any]:
+    """A short account of a started run: what ``run`` answered plus how the run ended.
+
+    A Recent runs row carries report lines, deliveries, values and the failed run's fallout
+    (several KB); this keeps what a caller decides on, about a hundred bytes. The full row
+    stays readable with :meth:`WorkflowTriggersAPI.runs`.
+
+    Args:
+        started: What starting the run answered (``run_id``, ``already_running``, and
+            ``callback_secret`` when a callback was set up; all kept).
+        row: The run's Recent runs row, or None when it has not shown yet.
+
+    Returns:
+        *started* without the full ``run`` row, plus ``result`` (``running`` while the run
+        has not ended or not shown yet), ``rows_out``, ``seconds``, ``finished_at`` and
+        ``reason``.
+    """
+    summary = {key: value for key, value in started.items() if key not in ("run", "result")}
+    summary["result"] = row.get("result", RUN_RUNNING) if row else RUN_RUNNING
+    for field in _SUMMARY_FIELDS:
+        summary[field] = row.get(field) if row else None
+    return summary
 
 
 def check_callback_url(callback_url: object) -> None:
@@ -103,7 +133,9 @@ class WorkflowTriggersAPI:
             ``{"run_id", "already_running"}``; with *callback_url*, also ``callback_secret``
             (shown only here); with *wait*, also ``run`` (the Recent runs
             row, or ``None`` before it shows) and ``result``: ``running`` (still running
-            when the wait ended), ``success`` or ``failure``.
+            when the wait ended), ``waiting`` (paused at an approval step: the wait stops
+            there, as only a person can let it go on), ``success``, ``failure`` or
+            ``skipped``.
 
         Raises:
             MammothValidationError: If an id is not positive, *timeout* is negative or
@@ -139,7 +171,7 @@ class WorkflowTriggersAPI:
         timeout: float = 600.0,
         project_id: int | None = None,
     ) -> dict[str, Any] | None:
-        """Poll Recent runs until the run ends or *timeout* passes.
+        """Poll Recent runs until the run ends, pauses for approval or *timeout* passes.
 
         Args:
             workflow_id: ID of the workflow.
@@ -148,8 +180,9 @@ class WorkflowTriggersAPI:
             project_id: Project ID (uses the client default if not provided).
 
         Returns:
-            The run's latest row (``result`` running, success or failure), or ``None``
-            when it has not shown in Recent runs yet.
+            The run's latest row (``result`` running when *timeout* passed; waiting when it
+            paused at an approval step, which only a person can answer; success, failure or
+            skipped once it ended), or ``None`` when it has not shown in Recent runs yet.
 
         Raises:
             MammothValidationError: If *timeout* is negative.
@@ -173,15 +206,23 @@ class WorkflowTriggersAPI:
 
         Returns:
             ``{"runs": [...]}``: ``id``, ``trigger`` (manual, schedule, file, after,
-            called), ``result`` (running, success, failure), ``started_at``,
-            ``finished_at``, ``seconds``, ``rows_out``, ``reason``. The backend answers
-            with a bare JSON array, which is wrapped.
+            called, ...), ``result`` (running, waiting, success, failure, skipped),
+            ``started_at``, ``finished_at``, ``seconds``, ``rows_out``, ``reason``. A
+            server since 2026-12-12 also answers ``as_of``, ``running`` (the run in flight)
+            and ``latest`` (the newest that ended), kept as sent; an older one answers a
+            bare array, which is wrapped.
 
         Raises:
             MammothValidationError: If an id is not positive.
         """
-        rows = await self._client._request_list("GET", self._path(workflow_id, project_id, "runs"))
-        return {"runs": rows}
+        answer = await self._client._request_list(
+            "GET", self._path(workflow_id, project_id, "runs")
+        )
+        # The list endpoint now answers one object whose ``runs`` holds the rows; the
+        # list helper hands an object back as a one-item list.
+        if len(answer) == 1 and isinstance(answer[0].get("runs"), list):
+            return answer[0]
+        return {"runs": answer}
 
     async def schedule_set(
         self,

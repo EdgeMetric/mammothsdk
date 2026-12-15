@@ -26,6 +26,7 @@ import re
 import typing
 from typing import Literal
 
+from mammoth.api.workflow_triggers import run_summary
 from mammoth.api.workflows import save_run
 from mammoth.client import MammothClient
 from mcp.server.mcpserver.exceptions import ToolError
@@ -347,16 +348,19 @@ async def _await_save(
     title="Run workflow",
     annotations=DESTRUCTIVE_OUTSIDE,
     description=(
-        "Run a workflow now, on Mammoth's servers, and wait briefly for it to end. Ask"
+        "Run a workflow now, on Mammoth's servers, and wait for it to end. Ask"
         " the user first: a run rewrites the result table and sends its emails and"
-        " exports. A workflow already running is not started twice. `result` is"
-        " `running` when the run outlasts this call: read it later with get_workflow."
+        " exports. A workflow already running is not started twice: that run is"
+        " waited for. `result` is `running` when the run outlasts this call: read it"
+        " later with get_workflow, and do not read its result tables before it ends."
+        " `waiting` means it is paused at an approval step: it goes on only once someone"
+        " answers the approval, so tell the user; its results are not in either."
     ),
 )
 async def run_workflow(
     workspace_id: int, project_id: int, workflow_id: int
 ) -> dict[str, JsonValue]:
-    """Run a workflow now and wait briefly for it to end.
+    """Run a workflow now and wait for it to end, as long as this call can.
 
     Args:
         workspace_id: Which workspace the project is in.
@@ -364,23 +368,18 @@ async def run_workflow(
         workflow_id: Which workflow to run.
 
     Returns:
-        `run_id`, `already_running`, `run` (its Recent runs row, once it shows)
-        and `result`: running, success or failure.
+        `run_id`, `already_running`, `result` (running, success, failure, waiting or
+        skipped), `rows_out`, `seconds`, `finished_at` and `reason`: a summary, not
+        the run's report (get_workflow has it).
     """
-    ran = await run_command(
-        [
-            "workflow",
-            "run",
-            "start",
-            str(workflow_id),
-            *_input({"wait": True, "timeout": _wait_seconds()}),
-        ],
-        workspace_id=workspace_id,
-        project_id=project_id,
+    async with build_client(workspace_id, project_id) as client:
+        started = await read_sdk_errors(
+            client.workflow_triggers.run(workflow_id, wait=True, timeout=_wait_seconds())
+        )
+    row = started.get("run")
+    return typing.cast(
+        dict[str, JsonValue], run_summary(started, row if isinstance(row, dict) else None)
     )
-    row = ran.get("run")
-    row_result = row.get("result") if isinstance(row, dict) else None
-    return {**ran, "result": ran.get("result") or row_result or RUNNING}
 
 
 @mcp_server.tool(
