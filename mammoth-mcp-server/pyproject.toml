@@ -13,7 +13,7 @@ dependencies = [
     "mcp (>=2.2.0,<3)",
     "pydantic (>=2.12.5,<3)",
     "redis (>=5,<8)",
-    "cryptography (>=48.0.1,<50)",
+    "cryptography (>=50.0.1,<51)",
     "uvicorn (>=0.34)",
     "python-multipart (>=0.0.18)",
 ]

@@ -46,7 +46,7 @@ dev = [
     "mypy (>=1.11)",
     "ruff (>=0.6)",
     "black (>=24)",
-    "datamodel-code-generator (>=0.69,<0.70)",
+    "datamodel-code-generator (>=0.81,<0.82)",
     "types-PyYAML",
     "pexpect (>=4.9,<5)",
 ]

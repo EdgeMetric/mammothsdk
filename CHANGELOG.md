@@ -6,6 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed (next mammoth-mcp-server)
+- mammoth-mcp-server needs `cryptography>=50.0.1,<51` (was `>=48.0.1,<50`), so installs pick up the fix for GHSA-g6cj-pr64-35w5 (a Bleichenbacher oracle in PKCS#7 EnvelopedData decryption). The server only uses Fernet, so it was not exposed through its own code.
+
 ## mammoth-io 0.8.69, mammoth-cli 2.5.10, mammoth-mcp-server 0.3.4 (2026-12-15)
 
 ### Added (mammoth-io 0.8.69)
