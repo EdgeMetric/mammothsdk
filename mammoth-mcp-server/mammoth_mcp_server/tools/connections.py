@@ -179,8 +179,12 @@ async def add_dataset_from_connection(
     on_refresh: OnRefresh = "replace",
     unique_column: str | None = None,
     unique_column_type: Literal["numeric", "date"] = "numeric",
+    schema: str | None = None,
 ) -> dict[str, JsonValue]:
-    """Make a dataset from a query on a database connection the project already has.
+    """Make a dataset from a query on a database or data-lake connection the project already has.
+
+    For a Parquet or data-lake connection, a folder of the container is the
+    `schema` (see `list_tables`) and each Parquet file in it is a table.
 
     Settle the query, the schedule and the refresh with the user, all in one
     message, or through the form `preview_query` draws.
@@ -203,6 +207,8 @@ async def add_dataset_from_connection(
             matches on `unique_column` and add the rest.
         unique_column: For `combine`: the column that tells rows apart.
         unique_column_type: For `combine`: `numeric` (an id) or `date`.
+        schema: The schema `list_tables` listed, or for a Parquet or data-lake
+            connection the folder the file is in. Leave it out for the default.
 
     Returns:
         `since`: the time to pass to `find_new_datasets`. `schedule`: the
@@ -219,14 +225,17 @@ async def add_dataset_from_connection(
         unique_column,
         unique_column_type,
     )
+    properties: Json = {
+        ConnectionFields.DS_NAME: name,
+        ConnectionFields.TABLE_NAME: table or name,
+        ConnectionFields.QUERY: query,
+    }
+    if schema is not None:
+        properties[ConnectionFields.PROFILE] = schema
     spec: Json = {
         ConnectionFields.CONNECTOR_KEY: connector_key,
         ConnectionFields.CONNECTION_KEY: connection_key,
-        ConnectionFields.QUERY_PROPERTIES: {
-            ConnectionFields.DS_NAME: name,
-            ConnectionFields.TABLE_NAME: table or name,
-            ConnectionFields.QUERY: query,
-        },
+        ConnectionFields.QUERY_PROPERTIES: properties,
         **choice.spec(),
     }
     # A refused dataset fails here, and one still pulling when the check ends is fine: the

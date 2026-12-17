@@ -256,8 +256,13 @@ async def preview_query(
     connection_key: str,
     query: str,
     name: str | None = None,
+    schema: str | None = None,
 ) -> dict[str, JsonValue]:
     """Run a query on a database connection and show its first rows. Nothing is saved.
+
+    For a Parquet or data-lake connection, pass the folder as `schema`. The
+    form under this call does not carry `schema`: with one, make the dataset
+    with `add_dataset_from_connection`.
 
     Use it before `add_dataset_from_connection`, and `list_tables` before it
     to name a table that is there. Ask the user first: the query
@@ -276,6 +281,7 @@ async def preview_query(
         connection_key: What `list_connections` returned.
         query: One SQL query that reads.
         name: The dataset name to suggest in the form, such as the table's.
+        schema: The schema, or for Parquet and data lakes the folder, `list_tables` listed.
 
     Returns:
         `columns` and the first `rows`. `source`: what the form makes the dataset from.
@@ -287,6 +293,7 @@ async def preview_query(
                 connector_key,
                 connection_key,
                 query,
+                profile=schema,
                 project_id=project_id,
                 timeout=ConnectionFields.PREVIEW_SECONDS,
             )

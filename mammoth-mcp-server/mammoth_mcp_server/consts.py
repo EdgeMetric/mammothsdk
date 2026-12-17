@@ -814,9 +814,12 @@ class ConnectionFields:
 
     CONNECTIONS = "connections"
     # The SQL databases: their data is chosen with a query, which a model writes well.
-    DATABASES = frozenset(
-        {"postgres", "mysql", "mssql", "redshift", "snowflake", "databricks", "hana", "bigquery"}
-    )
+    # "parquet" and "datalake" read a container's Parquet files the same way: a folder
+    # is the schema, each file a table, and the query is SQL over the tables.
+    DATABASES = frozenset({
+        "postgres", "mysql", "mssql", "redshift", "snowflake", "databricks", "hana", "bigquery",
+        "parquet", "datalake",
+    })  # fmt: skip
     # A query that reads starts with one of these, is one statement, and has
     # none of the WRITES words outside its strings, comments and quoted names.
     # The check is a guard, not a parser: the connection's database account
