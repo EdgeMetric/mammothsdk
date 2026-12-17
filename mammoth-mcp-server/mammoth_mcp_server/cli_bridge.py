@@ -157,6 +157,9 @@ TOOL_COMMANDS: dict[str, tuple[str, ...]] = {
         "dataset.list",
         "job.get",
     ),
+    # Left on the SDK: the CLI writes a download to a file on its own disk, and only returns a link
+    # to a caller it knows is embedded.
+    "download_view": (),
     "list_exports": ("view.export.list",),
     "get_export": ("view.export.get", "view.export.runs"),
     "edit_export": ("view.export.update", "view.export.list", "view.export.runs", "job.get"),

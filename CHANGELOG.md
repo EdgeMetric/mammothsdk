@@ -6,6 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added (mammoth-mcp-server)
+- `download_view` tool: makes a file of a view's rows in `parquet` (the default), `csv`, `xlsx`, `json`, `ndjson`, `xml` or `yaml` and returns its signed download link. It runs the same temporary file export as `mammoth view export download`. Parquet is written by the DuckDB data backend only.
+
 ## mammoth-io 0.8.70, mammoth-cli 2.5.11 (2026-12-15)
 
 ### Added (mammoth-cli 2.5.11)

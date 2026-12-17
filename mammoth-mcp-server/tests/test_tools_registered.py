@@ -30,6 +30,7 @@ TOOLS = {
     "delete_transformation_step",
     "delete_views",
     "delete_workflow",
+    "download_view",
     "draft_workflow",
     "edit_dashboard",
     "edit_export",
