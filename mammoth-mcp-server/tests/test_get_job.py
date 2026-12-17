@@ -43,6 +43,18 @@ class TestReadingAJob:
             with pytest.raises(ToolError, match="disk full"):
                 call_tool("get_job", workspace_id=WORKSPACE, job_id=41)
 
+    def test_a_failed_sql_job_gives_its_reason_not_just_its_name(self) -> None:
+        response = {
+            "error_code": "4SQLQ011",
+            "name": "SQL_QUERY_TIMEOUT",
+            "reason": "The query ran longer than 20 seconds and was stopped. Filter or aggregate more.",
+        }
+        failed = {"job": {"id": 42, "status": "failure", "response": response}}
+        with a_fake_api() as api, as_caller():
+            api.answer("GET", "/jobs/42", failed)
+            with pytest.raises(ToolError, match="Filter or aggregate more"):
+                call_tool("get_job", workspace_id=WORKSPACE, job_id=42)
+
 
 class TestAToolCallThatEndsFirst:
     def test_a_slow_delete_is_reported_as_going_not_as_failed(self) -> None:

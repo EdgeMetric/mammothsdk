@@ -135,5 +135,10 @@ def describe_job_failure(job: dict[str, JsonValue]) -> str:
     """Pull the reason a job failed out of its response, for the model to read."""
     response = job.get(JobFields.RESPONSE)
     if isinstance(response, dict):
-        return str(response.get(ErrorFields.MESSAGE) or response.get(ErrorFields.NAME) or response)
+        return str(
+            response.get(ErrorFields.REASON)
+            or response.get(ErrorFields.MESSAGE)
+            or response.get(ErrorFields.NAME)
+            or response
+        )
     return UNREADABLE_API_ERROR
