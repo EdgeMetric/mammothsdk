@@ -51,7 +51,11 @@ class TestAToolCallThatEndsFirst:
             api.answer("DELETE", FILE_PATH, {"job": {"id": 41}})
             api.answer("GET", "/jobs/41", RUNNING)
             answer = call_tool(
-                "delete_file", workspace_id=WORKSPACE, project_id=PROJECT, file_id=FILE
+                "delete_file",
+                workspace_id=WORKSPACE,
+                project_id=PROJECT,
+                file_id=FILE,
+                confirmed=True,
             )
 
         assert answer["job_id"] == 41

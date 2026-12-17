@@ -415,7 +415,7 @@ class TestDeletingADashboard:
                 "GET", "/jobs/41", {"job": {"id": 41, "status": "processing", "response": None}}
             )
             answer = call_tool(
-                "delete_dashboard", workspace_id=WORKSPACE, dashboard_id=DASHBOARD_ID
+                "delete_dashboard", workspace_id=WORKSPACE, dashboard_id=DASHBOARD_ID, confirmed=True
             )
 
         assert answer["status"] == "processing"

@@ -119,7 +119,7 @@ class Env:
 
     async def remove(self, dataset_id: int, batch_ids: Sequence[int]) -> dict[str, JsonValue]:
         """Run the server's `remove_batches` as the live caller."""
-        return await remove_batches(self.workspace_id, self.project_id, dataset_id, list(batch_ids))
+        return await remove_batches(self.workspace_id, self.project_id, dataset_id, list(batch_ids), confirmed=True)
 
 
 @pytest.fixture

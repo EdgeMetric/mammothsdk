@@ -28,6 +28,7 @@ from mammoth.appends import refuse_batch_removal
 from mcp.server.mcpserver.exceptions import ToolError
 
 from ..appends import forget_batch_modes, recall_batch_modes
+from ..confirm import ask_first
 from ..consts import AppendFields, PageFields, PipelineFields, TrashFields, VersionFields
 from ..jobs import JobStillRunning, job_id_of, still_running, wait_for_job
 from ..sdk import JsonValue, build_client, read_sdk_errors
@@ -137,13 +138,16 @@ async def undo(
     view_id: int | None = None,
     version_id: int | None = None,
     batch_ids: list[int] | None = None,
+    confirmed: bool = False,
 ) -> dict[str, JsonValue]:
     """Take a change back: restore trash, roll back a view's pipeline, or remove added batches.
 
     Ask the user first. Putting a pipeline back replaces its steps with the
     version's, and the view runs again. Removing a batch deletes the rows that
     file added to the dataset, and cannot itself be taken back: the file has to
-    be uploaded again. It only removes a batch that an upload added under "add":
+    be uploaded again. The first call with what="batch" removes nothing: it lists
+    the batches and the dataset's rows under `goes_with_them`. Show it to the
+    user and ask; when they agree, call again with `confirmed` true. It only removes a batch that an upload added under "add":
     one added under "replace", or not recorded as added by an upload through
     this server, is refused, and so is removing every batch of a dataset.
 
@@ -163,19 +167,21 @@ async def undo(
             `get_pipeline` with `include_versions`.
         batch_ids: For "batch": the batches to remove, from `get_dataset` with
             `include_batches` or an upload's `batch_ids`.
+        confirmed: For "batch": the user agreed to what `goes_with_them` listed.
 
     Returns:
         For "trash": `succeeded` and `failed`, each item with why. For
         "pipeline": the pipeline afterwards, as `get_pipeline` reports it, and
         `next_step`, how to take this back too. For "batch": the `removed` ids
-        and the dataset's `rows_before` and `rows_after`.
+        and the dataset's `rows_before` and `rows_after`; without `confirmed`,
+        `goes_with_them` and `next_step` instead, and nothing is removed.
     """
     if what == "trash":
         return await restore_from_trash(workspace_id, project_id, items)
     if what == "batch":
         if dataset_id is None or not batch_ids:
             raise ToolError(NAME_THE_BATCHES)
-        return await remove_batches(workspace_id, project_id, dataset_id, batch_ids)
+        return await remove_batches(workspace_id, project_id, dataset_id, batch_ids, confirmed)
     if dataset_id is None or view_id is None or version_id is None:
         raise ToolError(NAME_THE_VERSION)
     return await put_pipeline_back(workspace_id, project_id, dataset_id, view_id, version_id)
@@ -222,7 +228,11 @@ async def put_pipeline_back(
 
 
 async def remove_batches(
-    workspace_id: int, project_id: int, dataset_id: int, batch_ids: list[int]
+    workspace_id: int,
+    project_id: int,
+    dataset_id: int,
+    batch_ids: list[int],
+    confirmed: bool = False,
 ) -> dict[str, JsonValue]:
     """Remove batches this server recorded as added, and report the rows before and after.
 
@@ -235,9 +245,12 @@ async def remove_batches(
         project_id: Which project the dataset is in.
         dataset_id: The dataset the batches were added to.
         batch_ids: The batches to remove.
+        confirmed: The user agreed to what a call without it listed.
 
     Returns:
-        The `removed` ids, and `rows_before` and `rows_after` when they can be read.
+        Without `confirmed`: `goes_with_them`, the batches and the dataset's rows, and nothing
+        removed. Otherwise the `removed` ids, and `rows_before` and `rows_after` when they can
+        be read.
 
     Raises:
         ToolError: If a batch has no record or was not added by an upload that adds, if
@@ -250,6 +263,9 @@ async def remove_batches(
         if refusal is not None:
             raise ToolError(refusal)
         before = await read_sdk_errors(client.appends.rows(dataset_id))
+        if not confirmed:
+            named = [row for row in existing if int(row["id"]) in batch_ids]
+            return ask_first({"batches": list[JsonValue](named), "dataset_rows": before})
         started = await read_sdk_errors(
             client.batches.bulk_delete(dataset_id, batch_ids, project_id=project_id)
         )

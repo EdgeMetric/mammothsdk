@@ -20,6 +20,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from ..appends import NOT_AN_APPEND, NOT_IN_A_FOLDER, Mode, append_file, finish_append
 from ..cli_bridge import run_command
+from ..confirm import ask_first
 from ..consts import (
     DISCARD_READS,
     LIST_LIMIT_DEFAULT,
@@ -886,24 +887,35 @@ async def get_file(workspace_id: int, project_id: int, file_id: int) -> dict[str
 
 
 @mcp_server.tool(title="Delete file", annotations=DESTRUCTIVE)
-async def delete_file(workspace_id: int, project_id: int, file_id: int) -> dict[str, JsonValue]:
+async def delete_file(
+    workspace_id: int, project_id: int, file_id: int, confirmed: bool = False
+) -> dict[str, JsonValue]:
     """Delete a file from a project.
 
     The dataset Mammoth made from the file stays, with its views. To delete it
-    too, use `delete_views` with `whole_dataset`. Ask the user before calling
-    this: the file cannot be brought back from here.
+    too, use `delete_views` with `whole_dataset`. The file cannot be brought
+    back from here.
+
+    The first call deletes nothing. It lists the file under `goes_with_them`.
+    Show it to the user and ask; when they agree, call again with `confirmed`
+    true.
 
     Args:
         workspace_id: Which workspace the file is in.
         project_id: Which project the file is in.
         file_id: Which file to delete.
+        confirmed: The user agreed to what `goes_with_them` listed.
 
     Returns:
-        `deleted_file`, and `dataset_kept`: the dataset made from it, when it made one.
+        Without `confirmed`: `goes_with_them` and `next_step`, and nothing is
+        deleted. Otherwise `deleted_file`, and `dataset_kept`: the dataset made
+        from it, when it made one.
     """
     path = ApiPaths.FILE.format(workspace_id=workspace_id, project_id=project_id, file_id=file_id)
     async with build_client(workspace_id, project_id) as client:
         found = await request_api(client, "GET", path, query={ApiFields.FIELDS: ApiFields.STANDARD})
+        if not confirmed:
+            return ask_first({DeletedFileFields.FILE: found.get(DeletedFileFields.FILE)})
         started = await request_api(client, "DELETE", path)
     try:
         await wait_for_job(workspace_id, started)

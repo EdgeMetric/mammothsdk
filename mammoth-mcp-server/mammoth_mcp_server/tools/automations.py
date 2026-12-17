@@ -17,6 +17,7 @@ from mammoth.models.automations import AutomationConditionType, AutomationTaskTy
 from mcp.server.mcpserver.exceptions import ToolError
 
 from ..cli_bridge import run_batch, run_command
+from ..confirm import ask_first
 from ..consts import AutomationFields
 from ..sdk import JsonValue, build_client, read_sdk_errors
 from ..server import mcp_server
@@ -186,20 +187,35 @@ async def update_automation(
     return await get_automation(workspace_id, project_id, automation_id)
 
 
+# What of an automation tells the user which one it is.
+_TELLS_IT_APART = ("id", "name", "description", "status", "task_type")
+
+
 @mcp_server.tool(title="Delete automation", annotations=DESTRUCTIVE)
 async def delete_automation(
-    workspace_id: int, project_id: int, automation_id: int
+    workspace_id: int, project_id: int, automation_id: int, confirmed: bool = False
 ) -> dict[str, JsonValue]:
     """Move an automation to the trash. `undo` with what="trash" restores it.
+
+    The first call moves nothing. It lists the automation under `goes_with_them`,
+    and it stops running. Show it to the user and ask; when they agree, call
+    again with `confirmed` true.
 
     Args:
         workspace_id: Which workspace the project is in.
         project_id: Which project.
         automation_id: Which automation.
+        confirmed: The user agreed to what `goes_with_them` listed.
 
     Returns:
-        The project's automations afterwards, as `list_automations` reports them.
+        Without `confirmed`: `goes_with_them` and `next_step`, and nothing is
+        moved. Otherwise the project's automations afterwards, as
+        `list_automations` reports them.
     """
+    if not confirmed:
+        found = await get_automation(workspace_id, project_id, automation_id)
+        shown = {field: found[field] for field in _TELLS_IT_APART if field in found}
+        return ask_first({"automation": shown})
     await run_command(
         ["automation", "trash", str(automation_id)],
         workspace_id=workspace_id,

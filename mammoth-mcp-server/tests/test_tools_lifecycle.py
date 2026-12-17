@@ -121,7 +121,7 @@ class TestDeletingAFile:
             api.answer("GET", FILE_PATH, READ_FILE)
             api.answer("DELETE", FILE_PATH, {"job": {"id": 41}})
             api.answer("GET", "/jobs/41", {"job": {"id": 41, "status": "success", "response": {}}})
-            answer = call("delete_file", file_id=FILE, **IDS)
+            answer = call("delete_file", file_id=FILE, confirmed=True, **IDS)
 
         assert api.sent("DELETE", FILE_PATH)
         assert answer["deleted_file"] == FILE

@@ -22,6 +22,7 @@ from mammoth.models.pipeline import SaveAsDatasetMode
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import ValidationError
 
+from ..confirm import ask_first
 from ..consts import DatasetExportFields, ExportFields, JobFields, ListFields, StepFields
 from ..export_runs import (
     DATASET_ID,
@@ -404,9 +405,18 @@ async def get_export(
 
 @mcp_server.tool(title="Delete export", annotations=DESTRUCTIVE)
 async def delete_export(
-    workspace_id: int, project_id: int, dataset_id: int, view_id: int, export_id: int
+    workspace_id: int,
+    project_id: int,
+    dataset_id: int,
+    view_id: int,
+    export_id: int,
+    confirmed: bool = False,
 ) -> dict[str, JsonValue]:
     """Delete one export of a view. Rows already sent are not taken back.
+
+    The first call deletes nothing. It lists the export under `goes_with_them`.
+    Show it to the user and ask; when they agree, call again with `confirmed`
+    true.
 
     Args:
         workspace_id: Which workspace the view is in.
@@ -414,13 +424,17 @@ async def delete_export(
         dataset_id: Which dataset the view belongs to.
         view_id: Which view.
         export_id: The export's `id`, as `list_exports` lists it.
+        confirmed: The user agreed to what `goes_with_them` listed.
 
     Returns:
-        The view's exports afterwards, as `list_exports` reports them. When the
+        Without `confirmed`: `goes_with_them` and `next_step`, and nothing is
+        deleted. Otherwise the view's exports afterwards, as `list_exports` reports them. When the
         pipeline's run outlasts the call: the job's `job_id`, its `status` and a
         `note` saying not to delete the export again.
     """
     ids = view_ids(workspace_id, project_id, dataset_id, view_id)
+    if not confirmed:
+        return ask_first({"exports": [await _export_to_delete(ids, export_id)]})
     answer = await run_in_view(
         ids,
         [
@@ -442,6 +456,18 @@ async def delete_export(
         except JobStillRunning as running:
             return still_running(running, STILL_DELETING)
     return await read_exports(ids)
+
+
+async def _export_to_delete(ids: dict[str, int], export_id: int) -> JsonValue:
+    """The export the delete names, as `list_exports` reports it.
+
+    Raises:
+        ToolError: If the view has no such export.
+    """
+    for export in await read_view_exports(ids):
+        if export.get(ExportFields.ID) == export_id:
+            return export
+    raise ToolError(f"The view has no export {export_id}. list_exports lists its exports.")
 
 
 def read_destination(destination: str) -> HandlerType:

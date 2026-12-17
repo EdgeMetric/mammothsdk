@@ -288,6 +288,6 @@ class TestListingAndDeleting:
         with a_fake_api() as api, as_caller():
             api.answer("DELETE", f"{EXPORTS}/{OLD_ID}", {})
             api.answer("GET", EXPORTS, {"limit": 50, "offset": 0, "next": "", "exports": []})
-            answer = call_tool("delete_export", export_id=OLD_ID, **IDS)
+            answer = call_tool("delete_export", export_id=OLD_ID, confirmed=True, **IDS)
 
         assert answer["exports"] == []
