@@ -144,6 +144,8 @@ TOOL_COMMANDS: dict[str, tuple[str, ...]] = {
     "create_view": ("view.create", "view.task.list"),
     "delete_views": ("view.list", "view.impact", "view.trash", "dataset.trash", "job.wait"),
     "create_project": ("project.create",),
+    # Reads the project's datasets on the SDK first, so a second call imports nothing.
+    "load_sample": ("project.sample-flow",),
     "rename": ("project.update", "dataset.rename", "view.update"),
     # Left on the SDK: `folder create` reports a folder by its resource id alone, so the
     # tool's `folder_id` (the folder's own id) cannot be had from the command.

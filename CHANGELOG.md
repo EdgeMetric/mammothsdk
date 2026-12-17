@@ -6,6 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added (next mammoth-mcp-server)
+- `load_sample` tool: puts Mammoth's sample dataset in a project. It lists the project's datasets first and returns the sample when it is there (`created: false`), so a second call imports nothing; an import that outlasts the call returns its `job_id`.
+
 ## mammoth-io 0.8.70, mammoth-cli 2.5.11 (2026-12-15)
 
 ### Added (mammoth-cli 2.5.11)
