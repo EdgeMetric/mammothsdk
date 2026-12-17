@@ -230,6 +230,7 @@ OUTSIDE_THE_WORKSPACE = {
     "build_workflow",
     "create_automation",
     "delete_transformation_step",
+    "download_view",
     "edit_dashboard",
     "edit_export",
     "edit_transformation_step",

@@ -16,7 +16,7 @@ IDS = {"workspace_id": WORKSPACE, "project_id": PROJECT, "dataset_id": DATASET, 
 LINK = "https://files.example.com/temp_export.parquet?sig=abc"
 
 
-def _a_file_made(api: FakeApi, url: str = LINK) -> None:
+def _a_file_made(api: FakeApi, url: str = LINK, delete_status: int = 200) -> None:
     job = {
         "id": 41,
         "status": "success",
@@ -28,6 +28,7 @@ def _a_file_made(api: FakeApi, url: str = LINK) -> None:
     }
     api.answer("POST", EXPORTS, {"job": job})
     api.answer("GET", "/jobs/41", {"job": job})
+    api.answer("DELETE", f"{EXPORTS}/7", {"message": "no"}, status=delete_status)
 
 
 def _target_sent(api: FakeApi) -> dict[str, Any]:
@@ -60,3 +61,24 @@ def test_a_format_mammoth_does_not_download_is_refused_before_anything_is_made()
         call_tool("download_view", file_type="docx", **IDS)
 
     assert not api.sent("POST", EXPORTS)
+
+
+def test_the_export_made_for_the_file_is_deleted_so_the_views_export_list_does_not_grow() -> None:
+    with a_fake_api() as api, as_caller():
+        _a_file_made(api)
+        first = call_tool("download_view", **IDS)
+        second = call_tool("download_view", **IDS)
+
+    # Each call made one export and removed the one it made: none are left over.
+    assert len(api.sent("POST", EXPORTS)) == 2
+    assert len(api.sent("DELETE", f"{EXPORTS}/7")) == 2
+    assert first == second == {"url": LINK, "file_type": "parquet"}
+
+
+def test_an_export_that_cannot_be_deleted_is_named_and_the_link_is_still_returned() -> None:
+    with a_fake_api() as api, as_caller():
+        _a_file_made(api, delete_status=500)
+        answer = call_tool("download_view", **IDS)
+
+    assert answer["url"] == LINK
+    assert "id 7" in str(answer["note"])
