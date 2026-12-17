@@ -6,6 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added (next mammoth-mcp-server)
+- `whoami` tool: the signed-in person, workspace, plan name, whether the connection is read-only and the project ids it is limited to (null when not limited). It reads `workspace current`, `user get` and `billing chargebee-plan`; a workspace with no plan answers `plan: null`.
+
 ## mammoth-io 0.8.70, mammoth-cli 2.5.11 (2026-12-15)
 
 ### Added (mammoth-cli 2.5.11)
