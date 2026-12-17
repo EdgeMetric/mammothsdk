@@ -43,6 +43,29 @@ class TestReadingAJob:
             with pytest.raises(ToolError, match="disk full"):
                 call_tool("get_job", workspace_id=WORKSPACE, job_id=41)
 
+    def test_a_job_failed_by_the_results_pause_carries_the_reason_and_the_plan_page(self) -> None:
+        reason = "You've used this month's 5 results. Results start again on 1 Jan."
+        response = {"error_code": 6730, "reason": reason, "error": {"message": reason}}
+        paused = {"job": {"id": 43, "status": "failure", "response": response}}
+        with a_fake_api() as api, as_caller():
+            api.answer("GET", "/jobs/43", paused)
+            with pytest.raises(ToolError) as refused:
+                call_tool("get_job", workspace_id=WORKSPACE, job_id=43)
+
+        assert reason in str(refused.value)
+        assert f"/#/workspaces/{WORKSPACE}/plan-selection" in str(refused.value)
+
+    def test_a_job_failed_by_another_code_gets_no_plan_page(self) -> None:
+        response = {"error_code": "4DSET001", "message": "disk full"}
+        failed = {"job": {"id": 44, "status": "failure", "response": response}}
+        with a_fake_api() as api, as_caller():
+            api.answer("GET", "/jobs/44", failed)
+            with pytest.raises(ToolError) as refused:
+                call_tool("get_job", workspace_id=WORKSPACE, job_id=44)
+
+        assert "disk full" in str(refused.value)
+        assert "plan-selection" not in str(refused.value)
+
 
 class TestAToolCallThatEndsFirst:
     def test_a_slow_delete_is_reported_as_going_not_as_failed(self) -> None:
