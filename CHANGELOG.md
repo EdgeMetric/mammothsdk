@@ -6,6 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed (next mammoth-mcp-server)
+- A tool refused because the month's results (error 6730) or document pages (6731) are used up answers with Mammoth's reason sentence and the workspace's plan page, as a tool error. The refusal reads the same on a tool that calls Mammoth directly and on one that runs a CLI command.
+
 ## mammoth-io 0.8.70, mammoth-cli 2.5.11 (2026-12-15)
 
 ### Added (mammoth-cli 2.5.11)

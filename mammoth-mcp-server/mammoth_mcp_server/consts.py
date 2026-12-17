@@ -1198,6 +1198,14 @@ _NOT_REFRESHABLE = (
     " data in from a cloud or database connection (find_new_connection, then"
     " add_dataset_from_connection): such a dataset refreshes on its own schedule."
 )
+# Mammoth's error codes for a delivery paused because the month's results (6730) or
+# document pages (6731) are used up. Their reason already says when they start again.
+PLAN_PAUSE_CODES = frozenset({"6730", "6731"})
+PLAN_PAGE_URL = f"{APP_URL}/#/workspaces/{{workspace_id}}/plan-selection"
+PLAN_PAUSE_HINT = (
+    "Tell the user, and do not retry until it starts again. They can change the plan at"
+    " {plan_url}"
+)
 # What to add to a refusal whose own words give no reason or way forward, by
 # Mammoth's error code.
 REFUSAL_HINTS: dict[object, str] = {
