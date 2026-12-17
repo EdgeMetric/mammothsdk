@@ -33,7 +33,7 @@ RESULT = {
 SHORT_CALL = patch("mammoth_mcp_server.deadline.TOOL_CALL_SECONDS", 0.05)
 # The route is on the server's branch, not yet in the pinned prod spec, so the CLI marks the
 # command pending and an embedded call refuses it; the mark goes when the server ships.
-SERVED = patch("mammoth_cli.runtime.dispatch.is_pending_server_release", return_value=False)
+SERVED = patch("mammoth_cli.manifest.loader.server_status", return_value="served")
 
 
 def ask(sql: str = SQL) -> dict:
@@ -105,6 +105,31 @@ class TestAQueryThatOutlastsTheCall:
         assert len(api.sent("POST", QUERY)) == 1
 
 
+def offered() -> set[str]:
+    register_tools()
+    return {tool.name for tool in run(mcp_server.list_tools())}
+
+
+class TestACommandPendingAServerRelease:
+    """While the route is not on prod the tool is not offered; it comes back by itself."""
+
+    def test_the_tool_is_not_offered(self) -> None:
+        assert "query_sql" not in offered()
+        assert "aggregate_data" in offered()
+
+    def test_a_call_is_refused_without_reaching_the_api(self) -> None:
+        with a_fake_api() as api, as_caller():
+            api.answer("POST", QUERY, ACCEPTED, status=202)
+            with pytest.raises(ToolError, match="not available yet"):
+                ask()
+
+        assert api.sent("POST", QUERY) == []
+
+    def test_the_tool_is_offered_once_the_server_serves_it(self) -> None:
+        with SERVED:
+            assert "query_sql" in offered()
+
+
 class TestAReadOnlyConnection:
     def setup_method(self) -> None:
         register_tools()
@@ -128,7 +153,8 @@ class TestAReadOnlyConnection:
         assert may_run("query_sql") is True
 
     def test_the_tool_says_it_only_reads(self) -> None:
-        [tool] = [t for t in run(mcp_server.list_tools()) if t.name == "query_sql"]
+        with SERVED:
+            [tool] = [t for t in run(mcp_server.list_tools()) if t.name == "query_sql"]
 
         assert tool.annotations is not None
         assert tool.annotations.read_only_hint is True
