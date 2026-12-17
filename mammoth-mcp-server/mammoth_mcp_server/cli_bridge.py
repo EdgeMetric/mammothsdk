@@ -90,6 +90,7 @@ TOOL_COMMANDS: dict[str, tuple[str, ...]] = {
     "get_view": ("view.get",),
     "get_data": (),
     "aggregate_data": (),
+    "query_sql": ("sql.query",),
     "get_job": ("job.get",),
     "get_schema": (),
     #
@@ -235,6 +236,7 @@ TOOL_FOR_COMMAND: dict[str, str] = {
     "view.get": "get_view",
     "view.data.query": "get_data",
     "view.data.aggregate": "aggregate_data",
+    "sql.query": "query_sql",
     "view.pipeline.get": "get_pipeline",
     "view.pipeline.run": "run_pipeline",
     "job.get": "get_job",

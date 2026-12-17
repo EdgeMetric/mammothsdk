@@ -1779,6 +1779,11 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth snippet update` [benign_mutation/none] -> mammoth.api.snippets.SnippetsAPI.update
   example: mammoth snippet update 123
 
+## sql
+
+- `mammoth sql query` [read/none] -> mammoth.api.dataviews.DataviewsAPI.sql_query
+  example: mammoth sql query 'SELECT count(*) FROM view_123'
+
 ## support
 
 - `mammoth support beta feature set` [high_impact/confirm_target] -> mammoth.api.support.SupportAPI.beta_feature_set

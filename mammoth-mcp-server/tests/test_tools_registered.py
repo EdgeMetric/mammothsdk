@@ -70,6 +70,7 @@ TOOLS = {
     "preview_transformation",
     "propose_workflow_changes",
     "publish_dashboard",
+    "query_sql",
     "rename",
     "request_upload",
     "review_unreadable_rows",
@@ -185,6 +186,7 @@ READ_ONLY = {
     "list_workflows",
     "list_workspaces",
     "preview_transformation",
+    "query_sql",
 }
 # Deletes, sends rows out, publishes, sets something to run, or throws data away.
 DESTRUCTIVE = {

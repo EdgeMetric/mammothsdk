@@ -79,6 +79,9 @@ _AGENT_EMAIL = ServerChange(
     "mvc-service#8520 (agent-email routes for the CLI sign-in token)", "2027-01-15"
 )
 _BRANCH_OUT = ServerChange("mvc-service#7701 (branch out to a view)", "2027-01-15")
+_SQL_QUERY = ServerChange(
+    "mvc-service branch scratch/agent-engine-b1-sql-query (POST .../sql/query)", "2027-01-15"
+)
 
 #: Commands that wait on a server change: pending, whatever their routes say. Prod serves
 #: the agent-email routes but refuses them to the CLI's sign-in token; no spec has the
@@ -91,6 +94,7 @@ PENDING_SERVER_CHANGE: dict[str, ServerChange] = {
     "view.export.branch-view-preview": _BRANCH_OUT,
     "view.source.get": _BRANCH_OUT,
     "view.source.unlink": _BRANCH_OUT,
+    "sql.query": _SQL_QUERY,
 }
 
 

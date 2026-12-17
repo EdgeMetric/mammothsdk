@@ -870,6 +870,19 @@ POSITIONAL_OVERRIDES: dict[str, tuple[PositionalSpec, ...]] = {
             example_value="project list",
         ),
     ),
+    # The SQL text is the one thing the command takes; it is the SDK's `sql` argument.
+    "sql.query": (
+        PositionalSpec(
+            name="sql",
+            type=str,
+            required=True,
+            help=(
+                "One SELECT or UNION statement over the project's views, which are named "
+                "view_<id> (ids from view list)."
+            ),
+            example_value="SELECT count(*) FROM view_123",
+        ),
+    ),
     "calc": (
         PositionalSpec(
             name="expression",

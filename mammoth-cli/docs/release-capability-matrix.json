@@ -80,6 +80,18 @@
       ]
     },
     {
+      "method": "POST",
+      "path": "/workspaces/{}/projects/{}/sql/query",
+      "state": "removed_on_server",
+      "pending_in": null,
+      "sdk_symbols": [
+        "mammoth.api.dataviews.DataviewsAPI.sql_query"
+      ],
+      "commands": [
+        "sql.query"
+      ]
+    },
+    {
       "method": "GET",
       "path": "/workspaces/{}/split-segments",
       "state": "removed_on_server",

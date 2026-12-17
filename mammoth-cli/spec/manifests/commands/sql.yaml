@@ -1,0 +1,13 @@
+manifest_schema_version: 1
+commands:
+- command_id: sql.query
+  output_schema:
+    ref: OpenObject
+  known_restrictions: 'Read-only: one SELECT or UNION over the project''s views, which are the tables
+    named view_<id> (ids from view list). Use it for a join across views or free SQL; view data
+    aggregate is the shorter call for one view''s totals. Column names are the names the grid shows;
+    quote one that needs it ("Net Sales"). At most 8 views per query, 20,000 characters of SQL, 2
+    queries running at once, 20 seconds per query. At most 10,000 rows come back; truncated true
+    means more rows existed, so filter, aggregate or use LIMIT. No other table, table function,
+    WITH RECURSIVE, write or second statement is accepted. The answer is columns (name, type), rows
+    (lists, in column order), row_count, truncated and max_rows. Needs --project.'

@@ -66,6 +66,7 @@
 - `schema` (3 commands)
 - `skill` (7 commands)
 - `snippet` (8 commands)
+- `sql` (1 commands)
 - `support` (139 commands)
 - `template` (5 commands)
 - `token` (3 commands)

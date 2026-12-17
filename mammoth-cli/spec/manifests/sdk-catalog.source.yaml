@@ -3360,6 +3360,14 @@ sdk_methods:
   wait_policy: null
   pagination_policy: null
   openapi_operation_ids: []
+- sdk_symbol: mammoth.api.dataviews.DataviewsAPI.sql_query
+  canonical_command: sql.query
+  alias_of: null
+  mutation_class: read
+  wait_policy: always_wait
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: "Runs one read-only SQL SELECT over the project's views (tables named view_<id>); a join across views is one statement."
 - sdk_symbol: mammoth.api.dataviews.DataviewsAPI.analysis
   canonical_command: view.analyze
   alias_of: null

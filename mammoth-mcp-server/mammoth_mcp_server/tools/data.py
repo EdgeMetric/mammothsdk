@@ -8,6 +8,7 @@ from one call and never has to poll for itself.
 from mcp.server.mcpserver.exceptions import ToolError
 
 from ..aggregate import Aggregation, DateGroup, build_query
+from ..cli_bridge import run_command
 from ..consts import (
     DATA_LIMIT_DEFAULT,
     DATA_LIMIT_MAX,
@@ -21,6 +22,10 @@ from ..shape import check_internal_names, condition_columns, not_found_message, 
 from ..tool_kinds import READS
 
 LIMIT_TOO_LOW = "`limit` must be at least 1."
+QUERY_STILL_GOING = (
+    "Mammoth is still running the query. Do not send it again: call get_job in a while,"
+    " and tell the user it is taking a while."
+)
 
 
 @mcp_server.tool(title="Read rows", annotations=READS)
@@ -165,3 +170,46 @@ async def aggregate_data(
             missing,
         )
     return query.read(answer, page_size, order_by)
+
+
+@mcp_server.tool(title="Run SQL", annotations=READS)
+async def query_sql(workspace_id: int, project_id: int, sql: str) -> dict[str, JsonValue]:
+    """Run one read-only SQL SELECT over the project's views, joins included.
+
+    Use `aggregate_data` for the totals, counts and rankings of one view. Use
+    this for a join across views or SQL that `aggregate_data` cannot say. Each
+    view is a table named `view_<id>`: take the ids from `list_views`, and the
+    column names as `get_view` gives them (quote one that needs it, such as
+    "Net Sales"). Nothing is changed.
+
+    Mammoth accepts one SELECT or UNION, over at most 8 views, and refuses any
+    other table, table function, write or second statement, saying which rule
+    it broke: change the SQL to follow it. A query that runs longer than 20
+    seconds is stopped: filter or aggregate more. At most 2 queries run at once.
+
+    Results of up to 1,000 rows are a free preview. A larger result counts
+    toward the workspace's results, so ask for the rows you need: filter,
+    aggregate or `LIMIT`. At most 10,000 rows come back.
+
+    If Mammoth answers that results are paused, stop: do not try another query
+    or another tool. Show the user the link in the answer.
+
+    Returns:
+        `columns`: each column's `name` and `type`. `rows`: the rows, each a
+        list of values in column order. `row_count`, and `truncated` true when
+        more rows existed than came back. A query still running when the call
+        ends returns `job_id`: call `get_job` for it, and do not send it again.
+
+    Args:
+        workspace_id: Which workspace the views are in.
+        project_id: Which project the views are in.
+        sql: One SELECT or UNION statement, up to 20,000 characters.
+    """
+    # The command takes the SQL as an argument, so a leading `--` comment would read as an option.
+    text = f" {sql}" if sql.startswith("-") else sql
+    return await run_command(
+        ["sql", "query", text],
+        workspace_id=workspace_id,
+        project_id=project_id,
+        still_going=QUERY_STILL_GOING,
+    )

@@ -857,6 +857,45 @@ class DataviewsAPI:
         )
         return await self._client._wait_if_job(response)
 
+    async def sql_query(
+        self,
+        sql: str,
+        workspace_id: int | None = None,
+        project_id: int | None = None,
+        timeout: int | None = None,
+        poll_interval: float | None = None,
+    ) -> dict[str, Any]:
+        """Run one read-only SQL ``SELECT`` over the project's views (POST .../sql/query).
+
+        The tables are the project's views, named ``view_<id>`` (``view_123``); a join
+        across views is one statement. Mammoth accepts the query as a job and the call
+        waits for it. Nothing is written.
+
+        Args:
+            sql: One ``SELECT`` or ``UNION`` statement, 1 to 20,000 characters.
+            workspace_id: ID of the workspace (uses client default if not provided).
+            project_id: ID of the project the views are in (uses client default).
+            timeout: Max job wait time in seconds (default: client.job_timeout).
+            poll_interval: Seconds between job polls (default: client.job_poll_seconds).
+
+        Returns:
+            Dict ``{columns, rows, row_count, truncated, max_rows}``; ``columns`` holds
+            ``{name, type}`` and ``rows`` lists the values in column order.
+
+        Raises:
+            MammothAPIError: Mammoth refused the SQL before running it (not one
+                ``SELECT``, a table that is not ``view_<id>``, a view that cannot be
+                read, two queries already running), or the job failed.
+        """
+        ws = workspace_id or self._ws()
+        proj = project_id or self._proj()
+        response = await self._client._request_json(
+            "POST", f"/workspaces/{ws}/projects/{proj}/sql/query", json={"sql": sql}
+        )
+        return await self._client._wait_if_job(
+            response, timeout=timeout, poll_interval=poll_interval
+        )
+
     async def aggregate(
         self,
         dataset_id: int,
