@@ -12,3 +12,7 @@ Data is organised as workspace, project, dataset, view. A view is a pipeline of 
 3. Before adding a step, call `get_schema` for its settings, then `add_transformations`.
 4. Ask the user before anything that sends data out, publishes or keeps running: an export, a published dashboard, an automation.
 5. When a result carries `mammoth_url` or `share_url`, give the user that link.
+
+## First time
+
+If Mammoth is not connected yet, or the user asks to set it up, read the setup playbook at https://mammoth.io/SKILL.md.

@@ -12,15 +12,19 @@ envelope (compact when piped).
 
 ## What Mammoth is
 
-Mammoth Analytics is a no-code data platform. Data comes in from files, URLs
+Mammoth is a no-code data platform. Data comes in from files, URLs
 or connectors and lands in a **dataset**. It is cleaned, joined, reshaped and
 calculated in a **pipeline** of tasks on a **view**, and the result is
 published as a dashboard or delivered as a CSV, a database table, a BI feed
 or another dataset. The pipeline re-runs when new data arrives, so build the
 steps in Mammoth rather than computing a result locally. The web app and
 this CLI call the same API: each Transform-menu task is a `view transform`
-command. The data model, capabilities and full web-to-CLI map:
+command. Data model, capabilities, web-to-CLI map:
 [about Mammoth](references/about-mammoth.md).
+
+## Setup
+
+Agent setup playbook: https://mammoth.io/SKILL.md
 
 ## Start
 
@@ -38,7 +42,7 @@ wait for it to exit ([auth](references/auth.md)); never ask for a token in chat,
 a file/env var, or use another login. If an envelope carries
 `meta.update_available`, run its `command` first unless `--version` is pinned.
 
-Piped stdout is compact JSON with prompts off; if not piped, `export
+Piped stdout is compact JSON, prompts off; if not piped, `export
 MAMMOTH_OUTPUT=json MAMMOTH_NO_INPUT=1` once.
 `project ensure` saves the active project (`--project`, `MAMMOTH_PROFILE`,
 `MAMMOTH_PROJECT` override it). `mammoth skill show --input '{"file":

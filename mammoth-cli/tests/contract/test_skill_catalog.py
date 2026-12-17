@@ -87,6 +87,12 @@ def test_skill_md_tells_the_agent_to_use_a_tool_for_arithmetic_not_mental_math()
     assert "`calc`/`view data compare`" in text
 
 
+def test_skill_md_points_agents_to_the_setup_playbook() -> None:
+    """The setup steps for an agent live at one address, not in this file (A3)."""
+    text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    assert "https://mammoth.io/SKILL.md" in text
+
+
 #: Measured with ``wc -w`` on the bullet as it read before it was rescoped for
 #: shell vs. embedded use (mammoth-cli 2.0.75): "A command whose schema lists
 #: `secret_fields` takes `--input FILE` (mode 0600); secrets never go in
