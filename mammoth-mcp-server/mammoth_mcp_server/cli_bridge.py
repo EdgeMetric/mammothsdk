@@ -92,7 +92,7 @@ TOOL_COMMANDS: dict[str, tuple[str, ...]] = {
     "aggregate_data": (),
     "get_job": ("job.get",),
     "get_schema": (),
-    "whoami": ("workspace.current", "user.get", "billing.chargebee-plan"),
+    "whoami": ("workspace.current", "user.get", "billing.subscription.get"),
     #
     # pipeline
     "get_pipeline": ("view.pipeline.get", "view.task.list", "view.get", "view.version.list"),

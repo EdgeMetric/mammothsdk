@@ -43,9 +43,10 @@ async def whoami() -> dict[str, JsonValue]:
 
 
 async def _plan_name(workspace_id: int) -> JsonValue:
-    """The workspace's plan name, or None when Mammoth names no plan."""
+    """The workspace's current plan name from its subscription, or None when it names none."""
     try:
-        found = await run_command(["billing", "chargebee-plan"], workspace_id=workspace_id)
+        found = await run_command(["billing", "subscription", "get"], workspace_id=workspace_id)
     except ToolError:
         return None
-    return found.get("plan")
+    plan = found.get("current_plan_new") or found.get("current_plan")
+    return plan.get("name") if isinstance(plan, dict) else None
