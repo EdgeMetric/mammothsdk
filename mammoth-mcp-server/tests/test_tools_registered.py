@@ -82,6 +82,7 @@ TOOLS = {
     "unlock_file",
     "update_automation",
     "upload_file",
+    "usage_get",
 }
 
 
@@ -185,6 +186,7 @@ READ_ONLY = {
     "list_workflows",
     "list_workspaces",
     "preview_transformation",
+    "usage_get",
 }
 # Deletes, sends rows out, publishes, sets something to run, or throws data away.
 DESTRUCTIVE = {

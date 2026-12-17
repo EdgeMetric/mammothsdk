@@ -6,6 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added (next mammoth-mcp-server)
+- `usage_get` tool: this month's results meter for the workspace (`results_this_month`, `results_allowance`, `pause_point`, `stop_at_limit`, `paused`, `pause_reason`), read from the subscription's `results_info`. A server that reports no meter answers `available: false` with a note instead of an error.
+
 ## mammoth-io 0.8.70, mammoth-cli 2.5.11 (2026-12-15)
 
 ### Added (mammoth-cli 2.5.11)

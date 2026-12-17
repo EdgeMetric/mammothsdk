@@ -21,6 +21,7 @@ from . import (
     steps,
     transformations,
     undo,
+    usage,
     views,
     workflows,
 )
@@ -46,6 +47,7 @@ __all__ = [
     "steps",
     "transformations",
     "undo",
+    "usage",
     "views",
     "workflows",
 ]
