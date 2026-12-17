@@ -287,7 +287,7 @@ async def delete_dashboard(
 
 
 def _what_a_dashboard_is(board: dict[str, JsonValue]) -> dict[str, JsonValue]:
-    """The dashboard's id, title and whether a published version exists, for the user to tell it by."""
+    """The dashboard's id, title and whether it was published, for the user to tell it by."""
     kept = (DashboardFields.ID, DashboardFields.TITLE, DashboardFields.WAS_PUBLISHED)
     return {field: board[field] for field in kept if field in board}
 

@@ -147,9 +147,10 @@ async def undo(
     file added to the dataset, and cannot itself be taken back: the file has to
     be uploaded again. The first call with what="batch" removes nothing: it lists
     the batches and the dataset's rows under `goes_with_them`. Show it to the
-    user and ask; when they agree, call again with `confirmed` true. It only removes a batch that an upload added under "add":
-    one added under "replace", or not recorded as added by an upload through
-    this server, is refused, and so is removing every batch of a dataset.
+    user and ask; when they agree, call again with `confirmed` true. It only
+    removes a batch that an upload added under "add": one added under
+    "replace", or not recorded as added by an upload through this server, is refused,
+    and so is removing every batch of a dataset.
 
     Args:
         workspace_id: Which workspace the project is in.
