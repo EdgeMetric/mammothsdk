@@ -58,3 +58,20 @@ Report the dataset `name` and id from the result (a taken name gets a suffix;
 `note` says so). If the call returns an
 error envelope, report that envelope as is and stop; do not retry the create
 blindly. A bad host, login, or table shows up as the validation error.
+
+## A Parquet file in the data lake
+
+A `parquet` or `datalake` connection reads the Parquet files of a storage
+container with the same flow. The container's folder is the `profile` (the schema
+`connector connection tables` lists) and each file in it is a table. Pass `profile`
+when you try the SELECT, and the same value as `profile` under `query_properties`
+when you make the dataset:
+
+```bash
+mammoth connector connection query parquet CONNECTION_KEY \
+  --input '{"query": "SELECT * FROM orders LIMIT 5", "profile": "FOLDER"}'
+mammoth dataset create --input '{"ds_creation_type": "cloud", "dataset_spec":
+  {"connector_key": "parquet", "connection_key": "CONNECTION_KEY", "query_properties":
+  {"ds_name": "Orders", "table_name": "orders", "query": "SELECT * FROM orders",
+  "profile": "FOLDER"}}}'
+```

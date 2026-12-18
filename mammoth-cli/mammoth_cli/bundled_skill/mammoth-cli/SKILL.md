@@ -7,8 +7,7 @@ description: "Use Mammoth Analytics from a terminal: install or authenticate the
 # Mammoth CLI
 
 Use this skill for Mammoth shell work, not Python SDK integration. The CLI
-is the contract: it validates requests locally and returns one JSON
-envelope (compact when piped).
+is the contract: it validates requests locally and returns one JSON envelope.
 
 ## What Mammoth is
 
@@ -33,9 +32,8 @@ mammoth doctor                          # auth, endpoint, connectivity; must suc
 mammoth project ensure 'PROJECT NAME'   # active project
 ```
 
-Never proceed if `doctor` fails.
-On a 502, 504 or timeout, `mammoth doctor --input '{"wait": 300}'`
-re-probes that long; continue once it passes. Production is the `app` endpoint; use `release` only
+Never proceed if `doctor` fails. On a 502, 504 or timeout, `mammoth doctor
+--input '{"wait": 300}'` re-probes that long; continue once it passes. Production is the `app` endpoint; use `release` only
 when named, and check `meta.profile`/`auth status` `endpoint` match. With no credentials,
 run `mammoth auth login --device` (`--profile NAME`), show the user its link and code;
 wait for it to exit ([auth](references/auth.md)); never ask for a token in chat, read one from
@@ -92,19 +90,20 @@ mammoth schema find "join two datasets; remove duplicates; build a dashboard"   
 | Rename a column, sort the rows | `view transform rename-columns`, `view transform sort` |
 | Rank, running total, previous row | `view transform window` |
 | A dashboard, or its PDF or slides | `dashboard v3 generate`, then `chat edit` ([dashboards](references/recipes/dashboards.md)) |
+| Who am I, results used, sample data, SQL over views, a Parquet file | `auth status`, `billing subscription get`, `project sample-flow`, `sql query`, `view export download` ([data engine](references/operations.md)) |
 | Deliver the rows | `view export csv`, `view export postgres`, `view export dataset` |
 | Run something on a schedule or on new data (refresh, append, alert) | `automation create`: a condition (`at_specific_time`, new file in a folder, ...) and tasks (`run_data_retrieval`, `append_data`, `send_an_alert`, `pull_cloud_files`). `schedule create` only pulls a connector's data. An upload can't refresh; a URL dataset: `dataset refresh` on demand, never on a schedule; say so. Recipe: [recurring work](references/recipes/scheduling.md) |
 
-Call a find result from its `agent_example` and `accepted_fields`. Before concluding the CLI cannot do something the web app
-does, run `mammoth capabilities` (known gaps) and check
+Call a find result from its `agent_example` and `accepted_fields`. Before
+concluding the CLI cannot do what the web app does, run `mammoth capabilities` (known gaps) and check
 `view transform --help` and "View settings, and what has no
-command" in [about Mammoth](references/about-mammoth.md). Do not switch to
-the browser, or compute locally, for work the CLI covers; report a real gap
-with the command tried.
+command" in [about Mammoth](references/about-mammoth.md). Do not use the browser,
+or compute locally, for work the CLI covers; report a real gap with the
+command tried.
 
 ## Several files, one deliverable
 
-Users rarely say how their files relate. Work it out from the data first:
+Users rarely say how files relate. Work it out from the data:
 
 1. Upload every file, or find the ones already uploaded. An upload result
    carries a `view` preview of what Mammoth made of it (`view_id`, column
@@ -126,9 +125,9 @@ Users rarely say how their files relate. Work it out from the data first:
    result's `join_check` gives `match_rate`, `unmatched_rows` and
    `unmatched_keys`; put them in your report. When the result's
    `verify.needs_user` is set, stop and tell the user before building on it.
-6. If the data has money, add it before you make the dashboard: `revenue`
-   (`math`, `qty * price`, `new_column`), the `fix` in `before_dashboard`.
-   A dashboard sees only the columns the view had when it was made.
+6. If the data has money, add `revenue` (`math`, `qty * price`,
+   `new_column`, the `fix` in `before_dashboard`) before the dashboard: it
+   sees only the columns the view had when it was made.
 7. Build the dashboard from the joined view with one sentence
    ([dashboards](references/recipes/dashboards.md)) charting the sum of
    revenue, not a unit price. Fix each `deliverable_check` warning, or say
@@ -136,8 +135,8 @@ Users rarely say how their files relate. Work it out from the data first:
 
 For common pipeline defaults, see
 [transforms](references/recipes/transforms.md#what-most-pipelines-look-like).
-Say what you inferred (which columns you joined on, what you converted) in
-your report. If no column links the files, ask before you combine them.
+Report what you inferred (join columns, conversions). If no column links the
+files, ask before you combine them.
 
 ## Calling a command
 
@@ -167,20 +166,20 @@ your report. If no column links the files, ask before you combine them.
 
 ## Verify before you report
 
-- A success envelope proves the call; the write's `state` (the data,
-  object or job status read back after it settled) shows the outcome.
+- A success envelope proves the call; the write's `state` (read back after it
+  settled) shows the outcome.
   Check it against your plan: rows the change should and should not have
   touched. `unreadable` or a partial sample: read it with `view data get`.
 - A uniform result (every amount 0, every region "Unknown", most join rows
-  unmatched) means the previous step went wrong; stop and re-inspect it.
+  unmatched) means the last step went wrong; re-inspect it.
 - `column_warnings` on a data read and `join_check` on a join are findings,
   not decoration: fix each the deliverable depends on, or say why kept.
   `view data get` pages with `{"offset": 50, "limit": 50}` (`paging.next_command`).
 - A timeout, exit 7 or interruption does not prove failure; reconcile an
   `outcome_unknown` (`job get`, `view task list`) before replaying.
-- Check an answer with no write against the question (a trend: time
-  buckets, a partial period named; no `project check`); a reported number
-  comes from `calc`/`view data compare`, never mental math.
+- Check an answer with no write against the question (a trend: time buckets,
+  a partial period named; no `project check`); a reported number comes from
+  `calc`/`view data compare`, never mental math.
 - After a write, run `mammoth project check PROJECT_ID DATASET_ID`; fix
   only the `to_report` lines your request touches.
 - Run the [report checklist](references/report-checklist.md) before stating
@@ -219,6 +218,5 @@ your report. If no column links the files, ask before you combine them.
 Before yielding work, write a nonsecret checkpoint: intent and acceptance
 criteria; authorized profile/workspace/project; observed resource parents;
 verified evidence hashes; known jobs and unknown outcomes; remaining
-objectives; exact cleanup ownership. The receiving agent validates that
-record and re-reads remote state before deciding what to do next — a handoff
-is not a resume command or a grant of authority.
+objectives; exact cleanup ownership. The receiver re-reads remote state
+before acting: a handoff is not a grant of authority.

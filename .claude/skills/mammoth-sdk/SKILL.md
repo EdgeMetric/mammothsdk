@@ -277,6 +277,9 @@ For large datasets with many transformations, use draft mode to batch tasks:
 - **Chaining**: Transformations can be chained — the SDK handles sequencing automatically.
 - **Immutable views**: Use `client.views.create(dataset_id)` to create a working copy before applying transformations.
 - **Date columns**: CSV-uploaded date columns are TEXT type. Convert with `view.convert_type([ConversionSpec(column="date_col", to=ColumnType.DATE)])` before date operations.
+- **SQL over views**: `await client.dataviews.sql_query(sql, project_id=...)` runs one read-only `SELECT` or `UNION` over a project's views (the tables `view_<id>`) and returns `{columns, rows, row_count, truncated, max_rows}`. It needs the server release that has the route.
+- **Parquet and links**: `client.exports.to_file_url(view_id, "parquet")` makes a temporary file export and returns its `url` without downloading it; `to_file(..., file_type="parquet")` downloads it. The URL stays valid after the temporary export is deleted, until Mammoth's seven-day cleanup.
+- **Sample data**: `client.projects.sample_flow(project_id)` imports the sample dataset; list the project's datasets first so it is imported once.
 - **Typed dataclasses**: Transformation methods accept typed dataclasses (e.g. `CopySpec`, `ConversionSpec`, `DateDelta`). Raw dicts also work as a fallback.
 
 ## Key File Paths

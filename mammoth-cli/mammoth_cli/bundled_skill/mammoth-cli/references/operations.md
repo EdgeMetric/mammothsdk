@@ -248,6 +248,38 @@ of argv, logs, checkpoints, and handoffs. A submitted job alone does not prove
 that an export completed. Reconcile a timed-out or uncertain
 export before submitting another one.
 
+## Mammoth as the data engine for an agent
+
+Store the data in Mammoth, transform it there, and read it back with SQL. The
+MCP server's tools run these same commands.
+
+- Who am I, and what may I do: `auth status` (profile, endpoint), `workspace
+  current` and `user get`. A read-only connection or one limited to some
+  projects says so there.
+- How much of the month's results are used: `billing subscription get` and read
+  `results_info` (`results_this_month`, `results_allowance`, `pause_point`,
+  `stop_at_limit`, `paused`, `pause_reason`). Read it before a large read, or
+  when a command was refused because the month's results are used. It costs no
+  results. The plan name is `current_plan_new.name`, not `chargebee-plan`.
+- Data to try things on: `project sample-flow PROJECT_ID` imports the sample
+  dataset (name "Sample data - amazon"). Run `dataset list` first; if it is
+  there, do not import it again. A job still running: `job wait`, never a second
+  import.
+- SQL over a project's views: `sql query "SELECT ... FROM view_123 JOIN view_456
+  ..." --project ID` (read-only; the tables are `view_<id>`). It answers
+  `pending` in `schema` until the server release that has the route; then use
+  `view data aggregate` for one view's totals.
+- A file of a view's rows: `view export download VIEW_ID --input '{"file_type":
+  "parquet"}'` (or `csv`, `xlsx`, `json`, `ndjson`, `xml`, `yaml`). Parquet reads
+  straight into DuckDB or pandas. A shared download link opens for anyone who
+  holds it.
+- A Parquet file already in the data lake: the connector's folder is the
+  `profile` and each file a table. See [import from a database](recipes/database-import.md).
+- Deletes: `--yes` is the confirm step. Show the user what goes with the object
+  first (`view get`, `view list`), and delete only when they agree. The MCP tools
+  do this in two calls: the first lists `goes_with_them` and deletes nothing, the
+  second passes `confirmed`.
+
 ## Capability boundaries
 
 An operation rejected by `schema get` is not a local CLI route. A capability
