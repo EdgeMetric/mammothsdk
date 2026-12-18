@@ -18,6 +18,7 @@ SAMPLE_FLOW = f"/workspaces/{WORKSPACE}/projects/{PROJECT}/sample-flow"
 SAMPLE = {"id": 55, "name": "Sample data - amazon"}
 OTHER = {"id": 8, "name": "Orders"}
 
+
 @pytest.fixture(autouse=True)
 def _no_imports_remembered() -> Generator[None]:
     sample._STARTED.clear()
@@ -72,7 +73,9 @@ def test_two_calls_made_together_import_the_sample_once() -> None:
         def project_after_the_import(request: httpx.Request) -> httpx.Response:
             if request.url.path == DATASETS:
                 imported = bool(api.sent("POST", SAMPLE_FLOW))
-                return httpx.Response(200, json={"datasets": [OTHER, SAMPLE] if imported else [OTHER]})
+                return httpx.Response(
+                    200, json={"datasets": [OTHER, SAMPLE] if imported else [OTHER]}
+                )
             return plain(request)
 
         api.handle = project_after_the_import  # type: ignore[method-assign]
