@@ -22,6 +22,7 @@ from . import (
     transformations,
     undo,
     views,
+    whoami,
     workflows,
 )
 
@@ -47,5 +48,6 @@ __all__ = [
     "transformations",
     "undo",
     "views",
+    "whoami",
     "workflows",
 ]

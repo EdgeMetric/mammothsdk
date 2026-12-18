@@ -85,6 +85,7 @@ TOOLS = {
     "unlock_file",
     "update_automation",
     "upload_file",
+    "whoami",
 }
 
 
@@ -191,6 +192,7 @@ READ_ONLY = {
     "list_workspaces",
     "preview_transformation",
     "query_sql",
+    "whoami",
 }
 # Deletes, sends rows out, publishes, sets something to run, or throws data away.
 DESTRUCTIVE = {
