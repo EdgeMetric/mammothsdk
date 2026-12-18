@@ -87,6 +87,7 @@ TOOLS = {
     "update_automation",
     "upload_file",
     "whoami",
+    "usage_get",
 }
 
 
@@ -194,6 +195,7 @@ READ_ONLY = {
     "preview_transformation",
     "query_sql",
     "whoami",
+    "usage_get",
 }
 # Deletes, sends rows out, publishes, sets something to run, or throws data away.
 DESTRUCTIVE = {

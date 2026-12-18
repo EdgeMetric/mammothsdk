@@ -94,6 +94,7 @@ TOOL_COMMANDS: dict[str, tuple[str, ...]] = {
     "get_job": ("job.get",),
     "get_schema": (),
     "whoami": ("workspace.current", "user.get", "billing.subscription.get"),
+    "usage_get": ("billing.subscription.get",),
     #
     # pipeline
     "get_pipeline": ("view.pipeline.get", "view.task.list", "view.get", "view.version.list"),
