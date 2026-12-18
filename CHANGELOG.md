@@ -11,13 +11,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added (next mammoth-cli)
 - `mammoth sql query "SELECT ... FROM view_123 JOIN view_456 ..." --project ID` runs read-only SQL over the project's views and waits for the answer; a query still running when `--job-timeout` ends gives the job to resume. The command is `pending` until the server release that has the route (`schema` shows `server_status`).
+- The bundled skill points to the setup playbook at https://mammoth.io/SKILL.md (A3). Its data-engine section (`references/operations.md`) teaches who-am-I (`auth status`), the month's results (`billing subscription get`, read `results_info`), `project sample-flow`, `sql query`, Parquet downloads (`view export download`), a data-lake file as a dataset, and the delete confirm step.
 
 ### Fixed (next mammoth-cli)
 - A `sql query` refused because a view cannot be read (404) or because 2 queries already run (429) says so in the server's words. The CLI read the 404 as "the resource does not exist" and the 429 as a transient outage.
-
-### Added (next mammoth-cli)
-- `mammoth billing usage` prints this month's results meter (`results_this_month`, `results_allowance`, `pause_point`, `stop_at_limit`, `paused`, `pause_reason`) from the subscription's `results_info`; a server that reports no meter answers `available: false`.
-- The bundled skill and the OpenAI plugin skill point to the setup playbook at https://mammoth.io/SKILL.md (A3), and teach `whoami`, `billing usage`, `load_sample`, parquet downloads, add-from-lake and the delete confirm step.
 
 ### Added (next mammoth-mcp-server 0.4.0)
 - `query_sql` runs read-only SQL over the project's views (joins and free SQL; `aggregate_data` stays the tool for one view's totals). Results up to 1,000 rows are a free preview. A read-only connection may run it. A query that outlasts the call returns `job_id` for `get_job`. It stays hidden (not in the tool list) until the Mammoth server release that has the `sql/query` route ships and the pinned spec is regenerated; then it appears with no change here.
@@ -27,6 +24,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `download_view` tool (E2a): makes a file of a view's rows in `parquet` (the default), `csv`, `xlsx`, `json`, `ndjson`, `xml` or `yaml` and returns its signed download link. It runs the same temporary file export as `mammoth view export download`. Parquet is written by the DuckDB data backend only.
 - `add_dataset_from_connection` and `preview_query` take `schema` and accept `parquet` and `datalake` connections (E1): a data-lake container's folder is the schema and each Parquet file a table, so a Parquet file already in the lake becomes a dataset with a SQL query.
 - `delete_views` (the first to ask), `delete_file`, `delete_automation`, `delete_dashboard`, `delete_export`, `delete_workflow`, `delete_transformation_step` and `undo` that throws data away answer their first call with `goes_with_them` and delete nothing; they delete on a second call with `confirmed=true` (B5).
+- The OpenAI plugin skill and the server instructions teach `whoami`, `usage_get`, `load_sample`, `query_sql` (once offered), `download_view` and the delete confirm step, and point to the setup playbook at https://mammoth.io/SKILL.md (A3). The registry and server-card description now reads "Mammoth is the data engine for agents: store, transform and query data with SQL."
+- `load_sample` imports once when called twice at the same moment on one project (calls on a project run one after the other), and does not import again while an earlier call's import job still runs. The guard lives in one server process (ISS-002).
 
 ### Changed (next mammoth-mcp-server 0.4.0)
 - A tool refused because the month's results (error 6730) or document pages (6731) are used up answers with Mammoth's reason sentence and the workspace's plan page, as a tool error. The refusal reads the same on a tool that calls Mammoth directly and on one that runs a CLI command.
