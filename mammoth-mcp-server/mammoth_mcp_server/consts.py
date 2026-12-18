@@ -7,7 +7,9 @@ OPENAI_CHALLENGE_PATH = "/.well-known/openai-apps-challenge"
 # The name, title and description the registry entry (`server.json`) and the
 # server card both carry; a test holds `server.json` to these.
 REGISTRY_NAME = "io.mammoth/mcp"
-REGISTRY_DESCRIPTION = "Mammoth is the data engine for agents: store, transform and query data with SQL."
+REGISTRY_DESCRIPTION = (
+    "Mammoth is the data engine for agents: store, transform and query data with SQL."
+)
 MCP_INSTRUCTIONS = (
     "Mammoth Analytics lets you explore, clean, transform and export data, and "
     "automate that work as workflows: find a ready-made one with "
@@ -20,7 +22,13 @@ MCP_INSTRUCTIONS = (
     "signed-in user, with that user's permissions. "
     "Mammoth works out the numbers: answer with `aggregate_data`, or with the "
     "`values` `get_dashboard` reports, and never by adding up rows yourself. "
-    "When a result carries `mammoth_url` or `share_url`, give the user that link."
+    "When a result carries `mammoth_url` or `share_url`, give the user that link. "
+    "`whoami` says who you act as and what the connection may do, `usage_get` how many of "
+    "the month's results are used, `load_sample` gives a project data to try things on, "
+    "`query_sql` runs read-only SQL over a project's views when it is offered, and "
+    "`download_view` makes a Parquet or CSV file of a view. A tool that deletes answers "
+    "its first call with `goes_with_them` and deletes nothing: show it to the user, ask, "
+    "and call again with `confirmed` true only when they agree."
 )
 
 # The same upload, drawn in the chat by a client that speaks MCP Apps. The host

@@ -1,7 +1,8 @@
 # mammoth-mcp-server
 
 The Mammoth MCP server. An AI client (Claude, ChatGPT) uses its tools to explore, clean, transform
-and export data in Mammoth, as the signed-in user.
+and export data in Mammoth, as the signed-in user. Mammoth is the data engine agents use: store,
+transform and query data with SQL.
 
 The server depends on one Mammoth package: the SDK (`mammoth-io`). Every tool reaches Mammoth
 through the API, as the SDK does. The server imports no backend code.
