@@ -7,9 +7,7 @@ OPENAI_CHALLENGE_PATH = "/.well-known/openai-apps-challenge"
 # The name, title and description the registry entry (`server.json`) and the
 # server card both carry; a test holds `server.json` to these.
 REGISTRY_NAME = "io.mammoth/mcp"
-REGISTRY_DESCRIPTION = (
-    "Explore, clean and transform your data in Mammoth Analytics, and automate it as workflows."
-)
+REGISTRY_DESCRIPTION = "Mammoth is the data engine for agents: store, transform and query data with SQL."
 MCP_INSTRUCTIONS = (
     "Mammoth Analytics lets you explore, clean, transform and export data, and "
     "automate that work as workflows: find a ready-made one with "

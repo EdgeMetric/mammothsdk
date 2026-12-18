@@ -589,7 +589,7 @@ wheels = [
 
 [[package]]
 name = "mammoth-mcp-server"
-version = "0.3.5"
+version = "0.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },

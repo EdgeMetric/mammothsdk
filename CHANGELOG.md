@@ -15,18 +15,21 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Fixed (next mammoth-cli)
 - A `sql query` refused because a view cannot be read (404) or because 2 queries already run (429) says so in the server's words. The CLI read the 404 as "the resource does not exist" and the 429 as a transient outage.
 
-### Added (next mammoth-mcp-server)
-- `query_sql` runs read-only SQL over the project's views (joins and free SQL; `aggregate_data` stays the tool for one view's totals). Results up to 1,000 rows are a free preview. A read-only connection may run it. A query that outlasts the call returns `job_id` for `get_job`.
-### Added (next mammoth-mcp-server)
+### Added (next mammoth-cli)
+- `mammoth billing usage` prints this month's results meter (`results_this_month`, `results_allowance`, `pause_point`, `stop_at_limit`, `paused`, `pause_reason`) from the subscription's `results_info`; a server that reports no meter answers `available: false`.
+- The bundled skill and the OpenAI plugin skill point to the setup playbook at https://mammoth.io/SKILL.md (A3), and teach `whoami`, `billing usage`, `load_sample`, parquet downloads, add-from-lake and the delete confirm step.
+
+### Added (next mammoth-mcp-server 0.4.0)
+- `query_sql` runs read-only SQL over the project's views (joins and free SQL; `aggregate_data` stays the tool for one view's totals). Results up to 1,000 rows are a free preview. A read-only connection may run it. A query that outlasts the call returns `job_id` for `get_job`. It stays hidden (not in the tool list) until the Mammoth server release that has the `sql/query` route ships and the pinned spec is regenerated; then it appears with no change here.
 - `whoami` tool: the signed-in person, workspace, plan name, whether the connection is read-only and the project ids it is limited to (null when not limited). It reads `workspace current`, `user get` and `billing subscription get` (the plan name is `current_plan_new.name`: Chargebee is retired, so `chargebee-plan` does not name a Stripe plan); a workspace with no plan answers `plan: null`.
-### Added (next mammoth-mcp-server)
 - `load_sample` tool: puts Mammoth's sample dataset in a project. It lists the project's datasets first and returns the sample when it is there (`created: false`), so a second call imports nothing; an import that outlasts the call returns its `job_id`.
-### Added (next mammoth-mcp-server)
 - `usage_get` tool: this month's results meter for the workspace (`results_this_month`, `results_allowance`, `pause_point`, `stop_at_limit`, `paused`, `pause_reason`), read from the subscription's `results_info`. A server that reports no meter answers `available: false` with a note instead of an error.
-### Changed (next mammoth-mcp-server)
+- `download_view` tool (E2a): makes a file of a view's rows in `parquet` (the default), `csv`, `xlsx`, `json`, `ndjson`, `xml` or `yaml` and returns its signed download link. It runs the same temporary file export as `mammoth view export download`. Parquet is written by the DuckDB data backend only.
+- `add_dataset_from_connection` and `preview_query` take `schema` and accept `parquet` and `datalake` connections (E1): a data-lake container's folder is the schema and each Parquet file a table, so a Parquet file already in the lake becomes a dataset with a SQL query.
+- `delete_views` (the first to ask), `delete_file`, `delete_automation`, `delete_dashboard`, `delete_export`, `delete_workflow`, `delete_transformation_step` and `undo` that throws data away answer their first call with `goes_with_them` and delete nothing; they delete on a second call with `confirmed=true` (B5).
+
+### Changed (next mammoth-mcp-server 0.4.0)
 - A tool refused because the month's results (error 6730) or document pages (6731) are used up answers with Mammoth's reason sentence and the workspace's plan page, as a tool error. The refusal reads the same on a tool that calls Mammoth directly and on one that runs a CLI command.
-### Added (mammoth-mcp-server)
-- `download_view` tool: makes a file of a view's rows in `parquet` (the default), `csv`, `xlsx`, `json`, `ndjson`, `xml` or `yaml` and returns its signed download link. It runs the same temporary file export as `mammoth view export download`. Parquet is written by the DuckDB data backend only.
 
 ## mammoth-io 0.8.70, mammoth-cli 2.5.11 (2026-12-15)
 
