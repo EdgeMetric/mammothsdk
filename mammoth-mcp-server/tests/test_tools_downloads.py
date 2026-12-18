@@ -16,11 +16,16 @@ IDS = {"workspace_id": WORKSPACE, "project_id": PROJECT, "dataset_id": DATASET, 
 LINK = "https://files.example.com/temp_export.parquet?sig=abc"
 
 
-def _a_file_made(api: FakeApi, url: str = LINK, delete_status: int = 200) -> None:
+def _a_file_made(
+    api: FakeApi, url: str = LINK, delete_status: int = 200, saved_export: bool = True
+) -> None:
+    response: dict[str, Any] = {"url": url}
+    if saved_export:
+        response["trigger_id"] = 7
     job = {
         "id": 41,
         "status": "success",
-        "response": {"url": url, "trigger_id": 7},
+        "response": response,
         "path": EXPORTS,
         "operation": "add_export",
         "created_at": "2026-12-17T11:00:07",
@@ -82,3 +87,13 @@ def test_an_export_that_cannot_be_deleted_is_named_and_the_link_is_still_returne
 
     assert answer["url"] == LINK
     assert "id 7" in str(answer["note"])
+
+
+def test_a_one_off_file_that_saved_no_export_deletes_nothing_and_adds_no_note() -> None:
+    # A one-off S3 file export saves no export on the view, so the job names none.
+    with a_fake_api() as api, as_caller():
+        _a_file_made(api, saved_export=False)
+        answer = call_tool("download_view", **IDS)
+
+    assert api.sent("DELETE", f"{EXPORTS}/7") == []
+    assert answer == {"url": LINK, "file_type": "parquet"}
