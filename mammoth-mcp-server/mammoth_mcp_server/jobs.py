@@ -24,6 +24,7 @@ from .sdk import (
     JsonValue,
     build_client,
     read_sdk_errors,
+    refusal_hint,
 )
 
 
@@ -141,4 +142,7 @@ def describe_job_failure(job: dict[str, JsonValue]) -> str:
             or response.get(ErrorFields.NAME)
             or response
         )
+        said = str(response.get(ErrorFields.MESSAGE) or response.get(ErrorFields.NAME) or response)
+        hint = refusal_hint(response.get(ErrorFields.ERROR_CODE))
+        return f"{said.rstrip('.')}. {hint}" if hint else said
     return UNREADABLE_API_ERROR

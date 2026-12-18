@@ -26,7 +26,7 @@ from mammoth_cli.embed import invoke
 from mammoth_cli.runtime.embed_pool import close_shared_pool, shared_pool
 from mcp.server.mcpserver.exceptions import ToolError
 
-from .consts import REFUSAL_HINTS, JobFields
+from .consts import JobFields
 from .deadline import seconds_left
 from .sdk import (
     API_ERROR_PREFIX,
@@ -36,6 +36,7 @@ from .sdk import (
     api_root,
     api_url,
     checked_caller,
+    refusal_hint,
 )
 
 #: The CLI's error code for a 404, which a tool may answer in its own words.
@@ -475,7 +476,7 @@ def tool_error(error: dict[str, Any]) -> ToolError:
         )
     details = error.get("details")
     code = details.get("backend_code") if isinstance(details, dict) else None
-    hint = REFUSAL_HINTS.get(code) if code is not None else None
+    hint = refusal_hint(code)
     if hint is None:
         hint = as_tool_hint(str(error.get("hint") or "").strip())
     if hint and hint not in said:

@@ -34,6 +34,9 @@ from .consts import (
     JOB_POLL_SECONDS,
     JOB_TIMEOUT_SECONDS,
     LIST_LIMIT_MAX,
+    PLAN_PAGE_URL,
+    PLAN_PAUSE_CODES,
+    PLAN_PAUSE_HINT,
     REFUSAL_HINTS,
     ROUTE_TIMEOUT_SECONDS,
     UPLOAD_FIELD,
@@ -293,6 +296,23 @@ def _detail_message(body: object) -> str | None:
     return reason.strip() if isinstance(reason, str) and reason.strip() else None
 
 
+def refusal_hint(code: object) -> str | None:
+    """This server's hint for a refusal by Mammoth's error code, or None when it has none.
+
+    A results or pages pause (6730, 6731) names the workspace's plan page, so its hint
+    is worded for the caller's own workspace.
+
+    Args:
+        code: The `error_code` Mammoth sent, as a string or a number.
+    """
+    if code is None:
+        return None
+    if str(code) in PLAN_PAUSE_CODES:
+        plan_url = PLAN_PAGE_URL.format(workspace_id=own_workspace())
+        return PLAN_PAUSE_HINT.format(plan_url=plan_url)
+    return REFUSAL_HINTS.get(code)
+
+
 async def read_sdk_errors(work: Awaitable[T], not_found: str | None = None) -> T:
     """Await an SDK call, and turn a refusal into words the model can use.
 
@@ -319,8 +339,9 @@ async def read_sdk_errors(work: Awaitable[T], not_found: str | None = None) -> T
         reason = _detail_message(body)
         if reason and reason not in said:
             said = f"{said.rstrip('.')}. {reason}"
-        if code in REFUSAL_HINTS:
-            said = f"{said.rstrip('.')}. {REFUSAL_HINTS[code]}"
+        hint = refusal_hint(code)
+        if hint:
+            said = f"{said.rstrip('.')}. {hint}"
         raise ToolError(f"{API_ERROR_PREFIX}: {said}") from refused
 
 

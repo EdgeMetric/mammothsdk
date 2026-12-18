@@ -23,6 +23,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `load_sample` tool: puts Mammoth's sample dataset in a project. It lists the project's datasets first and returns the sample when it is there (`created: false`), so a second call imports nothing; an import that outlasts the call returns its `job_id`.
 ### Added (next mammoth-mcp-server)
 - `usage_get` tool: this month's results meter for the workspace (`results_this_month`, `results_allowance`, `pause_point`, `stop_at_limit`, `paused`, `pause_reason`), read from the subscription's `results_info`. A server that reports no meter answers `available: false` with a note instead of an error.
+### Changed (next mammoth-mcp-server)
+- A tool refused because the month's results (error 6730) or document pages (6731) are used up answers with Mammoth's reason sentence and the workspace's plan page, as a tool error. The refusal reads the same on a tool that calls Mammoth directly and on one that runs a CLI command.
 
 ## mammoth-io 0.8.70, mammoth-cli 2.5.11 (2026-12-15)
 
