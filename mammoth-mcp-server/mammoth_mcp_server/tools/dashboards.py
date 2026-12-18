@@ -24,6 +24,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from ..board_values import OLDER_ENGINE, board_values
 from ..cli_bridge import run_batch, run_command
+from ..confirm import ask_first
 from ..consts import (
     BUILD_WAIT_SECONDS,
     DASHBOARD_EDITOR_URL,
@@ -248,18 +249,30 @@ async def get_dashboard(
 
 
 @mcp_server.tool(title="Delete dashboard", annotations=DESTRUCTIVE)
-async def delete_dashboard(workspace_id: int, dashboard_id: int) -> dict[str, JsonValue]:
+async def delete_dashboard(
+    workspace_id: int, dashboard_id: int, confirmed: bool = False
+) -> dict[str, JsonValue]:
     """Move a dashboard to the trash. `undo` with what="trash" restores it.
+
+    The first call moves nothing. It lists the dashboard under `goes_with_them`,
+    with whether it is published: a published link stops working. Show it to the
+    user and ask; when they agree, call again with `confirmed` true.
 
     Args:
         workspace_id: Which workspace to act in.
         dashboard_id: Which dashboard.
+        confirmed: The user agreed to what `goes_with_them` listed.
 
     Returns:
-        `trashed`: the dashboard's id. `next_step`: how to bring it back. When the
+        Without `confirmed`: `goes_with_them` and `next_step`, and nothing is
+        moved. Otherwise `trashed`: the dashboard's id. `next_step`: how to bring it back. When the
         move outlasts the call: the job's `job_id`, its `status` and a `note`
         saying not to delete it again.
     """
+    if not confirmed:
+        async with build_client(workspace_id) as client:
+            board = await read_dashboard(client.dashboards, workspace_id, dashboard_id)
+        return ask_first({DashboardFields.BOARD: _what_a_dashboard_is(board)})
     trashed = await run_command(
         ["dashboard", "trash", str(dashboard_id)],
         workspace_id=workspace_id,
@@ -271,6 +284,12 @@ async def delete_dashboard(workspace_id: int, dashboard_id: int) -> dict[str, Js
         DashboardFields.TRASHED: dashboard_id,
         DashboardFields.NEXT_STEP: DashboardFields.IN_THE_TRASH,
     }
+
+
+def _what_a_dashboard_is(board: dict[str, JsonValue]) -> dict[str, JsonValue]:
+    """The dashboard's id, title and whether it was published, for the user to tell it by."""
+    kept = (DashboardFields.ID, DashboardFields.TITLE, DashboardFields.WAS_PUBLISHED)
+    return {field: board[field] for field in kept if field in board}
 
 
 @mcp_server.tool(title="Publish dashboard", annotations=DESTRUCTIVE_OUTSIDE)

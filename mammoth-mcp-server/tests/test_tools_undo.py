@@ -520,7 +520,9 @@ class TestDeletingADashboard:
         with a_fake_api() as api, as_caller():
             api.answer("POST", "/dashboards/7/trash", STARTED)
             api.answer("GET", JOB, done({}))
-            answer = call_tool("delete_dashboard", workspace_id=WORKSPACE, dashboard_id=7)
+            answer = call_tool(
+                "delete_dashboard", workspace_id=WORKSPACE, dashboard_id=7, confirmed=True
+            )
 
         # Not every dashboard of the workspace: a model reads every word.
         assert api.sent("GET", "/dashboards") == []

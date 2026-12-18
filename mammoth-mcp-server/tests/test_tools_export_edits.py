@@ -450,7 +450,7 @@ class TestDeletingAnExport:
         with a_fake_api() as api, as_caller(), SHORT_CALL:
             a_view(api, [TO_SFTP], job=RUNNING)
             api.answer("DELETE", EXPORT, STARTED)
-            answer = call_tool("delete_export", export_id=EXPORT_ID, **IDS)
+            answer = call_tool("delete_export", export_id=EXPORT_ID, confirmed=True, **IDS)
 
         assert answer["status"] == "processing"
         assert answer["job_id"] == 41

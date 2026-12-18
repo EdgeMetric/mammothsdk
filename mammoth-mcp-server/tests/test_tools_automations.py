@@ -132,7 +132,9 @@ class TestTheAutomationTools:
             api.answer("POST", f"{AUTOMATION}/trash", {})
             api.answer("GET", AUTOMATION, {"automation": {**WEEKLY, "status": "trashed"}})
             api.answer("GET", AUTOMATIONS, {"automations": []})
-            answer = call_tool("delete_automation", automation_id=AUTOMATION_ID, **IDS)
+            answer = call_tool(
+                "delete_automation", automation_id=AUTOMATION_ID, confirmed=True, **IDS
+            )
 
         assert answer == {"automations": []}
 

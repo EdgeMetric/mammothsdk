@@ -32,6 +32,7 @@ from mammoth.client import MammothClient
 from mcp.server.mcpserver.exceptions import ToolError
 
 from ..cli_bridge import run_batch, run_command
+from ..confirm import ask_first
 from ..consts import JobFields
 from ..deadline import seconds_left
 from ..sdk import JsonValue, build_client, read_sdk_errors
@@ -587,12 +588,14 @@ async def create_workflow(
     title="Delete workflow",
     annotations=DESTRUCTIVE,
     description=(
-        "Delete a workflow. Ask the user first. Its tables and views stay in the"
-        " project; its runs, triggers and unsaved changes go with it."
+        "Delete a workflow. Ask the user first. Its tables and views stay in the project; its"
+        " runs, triggers and unsaved changes go with it. The first call deletes nothing: it"
+        " lists under `goes_with_them` what Mammoth says the workflow holds. Show it to"
+        " the user and ask; when they agree, call again with `confirmed` true."
     ),
 )
 async def delete_workflow(
-    workspace_id: int, project_id: int, workflow_id: int
+    workspace_id: int, project_id: int, workflow_id: int, confirmed: bool = False
 ) -> dict[str, JsonValue]:
     """Delete a workflow.
 
@@ -600,10 +603,21 @@ async def delete_workflow(
         workspace_id: Which workspace the project is in.
         project_id: Which project the workflow is in.
         workflow_id: Which workflow to delete.
+        confirmed: The user agreed to what `goes_with_them` listed.
 
     Returns:
-        `deleted`: the workflow id.
+        Without `confirmed`: `goes_with_them` and `next_step`, and nothing is
+        deleted. Otherwise `deleted`: the workflow id.
     """
+    if not confirmed:
+        async with build_client(workspace_id, project_id) as client:
+            plan = await read_sdk_errors(client.workflows.delete_plan(workflow_id))
+        kept: dict[str, JsonValue] = {
+            field: plan[field]
+            for field in ("workflow_id", "name", "blocked", "items")
+            if field in plan
+        }
+        return ask_first({"workflow": kept})
     # An empty `trash` list: only the workflow goes, its tables and views stay.
     await run_command(
         ["workflow", "delete", str(workflow_id), *_input({"trash": []}), "--yes"],

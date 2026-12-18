@@ -12,6 +12,7 @@ from typing import Literal
 
 from mcp.server.mcpserver.exceptions import ToolError
 
+from ..confirm import ask_first
 from ..consts import (
     PREVIEW_ROWS_DEFAULT,
     PREVIEW_ROWS_MAX,
@@ -159,9 +160,19 @@ async def read_versions(ids: dict[str, int]) -> list[JsonValue]:
 
 @mcp_server.tool(title="Delete transformation step", annotations=DESTRUCTIVE_OUTSIDE)
 async def delete_transformation_step(
-    workspace_id: int, project_id: int, dataset_id: int, view_id: int, step_id: int
+    workspace_id: int,
+    project_id: int,
+    dataset_id: int,
+    view_id: int,
+    step_id: int,
+    confirmed: bool = False,
 ) -> dict[str, JsonValue]:
     """Delete one step of a view's pipeline and wait for the view to run again.
+
+    The first call deletes nothing. It lists the step under `goes_with_them`,
+    and the steps after it, which run again without it and fail when they use
+    a column it made. Show it to the user and ask; when they agree, call again
+    with `confirmed` true. `undo` with what="pipeline" puts the pipeline back.
 
     Args:
         workspace_id: Which workspace the view is in.
@@ -169,8 +180,15 @@ async def delete_transformation_step(
         dataset_id: Which dataset the view belongs to.
         view_id: Which view.
         step_id: The step's `id`, as `get_pipeline` lists it.
+        confirmed: The user agreed to what `goes_with_them` listed.
+
+    Returns:
+        Without `confirmed`: `goes_with_them` and `next_step`, and nothing is
+        deleted.
     """
     ids = view_ids(workspace_id, project_id, dataset_id, view_id)
+    if not confirmed:
+        return ask_first(await _what_a_step_takes(ids, view_id, step_id))
     answer = await run_view_command(
         ids, "view.task.delete", view_id, step_id, confirmed=True, still_going=DELETE_RUNS_ON
     )
@@ -178,6 +196,32 @@ async def delete_transformation_step(
     if running is not None:
         return running
     return settled(answer, "The step was deleted but the pipeline")
+
+
+async def _what_a_step_takes(
+    ids: dict[str, int], view_id: int, step_id: int
+) -> dict[str, JsonValue]:
+    """The step a delete names, and the steps after it, as the view's steps list them.
+
+    Raises:
+        ToolError: If the view has no such step.
+    """
+    listed = (await run_view_command(ids, "view.task.list", view_id))[PipelineFields.TASKS]
+    steps = [step for step in listed if isinstance(step, dict)] if isinstance(listed, list) else []
+    chosen = next((step for step in steps if step.get(StepFields.ID) == step_id), None)
+    if chosen is None:
+        raise ToolError(f"The view has no step {step_id}. get_pipeline lists its steps.")
+    kept = (StepFields.ID, StepFields.SEQUENCE, StepFields.STATUS, StepFields.PARAMS)
+    place = int(str(chosen.get(StepFields.SEQUENCE)))
+    after = [
+        {field: step[field] for field in kept[:3] if field in step}
+        for step in steps
+        if int(str(step.get(StepFields.SEQUENCE))) > place
+    ]
+    return {
+        "step": {field: chosen[field] for field in kept if field in chosen},
+        "steps_after_it": list[JsonValue](after),
+    }
 
 
 @mcp_server.tool(title="Preview transformation", annotations=READS)
