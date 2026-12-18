@@ -38,3 +38,9 @@ def test_the_package_points_at_this_server() -> None:
     servers = json.loads((PLUGIN / "mcp.json").read_text())["mcpServers"]
 
     assert [server["url"] for server in servers.values()] == [MCP_RESOURCE_URL]
+
+
+def test_the_skill_points_agents_to_the_setup_playbook() -> None:
+    skill = (PLUGIN / "skills" / "mammoth-analytics" / "SKILL.md").read_text()
+
+    assert "https://mammoth.io/SKILL.md" in skill
