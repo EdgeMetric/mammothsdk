@@ -463,6 +463,8 @@ class ErrorFields:
 
     NAME = "name"
     MESSAGE = "message"
+    # A failed SQL job says why here, not under `message`.
+    REASON = "reason"
     # Set on a refusal that left a dataset in the update method this upload gave it.
     UPDATE_METHOD_KEPT = "update_method_kept"
 

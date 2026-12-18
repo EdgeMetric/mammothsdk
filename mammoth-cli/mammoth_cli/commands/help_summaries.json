@@ -818,6 +818,7 @@
   "snippet.list": "List snippets in the active project.",
   "snippet.rerun": "Rerun one snippet by id.",
   "snippet.update": "Update a snippet's fields. Snippet id is positional; fields come from '--input'.",
+  "sql.query": "Run one read-only SQL 'SELECT' over the project's views (POST .../sql/query).",
   "support.beta.feature.set": "Mark a feature as beta, or take it out of beta.",
   "support.beta.list": "List the beta features and the workspaces in the beta program.",
   "support.beta.workspace.add": "Add workspaces to the beta program.",

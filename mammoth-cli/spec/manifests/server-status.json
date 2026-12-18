@@ -11,6 +11,13 @@
     "sha256": "8551768374dfae4c4572073b0bb132661491e51947f3cb8dee16838e447137ae"
   },
   "commands": {
+    "sql.query": {
+      "server_status": "pending",
+      "routes": [
+        "POST /workspaces/{}/projects/{}/sql/query"
+      ],
+      "waits_on": "mvc-service branch scratch/agent-engine-b1-sql-query (POST .../sql/query)"
+    },
     "user.agent-email.ask.get": {
       "server_status": "pending",
       "routes": [

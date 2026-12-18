@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.11.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 1384.
+Total commands: 1385.
 
 ## activity
 
@@ -8241,6 +8241,19 @@ Total commands: 1384.
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.snippets.SnippetsAPI.update`
 - Agent example: `mammoth snippet update 123`
+
+## sql
+
+### `mammoth sql query`
+
+**Arguments**
+
+- `SQL` (str, required) — One SELECT or UNION statement over the project's views, which are named view_<id> (ids from view list).
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.dataviews.DataviewsAPI.sql_query`
+- Agent example: `mammoth sql query 'SELECT count(*) FROM view_123'`
 
 ## support
 

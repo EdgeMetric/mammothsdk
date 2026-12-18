@@ -34189,6 +34189,48 @@ commands:
   undo_test: null
   known_restrictions: null
   reviewed_by: primary
+- command_id: sql.query
+  command_path: sql query
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: sql
+    type: str
+    required: true
+    metavar: SQL
+    falls_back_to_field: null
+    help: One SELECT or UNION statement over the project's views, which are named view_<id> (ids from
+      view list).
+  options: []
+  sdk_symbol: mammoth.api.dataviews.DataviewsAPI.sql_query
+  sdk_conversion: Call mammoth.api.dataviews.DataviewsAPI.sql_query with validated request fields.
+  request_model: SqlQueryRequest
+  result_model: SqlQueryResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: always_wait
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-SQL-QUERY
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth sql query SQL --help
+  agent_example: mammoth sql query 'SELECT count(*) FROM view_123'
+  unit_tests:
+  - UT-SQL-QUERY
+  contract_tests:
+  - CT-SQL-QUERY-HUMAN
+  - CT-SQL-QUERY-JSON
+  - CT-SQL-QUERY-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Runs one read-only SQL SELECT over the project's views (tables named view_<id>);
+    a join across views is one statement.
+  reviewed_by: primary
 - command_id: support.beta.feature.set
   command_path: support beta feature set
   disposition: command

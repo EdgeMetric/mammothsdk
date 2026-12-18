@@ -1196,6 +1196,7 @@ _TARGETS: dict[str, str] = {
     "view.transform.window": "mammoth_cli.commands.view_ops.transforms:view_transform_window",
     # Operation-bound commands served by the manifest-driven generic handler.
     "agent.access.me": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
+    "sql.query": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "workspace.email-group.list": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "workspace.email-group.create": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "workspace.email-group.update": "mammoth_cli.commands.dashboard.generated:generated_dashboard",

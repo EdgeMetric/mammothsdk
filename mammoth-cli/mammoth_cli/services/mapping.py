@@ -432,6 +432,53 @@ def running_handle(error: CliError, command_id: str) -> dict[str, Any] | None:
     }
 
 
+#: ``sql query`` refusals that come as a 404 or 429: a status the CLI would otherwise read as
+#: "no such route" or "try again later", which hides what the server said (which view cannot be
+#: read; that two queries already run).
+_SQL_QUERY_NOT_FOUND = "4SQLQ003"  # SQL_QUERY_VIEW_NOT_FOUND
+_SQL_QUERY_TOO_MANY_RUNNING = "4SQLQ004"  # SQL_QUERY_TOO_MANY_RUNNING
+
+
+def _sql_query_refusal(
+    exc: MammothAPIError, details: dict[str, Any], request_id: str | None
+) -> CliError | None:
+    """The refusal of a ``sql query`` the server answered 404 or 429, in its own words.
+
+    Args:
+        exc: The failed request.
+        details: The error's structured metadata.
+        request_id: The request's id, when the server sent one.
+
+    Returns:
+        The refusal, or ``None`` when the answer is not one of these two.
+    """
+    body = exc.response_body
+    backend_code = body.get("error_code") if isinstance(body, dict) else None
+    message = _backend_message(body, exc.status_code)
+    if message is None:
+        return None
+    if exc.status_code == 404 and backend_code == _SQL_QUERY_NOT_FOUND:
+        return CliError(
+            code=CODE_RESOURCE_NOT_FOUND,
+            message=message,
+            exit_status=EXIT_NOT_FOUND,
+            hint="Find the view ids with 'mammoth view list'; the tables are view_<id>.",
+            details=details,
+            request_id=request_id,
+        )
+    if exc.status_code == 429 and backend_code == _SQL_QUERY_TOO_MANY_RUNNING:
+        return CliError(
+            code=CODE_RETRYABLE,
+            message=message,
+            exit_status=EXIT_RETRYABLE,
+            hint=_retry_hint(exc.retry_after),
+            details=details,
+            request_id=request_id,
+            retryable=True,
+        )
+    return None
+
+
 def _retry_hint(retry_after: str | None) -> str:
     """How to retry a read that failed for a transient reason."""
     if retry_after:
@@ -844,6 +891,9 @@ def map_sdk_exception(
             details.setdefault("job_handle", job_id)
         request_id = getattr(exc, "request_id", None)
         method = getattr(exc, "method", None) or details.get("method")
+        sql_refusal = _sql_query_refusal(exc, details, request_id)
+        if sql_refusal is not None:
+            return sql_refusal
         recovery = (
             _job_recovery(job_id, profile=profile, project_id=project_id)
             if job_id is not None

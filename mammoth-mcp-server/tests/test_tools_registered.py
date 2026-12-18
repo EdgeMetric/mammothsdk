@@ -1,5 +1,7 @@
 """Which tools a client is offered."""
 
+from unittest.mock import patch
+
 import pytest
 from mammoth_cli.commands.registry import HANDLERS
 from mcp.server.mcpserver.exceptions import ToolError
@@ -70,6 +72,7 @@ TOOLS = {
     "preview_transformation",
     "propose_workflow_changes",
     "publish_dashboard",
+    "query_sql",
     "rename",
     "request_upload",
     "review_unreadable_rows",
@@ -90,7 +93,9 @@ def test_the_server_offers_exactly_these_tools() -> None:
     # still starts, with one tool fewer.
     register_tools()
 
-    assert {tool.name for tool in run(mcp_server.list_tools())} == TOOLS
+    # `query_sql` waits on its server release: it is offered once the pinned spec has the route.
+    with patch("mammoth_cli.manifest.loader.server_status", return_value="served"):
+        assert {tool.name for tool in run(mcp_server.list_tools())} == TOOLS
     # Each tool names the CLI commands it runs (none for an MCP-only tool), and the CLI has them.
     assert set(TOOL_COMMANDS) == TOOLS
     missing = {c for commands in TOOL_COMMANDS.values() for c in commands} - set(HANDLERS)
@@ -185,6 +190,7 @@ READ_ONLY = {
     "list_workflows",
     "list_workspaces",
     "preview_transformation",
+    "query_sql",
 }
 # Deletes, sends rows out, publishes, sets something to run, or throws data away.
 DESTRUCTIVE = {

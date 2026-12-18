@@ -6,6 +6,18 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added (next mammoth-io)
+- `dataviews.sql_query(sql, project_id=...)` runs one read-only SQL `SELECT` or `UNION` over a project's views, which are the tables named `view_<id>`, and waits for the job. It returns `{columns, rows, row_count, truncated, max_rows}`. Needs the server's `POST /workspaces/{id}/projects/{id}/sql/query` route (mvc-service branch `scratch/agent-engine-b1-sql-query`, not released yet).
+
+### Added (next mammoth-cli)
+- `mammoth sql query "SELECT ... FROM view_123 JOIN view_456 ..." --project ID` runs read-only SQL over the project's views and waits for the answer; a query still running when `--job-timeout` ends gives the job to resume. The command is `pending` until the server release that has the route (`schema` shows `server_status`).
+
+### Fixed (next mammoth-cli)
+- A `sql query` refused because a view cannot be read (404) or because 2 queries already run (429) says so in the server's words. The CLI read the 404 as "the resource does not exist" and the 429 as a transient outage.
+
+### Added (next mammoth-mcp-server)
+- `query_sql` runs read-only SQL over the project's views (joins and free SQL; `aggregate_data` stays the tool for one view's totals). Results up to 1,000 rows are a free preview. A read-only connection may run it. A query that outlasts the call returns `job_id` for `get_job`.
+
 ## mammoth-io 0.8.70, mammoth-cli 2.5.11 (2026-12-15)
 
 ### Added (mammoth-cli 2.5.11)

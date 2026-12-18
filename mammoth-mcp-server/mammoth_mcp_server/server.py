@@ -10,6 +10,7 @@ from typing import Any
 
 from mcp.server import MCPServer
 from mcp.server.auth.settings import AuthSettings
+from mcp_types import Tool
 from pydantic import BaseModel, model_validator
 from starlette.requests import Request
 from starlette.responses import PlainTextResponse, Response
@@ -20,13 +21,23 @@ from .call_limit import CallLimit
 from .chat_apps import chat_apps
 from .config import MCP_OAUTH_URL, MCP_RESOURCE_URL, MCP_UPLOAD_PATH, OPENAI_APPS_CHALLENGE
 from .consts import MCP_INSTRUCTIONS, MCP_SERVER_NAME, OPENAI_CHALLENGE_PATH
+from .pending_tools import is_pending
 from .read_only import ReadOnly
 from .server_card import SERVER_CARD_MCP_PATH, SERVER_CARD_PATH, serve_server_card
 from .telemetry import Telemetry
 from .tokens import token_verifier
 from .upload_routes import upload
 
-mcp_server = MCPServer(
+
+class _ServedTools(MCPServer):
+    """An MCP server that does not offer a tool whose commands wait on a server release."""
+
+    async def list_tools(self) -> list[Tool]:
+        """The registered tools, less those the production server cannot serve yet."""
+        return [tool for tool in await super().list_tools() if not is_pending(tool.name)]
+
+
+mcp_server = _ServedTools(
     MCP_SERVER_NAME,
     instructions=MCP_INSTRUCTIONS,
     extensions=[chat_apps],
