@@ -150,6 +150,74 @@ class TestListTables:
         assert api.requests == []
 
 
+class TestAParquetContainer:
+    """A data-lake or Parquet connection lists folders as schemas and its files as tables."""
+
+    def test_it_lists_the_files_of_the_folder_asked_for(self) -> None:
+        connection = f"{connections_path('parquet')}/{KEY}"
+        with a_fake_api() as api, as_caller():
+            api.answer("GET", connection, {"job_id": 51})
+            api.answer("GET", connection, {"job_id": 52})
+            api.answer(
+                "GET",
+                "/jobs/51",
+                a_job(
+                    51,
+                    {"profiles": [{"name": "/", "value": ""}, {"name": "sales", "value": "sales"}]},
+                ),
+            )
+            api.answer("GET", "/jobs/52", a_job(52, with_tables("orders")))
+            found = call_tool(
+                "list_tables", **{**ON_POSTGRES, "connector_key": "parquet"}, schema="sales"
+            )
+
+        assert found["schemas"] == ["", "sales"]
+        assert found["tables"] == ["orders"]
+        assert api.sent("GET", connection)[1].url.params["profile"] == "sales"
+
+    @pytest.mark.parametrize("connector", ["parquet", "datalake"])
+    def test_a_file_becomes_a_dataset_read_from_its_folder(self, connector: str) -> None:
+        with a_fake_api() as api, as_caller():
+            api.answer("POST", DATASETS, {"job_id": JOB})
+            api.answer("GET", f"/jobs/{JOB}", {"job": {"id": JOB, "status": "processing"}})
+            add_dataset(
+                name="Orders",
+                table="orders",
+                query="select * from orders",
+                schema="sales",
+                **{**ON_POSTGRES, "connector_key": connector},
+            )
+
+        (sent,) = api.sent("POST", DATASETS)
+        spec = api.body(sent)["dataset_spec"]
+        assert spec["connector_key"] == connector
+        assert spec["query_properties"] == {
+            "ds_name": "Orders",
+            "table_name": "orders",
+            "query": "select * from orders",
+            "profile": "sales",
+        }
+
+    def test_a_preview_reads_the_same_folder(self) -> None:
+        path = f"{connections_path('parquet')}/{KEY}/ds_configs"
+        with a_fake_api() as api, as_caller():
+            api.answer("POST", path, {"job_id": JOB})
+            api.answer(
+                "GET",
+                f"/jobs/{JOB}",
+                {"job": {"id": JOB, "status": "success", "response": a_sample(2)}},
+            )
+            call_tool(
+                "preview_query",
+                query="select * from orders",
+                schema="sales",
+                **{**ON_POSTGRES, "connector_key": "parquet"},
+            )
+
+        (sent,) = api.sent("POST", path)
+        assert api.body(sent)["profile"] == "sales"
+
+
 class TestPreviewQuery:
     def test_it_returns_the_first_rows_the_database_sends(self) -> None:
         with a_fake_api() as api, as_caller():
@@ -415,6 +483,11 @@ class TestAddDatasetFromConnection:
 
         assert "connect_source" in str(refused.value)
         assert not api.requests
+
+    def test_no_schema_sends_no_profile(self) -> None:
+        spec, _ = self.a_dataset_made()
+
+        assert "profile" not in spec["query_properties"]
 
 
 def test_what_each_one_may_do() -> None:
