@@ -67,6 +67,7 @@ TOOLS = {
     "list_views",
     "list_workflows",
     "list_workspaces",
+    "load_sample",
     "manage_draft",
     "preview_query",
     "preview_transformation",

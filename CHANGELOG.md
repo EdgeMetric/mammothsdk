@@ -19,6 +19,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `query_sql` runs read-only SQL over the project's views (joins and free SQL; `aggregate_data` stays the tool for one view's totals). Results up to 1,000 rows are a free preview. A read-only connection may run it. A query that outlasts the call returns `job_id` for `get_job`.
 ### Added (next mammoth-mcp-server)
 - `whoami` tool: the signed-in person, workspace, plan name, whether the connection is read-only and the project ids it is limited to (null when not limited). It reads `workspace current`, `user get` and `billing subscription get` (the plan name is `current_plan_new.name`: Chargebee is retired, so `chargebee-plan` does not name a Stripe plan); a workspace with no plan answers `plan: null`.
+### Added (next mammoth-mcp-server)
+- `load_sample` tool: puts Mammoth's sample dataset in a project. It lists the project's datasets first and returns the sample when it is there (`created: false`), so a second call imports nothing; an import that outlasts the call returns its `job_id`.
 
 ## mammoth-io 0.8.70, mammoth-cli 2.5.11 (2026-12-15)
 
