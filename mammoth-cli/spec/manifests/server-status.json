@@ -30,6 +30,27 @@
       ],
       "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
     },
+    "app.embed-keys.create": {
+      "server_status": "pending",
+      "routes": [
+        "POST /apps/{}/embed-keys"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.embed-keys.list": {
+      "server_status": "pending",
+      "routes": [
+        "GET /apps/{}/embed-keys"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.embed-keys.revoke": {
+      "server_status": "pending",
+      "routes": [
+        "DELETE /apps/{}/embed-keys/{}"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
     "app.env.list": {
       "server_status": "pending",
       "routes": [
@@ -115,10 +136,45 @@
       ],
       "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
     },
+    "app.resume": {
+      "server_status": "pending",
+      "routes": [
+        "DELETE /apps/{}/stop"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.row-rules.get": {
+      "server_status": "pending",
+      "routes": [
+        "GET /apps/{}/row-rules"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.row-rules.set": {
+      "server_status": "pending",
+      "routes": [
+        "PUT /apps/{}/row-rules"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.stop": {
+      "server_status": "pending",
+      "routes": [
+        "POST /apps/{}/stop"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
     "app.templates.list": {
       "server_status": "pending",
       "routes": [
         "GET /app-templates"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.templates.save": {
+      "server_status": "pending",
+      "routes": [
+        "POST /apps/{}/templates"
       ],
       "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
     },
@@ -133,6 +189,13 @@
       "server_status": "pending",
       "routes": [
         "DELETE /apps/{}/publication"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.versions.files": {
+      "server_status": "pending",
+      "routes": [
+        "GET /apps/{}/versions/{}/files"
       ],
       "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
     },

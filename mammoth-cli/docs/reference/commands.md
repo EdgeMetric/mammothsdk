@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.11.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 1403.
+Total commands: 1412.
 
 ## activity
 
@@ -2199,6 +2199,40 @@ Total commands: 1403.
 - Backing SDK: `mammoth.api.apps.AppsAPI.delete`
 - Agent example: `mammoth app delete 123 --yes`
 
+### `mammoth app embed-keys create`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.create_embed_key`
+- Agent example: `mammoth app embed-keys create 12 --reveal`
+
+### `mammoth app embed-keys list`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.list_embed_keys`
+- Agent example: `mammoth app embed-keys list 123`
+
+### `mammoth app embed-keys revoke`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+- `KEY_ID` (str, required) — Id of the key, as app embed-keys list shows it.
+
+- Mutation class: `destructive`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.apps.AppsAPI.revoke_embed_key`
+- Agent example: `mammoth app embed-keys revoke 123 k_1a2b3c --yes`
+
 ### `mammoth app env list`
 
 **Arguments**
@@ -2346,12 +2380,68 @@ Total commands: 1403.
 - Backing SDK: `mammoth.api.apps.AppsAPI.rename`
 - Agent example: `mammoth app rename 123 'Sales board 2'`
 
+### `mammoth app resume`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.resume`
+- Agent example: `mammoth app resume 123`
+
+### `mammoth app row-rules get`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.get_row_rules`
+- Agent example: `mammoth app row-rules get 123`
+
+### `mammoth app row-rules set`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.apps.AppsAPI.set_row_rules`
+- Agent example: `mammoth app row-rules set 12 --input rules.json --yes`
+
+### `mammoth app stop`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.apps.AppsAPI.stop`
+- Agent example: `mammoth app stop 12 --input '{"reason": "Wrong numbers"}' --yes`
+
 ### `mammoth app templates list`
 
 - Mutation class: `read`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.apps.AppsAPI.list_templates`
 - Agent example: `mammoth app templates list`
+
+### `mammoth app templates save`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+- `NAME` (str, optional) — Name of the template; or pass it via the 'name' input field.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.save_template`
+- Agent example: `mammoth app templates save 12 'Sales board' --input '{"number": 3}'`
 
 ### `mammoth app templates use`
 
@@ -2374,6 +2464,18 @@ Total commands: 1403.
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.apps.AppsAPI.unpublish`
 - Agent example: `mammoth app unpublish 123`
+
+### `mammoth app versions files`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+- `NUMBER` (int, required) — Number of the version, as app push returns it.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.list_files`
+- Agent example: `mammoth app versions files 123 456`
 
 ## auth
 

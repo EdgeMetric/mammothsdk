@@ -60,6 +60,8 @@ EMBEDDED_UNAVAILABLE = frozenset(
         # Prints a new key it shows only once, so only with --reveal, which would put the key
         # in the app's chat transcript (runtime/reveal.py).
         "support.notification.tools-key.create",
+        # The same for an embed key's secret.
+        "app.embed-keys.create",
     }
 )
 

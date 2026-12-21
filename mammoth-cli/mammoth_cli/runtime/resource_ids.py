@@ -71,6 +71,7 @@ CREATE_RESOURCES: dict[str, Created | None] = {
     "connector.draft.script-handoff.create": None,
     "room.duplicate": Created("room", plain_id=True),
     "support.notification.tools-key.create": None,
+    "app.embed-keys.create": None,
     "user.join-request.create": Created("join_request", plain_id=True),
     "workflow.email.create": None,
     "workspace.email-group.create": Created("email_group", plain_id=True),

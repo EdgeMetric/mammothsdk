@@ -1077,13 +1077,13 @@ sdk_methods:
   openapi_operation_ids: []
   notes: SDK building block under pull and publish; the CLI has no separate read of a version.
 - sdk_symbol: mammoth.api.apps.AppsAPI.list_files
-  canonical_command: null
+  canonical_command: app.versions.files
   alias_of: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
   openapi_operation_ids: []
-  notes: SDK building block under pull; the CLI writes a version's files with app pull.
+  notes: The files of one version, each with its path and content type; app pull writes them to a folder.
 - sdk_symbol: mammoth.api.apps.AppsAPI.read_file
   canonical_command: null
   alias_of: null
@@ -1120,21 +1120,22 @@ sdk_methods:
   openapi_operation_ids: []
   notes: Takes the published version down; viewers lose the app until it is published again.
 - sdk_symbol: mammoth.api.apps.AppsAPI.stop
-  canonical_command: null
+  canonical_command: app.stop
   alias_of: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
   openapi_operation_ids: []
-  notes: 'SDK only: the Apps contract lists no CLI command for the app stop switch.'
+  confirmation: prompt_or_yes
+  notes: Stops the app, so every viewer's calls are refused until app resume. input reason says why.
 - sdk_symbol: mammoth.api.apps.AppsAPI.resume
-  canonical_command: null
+  canonical_command: app.resume
   alias_of: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
   openapi_operation_ids: []
-  notes: 'SDK only: the Apps contract lists no CLI command for the app stop switch.'
+  notes: Lifts a stop; viewers open the published version again.
 - sdk_symbol: mammoth.api.apps.AppsAPI.list_members
   canonical_command: app.members.list
   alias_of: null
@@ -1160,13 +1161,22 @@ sdk_methods:
   openapi_operation_ids: []
   notes: Stops sharing with a member; take the member id from app members list.
 - sdk_symbol: mammoth.api.apps.AppsAPI.set_row_rules
-  canonical_command: null
+  canonical_command: app.row-rules.set
   alias_of: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
   openapi_operation_ids: []
-  notes: 'SDK only: the Apps contract lists no CLI command for row rules.'
+  confirmation: prompt_or_yes
+  notes: Replaces the app's whole set of row rules (one per source) with input rules, each {source, column, values_by, mapping}; read them first with app row-rules get.
+- sdk_symbol: mammoth.api.apps.AppsAPI.get_row_rules
+  canonical_command: app.row-rules.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: The app's row rules, in the shape app row-rules set takes.
 - sdk_symbol: mammoth.api.apps.AppsAPI.start_build
   canonical_command: null
   alias_of: null
@@ -1210,13 +1220,13 @@ sdk_methods:
   openapi_operation_ids: []
   notes: The built-in shelf and the workspace's app templates, each with the sources and columns it expects.
 - sdk_symbol: mammoth.api.apps.AppsAPI.save_template
-  canonical_command: null
+  canonical_command: app.templates.save
   alias_of: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
   openapi_operation_ids: []
-  notes: 'SDK only: the Apps contract lists no CLI command for saving a template.'
+  notes: Saves a version of the app (input number, or the latest) as a template the workspace can start apps from. input description says what it is for.
 - sdk_symbol: mammoth.api.apps.AppsAPI.use_template
   canonical_command: app.templates.use
   alias_of: null
@@ -1224,8 +1234,7 @@ sdk_methods:
   wait_policy: not_async
   pagination_policy: none
   openapi_operation_ids: []
-  notes: Makes a new app in the active project (--project) from a template. input name is the new app's
-    name and input mapping points each of the template's source labels at your view.
+  notes: Makes a new app in the active project (--project) from a template. input name is the new app's name and input mapping points each of the template's source labels at a view, given as a view id or as {view_id, columns} with a column for each of the template's column labels.
 - sdk_symbol: mammoth.api.apps.AppsAPI.env_list
   canonical_command: app.env.list
   alias_of: null
@@ -1254,6 +1263,31 @@ sdk_methods:
   confirmation: prompt_or_yes
   openapi_operation_ids: []
   notes: Removes an environment variable; a secret's value is not kept, so it cannot be read back.
+- sdk_symbol: mammoth.api.apps.AppsAPI.list_embed_keys
+  canonical_command: app.embed-keys.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: The keys a host signs embed tokens with, each with its key_id; a key's secret is never listed.
+- sdk_symbol: mammoth.api.apps.AppsAPI.create_embed_key
+  canonical_command: app.embed-keys.create
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Makes an embed key. Its secret is in the answer only, so it is masked unless --reveal is given; save it at once.
+- sdk_symbol: mammoth.api.apps.AppsAPI.revoke_embed_key
+  canonical_command: app.embed-keys.revoke
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  confirmation: prompt_or_yes
+  notes: Revokes an embed key, so tokens signed with it stop opening the app. Take the key_id from app embed-keys list.
 - sdk_symbol: mammoth.api.automations.AutomationsAPI.capabilities
   canonical_command: automation.capabilities
   alias_of: null

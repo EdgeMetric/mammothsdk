@@ -35,6 +35,8 @@ REVEAL_COMMANDS = frozenset(
         "workflow.start",
         "view.export.live-link.key",
         "support.notification.tools-key.create",
+        # The embed key's secret, shown only in the answer that makes the key.
+        "app.embed-keys.create",
     }
 )
 
@@ -44,6 +46,7 @@ ONCE_ONLY_SECRETS: dict[str, str | None] = {
     "workflow.run.start": "callback_url",
     "workflow.start": "callback_url",
     "support.notification.tools-key.create": None,
+    "app.embed-keys.create": None,
 }
 
 #: Output fields the name rule leaves alone but that are this command's credential.

@@ -8,7 +8,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added (next mammoth-io, mammoth-cli, mammoth-mcp-server)
 - `client.apps` (`AppsAPI`): create, list, get, rename and delete apps; push a version's files (`push_version`, or a folder with `push_dir`: text as utf-8, anything else as base64, `index.html` required, `mammoth-app.json` as the manifest); read a version's files and `pull` them back to a folder; `publish`, `unpublish`, `stop` and `resume`; members; row rules; AI `build` (`start_build` and `follow_build`); templates; environment variables (`env_list`, `env_set` with `is_secret`, `env_unset`). Needs a server with the Apps API (PRD-4183..PRD-4191).
-- `mammoth app create|list|get|rename|delete|push|pull|open|publish|unpublish|build`, `app members list|add|remove`, `app templates list|use` and `app env list|set|unset`. `push` and `pull` take the app id and a folder. `app env set APP_ID NAME VALUE` makes a secret; `--plain` makes a plain variable, and `-` as the value reads it from stdin, out of shell history.
+- `mammoth app create|list|get|rename|delete|push|pull|open|publish|unpublish|build`, `app members list|add|remove`, `app templates list|save|use`, `app versions files`, `app stop|resume`, `app row-rules get|set` (the rules as `--input rules.json`), `app embed-keys list|create|revoke` (`create` prints its secret only with `--reveal`) and `app env list|set|unset`. `push` and `pull` take the app id and a folder. `app env set APP_ID NAME VALUE` makes a secret; `--plain` makes a plain variable, and `-` as the value reads it from stdin, out of shell history.
 - MCP tools `create_app`, `list_apps`, `get_app`, `push_app`, `publish_app` (ask the user first) and `build_app`.
 
 ## mammoth-io 0.8.70, mammoth-cli 2.5.11 (2026-12-15)

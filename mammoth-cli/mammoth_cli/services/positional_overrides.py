@@ -84,6 +84,29 @@ POSITIONAL_OVERRIDES: dict[str, tuple[PositionalSpec, ...]] = {
         ),
     ),
     "app.env.unset": (_APP_ID, _APP_ENV_NAME),
+    "app.templates.save": (
+        _APP_ID,
+        _app_text("name", "Name of the template", "Sales board"),
+    ),
+    "app.versions.files": (
+        _APP_ID,
+        PositionalSpec(
+            name="number",
+            type=int,
+            required=True,
+            help="Number of the version, as app push returns it.",
+        ),
+    ),
+    "app.embed-keys.revoke": (
+        _APP_ID,
+        PositionalSpec(
+            name="key_id",
+            type=str,
+            required=True,
+            help="Id of the key, as app embed-keys list shows it.",
+            example_value="k_1a2b3c",
+        ),
+    ),
     "app.build": (
         _APP_ID,
         _app_text("prompt", "What to build or change, in plain words", "Add a revenue chart"),

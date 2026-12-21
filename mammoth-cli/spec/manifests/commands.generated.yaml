@@ -9737,6 +9737,143 @@ commands:
   undo_test: null
   known_restrictions: Moves the app to the trash; people it was shared with lose it.
   reviewed_by: primary
+- command_id: app.embed-keys.create
+  command_path: app embed-keys create
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.create_embed_key
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.create_embed_key with validated request fields.
+  request_model: AppEmbedKeysCreateRequest
+  result_model: AppEmbedKeysCreateResult
+  mutation_class: benign_mutation
+  edits_target: true
+  undo:
+    strategy: irreversible
+    reason: Creates a new app embed keys, and no delete command exists for it; remove it in the web app.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-EMBED-KEYS-CREATE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app embed-keys create APP_ID --help
+  agent_example: mammoth app embed-keys create 123 --reveal
+  unit_tests:
+  - UT-APP-EMBED-KEYS-CREATE
+  contract_tests:
+  - CT-APP-EMBED-KEYS-CREATE-HUMAN
+  - CT-APP-EMBED-KEYS-CREATE-JSON
+  - CT-APP-EMBED-KEYS-CREATE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Makes an embed key. Its secret is in the answer only, so it is masked unless --reveal
+    is given; save it at once.
+  reviewed_by: primary
+- command_id: app.embed-keys.list
+  command_path: app embed-keys list
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.list_embed_keys
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.list_embed_keys with validated request fields.
+  request_model: AppEmbedKeysListRequest
+  result_model: AppEmbedKeysListResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-APP-EMBED-KEYS-LIST
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app embed-keys list APP_ID --help
+  agent_example: mammoth app embed-keys list 123
+  unit_tests:
+  - UT-APP-EMBED-KEYS-LIST
+  contract_tests:
+  - CT-APP-EMBED-KEYS-LIST-HUMAN
+  - CT-APP-EMBED-KEYS-LIST-JSON
+  - CT-APP-EMBED-KEYS-LIST-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: The keys a host signs embed tokens with, each with its key_id; a key's secret is
+    never listed.
+  reviewed_by: primary
+- command_id: app.embed-keys.revoke
+  command_path: app embed-keys revoke
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  - name: key_id
+    type: str
+    required: true
+    metavar: KEY_ID
+    falls_back_to_field: null
+    help: Id of the key, as app embed-keys list shows it.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.revoke_embed_key
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.revoke_embed_key with validated request fields.
+  request_model: AppEmbedKeysRevokeRequest
+  result_model: AppEmbedKeysRevokeResult
+  mutation_class: destructive
+  edits_target: true
+  undo:
+    strategy: irreversible
+    reason: 'Revoking is final: the app embed keys cannot be reactivated, so issue a new one.'
+  data_out: false
+  confirmation: prompt_or_yes
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-EMBED-KEYS-REVOKE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app embed-keys revoke APP_ID KEY_ID --help
+  agent_example: mammoth app embed-keys revoke 123 k_1a2b3c --yes
+  unit_tests:
+  - UT-APP-EMBED-KEYS-REVOKE
+  contract_tests:
+  - CT-APP-EMBED-KEYS-REVOKE-HUMAN
+  - CT-APP-EMBED-KEYS-REVOKE-JSON
+  - CT-APP-EMBED-KEYS-REVOKE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Revokes an embed key, so tokens signed with it stop opening the app. Take the key_id
+    from app embed-keys list.
+  reviewed_by: primary
 - command_id: app.env.list
   command_path: app env list
   disposition: command
@@ -10339,6 +10476,180 @@ commands:
   undo_test: null
   known_restrictions: name is 1 to 120 characters.
   reviewed_by: primary
+- command_id: app.resume
+  command_path: app resume
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.resume
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.resume with validated request fields.
+  request_model: AppResumeRequest
+  result_model: AppResumeResult
+  mutation_class: benign_mutation
+  edits_target: true
+  undo:
+    strategy: irreversible
+    reason: Moves the app on (resume); the earlier state is not recorded and no command moves it back.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-RESUME
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app resume APP_ID --help
+  agent_example: mammoth app resume 123
+  unit_tests:
+  - UT-APP-RESUME
+  contract_tests:
+  - CT-APP-RESUME-HUMAN
+  - CT-APP-RESUME-JSON
+  - CT-APP-RESUME-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Lifts a stop; viewers open the published version again.
+  reviewed_by: primary
+- command_id: app.row-rules.get
+  command_path: app row-rules get
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.get_row_rules
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.get_row_rules with validated request fields.
+  request_model: AppRowRulesGetRequest
+  result_model: AppRowRulesGetResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-APP-ROW-RULES-GET
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app row-rules get APP_ID --help
+  agent_example: mammoth app row-rules get 123
+  unit_tests:
+  - UT-APP-ROW-RULES-GET
+  contract_tests:
+  - CT-APP-ROW-RULES-GET-HUMAN
+  - CT-APP-ROW-RULES-GET-JSON
+  - CT-APP-ROW-RULES-GET-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: The app's row rules, in the shape app row-rules set takes.
+  reviewed_by: primary
+- command_id: app.row-rules.set
+  command_path: app row-rules set
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.set_row_rules
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.set_row_rules with validated request fields.
+  request_model: AppRowRulesSetRequest
+  result_model: AppRowRulesSetResult
+  mutation_class: benign_mutation
+  edits_target: true
+  undo:
+    strategy: irreversible
+    reason: Overwrites the app row rules; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: prompt_or_yes
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-ROW-RULES-SET
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app row-rules set APP_ID --help
+  agent_example: 'mammoth app row-rules set 123 --input ''{"rules": [{"name": "Status"}]}'' --yes'
+  unit_tests:
+  - UT-APP-ROW-RULES-SET
+  contract_tests:
+  - CT-APP-ROW-RULES-SET-HUMAN
+  - CT-APP-ROW-RULES-SET-JSON
+  - CT-APP-ROW-RULES-SET-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Replaces the app's whole set of row rules (one per source) with input rules, each
+    {source, column, values_by, mapping}; read them first with app row-rules get.
+  reviewed_by: primary
+- command_id: app.stop
+  command_path: app stop
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.stop
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.stop with validated request fields.
+  request_model: AppStopRequest
+  result_model: AppStopResult
+  mutation_class: benign_mutation
+  edits_target: true
+  undo:
+    strategy: irreversible
+    reason: Moves the app on (stop); the earlier state is not recorded and no command moves it back.
+  data_out: false
+  confirmation: prompt_or_yes
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-STOP
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app stop APP_ID --help
+  agent_example: mammoth app stop 123 --yes
+  unit_tests:
+  - UT-APP-STOP
+  contract_tests:
+  - CT-APP-STOP-HUMAN
+  - CT-APP-STOP-JSON
+  - CT-APP-STOP-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Stops the app, so every viewer's calls are refused until app resume. input reason
+    says why.
+  reviewed_by: primary
 - command_id: app.templates.list
   command_path: app templates list
   disposition: command
@@ -10373,6 +10684,57 @@ commands:
   undo_test: null
   known_restrictions: The built-in shelf and the workspace's app templates, each with the sources and
     columns it expects.
+  reviewed_by: primary
+- command_id: app.templates.save
+  command_path: app templates save
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  - name: name
+    type: str
+    required: false
+    metavar: NAME
+    falls_back_to_field: name
+    help: Name of the template; or pass it via the 'name' input field.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.save_template
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.save_template with validated request fields.
+  request_model: AppTemplatesSaveRequest
+  result_model: AppTemplatesSaveResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Overwrites the app templates; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-TEMPLATES-SAVE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app templates save APP_ID --help
+  agent_example: mammoth app templates save 123 'Sales board'
+  unit_tests:
+  - UT-APP-TEMPLATES-SAVE
+  contract_tests:
+  - CT-APP-TEMPLATES-SAVE-HUMAN
+  - CT-APP-TEMPLATES-SAVE-JSON
+  - CT-APP-TEMPLATES-SAVE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Saves a version of the app (input number, or the latest) as a template the workspace
+    can start apps from. input description says what it is for.
   reviewed_by: primary
 - command_id: app.templates.use
   command_path: app templates use
@@ -10419,7 +10781,8 @@ commands:
   draft_test: null
   undo_test: null
   known_restrictions: Makes a new app in the active project (--project) from a template. input name is
-    the new app's name and input mapping points each of the template's source labels at your view.
+    the new app's name and input mapping points each of the template's source labels at a view, given
+    as a view id or as {view_id, columns} with a column for each of the template's column labels.
   reviewed_by: primary
 - command_id: app.unpublish
   command_path: app unpublish
@@ -10464,6 +10827,53 @@ commands:
   draft_test: null
   undo_test: null
   known_restrictions: Takes the published version down; viewers lose the app until it is published again.
+  reviewed_by: primary
+- command_id: app.versions.files
+  command_path: app versions files
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  - name: number
+    type: int
+    required: true
+    metavar: NUMBER
+    falls_back_to_field: null
+    help: Number of the version, as app push returns it.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.list_files
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.list_files with validated request fields.
+  request_model: AppVersionsFilesRequest
+  result_model: AppVersionsFilesResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-APP-VERSIONS-FILES
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app versions files APP_ID NUMBER --help
+  agent_example: mammoth app versions files 123 456
+  unit_tests:
+  - UT-APP-VERSIONS-FILES
+  contract_tests:
+  - CT-APP-VERSIONS-FILES-HUMAN
+  - CT-APP-VERSIONS-FILES-JSON
+  - CT-APP-VERSIONS-FILES-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: The files of one version, each with its path and content type; app pull writes them
+    to a folder.
   reviewed_by: primary
 - command_id: auth.connected-apps.list
   command_path: auth connected-apps list

@@ -32,6 +32,36 @@ Result: `AppDeleteResult`; mutation `destructive`, confirmation `prompt_or_yes`,
 
 Status on release: untried; no live run recorded.
 
+### `app.embed-keys.create`
+
+Run: `mammoth app embed-keys create`. Exact input fields: `mammoth schema get app.embed-keys.create`.
+
+Example: `mammoth app embed-keys create 12 --reveal`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AppEmbedKeysCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `app.embed-keys.list`
+
+Run: `mammoth app embed-keys list`. Exact input fields: `mammoth schema get app.embed-keys.list`.
+
+Example: `mammoth app embed-keys list 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AppEmbedKeysListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `app.embed-keys.revoke`
+
+Run: `mammoth app embed-keys revoke`. Exact input fields: `mammoth schema get app.embed-keys.revoke`.
+
+Example: `mammoth app embed-keys revoke 123 k_1a2b3c --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `AppEmbedKeysRevokeResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `app.env.list`
 
 Run: `mammoth app env list`. Exact input fields: `mammoth schema get app.env.list`.
@@ -162,6 +192,46 @@ Result: `AppRenameResult`; mutation `benign_mutation`, confirmation `none`, wait
 
 Status on release: untried; no live run recorded.
 
+### `app.resume`
+
+Run: `mammoth app resume`. Exact input fields: `mammoth schema get app.resume`.
+
+Example: `mammoth app resume 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AppResumeResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `app.row-rules.get`
+
+Run: `mammoth app row-rules get`. Exact input fields: `mammoth schema get app.row-rules.get`.
+
+Example: `mammoth app row-rules get 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AppRowRulesGetResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `app.row-rules.set`
+
+Run: `mammoth app row-rules set`. Exact input fields: `mammoth schema get app.row-rules.set`.
+
+Example: `mammoth app row-rules set 12 --input rules.json --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `AppRowRulesSetResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `app.stop`
+
+Run: `mammoth app stop`. Exact input fields: `mammoth schema get app.stop`.
+
+Example: `mammoth app stop 12 --input '{"reason": "Wrong numbers"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `AppStopResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `app.templates.list`
 
 Run: `mammoth app templates list`. Exact input fields: `mammoth schema get app.templates.list`.
@@ -169,6 +239,16 @@ Run: `mammoth app templates list`. Exact input fields: `mammoth schema get app.t
 Example: `mammoth app templates list`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AppTemplatesListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `app.templates.save`
+
+Run: `mammoth app templates save`. Exact input fields: `mammoth schema get app.templates.save`.
+
+Example: `mammoth app templates save 12 'Sales board' --input '{"number": 3}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AppTemplatesSaveResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 
@@ -189,5 +269,15 @@ Run: `mammoth app unpublish`. Exact input fields: `mammoth schema get app.unpubl
 Example: `mammoth app unpublish 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AppUnpublishResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `app.versions.files`
+
+Run: `mammoth app versions files`. Exact input fields: `mammoth schema get app.versions.files`.
+
+Example: `mammoth app versions files 123 456`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AppVersionsFilesResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.

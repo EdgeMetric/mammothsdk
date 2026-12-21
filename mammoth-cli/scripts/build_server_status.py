@@ -111,6 +111,15 @@ PENDING_SERVER_CHANGE: dict[str, ServerChange] = {
     "app.env.list": _APPS,
     "app.env.set": _APPS,
     "app.env.unset": _APPS,
+    "app.row-rules.get": _APPS,
+    "app.row-rules.set": _APPS,
+    "app.stop": _APPS,
+    "app.resume": _APPS,
+    "app.embed-keys.list": _APPS,
+    "app.embed-keys.create": _APPS,
+    "app.embed-keys.revoke": _APPS,
+    "app.templates.save": _APPS,
+    "app.versions.files": _APPS,
 }
 
 

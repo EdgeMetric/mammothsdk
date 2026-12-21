@@ -32,6 +32,8 @@ edits_target_commands:
 - annotation.update
 - app.build
 - app.delete
+- app.embed-keys.create
+- app.embed-keys.revoke
 - app.env.set
 - app.env.unset
 - app.members.add
@@ -39,6 +41,9 @@ edits_target_commands:
 - app.publish
 - app.push
 - app.rename
+- app.resume
+- app.row-rules.set
+- app.stop
 - app.unpublish
 - auth.connected-apps.revoke
 - automation.delete

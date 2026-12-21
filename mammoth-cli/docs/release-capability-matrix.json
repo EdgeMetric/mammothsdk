@@ -149,6 +149,42 @@
     },
     {
       "method": "GET",
+      "path": "/apps/{}/embed-keys",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.list_embed_keys"
+      ],
+      "commands": [
+        "app.embed-keys.list"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/apps/{}/embed-keys",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.create_embed_key"
+      ],
+      "commands": [
+        "app.embed-keys.create"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/apps/{}/embed-keys/{}",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.revoke_embed_key"
+      ],
+      "commands": [
+        "app.embed-keys.revoke"
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/apps/{}/env",
       "state": "pending_server_release",
       "pending_in": "mvc-service PRD-4183..4191 (Apps)",
@@ -244,6 +280,18 @@
       ]
     },
     {
+      "method": "GET",
+      "path": "/apps/{}/row-rules",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.get_row_rules"
+      ],
+      "commands": [
+        "app.row-rules.get"
+      ]
+    },
+    {
       "method": "PUT",
       "path": "/apps/{}/row-rules",
       "state": "pending_server_release",
@@ -251,7 +299,9 @@
       "sdk_symbols": [
         "mammoth.api.apps.AppsAPI.set_row_rules"
       ],
-      "commands": []
+      "commands": [
+        "app.row-rules.set"
+      ]
     },
     {
       "method": "DELETE",
@@ -261,7 +311,9 @@
       "sdk_symbols": [
         "mammoth.api.apps.AppsAPI.resume"
       ],
-      "commands": []
+      "commands": [
+        "app.resume"
+      ]
     },
     {
       "method": "POST",
@@ -271,7 +323,9 @@
       "sdk_symbols": [
         "mammoth.api.apps.AppsAPI.stop"
       ],
-      "commands": []
+      "commands": [
+        "app.stop"
+      ]
     },
     {
       "method": "POST",
@@ -281,7 +335,9 @@
       "sdk_symbols": [
         "mammoth.api.apps.AppsAPI.save_template"
       ],
-      "commands": []
+      "commands": [
+        "app.templates.save"
+      ]
     },
     {
       "method": "POST",
@@ -311,7 +367,9 @@
       "sdk_symbols": [
         "mammoth.api.apps.AppsAPI.list_files"
       ],
-      "commands": []
+      "commands": [
+        "app.versions.files"
+      ]
     },
     {
       "method": "GET",

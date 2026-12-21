@@ -42,9 +42,35 @@ commands:
     strategy: irreversible
     reason: Moves the app to the trash, which the CLI cannot restore from; restore it in the web app's
       trash.
-- command_id: app.env.list
+- command_id: app.embed-keys.create
+  output_schema:
+    ref: WriteResult
+  agent_example: mammoth app embed-keys create 12 --reveal
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  no_readback: returns the key and its secret, shown once
+  undo:
+    strategy: manual
+    command: app.embed-keys.revoke
+    note: Run it with the key_id in the result.
+- command_id: app.embed-keys.list
   output_schema:
     ref: OpenObject
+- command_id: app.embed-keys.revoke
+  output_schema:
+    ref: WriteResult
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  readback:
+    command: app.embed-keys.list
+    ids:
+      app_id: positional.0
+    kind: object
+- command_id: app.env.list
+  output_schema:
+    ref: OpenObjectList
 - command_id: app.env.set
   output_schema:
     ref: WriteResult
@@ -122,8 +148,8 @@ commands:
   undo:
     strategy: manual
     command: app.publish
-    note: Run it with the number of the version that was published before (app get shows the versions),
-      not the one just published.
+    note: Run it with the number of the version that was published before (app get shows it as
+      published_number, so read it before you publish), not the one just published.
 - command_id: app.pull
   output_schema:
     ref: OpenObject
@@ -149,9 +175,71 @@ commands:
     ids:
       app_id: positional.0
     kind: object
+- command_id: app.resume
+  output_schema:
+    ref: WriteResult
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  readback:
+    command: app.get
+    ids:
+      app_id: positional.0
+    kind: object
+  undo:
+    strategy: manual
+    command: app.stop
+    note: Stops the app again; viewers are refused until it is resumed.
+- command_id: app.row-rules.get
+  output_schema:
+    ref: OpenObject
+- command_id: app.row-rules.set
+  output_schema:
+    ref: WriteResult
+  agent_example: mammoth app row-rules set 12 --input rules.json --yes
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  readback:
+    command: app.row-rules.get
+    ids:
+      app_id: positional.0
+    kind: object
+  undo:
+    strategy: irreversible
+    reason: Replaces the whole set of rules and keeps no copy; read them with app row-rules get before
+      setting, then set them again to restore.
+- command_id: app.stop
+  output_schema:
+    ref: WriteResult
+  agent_example: 'mammoth app stop 12 --input ''{"reason": "Wrong numbers"}'' --yes'
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  readback:
+    command: app.get
+    ids:
+      app_id: positional.0
+    kind: object
+  undo:
+    strategy: manual
+    command: app.resume
+    note: Run it with the same app id; viewers open the published version again.
 - command_id: app.templates.list
   output_schema:
     ref: OpenObject
+- command_id: app.templates.save
+  output_schema:
+    ref: WriteResult
+  agent_example: 'mammoth app templates save 12 ''Sales board'' --input ''{"number": 3}'''
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  no_readback: returns the template
+  undo:
+    strategy: irreversible
+    reason: Adds a template to the workspace shelf, and the CLI has no command to remove it; remove it in
+      the web app.
 - command_id: app.templates.use
   output_schema:
     ref: WriteResult
@@ -180,3 +268,6 @@ commands:
     strategy: manual
     command: app.publish
     note: Run it with the number of the version that was published (app publish APP_ID with input number).
+- command_id: app.versions.files
+  output_schema:
+    ref: OpenObjectList
