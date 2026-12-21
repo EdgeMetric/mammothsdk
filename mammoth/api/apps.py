@@ -463,6 +463,12 @@ class AppsAPI:
             f"/apps/{positive_id('app_id', app_id)}/versions/{positive_id('number', number)}/files",
         )
 
+    async def _version_number(self, app_id: int, number: int | None) -> int:
+        """The version number asked for, or the latest one's when none is."""
+        if number is None:
+            number = (await self.get_version(app_id))["number"]
+        return positive_id("number", number)
+
     async def read_file(self, app_id: int, number: int, path: str) -> dict[str, Any]:
         """Read one file of a version.
 
@@ -527,11 +533,10 @@ class AppsAPI:
         Returns:
             The publication: ``app_id``, ``version``/``number``, who published and when.
         """
-        version = number if number is not None else (await self.get_version(app_id))["number"]
         return await self._client._request_json(
             "POST",
             f"/apps/{positive_id('app_id', app_id)}/publication",
-            json={"number": positive_id("number", version)},
+            json={"number": await self._version_number(app_id, number)},
         )
 
     async def unpublish(self, app_id: int) -> dict[str, Any]:
@@ -759,7 +764,11 @@ class AppsAPI:
         Returns:
             The template.
         """
-        body = {"name": _app_name(name), **given(description=description, number=number)}
+        body = {
+            "name": _app_name(name),
+            "number": await self._version_number(app_id, number),
+            **given(description=description),
+        }
         return await self._client._request_json(
             "POST", f"/apps/{positive_id('app_id', app_id)}/templates", json=body
         )
