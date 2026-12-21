@@ -632,6 +632,7 @@ if TYPE_CHECKING:
     from mammoth.api.agents import AgentsAPI
     from mammoth.api.ai import AIAPI
     from mammoth.api.annotations import AnnotationsAPI
+    from mammoth.api.apps import AppsAPI
     from mammoth.api.ask_admin import AskAdminAPI
     from mammoth.api.ask_data import AskDataAPI
     from mammoth.api.ask_home import AskHomeAPI
@@ -710,6 +711,7 @@ SUB_CLIENTS: dict[str, tuple[str, str]] = {
     "reports": ("mammoth.api.reports", "ReportsAPI"),
     "agents": ("mammoth.api.agents", "AgentsAPI"),
     "annotations": ("mammoth.api.annotations", "AnnotationsAPI"),
+    "apps": ("mammoth.api.apps", "AppsAPI"),
     "billing": ("mammoth.api.billing", "BillingAPI"),
     "checkpoints": ("mammoth.api.checkpoints", "CheckpointsAPI"),
     "collections": ("mammoth.api.collections", "CollectionsAPI"),
@@ -789,6 +791,7 @@ class MammothClient:
         reports: ReportsAPI
         agents: AgentsAPI
         annotations: AnnotationsAPI
+        apps: AppsAPI
         billing: BillingAPI
         checkpoints: CheckpointsAPI
         connector_ai: ConnectorAIAPI
