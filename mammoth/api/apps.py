@@ -657,6 +657,61 @@ class AppsAPI:
             "PUT", f"/apps/{positive_id('app_id', app_id)}/row-rules", json={"rules": rules}
         )
 
+    async def get_row_rules(self, app_id: int) -> dict[str, Any]:
+        """Read which rows each viewer sees, per source.
+
+        Args:
+            app_id: ID of the app.
+
+        Returns:
+            ``{"rules": [{source, column, values_by, mapping}]}``, as ``set_row_rules`` takes them.
+        """
+        return await self._client._request_json(
+            "GET", f"/apps/{positive_id('app_id', app_id)}/row-rules"
+        )
+
+    async def list_embed_keys(self, app_id: int) -> dict[str, Any]:
+        """List the keys a host signs embed tokens with, to show the app inside its own page.
+
+        Args:
+            app_id: ID of the app.
+
+        Returns:
+            ``{"keys": [{"key_id", "created_at"}]}``; a key's secret is never listed.
+        """
+        return await self._client._request_json(
+            "GET", f"/apps/{positive_id('app_id', app_id)}/embed-keys"
+        )
+
+    async def create_embed_key(self, app_id: int) -> dict[str, Any]:
+        """Make an embed key.
+
+        Args:
+            app_id: ID of the app.
+
+        Returns:
+            ``{"key_id", "created_at", "secret"}``. The secret is in this answer only.
+        """
+        return await self._client._request_json(
+            "POST", f"/apps/{positive_id('app_id', app_id)}/embed-keys"
+        )
+
+    async def revoke_embed_key(self, app_id: int, key_id: str) -> dict[str, Any]:
+        """Revoke an embed key: tokens signed with it stop opening the app.
+
+        Args:
+            app_id: ID of the app.
+            key_id: The key's ``key_id`` as ``list_embed_keys`` shows it.
+
+        Returns:
+            ``{"app_id": ..., "key_id": ..., "revoked": True}``.
+        """
+        key = quote(_text("key_id", key_id), safe="")
+        await self._client._request_json(
+            "DELETE", f"/apps/{positive_id('app_id', app_id)}/embed-keys/{key}"
+        )
+        return {"app_id": app_id, "key_id": key_id, "revoked": True}
+
     # ------------------------------------------------------------------
     # Builds
     # ------------------------------------------------------------------

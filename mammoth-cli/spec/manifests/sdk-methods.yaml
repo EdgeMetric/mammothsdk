@@ -2174,7 +2174,7 @@ methods:
   reviewed_by: primary
 - sdk_symbol: mammoth.api.apps.AppsAPI.list_files
   implementation_origin: mammoth.api.apps.AppsAPI.list_files
-  signature: 'list_files(self, app_id: ''int'', number: ''int'') -> ''dict[str, Any]'''
+  signature: 'list_files(self, app_id: ''int'', number: ''int'') -> ''_list[dict[str, Any]]'''
   openapi_operation_ids: []
   canonical_command: null
   alias_of: null
