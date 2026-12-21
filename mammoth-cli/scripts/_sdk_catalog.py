@@ -314,7 +314,7 @@ EXTRA_OP_HINTS: dict[str, dict[str, Any]] = {
     "connector.version.delete": {"operation_ids": [], "method": "DELETE"},
     # The Today page read: on mvc-service master and release, in no pinned snapshot yet.
     "agent.access.today": {"operation_ids": [], "method": "GET"},
-    # Apps (builder routes of the Apps API): on the mvc-service PRD-4183..4191 branches, in no pin yet.
+    # Apps builder routes: on the mvc-service PRD-4183..4191 branches, in no pin yet.
     "app.create": {"operation_ids": [], "method": "POST"},
     "app.list": {"operation_ids": [], "method": "GET"},
     "app.get": {"operation_ids": [], "method": "GET"},
