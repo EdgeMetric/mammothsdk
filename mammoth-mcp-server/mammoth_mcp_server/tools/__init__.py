@@ -1,6 +1,7 @@
 """Tool modules. Importing one registers its tools on `mcp_server`."""
 
 from . import (
+    apps,
     automations,
     connections,
     dashboard_edits,
@@ -26,6 +27,7 @@ from . import (
 )
 
 __all__ = [
+    "apps",
     "automations",
     "connections",
     "dashboard_edits",

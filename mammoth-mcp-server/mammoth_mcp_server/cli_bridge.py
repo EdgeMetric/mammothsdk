@@ -149,6 +149,15 @@ TOOL_COMMANDS: dict[str, tuple[str, ...]] = {
     # tool's `folder_id` (the folder's own id) cannot be had from the command.
     "create_folder": (),
     #
+    # apps: on the SDK, which pushes a version's files whole and follows a build under the
+    # tool call's deadline; `app push` reads a folder on the CLI's machine.
+    "create_app": (),
+    "list_apps": (),
+    "get_app": (),
+    "push_app": (),
+    "publish_app": (),
+    "build_app": (),
+    #
     # exports, automations
     "add_export": (
         "view.export.create",

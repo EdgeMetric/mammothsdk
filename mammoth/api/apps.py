@@ -139,14 +139,30 @@ def decode_app_file(file: Mapping[str, Any]) -> bytes:
         raise MammothValidationError(ERR_FILE_BASE64.format(file.get("path"))) from exc
 
 
+def _with_defaults(file: object) -> dict[str, Any]:
+    """A pushed file with ``encoding`` (utf-8) and ``content_type`` (from its path) filled in."""
+    if not isinstance(file, dict):
+        raise MammothValidationError(ERR_FILES_EMPTY)
+    path = check_app_path(file.get("path"))
+    return {
+        **file,
+        "path": path,
+        "encoding": file.get("encoding", ENCODING_TEXT),
+        "content_type": file.get("content_type")
+        or mimetypes.guess_type(path)[0]
+        or _DEFAULT_CONTENT_TYPE,
+    }
+
+
 def check_app_files(files: object) -> _list[dict[str, Any]]:
-    """Check the files of a push before anything is sent.
+    """Check the files of a push before anything is sent, and fill in what they leave out.
 
     Args:
-        files: The files, each ``{path, content, encoding, content_type}``.
+        files: The files, each ``{path, content}`` and optionally ``encoding`` (default
+            ``"utf-8"``) and ``content_type`` (default: guessed from the path).
 
     Returns:
-        The files.
+        The files, each with ``path``, ``content``, ``encoding`` and ``content_type``.
 
     Raises:
         MammothValidationError: If a file is malformed, ``index.html`` is missing, or the
@@ -154,21 +170,13 @@ def check_app_files(files: object) -> _list[dict[str, Any]]:
     """
     if not isinstance(files, list) or not files:
         raise MammothValidationError(ERR_FILES_EMPTY)
-    total = 0
-    for file in files:
-        if not isinstance(file, dict):
-            raise MammothValidationError(ERR_FILES_EMPTY)
-        check_app_path(file.get("path"))
-        if not isinstance(file.get("content_type"), str):
-            raise MammothValidationError(
-                ERR_FILE_FIELD.format("content_type", file.get("content_type"))
-            )
-        total += len(decode_app_file(file))
-    if ENTRY_FILE not in {file["path"] for file in files}:
+    completed = [_with_defaults(file) for file in files]
+    total = sum(len(decode_app_file(file)) for file in completed)
+    if ENTRY_FILE not in {file["path"] for file in completed}:
         raise MammothValidationError(ERR_NO_ENTRY_FILE)
     if total > MAX_APP_BYTES:
         raise MammothValidationError(ERR_TOO_BIG.format(total, MAX_APP_BYTES))
-    return files
+    return completed
 
 
 def read_app_dir(directory: str | Path) -> tuple[_list[dict[str, str]], dict[str, Any]]:
@@ -389,8 +397,9 @@ class AppsAPI:
 
         Args:
             app_id: ID of the app.
-            files: Each ``{path, content, encoding, content_type}``; ``encoding`` is
-                ``"utf-8"`` or ``"base64"``. ``index.html`` is required; at most 10 MiB.
+            files: Each ``{path, content}``, and optionally ``encoding`` (``"utf-8"``, the
+                default, or ``"base64"``) and ``content_type`` (guessed from the path when
+                left out). ``index.html`` is required; at most 10 MiB.
             manifest: What the app reads, writes and runs (a manifest v2 object).
 
         Returns:
