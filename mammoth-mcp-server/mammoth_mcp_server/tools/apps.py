@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from mammoth.api.apps import app_link
 from mammoth.exceptions import MammothJobTimeoutError
 
 from ..consts import BUILD_WAIT_SECONDS, JobFields
@@ -12,8 +13,9 @@ from ..tool_kinds import CHANGES, DESTRUCTIVE_OUTSIDE, READS
 
 NO_SUCH_APP = "No app with app_id {0} in this workspace. list_apps names them."
 BUILD_STILL_RUNNING = (
-    "The build is still running. Ask again with get_job and this job_id; once it is done,"
-    " get_app shows the new version."
+    "The build is still running. When job_id is set, ask again with get_job and that job_id;"
+    " once it is done, the build's version is the app's latest: publish_app with no number"
+    " publishes it. build_id names the build, and job_id is null when it has no job to follow."
 )
 
 
@@ -59,8 +61,8 @@ async def get_app(workspace_id: int, app_id: int) -> dict[str, JsonValue]:
     """
     async with build_client(workspace_id) as client:
         app = await read_sdk_errors(client.apps.get(app_id), NO_SUCH_APP.format(app_id))
-        link = await read_sdk_errors(client.apps.link(app_id))
-    return {**_shown(app), "link": link["url"]}
+        link = app_link(client.base_url, app["url"])
+    return {**_shown(app), "link": link}
 
 
 @mcp_server.tool(title="Create app", annotations=CHANGES)
@@ -120,17 +122,17 @@ async def publish_app(
     Args:
         workspace_id: Which workspace the app is in.
         app_id: Which app, as `list_apps` lists it.
-        number: Which version, as `push_app` or `get_app` reports it. Leave out for the latest.
+        number: Which version, as `push_app` reports it. Leave out for the latest, which is
+            what `build_app` made.
 
     Returns:
         The publication, and `link`: the address to give the user.
     """
     async with build_client(workspace_id) as client:
-        published = await read_sdk_errors(
-            client.apps.publish(app_id, number), NO_SUCH_APP.format(app_id)
-        )
-        link = await read_sdk_errors(client.apps.link(app_id))
-    return {**_shown(published), "link": link["url"]}
+        app = await read_sdk_errors(client.apps.get(app_id), NO_SUCH_APP.format(app_id))
+        published = await read_sdk_errors(client.apps.publish(app_id, number))
+        link = app_link(client.base_url, app["url"])
+    return {**_shown(published), "link": link}
 
 
 @mcp_server.tool(title="Build app with AI", annotations=CHANGES)
@@ -151,8 +153,9 @@ async def build_app(
         from_version: The version to change. Leave out to build from scratch.
 
     Returns:
-        The finished build and the version it made. When the build is still
-        running, `job_id` and `next_step`: check it with `get_job`, then `get_app`.
+        The finished build: `id`, `status`, `result_version` (the version it made) and
+        `error`. When the build is still running, `build_id`, `job_id` (null when the build has
+        no job) and `next_step`: check a `job_id` with `get_job`.
     """
     async with build_client(workspace_id) as client:
         started = await read_sdk_errors(
@@ -168,6 +171,7 @@ async def build_app(
         except MammothJobTimeoutError:
             return {
                 JobFields.JOB_ID: started["job_id"],
+                "build_id": started["build_id"],
                 "next_step": BUILD_STILL_RUNNING,
             }
     return _shown(built)
