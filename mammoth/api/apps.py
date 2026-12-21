@@ -8,18 +8,24 @@ is published at a time. The routes are the builder routes of the Apps API (``/ap
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import binascii
 import json
 import mimetypes
 import re
+import time
 from collections.abc import Iterable, Mapping
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 from mammoth.api._args import given, positive_id
-from mammoth.exceptions import MammothValidationError
+from mammoth.exceptions import (
+    MammothJobFailedError,
+    MammothJobTimeoutError,
+    MammothValidationError,
+)
 
 if TYPE_CHECKING:
     from mammoth.client import MammothClient
@@ -56,8 +62,14 @@ ERR_MANIFEST = "`manifest` must be an object."
 ERR_MANIFEST_FILE = "`mammoth-app.json` is not a JSON object: {0}"
 ERR_NO_VERSION = "App {0} has no version {1}."
 ERR_RULES = "`rules` must be a list of row rules (objects)."
-ERR_MAPPING = "`mapping` must be an object of source label to view id or column."
-ERR_BUILD_JOB = "The server did not return a build job id: {0!r}."
+ERR_MAPPING = (
+    "`mapping` must be an object of source label to a view id, or to "
+    '{"view_id": id, "columns": {column label: column name}}.'
+)
+ERR_NO_TEMPLATE = "No template {0} is on the shelf, so its labels are unknown."
+ERR_BUILD_ID = "The server did not return a build id: {0!r}."
+#: A build's ``status`` once it is over: its version is stored, or it failed.
+BUILD_DONE = frozenset({"passed", "failed_check", "unchecked", "failed"})
 
 
 def check_app_path(path: object) -> str:
@@ -663,7 +675,9 @@ class AppsAPI:
             from_version: Version to change; a new app when left out.
 
         Returns:
-            ``{"job_id": ...}``: follow it with :meth:`follow_build`.
+            ``{"build_id": ..., "job_id": ...}``: follow it with :meth:`follow_build`.
+            ``job_id`` is ``None`` when the build has no job to follow; :meth:`get_build`
+            then tells how it stands.
         """
         body = {
             "prompt": _text("prompt", prompt),
@@ -693,24 +707,47 @@ class AppsAPI:
     ) -> dict[str, Any]:
         """Wait for a started build to finish, then read it.
 
+        Waits on the build's job when it has one; otherwise reads the build until its
+        ``status`` is over (``passed``, ``failed_check``, ``unchecked`` or ``failed``).
+
         Args:
             app_id: ID of the app.
-            started: What :meth:`start_build` returned (its ``job_id``, and ``build_id`` when
-                the server names one apart from the job).
+            started: What :meth:`start_build` returned: its ``build_id``, and its ``job_id``
+                when there is a job.
             timeout: Seconds to wait; the client's job timeout when left out.
 
         Returns:
             The finished build, as ``get_build`` returns it.
 
         Raises:
-            MammothJobFailedError: If the build job fails.
-            MammothJobTimeoutError: If it does not finish in time.
+            MammothJobFailedError: If the build fails.
+            MammothJobTimeoutError: If it does not finish in time (carries the build id when
+                there is no job).
         """
+        build_id = started.get("build_id")
+        if not isinstance(build_id, int):
+            raise MammothValidationError(ERR_BUILD_ID.format(dict(started)))
         job_id = started.get("job_id")
         if not isinstance(job_id, int):
-            raise MammothValidationError(ERR_BUILD_JOB.format(dict(started)))
+            return await self._poll_build(app_id, build_id, timeout)
         await self._client.jobs.wait_for_job(job_id, timeout=timeout)
-        return await self.get_build(app_id, started.get("build_id", job_id))
+        return await self.get_build(app_id, build_id)
+
+    async def _poll_build(
+        self, app_id: int, build_id: int, timeout: float | None
+    ) -> dict[str, Any]:
+        """Read a build until it is over; fail if it failed or the time runs out."""
+        wait = self._client.job_timeout if timeout is None else timeout
+        deadline = time.monotonic() + wait
+        while True:
+            build = await self.get_build(app_id, build_id)
+            if build["status"] == "failed":
+                raise MammothJobFailedError(build_id, build.get("error") or "The build failed.")
+            if build["status"] in BUILD_DONE:
+                return build
+            if time.monotonic() >= deadline:
+                raise MammothJobTimeoutError(build_id, int(wait), observed_job=build)
+            await asyncio.sleep(self._client.job_poll_seconds)
 
     async def build(
         self,
@@ -785,18 +822,49 @@ class AppsAPI:
         Args:
             template_id: ID of the template.
             name: Name of the new app.
-            mapping: The template's source label to your view id (or column).
+            mapping: For each source label of the template, either a view id (the view's
+                columns are named as the template names them) or
+                ``{"view_id": id, "columns": {column label: the view's column}}``.
             project_id: The project to make it in; defaults to the client's project.
 
         Returns:
-            The new app.
+            The new app and its first version: ``{"app": {...}, "version": number}``.
         """
         if not isinstance(mapping, dict):
             raise MammothValidationError(ERR_MAPPING)
-        body = {"project_id": self._proj(project_id), "name": _app_name(name), "mapping": mapping}
+        body = {
+            "project_id": self._proj(project_id),
+            "name": _app_name(name),
+            "mapping": await self._full_mapping(template_id, mapping),
+        }
         return await self._client._request_json(
             "POST", f"/app-templates/{positive_id('template_id', template_id)}/use", json=body
         )
+
+    async def _full_mapping(
+        self, template_id: int, mapping: dict[str, Any]
+    ) -> dict[str, dict[str, Any]]:
+        """The mapping with each short ``label: view_id`` made ``{view_id, columns}``."""
+        if not any(isinstance(choice, int) for choice in mapping.values()):
+            return mapping
+        shelf = (await self.list_templates())["templates"]
+        labels = next(
+            (t["labels"] for t in shelf if t["id"] == positive_id("template_id", template_id)),
+            None,
+        )
+        if labels is None:
+            raise MammothValidationError(ERR_NO_TEMPLATE.format(template_id))
+        return {
+            label: (
+                {
+                    "view_id": positive_id("view_id", choice),
+                    "columns": {c: c for c in labels.get(label, [])},
+                }
+                if isinstance(choice, int)
+                else choice
+            )
+            for label, choice in mapping.items()
+        }
 
     async def env_list(self, app_id: int) -> dict[str, Any]:
         """List an app's environment variables.
