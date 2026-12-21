@@ -149,6 +149,42 @@
     },
     {
       "method": "GET",
+      "path": "/apps/{}/env",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.env_list"
+      ],
+      "commands": [
+        "app.env.list"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/apps/{}/env/{}",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.env_unset"
+      ],
+      "commands": [
+        "app.env.unset"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/apps/{}/env/{}",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.env_set"
+      ],
+      "commands": [
+        "app.env.set"
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/apps/{}/members",
       "state": "pending_server_release",
       "pending_in": "mvc-service PRD-4183..4191 (Apps)",
@@ -214,26 +250,6 @@
       "pending_in": "mvc-service PRD-4183..4191 (Apps)",
       "sdk_symbols": [
         "mammoth.api.apps.AppsAPI.set_row_rules"
-      ],
-      "commands": []
-    },
-    {
-      "method": "DELETE",
-      "path": "/apps/{}/secrets/{}",
-      "state": "pending_server_release",
-      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
-      "sdk_symbols": [
-        "mammoth.api.apps.AppsAPI.delete_secret"
-      ],
-      "commands": []
-    },
-    {
-      "method": "PUT",
-      "path": "/apps/{}/secrets/{}",
-      "state": "pending_server_release",
-      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
-      "sdk_symbols": [
-        "mammoth.api.apps.AppsAPI.put_secret"
       ],
       "commands": []
     },

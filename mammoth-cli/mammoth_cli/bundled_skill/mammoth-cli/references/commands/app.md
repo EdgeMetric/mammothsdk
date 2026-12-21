@@ -32,6 +32,36 @@ Result: `AppDeleteResult`; mutation `destructive`, confirmation `prompt_or_yes`,
 
 Status on release: untried; no live run recorded.
 
+### `app.env.list`
+
+Run: `mammoth app env list`. Exact input fields: `mammoth schema get app.env.list`.
+
+Example: `mammoth app env list 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AppEnvListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `app.env.set`
+
+Run: `mammoth app env set`. Exact input fields: `mammoth schema get app.env.set`.
+
+Example: `printf %s "$KEY" | mammoth app env set 12 OPENAI_API_KEY -`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AppEnvSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
+### `app.env.unset`
+
+Run: `mammoth app env unset`. Exact input fields: `mammoth schema get app.env.unset`.
+
+Example: `mammoth app env unset 123 OPENAI_API_KEY --yes`. Illustrative only: append `--yes` after observing an owned target.
+
+Result: `AppEnvUnsetResult`; mutation `destructive`, confirmation `prompt_or_yes`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `app.get`
 
 Run: `mammoth app get`. Exact input fields: `mammoth schema get app.get`.

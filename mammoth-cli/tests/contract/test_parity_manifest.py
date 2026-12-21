@@ -127,6 +127,8 @@ _PENDING_ROUTE_ALLOWLIST: dict[str, str] = {
             "app.build",
             "app.create",
             "app.delete",
+            "app.env.set",
+            "app.env.unset",
             "app.members.add",
             "app.members.remove",
             "app.publish",

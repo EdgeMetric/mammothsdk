@@ -218,6 +218,7 @@ Mammoth supports 200+ data connectors including:
 - Create, rename, delete, share with people by email, and publish a version so viewers open it from a link
 - Build or change an app from a plain-language prompt with AI
 - Start from a template, pointing its sources at your views
+- Set environment variables for the app's server-side calls: secret by default (never shown again), or plain
 - SDK: `client.apps`; CLI: `mammoth app ...` (`push`/`pull` a folder, `open` prints the link); MCP: `create_app`, `push_app`, `list_apps`, `get_app`, `publish_app`, `build_app`
 
 ---

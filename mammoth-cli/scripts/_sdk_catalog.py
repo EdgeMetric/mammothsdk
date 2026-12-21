@@ -331,6 +331,9 @@ EXTRA_OP_HINTS: dict[str, dict[str, Any]] = {
     "app.build": {"operation_ids": [], "method": "POST"},
     "app.templates.list": {"operation_ids": [], "method": "GET"},
     "app.templates.use": {"operation_ids": [], "method": "POST"},
+    "app.env.list": {"operation_ids": [], "method": "GET"},
+    "app.env.set": {"operation_ids": [], "method": "PUT"},
+    "app.env.unset": {"operation_ids": [], "method": "DELETE"},
     # Room topics (A1184) and house rules (#514): on mvc-service master, in no pin yet.
     "topic.list": {"operation_ids": [], "method": "GET"},
     "topic.get": {"operation_ids": [], "method": "GET"},

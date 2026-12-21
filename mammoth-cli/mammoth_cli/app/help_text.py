@@ -14,6 +14,7 @@ from mammoth_cli.commands import BESPOKE
 from mammoth_cli.commands.registry import HANDLERS
 from mammoth_cli.manifest.loader import command_by_id
 from mammoth_cli.runtime.no_wait import NO_WAIT_COMMANDS, NO_WAIT_FLAG
+from mammoth_cli.services.app_env import APP_ENV_SET, PLAIN_FLAG, STDIN_VALUE
 
 if TYPE_CHECKING:
     pass
@@ -729,6 +730,11 @@ def _command_help(command_id: str, record: dict[str, Any] | None) -> str | None:
         )
     elif command_id in REVEAL_COMMANDS:
         parts.append(f"The credential in the result is masked. Pass {REVEAL_FLAG} to print it.")
+    if command_id == APP_ENV_SET:
+        parts.append(
+            "The variable is a secret, never shown again, unless you pass "
+            f"{PLAIN_FLAG}. Pass {STDIN_VALUE} as the value to read it from standard input."
+        )
     if command_id in NO_WAIT_COMMANDS:
         parts.append(
             "Waits for the run to end and answers how it ended. Pass "

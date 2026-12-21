@@ -68,6 +68,8 @@ COMMAND_FLAGS: dict[str, frozenset[str]] = {
     # The new name may be given as --name VALUE: Click binds VALUE to the second positional and
     # leaves the flag here (mammothsdk#322).
     "dataset.rename": frozenset({"--name"}),
+    # A non-secret variable: `app env list` shows its value.
+    "app.env.set": frozenset({"--plain"}),
     # Every row of each tile, not the first ten (A1283).
     "dashboard.get": frozenset({ALL_ROWS_FLAG}),
     # A once-shown credential is masked unless --reveal asks for it.

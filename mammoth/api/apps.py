@@ -729,7 +729,7 @@ class AppsAPI:
         return await self.follow_build(app_id, started)
 
     # ------------------------------------------------------------------
-    # Templates and secrets
+    # Templates and environment variables
     # ------------------------------------------------------------------
 
     async def list_templates(self) -> dict[str, Any]:
@@ -789,35 +789,52 @@ class AppsAPI:
             "POST", f"/app-templates/{positive_id('template_id', template_id)}/use", json=body
         )
 
-    async def put_secret(self, app_id: int, name: str, value: str) -> dict[str, Any]:
-        """Set a secret the app's server-side calls use. The value is never shown again.
+    async def env_list(self, app_id: int) -> dict[str, Any]:
+        """List an app's environment variables.
 
         Args:
             app_id: ID of the app.
-            name: The secret's name, as the manifest names it.
-            value: The secret.
 
         Returns:
-            ``{"app_id": ..., "name": ..., "saved": True}``.
+            The variables, each ``name`` and ``is_secret``; a secret's value is never returned,
+            a plain variable's is.
         """
-        route = (
-            f"/apps/{positive_id('app_id', app_id)}/secrets/{quote(_text('name', name), safe='')}"
-        )
-        await self._client._request_json("PUT", route, json={"value": _text("value", value)})
-        return {"app_id": app_id, "name": name, "saved": True}
+        return await self._client._request_json("GET", f"/apps/{positive_id('app_id', app_id)}/env")
 
-    async def delete_secret(self, app_id: int, name: str) -> dict[str, Any]:
-        """Delete one of an app's secrets.
+    async def env_set(
+        self, app_id: int, name: str, value: str, is_secret: bool = True
+    ) -> dict[str, Any]:
+        """Set an environment variable of the app, for its server-side calls.
 
         Args:
             app_id: ID of the app.
-            name: The secret's name.
+            name: The variable's name, as the manifest names it.
+            value: The value.
+            is_secret: A secret is never shown again; a plain variable can be read back.
+
+        Returns:
+            ``{"app_id": ..., "name": ..., "is_secret": ..., "saved": True}``.
+        """
+        await self._client._request_json(
+            "PUT",
+            self._env_route(app_id, name),
+            json={"value": _text("value", value), "is_secret": bool(is_secret)},
+        )
+        return {"app_id": app_id, "name": name, "is_secret": bool(is_secret), "saved": True}
+
+    async def env_unset(self, app_id: int, name: str) -> dict[str, Any]:
+        """Remove an environment variable of the app.
+
+        Args:
+            app_id: ID of the app.
+            name: The variable's name.
 
         Returns:
             ``{"app_id": ..., "name": ..., "deleted": True}``.
         """
-        route = (
-            f"/apps/{positive_id('app_id', app_id)}/secrets/{quote(_text('name', name), safe='')}"
-        )
-        await self._client._request_json("DELETE", route)
+        await self._client._request_json("DELETE", self._env_route(app_id, name))
         return {"app_id": app_id, "name": name, "deleted": True}
+
+    @staticmethod
+    def _env_route(app_id: int, name: str) -> str:
+        return f"/apps/{positive_id('app_id', app_id)}/env/{quote(_text('name', name), safe='')}"

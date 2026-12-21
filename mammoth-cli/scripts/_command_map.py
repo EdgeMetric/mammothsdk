@@ -172,8 +172,9 @@ PENDING_SERVER_RELEASE: dict[str, str] = {
     "GET /app-templates": "mvc-service PRD-4183..4191 (Apps)",
     "POST /apps/{}/templates": "mvc-service PRD-4183..4191 (Apps)",
     "POST /app-templates/{}/use": "mvc-service PRD-4183..4191 (Apps)",
-    "PUT /apps/{}/secrets/{}": "mvc-service PRD-4183..4191 (Apps)",
-    "DELETE /apps/{}/secrets/{}": "mvc-service PRD-4183..4191 (Apps)",
+    "GET /apps/{}/env": "mvc-service PRD-4183..4191 (Apps)",
+    "PUT /apps/{}/env/{}": "mvc-service PRD-4183..4191 (Apps)",
+    "DELETE /apps/{}/env/{}": "mvc-service PRD-4183..4191 (Apps)",
     # The SDK posts every run verb through one helper whose last path segment is a
     # variable; each concrete verb (extend, pause, resume, retry, stop) is on master.
     "POST /agents/sessions/{}/runs/{}/{}": "origin/master@154ddb559a",

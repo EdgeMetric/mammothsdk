@@ -49,6 +49,7 @@ from mammoth_cli.runtime.reveal import (
     SECRET_OUTPUT_FIELDS,
 )
 from mammoth_cli.runtime.session import open_service, resolved_project
+from mammoth_cli.services.app_env import APP_ENV_SET, take_plain, with_env_options
 from mammoth_cli.services.argspec import arg_spec
 from mammoth_cli.services.board_style_write import (
     pop_style_choice,
@@ -231,9 +232,12 @@ def generated_dashboard(invocation: Invocation) -> HandlerResult:
     if invocation.command_id in _SECRET_INPUT:
         refuse_inline_secrets(invocation.input_file)
     invocation, no_wait = take_no_wait(invocation)
+    invocation, plain = take_plain(invocation)
     document = _bound_document(invocation)
     positionals = _generated_positionals(invocation)
     kwargs = bind_command_inputs(invocation.command_id, document, **positionals)
+    if invocation.command_id == APP_ENV_SET:
+        kwargs = with_env_options(kwargs, plain=plain)
     if invocation.command_id in RUN_STARTS:
         kwargs = with_default_wait(invocation.command_id, kwargs, no_wait=no_wait)
 

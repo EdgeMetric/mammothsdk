@@ -42,6 +42,36 @@ commands:
     strategy: irreversible
     reason: Moves the app to the trash, which the CLI cannot restore from; restore it in the web app's
       trash.
+- command_id: app.env.list
+  output_schema:
+    ref: OpenObject
+- command_id: app.env.set
+  output_schema:
+    ref: WriteResult
+  agent_example: printf %s "$KEY" | mammoth app env set 12 OPENAI_API_KEY -
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  readback:
+    command: app.env.list
+    ids:
+      app_id: positional.0
+    kind: object
+  undo:
+    strategy: manual
+    command: app.env.unset
+    note: Removes the variable; a value it replaced is not kept.
+- command_id: app.env.unset
+  output_schema:
+    ref: WriteResult
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  readback:
+    command: app.env.list
+    ids:
+      app_id: positional.0
+    kind: object
 - command_id: app.get
   output_schema:
     ref: OpenObject

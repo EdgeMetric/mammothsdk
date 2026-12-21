@@ -29,6 +29,13 @@ def _optional_project_id() -> tuple[PositionalSpec, ...]:
 
 
 _APP_ID = PositionalSpec(name="app_id", type=int, required=True, help="ID of the app.")
+_APP_ENV_NAME = PositionalSpec(
+    name="name",
+    type=str,
+    required=True,
+    help="Name of the variable, as the manifest names it.",
+    example_value="OPENAI_API_KEY",
+)
 
 
 def _app_text(name: str, help_text: str, example: str) -> PositionalSpec:
@@ -65,6 +72,18 @@ POSITIONAL_OVERRIDES: dict[str, tuple[PositionalSpec, ...]] = {
         _APP_ID,
         _app_text("email", "Email of the person to share with", "ana@example.com"),
     ),
+    "app.env.set": (
+        _APP_ID,
+        _APP_ENV_NAME,
+        PositionalSpec(
+            name="value",
+            type=str,
+            required=True,
+            help="Value of the variable; '-' reads it from standard input, out of shell history.",
+            example_value="-",
+        ),
+    ),
+    "app.env.unset": (_APP_ID, _APP_ENV_NAME),
     "app.build": (
         _APP_ID,
         _app_text("prompt", "What to build or change, in plain words", "Add a revenue chart"),

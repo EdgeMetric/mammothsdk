@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.11.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 1400.
+Total commands: 1403.
 
 ## activity
 
@@ -2198,6 +2198,42 @@ Total commands: 1400.
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.apps.AppsAPI.delete`
 - Agent example: `mammoth app delete 123 --yes`
+
+### `mammoth app env list`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.env_list`
+- Agent example: `mammoth app env list 123`
+
+### `mammoth app env set`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+- `NAME` (str, required) — Name of the variable, as the manifest names it.
+- `VALUE` (str, required) — Value of the variable; '-' reads it from standard input, out of shell history.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.env_set`
+- Agent example: `printf %s "$KEY" | mammoth app env set 12 OPENAI_API_KEY -`
+
+### `mammoth app env unset`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+- `NAME` (str, required) — Name of the variable, as the manifest names it.
+
+- Mutation class: `destructive`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.apps.AppsAPI.env_unset`
+- Agent example: `mammoth app env unset 123 OPENAI_API_KEY --yes`
 
 ### `mammoth app get`
 

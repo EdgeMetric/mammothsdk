@@ -9737,6 +9737,156 @@ commands:
   undo_test: null
   known_restrictions: Moves the app to the trash; people it was shared with lose it.
   reviewed_by: primary
+- command_id: app.env.list
+  command_path: app env list
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.env_list
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.env_list with validated request fields.
+  request_model: AppEnvListRequest
+  result_model: AppEnvListResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-APP-ENV-LIST
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app env list APP_ID --help
+  agent_example: mammoth app env list 123
+  unit_tests:
+  - UT-APP-ENV-LIST
+  contract_tests:
+  - CT-APP-ENV-LIST-HUMAN
+  - CT-APP-ENV-LIST-JSON
+  - CT-APP-ENV-LIST-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: 'Lists the app''s environment variables: each name and whether it is a secret. A
+    secret''s value is never shown; a plain variable''s is.'
+  reviewed_by: primary
+- command_id: app.env.set
+  command_path: app env set
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  - name: name
+    type: str
+    required: true
+    metavar: NAME
+    falls_back_to_field: null
+    help: Name of the variable, as the manifest names it.
+  - name: value
+    type: str
+    required: true
+    metavar: VALUE
+    falls_back_to_field: null
+    help: Value of the variable; '-' reads it from standard input, out of shell history.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.env_set
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.env_set with validated request fields.
+  request_model: AppEnvSetRequest
+  result_model: AppEnvSetResult
+  mutation_class: benign_mutation
+  edits_target: true
+  undo:
+    strategy: irreversible
+    reason: Overwrites the app env; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-ENV-SET
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app env set APP_ID NAME VALUE --help
+  agent_example: mammoth app env set 123 OPENAI_API_KEY -
+  unit_tests:
+  - UT-APP-ENV-SET
+  contract_tests:
+  - CT-APP-ENV-SET-HUMAN
+  - CT-APP-ENV-SET-JSON
+  - CT-APP-ENV-SET-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Sets an environment variable the app's server-side calls read. A secret by default
+    and never shown again; --plain makes it a plain variable. Pass - as the value to read it from stdin,
+    which keeps a key out of shell history.
+  reviewed_by: primary
+- command_id: app.env.unset
+  command_path: app env unset
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  - name: name
+    type: str
+    required: true
+    metavar: NAME
+    falls_back_to_field: null
+    help: Name of the variable, as the manifest names it.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.env_unset
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.env_unset with validated request fields.
+  request_model: AppEnvUnsetRequest
+  result_model: AppEnvUnsetResult
+  mutation_class: destructive
+  edits_target: true
+  undo:
+    strategy: irreversible
+    reason: Deletes the app env permanently; Mammoth keeps no copy to restore.
+  data_out: false
+  confirmation: prompt_or_yes
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-ENV-UNSET
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app env unset APP_ID NAME --help
+  agent_example: mammoth app env unset 123 OPENAI_API_KEY --yes
+  unit_tests:
+  - UT-APP-ENV-UNSET
+  contract_tests:
+  - CT-APP-ENV-UNSET-HUMAN
+  - CT-APP-ENV-UNSET-JSON
+  - CT-APP-ENV-UNSET-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Removes an environment variable; a secret's value is not kept, so it cannot be read
+    back.
+  reviewed_by: primary
 - command_id: app.get
   command_path: app get
   disposition: command

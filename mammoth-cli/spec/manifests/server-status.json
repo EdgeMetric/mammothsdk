@@ -30,6 +30,27 @@
       ],
       "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
     },
+    "app.env.list": {
+      "server_status": "pending",
+      "routes": [
+        "GET /apps/{}/env"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.env.set": {
+      "server_status": "pending",
+      "routes": [
+        "PUT /apps/{}/env/{}"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.env.unset": {
+      "server_status": "pending",
+      "routes": [
+        "DELETE /apps/{}/env/{}"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
     "app.get": {
       "server_status": "pending",
       "routes": [

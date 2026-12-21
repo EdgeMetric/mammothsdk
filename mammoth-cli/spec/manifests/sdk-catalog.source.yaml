@@ -1226,22 +1226,34 @@ sdk_methods:
   openapi_operation_ids: []
   notes: Makes a new app in the active project (--project) from a template. input name is the new app's
     name and input mapping points each of the template's source labels at your view.
-- sdk_symbol: mammoth.api.apps.AppsAPI.put_secret
-  canonical_command: null
+- sdk_symbol: mammoth.api.apps.AppsAPI.env_list
+  canonical_command: app.env.list
   alias_of: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
   openapi_operation_ids: []
-  notes: 'SDK only: a secret''s value would land in shell history, so the CLI has no command for it.'
-- sdk_symbol: mammoth.api.apps.AppsAPI.delete_secret
-  canonical_command: null
+  notes: 'Lists the app''s environment variables: each name and whether it is a secret. A secret''s value
+    is never shown; a plain variable''s is.'
+- sdk_symbol: mammoth.api.apps.AppsAPI.env_set
+  canonical_command: app.env.set
   alias_of: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
   openapi_operation_ids: []
-  notes: 'SDK only: the Apps contract lists no CLI command for secrets.'
+  notes: Sets an environment variable the app's server-side calls read. A secret by default and never
+    shown again; --plain makes it a plain variable. Pass - as the value to read it from stdin, which keeps
+    a key out of shell history.
+- sdk_symbol: mammoth.api.apps.AppsAPI.env_unset
+  canonical_command: app.env.unset
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  confirmation: prompt_or_yes
+  openapi_operation_ids: []
+  notes: Removes an environment variable; a secret's value is not kept, so it cannot be read back.
 - sdk_symbol: mammoth.api.automations.AutomationsAPI.capabilities
   canonical_command: automation.capabilities
   alias_of: null

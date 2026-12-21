@@ -32,6 +32,8 @@ edits_target_commands:
 - annotation.update
 - app.build
 - app.delete
+- app.env.set
+- app.env.unset
 - app.members.add
 - app.members.remove
 - app.publish

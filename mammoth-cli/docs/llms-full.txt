@@ -484,6 +484,12 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth app create 'Sales board' --project 7
 - `mammoth app delete` [destructive/prompt_or_yes] -> mammoth.api.apps.AppsAPI.delete
   example: mammoth app delete 123 --yes
+- `mammoth app env list` [read/none] -> mammoth.api.apps.AppsAPI.env_list
+  example: mammoth app env list 123
+- `mammoth app env set` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.env_set
+  example: printf %s "$KEY" | mammoth app env set 12 OPENAI_API_KEY -
+- `mammoth app env unset` [destructive/prompt_or_yes] -> mammoth.api.apps.AppsAPI.env_unset
+  example: mammoth app env unset 123 OPENAI_API_KEY --yes
 - `mammoth app get` [read/none] -> mammoth.api.apps.AppsAPI.get
   example: mammoth app get 123
 - `mammoth app list` [read/none] -> mammoth.api.apps.AppsAPI.list

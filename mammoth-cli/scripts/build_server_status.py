@@ -108,6 +108,9 @@ PENDING_SERVER_CHANGE: dict[str, ServerChange] = {
     "app.build": _APPS,
     "app.templates.list": _APPS,
     "app.templates.use": _APPS,
+    "app.env.list": _APPS,
+    "app.env.set": _APPS,
+    "app.env.unset": _APPS,
 }
 
 
