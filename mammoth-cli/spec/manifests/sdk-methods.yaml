@@ -1,5 +1,5 @@
 manifest_schema_version: 1
-method_count: 1427
+method_count: 1456
 generator_version: '1'
 methods:
 - sdk_symbol: mammoth._mixins._advanced_ops.AdvancedOpsMixin.add_sql
@@ -2009,6 +2009,364 @@ methods:
   mutation_class: null
   wait_policy: null
   pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.add_member
+  implementation_origin: mammoth.api.apps.AppsAPI.add_member
+  signature: 'add_member(self, app_id: ''int'', email: ''str'', role: ''str'' = ''viewer'') -> ''dict[str,
+    Any]'''
+  openapi_operation_ids: []
+  canonical_command: app.members.add
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.build
+  implementation_origin: mammoth.api.apps.AppsAPI.build
+  signature: 'build(self, app_id: ''int'', prompt: ''str'', sources: ''_list[dict[str, Any]] | None''
+    = None, from_version: ''int | None'' = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: app.build
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.create
+  implementation_origin: mammoth.api.apps.AppsAPI.create
+  signature: 'create(self, name: ''str'', project_id: ''int | None'' = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: app.create
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.delete
+  implementation_origin: mammoth.api.apps.AppsAPI.delete
+  signature: 'delete(self, app_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: app.delete
+  alias_of: null
+  no_command_reason: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.delete_secret
+  implementation_origin: mammoth.api.apps.AppsAPI.delete_secret
+  signature: 'delete_secret(self, app_id: ''int'', name: ''str'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: null
+  alias_of: null
+  no_command_reason: 'SDK only: the Apps contract lists no CLI command for secrets.'
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.follow_build
+  implementation_origin: mammoth.api.apps.AppsAPI.follow_build
+  signature: 'follow_build(self, app_id: ''int'', started: ''Mapping[str, Any]'', timeout: ''float | None''
+    = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: null
+  alias_of: null
+  no_command_reason: SDK building block under build; the CLI follows a build with app build.
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.get
+  implementation_origin: mammoth.api.apps.AppsAPI.get
+  signature: 'get(self, app_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: app.get
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.get_build
+  implementation_origin: mammoth.api.apps.AppsAPI.get_build
+  signature: 'get_build(self, app_id: ''int'', build_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: null
+  alias_of: null
+  no_command_reason: SDK building block under build; the CLI follows a build with app build.
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.get_version
+  implementation_origin: mammoth.api.apps.AppsAPI.get_version
+  signature: 'get_version(self, app_id: ''int'', number: ''int | None'' = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: null
+  alias_of: null
+  no_command_reason: SDK building block under pull and publish; the CLI has no separate read of a version.
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.link
+  implementation_origin: mammoth.api.apps.AppsAPI.link
+  signature: 'link(self, app_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: app.open
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.list
+  implementation_origin: mammoth.api.apps.AppsAPI.list
+  signature: 'list(self, project_id: ''int | None'' = None, before_id: ''int | None'' = None, limit: ''int
+    | None'' = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: app.list
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: single_page
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.list_files
+  implementation_origin: mammoth.api.apps.AppsAPI.list_files
+  signature: 'list_files(self, app_id: ''int'', number: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: null
+  alias_of: null
+  no_command_reason: SDK building block under pull; the CLI writes a version's files with app pull.
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.list_members
+  implementation_origin: mammoth.api.apps.AppsAPI.list_members
+  signature: 'list_members(self, app_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: app.members.list
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.list_templates
+  implementation_origin: mammoth.api.apps.AppsAPI.list_templates
+  signature: list_templates(self) -> 'dict[str, Any]'
+  openapi_operation_ids: []
+  canonical_command: app.templates.list
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.publish
+  implementation_origin: mammoth.api.apps.AppsAPI.publish
+  signature: 'publish(self, app_id: ''int'', number: ''int | None'' = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: app.publish
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.pull
+  implementation_origin: mammoth.api.apps.AppsAPI.pull
+  signature: 'pull(self, app_id: ''int'', directory: ''str'', number: ''int | None'' = None) -> ''dict[str,
+    Any]'''
+  openapi_operation_ids: []
+  canonical_command: app.pull
+  alias_of: null
+  no_command_reason: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.push_dir
+  implementation_origin: mammoth.api.apps.AppsAPI.push_dir
+  signature: 'push_dir(self, app_id: ''int'', directory: ''str'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: app.push
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.push_version
+  implementation_origin: mammoth.api.apps.AppsAPI.push_version
+  signature: 'push_version(self, app_id: ''int'', files: ''_list[dict[str, str]]'', manifest: ''dict[str,
+    Any]'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: null
+  alias_of: null
+  no_command_reason: SDK building block under push_dir; the CLI pushes a whole folder with app push.
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.put_secret
+  implementation_origin: mammoth.api.apps.AppsAPI.put_secret
+  signature: 'put_secret(self, app_id: ''int'', name: ''str'', value: ''str'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: null
+  alias_of: null
+  no_command_reason: 'SDK only: a secret''s value would land in shell history, so the CLI has no command
+    for it.'
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.read_file
+  implementation_origin: mammoth.api.apps.AppsAPI.read_file
+  signature: 'read_file(self, app_id: ''int'', number: ''int'', path: ''str'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: null
+  alias_of: null
+  no_command_reason: SDK building block under pull; the CLI writes a version's files with app pull.
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.remove_member
+  implementation_origin: mammoth.api.apps.AppsAPI.remove_member
+  signature: 'remove_member(self, app_id: ''int'', member_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: app.members.remove
+  alias_of: null
+  no_command_reason: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.rename
+  implementation_origin: mammoth.api.apps.AppsAPI.rename
+  signature: 'rename(self, app_id: ''int'', name: ''str'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: app.rename
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.resume
+  implementation_origin: mammoth.api.apps.AppsAPI.resume
+  signature: 'resume(self, app_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: null
+  alias_of: null
+  no_command_reason: 'SDK only: the Apps contract lists no CLI command for the app stop switch.'
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.save_template
+  implementation_origin: mammoth.api.apps.AppsAPI.save_template
+  signature: 'save_template(self, app_id: ''int'', name: ''str'', description: ''str | None'' = None,
+    number: ''int | None'' = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: null
+  alias_of: null
+  no_command_reason: 'SDK only: the Apps contract lists no CLI command for saving a template.'
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.set_row_rules
+  implementation_origin: mammoth.api.apps.AppsAPI.set_row_rules
+  signature: 'set_row_rules(self, app_id: ''int'', rules: ''_list[dict[str, Any]]'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: null
+  alias_of: null
+  no_command_reason: 'SDK only: the Apps contract lists no CLI command for row rules.'
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.start_build
+  implementation_origin: mammoth.api.apps.AppsAPI.start_build
+  signature: 'start_build(self, app_id: ''int'', prompt: ''str'', sources: ''_list[dict[str, Any]] | None''
+    = None, from_version: ''int | None'' = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: null
+  alias_of: null
+  no_command_reason: SDK building block under build; the CLI starts a build and follows it with app build.
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.stop
+  implementation_origin: mammoth.api.apps.AppsAPI.stop
+  signature: 'stop(self, app_id: ''int'', reason: ''str | None'' = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: null
+  alias_of: null
+  no_command_reason: 'SDK only: the Apps contract lists no CLI command for the app stop switch.'
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.unpublish
+  implementation_origin: mammoth.api.apps.AppsAPI.unpublish
+  signature: 'unpublish(self, app_id: ''int'') -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: app.unpublish
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  secret_fields: []
+  reviewed_by: primary
+- sdk_symbol: mammoth.api.apps.AppsAPI.use_template
+  implementation_origin: mammoth.api.apps.AppsAPI.use_template
+  signature: 'use_template(self, template_id: ''int'', name: ''str'', mapping: ''dict[str, Any]'', project_id:
+    ''int | None'' = None) -> ''dict[str, Any]'''
+  openapi_operation_ids: []
+  canonical_command: app.templates.use
+  alias_of: null
+  no_command_reason: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
   secret_fields: []
   reviewed_by: primary
 - sdk_symbol: mammoth.api.ask_admin.AskAdminAPI.analytics_get

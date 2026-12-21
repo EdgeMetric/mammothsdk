@@ -5,6 +5,7 @@
 # data_out: false. This is separate from mutation_class: a read can still take data out.
 # Read by build_manifests.py; the backend reads the field from the compiled manifest.
 data_out_commands:
+- app.pull
 - collection.email-updates.test
 - dashboard.bi-export
 - dashboard.email-updates.test

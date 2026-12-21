@@ -44,6 +44,270 @@
       "commands": []
     },
     {
+      "method": "GET",
+      "path": "/app-templates",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.list_templates"
+      ],
+      "commands": [
+        "app.templates.list"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/app-templates/{}/use",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.use_template"
+      ],
+      "commands": [
+        "app.templates.use"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/apps",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.list"
+      ],
+      "commands": [
+        "app.list"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/apps",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.create"
+      ],
+      "commands": [
+        "app.create"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/apps/{}",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.delete"
+      ],
+      "commands": [
+        "app.delete"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/apps/{}",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.get"
+      ],
+      "commands": [
+        "app.get"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/apps/{}",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.rename"
+      ],
+      "commands": [
+        "app.rename"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/apps/{}/builds",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.start_build"
+      ],
+      "commands": []
+    },
+    {
+      "method": "GET",
+      "path": "/apps/{}/builds/{}",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.get_build"
+      ],
+      "commands": []
+    },
+    {
+      "method": "GET",
+      "path": "/apps/{}/members",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.list_members"
+      ],
+      "commands": [
+        "app.members.list"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/apps/{}/members",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.add_member"
+      ],
+      "commands": [
+        "app.members.add"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/apps/{}/members/{}",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.remove_member"
+      ],
+      "commands": [
+        "app.members.remove"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/apps/{}/publication",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.unpublish"
+      ],
+      "commands": [
+        "app.unpublish"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/apps/{}/publication",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.publish"
+      ],
+      "commands": [
+        "app.publish"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/apps/{}/row-rules",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.set_row_rules"
+      ],
+      "commands": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/apps/{}/secrets/{}",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.delete_secret"
+      ],
+      "commands": []
+    },
+    {
+      "method": "PUT",
+      "path": "/apps/{}/secrets/{}",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.put_secret"
+      ],
+      "commands": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/apps/{}/stop",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.resume"
+      ],
+      "commands": []
+    },
+    {
+      "method": "POST",
+      "path": "/apps/{}/stop",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.stop"
+      ],
+      "commands": []
+    },
+    {
+      "method": "POST",
+      "path": "/apps/{}/templates",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.save_template"
+      ],
+      "commands": []
+    },
+    {
+      "method": "POST",
+      "path": "/apps/{}/versions",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.push_version"
+      ],
+      "commands": []
+    },
+    {
+      "method": "GET",
+      "path": "/apps/{}/versions/{}",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.get_version"
+      ],
+      "commands": []
+    },
+    {
+      "method": "GET",
+      "path": "/apps/{}/versions/{}/files",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.list_files"
+      ],
+      "commands": []
+    },
+    {
+      "method": "GET",
+      "path": "/apps/{}/versions/{}/files/{}",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.read_file"
+      ],
+      "commands": []
+    },
+    {
       "method": "POST",
       "path": "/workspaces/{}/projects/{}/datasets/{}/dataviews/{}/pipeline/exports/branch-view-preview",
       "state": "pending_server_release",
@@ -101,6 +365,10 @@
     }
   ],
   "commands_without_route": [
+    "app.build",
+    "app.open",
+    "app.pull",
+    "app.push",
     "bench",
     "billing.invoice.list",
     "calc",

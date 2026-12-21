@@ -314,6 +314,23 @@ EXTRA_OP_HINTS: dict[str, dict[str, Any]] = {
     "connector.version.delete": {"operation_ids": [], "method": "DELETE"},
     # The Today page read: on mvc-service master and release, in no pinned snapshot yet.
     "agent.access.today": {"operation_ids": [], "method": "GET"},
+    # Apps (builder routes of the Apps API): on the mvc-service PRD-4183..4191 branches, in no pin yet.
+    "app.create": {"operation_ids": [], "method": "POST"},
+    "app.list": {"operation_ids": [], "method": "GET"},
+    "app.get": {"operation_ids": [], "method": "GET"},
+    "app.rename": {"operation_ids": [], "method": "PATCH"},
+    "app.delete": {"operation_ids": [], "method": "DELETE"},
+    "app.push": {"operation_ids": [], "method": "POST"},
+    "app.pull": {"operation_ids": [], "method": "GET"},
+    "app.publish": {"operation_ids": [], "method": "POST"},
+    "app.unpublish": {"operation_ids": [], "method": "DELETE"},
+    "app.members.list": {"operation_ids": [], "method": "GET"},
+    "app.members.add": {"operation_ids": [], "method": "POST"},
+    "app.members.remove": {"operation_ids": [], "method": "DELETE"},
+    "app.open": {"operation_ids": [], "method": "GET"},
+    "app.build": {"operation_ids": [], "method": "POST"},
+    "app.templates.list": {"operation_ids": [], "method": "GET"},
+    "app.templates.use": {"operation_ids": [], "method": "POST"},
     # Room topics (A1184) and house rules (#514): on mvc-service master, in no pin yet.
     "topic.list": {"operation_ids": [], "method": "GET"},
     "topic.get": {"operation_ids": [], "method": "GET"},

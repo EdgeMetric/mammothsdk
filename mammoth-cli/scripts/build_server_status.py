@@ -79,6 +79,7 @@ _AGENT_EMAIL = ServerChange(
     "mvc-service#8520 (agent-email routes for the CLI sign-in token)", "2027-01-15"
 )
 _BRANCH_OUT = ServerChange("mvc-service#7701 (branch out to a view)", "2027-01-15")
+_APPS = ServerChange("mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)", "2027-02-15")
 
 #: Commands that wait on a server change: pending, whatever their routes say. Prod serves
 #: the agent-email routes but refuses them to the CLI's sign-in token; no spec has the
@@ -91,6 +92,22 @@ PENDING_SERVER_CHANGE: dict[str, ServerChange] = {
     "view.export.branch-view-preview": _BRANCH_OUT,
     "view.source.get": _BRANCH_OUT,
     "view.source.unlink": _BRANCH_OUT,
+    "app.create": _APPS,
+    "app.list": _APPS,
+    "app.get": _APPS,
+    "app.rename": _APPS,
+    "app.delete": _APPS,
+    "app.push": _APPS,
+    "app.pull": _APPS,
+    "app.publish": _APPS,
+    "app.unpublish": _APPS,
+    "app.members.list": _APPS,
+    "app.members.add": _APPS,
+    "app.members.remove": _APPS,
+    "app.open": _APPS,
+    "app.build": _APPS,
+    "app.templates.list": _APPS,
+    "app.templates.use": _APPS,
 }
 
 

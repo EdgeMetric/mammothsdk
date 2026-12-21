@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.11.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 1384.
+Total commands: 1400.
 
 ## activity
 
@@ -2162,6 +2162,182 @@ Total commands: 1384.
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.annotations.AnnotationsAPI.update`
 - Agent example: `mammoth annotation update 123 --input '{"status": "resolved"}'`
+
+## app
+
+### `mammoth app build`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+- `PROMPT` (str, optional) — What to build or change, in plain words; or pass it via the 'prompt' input field.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.build`
+- Agent example: `mammoth app build 12 'Add a revenue chart' --yes`
+
+### `mammoth app create`
+
+**Arguments**
+
+- `NAME` (str, optional) — Name of the new app; or pass it via the 'name' input field.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.create`
+- Agent example: `mammoth app create 'Sales board' --project 7`
+
+### `mammoth app delete`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+
+- Mutation class: `destructive`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.apps.AppsAPI.delete`
+- Agent example: `mammoth app delete 123 --yes`
+
+### `mammoth app get`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.get`
+- Agent example: `mammoth app get 123`
+
+### `mammoth app list`
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.list`
+- Agent example: `mammoth app list`
+
+### `mammoth app members add`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+- `EMAIL` (str, optional) — Email of the person to share with; or pass it via the 'email' input field.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.add_member`
+- Agent example: `mammoth app members add 12 ana@example.com`
+
+### `mammoth app members list`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.list_members`
+- Agent example: `mammoth app members list 123`
+
+### `mammoth app members remove`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+- `MEMBER_ID` (int, required) — ID of the member.
+
+- Mutation class: `destructive`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.apps.AppsAPI.remove_member`
+- Agent example: `mammoth app members remove 123 456 --yes`
+
+### `mammoth app open`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.link`
+- Agent example: `mammoth app open 123`
+
+### `mammoth app publish`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `prompt_or_yes`
+- Backing SDK: `mammoth.api.apps.AppsAPI.publish`
+- Agent example: `mammoth app publish 12 --input '{"number": 3}' --yes`
+
+### `mammoth app pull`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+- `DIRECTORY` (str, required) — Folder to write the app's files and manifest into.
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.pull`
+- Agent example: `mammoth app pull 123 ./my-app`
+
+### `mammoth app push`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+- `DIRECTORY` (str, required) — App folder to push; it needs an index.html at its top level.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.push_dir`
+- Agent example: `mammoth app push 12 ./my-app`
+
+### `mammoth app rename`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+- `NAME` (str, optional) — New name for the app; or pass it via the 'name' input field.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.rename`
+- Agent example: `mammoth app rename 123 'Sales board 2'`
+
+### `mammoth app templates list`
+
+- Mutation class: `read`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.list_templates`
+- Agent example: `mammoth app templates list`
+
+### `mammoth app templates use`
+
+**Arguments**
+
+- `TEMPLATE_ID` (int, required) — ID of the template.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.use_template`
+- Agent example: `mammoth app templates use 4 --project 7 --input '{"name": "Sales board", "mapping": {"orders": 12}}'`
+
+### `mammoth app unpublish`
+
+**Arguments**
+
+- `APP_ID` (int, required) — ID of the app.
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.unpublish`
+- Agent example: `mammoth app unpublish 123`
 
 ## auth
 

@@ -11,6 +11,110 @@
     "sha256": "8551768374dfae4c4572073b0bb132661491e51947f3cb8dee16838e447137ae"
   },
   "commands": {
+    "app.build": {
+      "server_status": "pending",
+      "routes": [],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.create": {
+      "server_status": "pending",
+      "routes": [
+        "POST /apps"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.delete": {
+      "server_status": "pending",
+      "routes": [
+        "DELETE /apps/{}"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.get": {
+      "server_status": "pending",
+      "routes": [
+        "GET /apps/{}"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.list": {
+      "server_status": "pending",
+      "routes": [
+        "GET /apps"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.members.add": {
+      "server_status": "pending",
+      "routes": [
+        "POST /apps/{}/members"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.members.list": {
+      "server_status": "pending",
+      "routes": [
+        "GET /apps/{}/members"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.members.remove": {
+      "server_status": "pending",
+      "routes": [
+        "DELETE /apps/{}/members/{}"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.open": {
+      "server_status": "pending",
+      "routes": [],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.publish": {
+      "server_status": "pending",
+      "routes": [
+        "POST /apps/{}/publication"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.pull": {
+      "server_status": "pending",
+      "routes": [],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.push": {
+      "server_status": "pending",
+      "routes": [],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.rename": {
+      "server_status": "pending",
+      "routes": [
+        "PATCH /apps/{}"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.templates.list": {
+      "server_status": "pending",
+      "routes": [
+        "GET /app-templates"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.templates.use": {
+      "server_status": "pending",
+      "routes": [
+        "POST /app-templates/{}/use"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
+    "app.unpublish": {
+      "server_status": "pending",
+      "routes": [
+        "DELETE /apps/{}/publication"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
     "user.agent-email.ask.get": {
       "server_status": "pending",
       "routes": [

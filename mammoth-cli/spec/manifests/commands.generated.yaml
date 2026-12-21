@@ -9596,6 +9596,725 @@ commands:
   undo_test: null
   known_restrictions: null
   reviewed_by: primary
+- command_id: app.build
+  command_path: app build
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  - name: prompt
+    type: str
+    required: false
+    metavar: PROMPT
+    falls_back_to_field: prompt
+    help: What to build or change, in plain words; or pass it via the 'prompt' input field.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.build
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.build with validated request fields.
+  request_model: AppBuildRequest
+  result_model: AppBuildResult
+  mutation_class: benign_mutation
+  edits_target: true
+  undo:
+    strategy: irreversible
+    reason: Overwrites the app; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-BUILD
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app build APP_ID --help
+  agent_example: mammoth app build 123 'Add a revenue chart'
+  unit_tests:
+  - UT-APP-BUILD
+  contract_tests:
+  - CT-APP-BUILD-HUMAN
+  - CT-APP-BUILD-JSON
+  - CT-APP-BUILD-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Starts an AI build from the prompt and waits for it (--job-timeout) before reading
+    the build. input sources lists the views the app may read, each {label, view_id}; input from_version
+    changes an earlier version.
+  reviewed_by: primary
+- command_id: app.create
+  command_path: app create
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: name
+    type: str
+    required: false
+    metavar: NAME
+    falls_back_to_field: name
+    help: Name of the new app; or pass it via the 'name' input field.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.create
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.create with validated request fields.
+  request_model: AppCreateRequest
+  result_model: AppCreateResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: manual
+    command: app.delete
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-CREATE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app create --help
+  agent_example: mammoth app create 'Sales board'
+  unit_tests:
+  - UT-APP-CREATE
+  contract_tests:
+  - CT-APP-CREATE-HUMAN
+  - CT-APP-CREATE-JSON
+  - CT-APP-CREATE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Creates an empty app in the active project (--project). name is 1 to 120 characters;
+    push a folder with app push.
+  reviewed_by: primary
+- command_id: app.delete
+  command_path: app delete
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.delete
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.delete with validated request fields.
+  request_model: AppDeleteRequest
+  result_model: AppDeleteResult
+  mutation_class: destructive
+  edits_target: true
+  undo:
+    strategy: irreversible
+    reason: Deletes the app permanently; Mammoth keeps no copy to restore.
+  data_out: false
+  confirmation: prompt_or_yes
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-DELETE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app delete APP_ID --help
+  agent_example: mammoth app delete 123 --yes
+  unit_tests:
+  - UT-APP-DELETE
+  contract_tests:
+  - CT-APP-DELETE-HUMAN
+  - CT-APP-DELETE-JSON
+  - CT-APP-DELETE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Moves the app to the trash; people it was shared with lose it.
+  reviewed_by: primary
+- command_id: app.get
+  command_path: app get
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.get
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.get with validated request fields.
+  request_model: AppGetRequest
+  result_model: AppGetResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-APP-GET
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app get APP_ID --help
+  agent_example: mammoth app get 123
+  unit_tests:
+  - UT-APP-GET
+  contract_tests:
+  - CT-APP-GET-HUMAN
+  - CT-APP-GET-JSON
+  - CT-APP-GET-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: null
+  reviewed_by: primary
+- command_id: app.list
+  command_path: app list
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals: []
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.list
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.list with validated request fields.
+  request_model: AppListRequest
+  result_model: AppListResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: single_page
+  acceptance_evidence: live_read_only
+  live_test: LT-APP-LIST
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app list --help
+  agent_example: mammoth app list
+  unit_tests:
+  - UT-APP-LIST
+  contract_tests:
+  - CT-APP-LIST-HUMAN
+  - CT-APP-LIST-JSON
+  - CT-APP-LIST-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: The apps of a project, newest first. Page with before_id from the last page's next_before_id.
+  reviewed_by: primary
+- command_id: app.members.add
+  command_path: app members add
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  - name: email
+    type: str
+    required: false
+    metavar: EMAIL
+    falls_back_to_field: email
+    help: Email of the person to share with; or pass it via the 'email' input field.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.add_member
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.add_member with validated request fields.
+  request_model: AppMembersAddRequest
+  result_model: AppMembersAddResult
+  mutation_class: benign_mutation
+  edits_target: true
+  undo:
+    strategy: irreversible
+    reason: Adds to the app members; the journal does not know the id of the added entry, so it cannot
+      take the entry out.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-MEMBERS-ADD
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app members add APP_ID --help
+  agent_example: mammoth app members add 123 ana@example.com
+  unit_tests:
+  - UT-APP-MEMBERS-ADD
+  contract_tests:
+  - CT-APP-MEMBERS-ADD-HUMAN
+  - CT-APP-MEMBERS-ADD-JSON
+  - CT-APP-MEMBERS-ADD-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Shares the app with a person by email as a viewer.
+  reviewed_by: primary
+- command_id: app.members.list
+  command_path: app members list
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.list_members
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.list_members with validated request fields.
+  request_model: AppMembersListRequest
+  result_model: AppMembersListResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-APP-MEMBERS-LIST
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app members list APP_ID --help
+  agent_example: mammoth app members list 123
+  unit_tests:
+  - UT-APP-MEMBERS-LIST
+  contract_tests:
+  - CT-APP-MEMBERS-LIST-HUMAN
+  - CT-APP-MEMBERS-LIST-JSON
+  - CT-APP-MEMBERS-LIST-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: The people an app is shared with, each with the id app members remove takes.
+  reviewed_by: primary
+- command_id: app.members.remove
+  command_path: app members remove
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  - name: member_id
+    type: int
+    required: true
+    metavar: MEMBER_ID
+    falls_back_to_field: null
+    help: ID of the member.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.remove_member
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.remove_member with validated request fields.
+  request_model: AppMembersRemoveRequest
+  result_model: AppMembersRemoveResult
+  mutation_class: destructive
+  edits_target: true
+  undo:
+    strategy: irreversible
+    reason: Removes the app members entry; the entry is not kept, so it cannot be put back.
+  data_out: false
+  confirmation: prompt_or_yes
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-MEMBERS-REMOVE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app members remove APP_ID MEMBER_ID --help
+  agent_example: mammoth app members remove 123 456 --yes
+  unit_tests:
+  - UT-APP-MEMBERS-REMOVE
+  contract_tests:
+  - CT-APP-MEMBERS-REMOVE-HUMAN
+  - CT-APP-MEMBERS-REMOVE-JSON
+  - CT-APP-MEMBERS-REMOVE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Stops sharing with a member; take the member id from app members list.
+  reviewed_by: primary
+- command_id: app.open
+  command_path: app open
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.link
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.link with validated request fields.
+  request_model: AppOpenRequest
+  result_model: AppOpenResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-APP-OPEN
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app open APP_ID --help
+  agent_example: mammoth app open 123
+  unit_tests:
+  - UT-APP-OPEN
+  contract_tests:
+  - CT-APP-OPEN-HUMAN
+  - CT-APP-OPEN-JSON
+  - CT-APP-OPEN-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Prints the address viewers open the app at. It opens only once a version is published
+    and the viewer is allowed in.
+  reviewed_by: primary
+- command_id: app.publish
+  command_path: app publish
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.publish
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.publish with validated request fields.
+  request_model: AppPublishRequest
+  result_model: AppPublishResult
+  mutation_class: benign_mutation
+  edits_target: true
+  undo:
+    strategy: irreversible
+    reason: Overwrites the app; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: prompt_or_yes
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-PUBLISH
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app publish APP_ID --help
+  agent_example: mammoth app publish 123 --yes
+  unit_tests:
+  - UT-APP-PUBLISH
+  contract_tests:
+  - CT-APP-PUBLISH-HUMAN
+  - CT-APP-PUBLISH-JSON
+  - CT-APP-PUBLISH-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: 'Makes a version what viewers open: input number, or the latest. Publishing again
+    moves viewers to the new version.'
+  reviewed_by: primary
+- command_id: app.pull
+  command_path: app pull
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  - name: directory
+    type: str
+    required: true
+    metavar: DIRECTORY
+    falls_back_to_field: null
+    help: Folder to write the app's files and manifest into.
+    kind: local_path
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.pull
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.pull with validated request fields.
+  request_model: AppPullRequest
+  result_model: AppPullResult
+  mutation_class: read
+  data_out: true
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-APP-PULL
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app pull APP_ID DIRECTORY --help
+  agent_example: mammoth app pull 123 ./my-app
+  unit_tests:
+  - UT-APP-PULL
+  contract_tests:
+  - CT-APP-PULL-HUMAN
+  - CT-APP-PULL-JSON
+  - CT-APP-PULL-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Writes a version's files and its manifest (as mammoth-app.json) into a folder; the
+    latest version unless input number says one. app push reads the folder back.
+  reviewed_by: primary
+- command_id: app.push
+  command_path: app push
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  - name: directory
+    type: str
+    required: true
+    metavar: DIRECTORY
+    falls_back_to_field: null
+    help: App folder to push; it needs an index.html at its top level.
+    kind: local_path
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.push_dir
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.push_dir with validated request fields.
+  request_model: AppPushRequest
+  result_model: AppPushResult
+  mutation_class: benign_mutation
+  edits_target: true
+  undo:
+    strategy: irreversible
+    reason: Overwrites the app; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-PUSH
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app push APP_ID DIRECTORY --help
+  agent_example: mammoth app push 123 ./my-app
+  unit_tests:
+  - UT-APP-PUSH
+  contract_tests:
+  - CT-APP-PUSH-HUMAN
+  - CT-APP-PUSH-JSON
+  - CT-APP-PUSH-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: 'Pushes a folder as the app''s next version: every file under it except hidden ones
+    and mammoth-app.json, which is the manifest. index.html is required at the top level; at most 10 MiB.
+    Text is sent as utf-8, anything else as base64.'
+  reviewed_by: primary
+- command_id: app.rename
+  command_path: app rename
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  - name: name
+    type: str
+    required: false
+    metavar: NAME
+    falls_back_to_field: name
+    help: New name for the app; or pass it via the 'name' input field.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.rename
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.rename with validated request fields.
+  request_model: AppRenameRequest
+  result_model: AppRenameResult
+  mutation_class: benign_mutation
+  edits_target: true
+  undo:
+    strategy: irreversible
+    reason: Overwrites the app; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-RENAME
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app rename APP_ID --help
+  agent_example: mammoth app rename 123 'Sales board 2'
+  unit_tests:
+  - UT-APP-RENAME
+  contract_tests:
+  - CT-APP-RENAME-HUMAN
+  - CT-APP-RENAME-JSON
+  - CT-APP-RENAME-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: name is 1 to 120 characters.
+  reviewed_by: primary
+- command_id: app.templates.list
+  command_path: app templates list
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals: []
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.list_templates
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.list_templates with validated request fields.
+  request_model: AppTemplatesListRequest
+  result_model: AppTemplatesListResult
+  mutation_class: read
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_read_only
+  live_test: LT-APP-TEMPLATES-LIST
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app templates list --help
+  agent_example: mammoth app templates list
+  unit_tests:
+  - UT-APP-TEMPLATES-LIST
+  contract_tests:
+  - CT-APP-TEMPLATES-LIST-HUMAN
+  - CT-APP-TEMPLATES-LIST-JSON
+  - CT-APP-TEMPLATES-LIST-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: The built-in shelf and the workspace's app templates, each with the sources and
+    columns it expects.
+  reviewed_by: primary
+- command_id: app.templates.use
+  command_path: app templates use
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: template_id
+    type: int
+    required: true
+    metavar: TEMPLATE_ID
+    falls_back_to_field: null
+    help: ID of the template.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.use_template
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.use_template with validated request fields.
+  request_model: AppTemplatesUseRequest
+  result_model: AppTemplatesUseResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Moves the app templates on (use); the earlier state is not recorded and no command moves it
+      back.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-TEMPLATES-USE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app templates use TEMPLATE_ID --help
+  agent_example: 'mammoth app templates use 123 --input ''{"name": "Revenue report", "mapping": {"name":
+    "Status"}}'''
+  unit_tests:
+  - UT-APP-TEMPLATES-USE
+  contract_tests:
+  - CT-APP-TEMPLATES-USE-HUMAN
+  - CT-APP-TEMPLATES-USE-JSON
+  - CT-APP-TEMPLATES-USE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Makes a new app in the active project (--project) from a template. input name is
+    the new app's name and input mapping points each of the template's source labels at your view.
+  reviewed_by: primary
+- command_id: app.unpublish
+  command_path: app unpublish
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals:
+  - name: app_id
+    type: int
+    required: true
+    metavar: APP_ID
+    falls_back_to_field: null
+    help: ID of the app.
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.unpublish
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.unpublish with validated request fields.
+  request_model: AppUnpublishRequest
+  result_model: AppUnpublishResult
+  mutation_class: benign_mutation
+  edits_target: true
+  undo:
+    strategy: irreversible
+    reason: Overwrites the app; the earlier value is not kept, so it cannot be restored.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-UNPUBLISH
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app unpublish APP_ID --help
+  agent_example: mammoth app unpublish 123
+  unit_tests:
+  - UT-APP-UNPUBLISH
+  contract_tests:
+  - CT-APP-UNPUBLISH-HUMAN
+  - CT-APP-UNPUBLISH-JSON
+  - CT-APP-UNPUBLISH-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Takes the published version down; viewers lose the app until it is published again.
+  reviewed_by: primary
 - command_id: auth.connected-apps.list
   command_path: auth connected-apps list
   disposition: command

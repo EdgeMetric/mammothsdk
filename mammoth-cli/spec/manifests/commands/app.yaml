@@ -1,0 +1,152 @@
+manifest_schema_version: 1
+commands:
+- command_id: app.build
+  output_schema:
+    ref: WriteResult
+  agent_example: mammoth app build 12 'Add a revenue chart' --yes
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  readback:
+    command: app.get
+    ids:
+      app_id: positional.0
+    kind: object
+  undo:
+    strategy: irreversible
+    reason: Adds a new version from the prompt; earlier versions are kept, so publish an earlier one again
+      with app publish.
+- command_id: app.create
+  output_schema:
+    ref: WriteResult
+  agent_example: mammoth app create 'Sales board' --project 7
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  readback:
+    command: app.get
+    ids:
+      app_id: result.id
+    kind: object
+- command_id: app.delete
+  output_schema:
+    ref: WriteResult
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  readback:
+    command: app.list
+    ids: {}
+    kind: object
+  undo:
+    strategy: irreversible
+    reason: Moves the app to the trash, which the CLI cannot restore from; restore it in the web app's
+      trash.
+- command_id: app.get
+  output_schema:
+    ref: OpenObject
+- command_id: app.list
+  output_schema:
+    ref: OpenObject
+- command_id: app.members.add
+  output_schema:
+    ref: WriteResult
+  agent_example: mammoth app members add 12 ana@example.com
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  readback:
+    command: app.members.list
+    ids:
+      app_id: positional.0
+    kind: object
+  undo:
+    strategy: manual
+    command: app.members.remove
+    note: Run it with the member's id from app members list, not the email.
+- command_id: app.members.list
+  output_schema:
+    ref: OpenObject
+- command_id: app.members.remove
+  output_schema:
+    ref: WriteResult
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  readback:
+    command: app.members.list
+    ids:
+      app_id: positional.0
+    kind: object
+- command_id: app.open
+  output_schema:
+    ref: OpenObject
+- command_id: app.publish
+  output_schema:
+    ref: WriteResult
+  agent_example: 'mammoth app publish 12 --input ''{"number": 3}'' --yes'
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  no_readback: returns the publication
+  undo:
+    strategy: manual
+    command: app.publish
+    note: Run it with the number of the version that was published before (app get shows the versions),
+      not the one just published.
+- command_id: app.pull
+  output_schema:
+    ref: OpenObject
+- command_id: app.push
+  output_schema:
+    ref: WriteResult
+  agent_example: mammoth app push 12 ./my-app
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  no_readback: returns the new version
+  undo:
+    strategy: irreversible
+    reason: Adds a new version; earlier versions are kept, so publish an earlier one again with app publish.
+- command_id: app.rename
+  output_schema:
+    ref: WriteResult
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  readback:
+    command: app.get
+    ids:
+      app_id: positional.0
+    kind: object
+- command_id: app.templates.list
+  output_schema:
+    ref: OpenObject
+- command_id: app.templates.use
+  output_schema:
+    ref: WriteResult
+  agent_example: 'mammoth app templates use 4 --project 7 --input ''{"name": "Sales board", "mapping":
+    {"orders": 12}}'''
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  no_readback: returns the new app
+  undo:
+    strategy: manual
+    command: app.delete
+    note: Run it with the id of the new app (in its result).
+- command_id: app.unpublish
+  output_schema:
+    ref: WriteResult
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  readback:
+    command: app.get
+    ids:
+      app_id: positional.0
+    kind: object
+  undo:
+    strategy: manual
+    command: app.publish
+    note: Run it with the number of the version that was published (app publish APP_ID with input number).

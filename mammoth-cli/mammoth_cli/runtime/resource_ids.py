@@ -78,6 +78,8 @@ CREATE_RESOURCES: dict[str, Created | None] = {
     "workspace.view-template.create": Created("view_template", plain_id=True),
     "agent.access.request.create": Created("access_request"),
     "annotation.create": Created("annotation"),
+    "app.create": Created("app", plain_id=True),
+    "app.templates.use": Created("app", plain_id=True),
     "room.create": Created("room", plain_id=True),
     "topic.create": Created("topic", plain_id=True),
     "automation.create": Created("automation"),

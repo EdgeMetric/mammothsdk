@@ -149,6 +149,31 @@ INTERNAL_ONLY: dict[str, str] = {
 # route is on master and the SDK call matches a real operation. The master-20261109
 # pin (origin/master@154ddb559a) serves every earlier entry, so they are gone.
 PENDING_SERVER_RELEASE: dict[str, str] = {
+    # Apps (builder routes): on the mvc-service PRD-4183..4191 branches, in no pin yet.
+    "GET /apps": "mvc-service PRD-4183..4191 (Apps)",
+    "POST /apps": "mvc-service PRD-4183..4191 (Apps)",
+    "GET /apps/{}": "mvc-service PRD-4183..4191 (Apps)",
+    "PATCH /apps/{}": "mvc-service PRD-4183..4191 (Apps)",
+    "DELETE /apps/{}": "mvc-service PRD-4183..4191 (Apps)",
+    "POST /apps/{}/versions": "mvc-service PRD-4183..4191 (Apps)",
+    "GET /apps/{}/versions/{}": "mvc-service PRD-4183..4191 (Apps)",
+    "GET /apps/{}/versions/{}/files": "mvc-service PRD-4183..4191 (Apps)",
+    "GET /apps/{}/versions/{}/files/{}": "mvc-service PRD-4183..4191 (Apps)",
+    "POST /apps/{}/publication": "mvc-service PRD-4183..4191 (Apps)",
+    "DELETE /apps/{}/publication": "mvc-service PRD-4183..4191 (Apps)",
+    "POST /apps/{}/stop": "mvc-service PRD-4183..4191 (Apps)",
+    "DELETE /apps/{}/stop": "mvc-service PRD-4183..4191 (Apps)",
+    "GET /apps/{}/members": "mvc-service PRD-4183..4191 (Apps)",
+    "POST /apps/{}/members": "mvc-service PRD-4183..4191 (Apps)",
+    "DELETE /apps/{}/members/{}": "mvc-service PRD-4183..4191 (Apps)",
+    "PUT /apps/{}/row-rules": "mvc-service PRD-4183..4191 (Apps)",
+    "POST /apps/{}/builds": "mvc-service PRD-4183..4191 (Apps)",
+    "GET /apps/{}/builds/{}": "mvc-service PRD-4183..4191 (Apps)",
+    "GET /app-templates": "mvc-service PRD-4183..4191 (Apps)",
+    "POST /apps/{}/templates": "mvc-service PRD-4183..4191 (Apps)",
+    "POST /app-templates/{}/use": "mvc-service PRD-4183..4191 (Apps)",
+    "PUT /apps/{}/secrets/{}": "mvc-service PRD-4183..4191 (Apps)",
+    "DELETE /apps/{}/secrets/{}": "mvc-service PRD-4183..4191 (Apps)",
     # The SDK posts every run verb through one helper whose last path segment is a
     # variable; each concrete verb (extend, pause, resume, retry, stop) is on master.
     "POST /agents/sessions/{}/runs/{}/{}": "origin/master@154ddb559a",

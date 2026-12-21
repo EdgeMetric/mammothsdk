@@ -30,6 +30,14 @@ edits_target_commands:
 - annotation.comment.add
 - annotation.delete
 - annotation.update
+- app.build
+- app.delete
+- app.members.add
+- app.members.remove
+- app.publish
+- app.push
+- app.rename
+- app.unpublish
 - auth.connected-apps.revoke
 - automation.delete
 - automation.restore

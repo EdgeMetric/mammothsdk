@@ -121,6 +121,21 @@ _PENDING_ROUTE_ALLOWLIST: dict[str, str] = {
         "calls PUT .../topics/{id}/tables (ChangeAskTopicTable), whose operation id the "
         "manifest gives to topic.add-table"
     ),
+    **{
+        command_id: "the Apps API routes ship with mvc-service PRD-4183..PRD-4191, not merged yet"
+        for command_id in (
+            "app.build",
+            "app.create",
+            "app.delete",
+            "app.members.add",
+            "app.members.remove",
+            "app.publish",
+            "app.push",
+            "app.rename",
+            "app.templates.use",
+            "app.unpublish",
+        )
+    },
 }
 
 

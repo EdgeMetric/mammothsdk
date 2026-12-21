@@ -28,9 +28,52 @@ def _optional_project_id() -> tuple[PositionalSpec, ...]:
     )
 
 
+_APP_ID = PositionalSpec(name="app_id", type=int, required=True, help="ID of the app.")
+
+
+def _app_text(name: str, help_text: str, example: str) -> PositionalSpec:
+    """A text positional of an ``app`` command that may also come from the ``--input`` field."""
+    return PositionalSpec(
+        name=name,
+        type=str,
+        required=False,
+        help=f"{help_text}; or pass it via the '{name}' input field.",
+        falls_back_to_field=name,
+        example_value=example,
+    )
+
+
+def _app_folder(help_text: str) -> PositionalSpec:
+    """The local folder positional of ``app push`` and ``app pull``."""
+    return PositionalSpec(
+        name="directory",
+        type=str,
+        required=True,
+        help=help_text,
+        kind=LOCAL_PATH,
+        example_value="./my-app",
+    )
+
+
 # Commands whose positionals the signature cannot express correctly. Each entry
 # replaces the derivation wholesale; the drift test proves the union is right.
 POSITIONAL_OVERRIDES: dict[str, tuple[PositionalSpec, ...]] = {
+    # Apps: the name, email and prompt are text a person types, the folder is on the CLI's machine.
+    "app.create": (_app_text("name", "Name of the new app", "Sales board"),),
+    "app.rename": (_APP_ID, _app_text("name", "New name for the app", "Sales board 2")),
+    "app.members.add": (
+        _APP_ID,
+        _app_text("email", "Email of the person to share with", "ana@example.com"),
+    ),
+    "app.build": (
+        _APP_ID,
+        _app_text("prompt", "What to build or change, in plain words", "Add a revenue chart"),
+    ),
+    "app.push": (
+        _APP_ID,
+        _app_folder("App folder to push; it needs an index.html at its top level."),
+    ),
+    "app.pull": (_APP_ID, _app_folder("Folder to write the app's files and manifest into.")),
     # Settings > Emails: the email's kind (or source and key) is named on the command line.
     "workspace.email-settings.kind.set": (
         PositionalSpec(

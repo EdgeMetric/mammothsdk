@@ -1001,6 +1001,247 @@ sdk_methods:
   wait_policy: null
   pagination_policy: null
   openapi_operation_ids: []
+- sdk_symbol: mammoth.api.apps.AppsAPI.list
+  canonical_command: app.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: single_page
+  openapi_operation_ids: []
+  notes: The apps of a project, newest first. Page with before_id from the last page's next_before_id.
+- sdk_symbol: mammoth.api.apps.AppsAPI.create
+  canonical_command: app.create
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Creates an empty app in the active project (--project). name is 1 to 120 characters; push a folder
+    with app push.
+- sdk_symbol: mammoth.api.apps.AppsAPI.get
+  canonical_command: app.get
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+- sdk_symbol: mammoth.api.apps.AppsAPI.rename
+  canonical_command: app.rename
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: name is 1 to 120 characters.
+- sdk_symbol: mammoth.api.apps.AppsAPI.delete
+  canonical_command: app.delete
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Moves the app to the trash; people it was shared with lose it.
+- sdk_symbol: mammoth.api.apps.AppsAPI.link
+  canonical_command: app.open
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Prints the address viewers open the app at. It opens only once a version is published and the
+    viewer is allowed in.
+- sdk_symbol: mammoth.api.apps.AppsAPI.push_version
+  canonical_command: null
+  alias_of: null
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  openapi_operation_ids: []
+  notes: SDK building block under push_dir; the CLI pushes a whole folder with app push.
+- sdk_symbol: mammoth.api.apps.AppsAPI.push_dir
+  canonical_command: app.push
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: 'Pushes a folder as the app''s next version: every file under it except hidden ones and mammoth-app.json,
+    which is the manifest. index.html is required at the top level; at most 10 MiB. Text is sent as utf-8,
+    anything else as base64.'
+- sdk_symbol: mammoth.api.apps.AppsAPI.get_version
+  canonical_command: null
+  alias_of: null
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  openapi_operation_ids: []
+  notes: SDK building block under pull and publish; the CLI has no separate read of a version.
+- sdk_symbol: mammoth.api.apps.AppsAPI.list_files
+  canonical_command: null
+  alias_of: null
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  openapi_operation_ids: []
+  notes: SDK building block under pull; the CLI writes a version's files with app pull.
+- sdk_symbol: mammoth.api.apps.AppsAPI.read_file
+  canonical_command: null
+  alias_of: null
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  openapi_operation_ids: []
+  notes: SDK building block under pull; the CLI writes a version's files with app pull.
+- sdk_symbol: mammoth.api.apps.AppsAPI.pull
+  canonical_command: app.pull
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Writes a version's files and its manifest (as mammoth-app.json) into a folder; the latest version
+    unless input number says one. app push reads the folder back.
+- sdk_symbol: mammoth.api.apps.AppsAPI.publish
+  canonical_command: app.publish
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  confirmation: prompt_or_yes
+  notes: 'Makes a version what viewers open: input number, or the latest. Publishing again moves viewers
+    to the new version.'
+- sdk_symbol: mammoth.api.apps.AppsAPI.unpublish
+  canonical_command: app.unpublish
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Takes the published version down; viewers lose the app until it is published again.
+- sdk_symbol: mammoth.api.apps.AppsAPI.stop
+  canonical_command: null
+  alias_of: null
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  openapi_operation_ids: []
+  notes: 'SDK only: the Apps contract lists no CLI command for the app stop switch.'
+- sdk_symbol: mammoth.api.apps.AppsAPI.resume
+  canonical_command: null
+  alias_of: null
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  openapi_operation_ids: []
+  notes: 'SDK only: the Apps contract lists no CLI command for the app stop switch.'
+- sdk_symbol: mammoth.api.apps.AppsAPI.list_members
+  canonical_command: app.members.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: The people an app is shared with, each with the id app members remove takes.
+- sdk_symbol: mammoth.api.apps.AppsAPI.add_member
+  canonical_command: app.members.add
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Shares the app with a person by email as a viewer.
+- sdk_symbol: mammoth.api.apps.AppsAPI.remove_member
+  canonical_command: app.members.remove
+  alias_of: null
+  mutation_class: destructive
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Stops sharing with a member; take the member id from app members list.
+- sdk_symbol: mammoth.api.apps.AppsAPI.set_row_rules
+  canonical_command: null
+  alias_of: null
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  openapi_operation_ids: []
+  notes: 'SDK only: the Apps contract lists no CLI command for row rules.'
+- sdk_symbol: mammoth.api.apps.AppsAPI.start_build
+  canonical_command: null
+  alias_of: null
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  openapi_operation_ids: []
+  notes: SDK building block under build; the CLI starts a build and follows it with app build.
+- sdk_symbol: mammoth.api.apps.AppsAPI.get_build
+  canonical_command: null
+  alias_of: null
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  openapi_operation_ids: []
+  notes: SDK building block under build; the CLI follows a build with app build.
+- sdk_symbol: mammoth.api.apps.AppsAPI.follow_build
+  canonical_command: null
+  alias_of: null
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  openapi_operation_ids: []
+  notes: SDK building block under build; the CLI follows a build with app build.
+- sdk_symbol: mammoth.api.apps.AppsAPI.build
+  canonical_command: app.build
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Starts an AI build from the prompt and waits for it (--job-timeout) before reading the build.
+    input sources lists the views the app may read, each {label, view_id}; input from_version changes
+    an earlier version.
+- sdk_symbol: mammoth.api.apps.AppsAPI.list_templates
+  canonical_command: app.templates.list
+  alias_of: null
+  mutation_class: read
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: The built-in shelf and the workspace's app templates, each with the sources and columns it expects.
+- sdk_symbol: mammoth.api.apps.AppsAPI.save_template
+  canonical_command: null
+  alias_of: null
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  openapi_operation_ids: []
+  notes: 'SDK only: the Apps contract lists no CLI command for saving a template.'
+- sdk_symbol: mammoth.api.apps.AppsAPI.use_template
+  canonical_command: app.templates.use
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Makes a new app in the active project (--project) from a template. input name is the new app's
+    name and input mapping points each of the template's source labels at your view.
+- sdk_symbol: mammoth.api.apps.AppsAPI.put_secret
+  canonical_command: null
+  alias_of: null
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  openapi_operation_ids: []
+  notes: 'SDK only: a secret''s value would land in shell history, so the CLI has no command for it.'
+- sdk_symbol: mammoth.api.apps.AppsAPI.delete_secret
+  canonical_command: null
+  alias_of: null
+  mutation_class: null
+  wait_policy: null
+  pagination_policy: null
+  openapi_operation_ids: []
+  notes: 'SDK only: the Apps contract lists no CLI command for secrets.'
 - sdk_symbol: mammoth.api.automations.AutomationsAPI.capabilities
   canonical_command: automation.capabilities
   alias_of: null

@@ -476,6 +476,41 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth annotation update` [benign_mutation/none] -> mammoth.api.annotations.AnnotationsAPI.update
   example: mammoth annotation update 123 --input '{"status": "resolved"}'
 
+## app
+
+- `mammoth app build` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.build
+  example: mammoth app build 12 'Add a revenue chart' --yes
+- `mammoth app create` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.create
+  example: mammoth app create 'Sales board' --project 7
+- `mammoth app delete` [destructive/prompt_or_yes] -> mammoth.api.apps.AppsAPI.delete
+  example: mammoth app delete 123 --yes
+- `mammoth app get` [read/none] -> mammoth.api.apps.AppsAPI.get
+  example: mammoth app get 123
+- `mammoth app list` [read/none] -> mammoth.api.apps.AppsAPI.list
+  example: mammoth app list
+- `mammoth app members add` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.add_member
+  example: mammoth app members add 12 ana@example.com
+- `mammoth app members list` [read/none] -> mammoth.api.apps.AppsAPI.list_members
+  example: mammoth app members list 123
+- `mammoth app members remove` [destructive/prompt_or_yes] -> mammoth.api.apps.AppsAPI.remove_member
+  example: mammoth app members remove 123 456 --yes
+- `mammoth app open` [read/none] -> mammoth.api.apps.AppsAPI.link
+  example: mammoth app open 123
+- `mammoth app publish` [benign_mutation/prompt_or_yes] -> mammoth.api.apps.AppsAPI.publish
+  example: mammoth app publish 12 --input '{"number": 3}' --yes
+- `mammoth app pull` [read/none] -> mammoth.api.apps.AppsAPI.pull
+  example: mammoth app pull 123 ./my-app
+- `mammoth app push` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.push_dir
+  example: mammoth app push 12 ./my-app
+- `mammoth app rename` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.rename
+  example: mammoth app rename 123 'Sales board 2'
+- `mammoth app templates list` [read/none] -> mammoth.api.apps.AppsAPI.list_templates
+  example: mammoth app templates list
+- `mammoth app templates use` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.use_template
+  example: mammoth app templates use 4 --project 7 --input '{"name": "Sales board", "mapping": {"orders": 12}}'
+- `mammoth app unpublish` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.unpublish
+  example: mammoth app unpublish 123
+
 ## auth
 
 - `mammoth auth connected-apps list` [read/none] -> mammoth.api.user_profile.UserProfileAPI.connected_apps

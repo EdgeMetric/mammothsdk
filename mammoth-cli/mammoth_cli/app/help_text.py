@@ -28,6 +28,10 @@ _GROUP_DESCRIPTIONS = {
     "addon": "Manage workspace add-ons.",
     "agent": "Work with Mammoth agent sessions, the changes a chat made, and its runs.",
     "ai": "Generate AI-assisted expressions and conditions.",
+    "app": (
+        "Build and publish apps: a folder of web files (index.html and what it loads) and a "
+        "manifest, pushed to a project as numbered versions that viewers open from a link."
+    ),
     "annotation": "Manage annotations on Mammoth resources.",
     "auth": "Sign in, sign out, and inspect credentials.",
     "automation": "Create and manage automations.",
@@ -442,6 +446,7 @@ _ROOT_HELP_PANELS = {
     "batch": "Work with data",
     "dashboard": "Build and share",
     "collection": "Build and share",
+    "app": "Build and share",
     "report": "Build and share",
     "room": "Manage resources",
     "topic": "Manage resources",
