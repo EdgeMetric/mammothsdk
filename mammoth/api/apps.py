@@ -448,7 +448,7 @@ class AppsAPI:
             "GET", f"/apps/{positive_id('app_id', app_id)}/versions/{which}"
         )
 
-    async def list_files(self, app_id: int, number: int) -> dict[str, Any]:
+    async def list_files(self, app_id: int, number: int) -> _list[dict[str, Any]]:
         """List the files of one version.
 
         Args:
@@ -456,9 +456,9 @@ class AppsAPI:
             number: The version number.
 
         Returns:
-            ``{"files": [{"path", "content_type", ...}]}``.
+            The files, each ``{"path", "content_type"}``.
         """
-        return await self._client._request_json(
+        return await self._client._request_list(
             "GET",
             f"/apps/{positive_id('app_id', app_id)}/versions/{positive_id('number', number)}/files",
         )
@@ -496,7 +496,7 @@ class AppsAPI:
         listed = await self.list_files(app_id, version["number"])
         contents = [
             (entry["path"], await self._file_bytes(app_id, version["number"], entry["path"]))
-            for entry in listed["files"]
+            for entry in listed
         ]
         written = write_app_files(directory, contents, version["manifest"])
         return {
