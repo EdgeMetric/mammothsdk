@@ -573,11 +573,13 @@ class AppsAPI:
             reason: Why, kept with the stop.
 
         Returns:
-            The stop record.
+            ``{"app_id": ..., "stopped": True}`` and the ``reason`` when one was given.
         """
-        return await self._client._request_json(
-            "POST", f"/apps/{positive_id('app_id', app_id)}/stop", json=given(reason=reason)
+        query = given(reason=reason)
+        await self._client._request_json(
+            "POST", f"/apps/{positive_id('app_id', app_id)}/stop", params=query
         )
+        return {"app_id": app_id, "stopped": True, **query}
 
     async def resume(self, app_id: int) -> dict[str, Any]:
         """Lift a stop.
@@ -866,17 +868,17 @@ class AppsAPI:
             for label, choice in mapping.items()
         }
 
-    async def env_list(self, app_id: int) -> dict[str, Any]:
+    async def env_list(self, app_id: int) -> _list[dict[str, Any]]:
         """List an app's environment variables.
 
         Args:
             app_id: ID of the app.
 
         Returns:
-            The variables, each ``name`` and ``is_secret``; a secret's value is never returned,
-            a plain variable's is.
+            The variables, each ``name`` and ``is_secret`` (and ``value`` when it is not a
+            secret); a secret's value is never returned.
         """
-        return await self._client._request_json("GET", f"/apps/{positive_id('app_id', app_id)}/env")
+        return await self._client._request_list("GET", f"/apps/{positive_id('app_id', app_id)}/env")
 
     async def env_set(
         self, app_id: int, name: str, value: str, is_secret: bool = True
