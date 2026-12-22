@@ -1033,6 +1033,15 @@ sdk_methods:
   pagination_policy: none
   openapi_operation_ids: []
   notes: name is 1 to 120 characters.
+- sdk_symbol: mammoth.api.apps.AppsAPI.create_embed_session
+  canonical_command: app.embed-session.create
+  alias_of: null
+  mutation_class: benign_mutation
+  wait_policy: not_async
+  pagination_policy: none
+  openapi_operation_ids: []
+  notes: Swaps a host-signed embed token (input token, from a file or stdin) for an app session. The
+    session is a credential, so the command needs --reveal; save it at once.
 - sdk_symbol: mammoth.api.apps.AppsAPI.delete
   canonical_command: app.delete
   alias_of: null

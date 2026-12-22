@@ -490,6 +490,8 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth app embed-keys list 123
 - `mammoth app embed-keys revoke` [destructive/prompt_or_yes] -> mammoth.api.apps.AppsAPI.revoke_embed_key
   example: mammoth app embed-keys revoke 123 k_1a2b3c --yes
+- `mammoth app embed-session create` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.create_embed_session
+  example: mammoth app embed-session create --input session.json --reveal
 - `mammoth app env list` [read/none] -> mammoth.api.apps.AppsAPI.env_list
   example: mammoth app env list 123
 - `mammoth app env set` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.env_set
@@ -529,7 +531,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth app templates save` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.save_template
   example: mammoth app templates save 12 'Sales board' --input '{"number": 3}'
 - `mammoth app templates use` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.use_template
-  example: mammoth app templates use 4 --project 7 --input '{"name": "Sales board", "mapping": {"orders": 12}}'
+  example: mammoth app templates use builtin:invoice-portal --project 7 --input '{"name": "Sales board", "mapping": {"invoices": 12}}'
 - `mammoth app unpublish` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.unpublish
   example: mammoth app unpublish 123
 - `mammoth app versions files` [read/none] -> mammoth.api.apps.AppsAPI.list_files

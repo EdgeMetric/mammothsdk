@@ -26,21 +26,21 @@ Generated from the reviewed manifests. Do not edit by hand.
 
 ## Public SDK method parity
 
-- Total public methods: `1461`
-- With canonical command: `1338`
+- Total public methods: `1462`
+- With canonical command: `1339`
 - Alias of another command: `40`
 - Reviewed SDK-only exemptions: `83`
 
 ## Command surface
 
-- Canonical + convenience commands: `1412`
+- Canonical + convenience commands: `1413`
 
 ### Mutation classes
 
 | Mutation class | Count |
 |---|---:|
 | read | 596 |
-| benign_mutation | 435 |
+| benign_mutation | 436 |
 | reversible_pipeline | 43 |
 | destructive | 104 |
 | high_impact | 154 |
@@ -51,7 +51,7 @@ Generated from the reviewed manifests. Do not edit by hand.
 | Evidence class | Count |
 |---|---:|
 | contract_only_high_impact | 316 |
-| contract_only_no_disposable_fixture | 184 |
+| contract_only_no_disposable_fixture | 185 |
 | live_disposable_project | 393 |
 | live_read_only | 519 |
 

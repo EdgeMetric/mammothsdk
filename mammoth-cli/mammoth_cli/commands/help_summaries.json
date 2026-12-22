@@ -234,6 +234,7 @@
   "app.embed-keys.create": "Make an embed key.",
   "app.embed-keys.list": "List the keys a host signs embed tokens with, to show the app inside its own page.",
   "app.embed-keys.revoke": "Revoke an embed key: tokens signed with it stop opening the app.",
+  "app.embed-session.create": "Swap a host-signed embed token for an app session, as a host page does.",
   "app.env.list": "List an app's environment variables.",
   "app.env.set": "Set an environment variable of the app, for its server-side calls.",
   "app.env.unset": "Remove an environment variable of the app.",

@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.5.11.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 1412.
+Total commands: 1413.
 
 ## activity
 
@@ -2233,6 +2233,13 @@ Total commands: 1412.
 - Backing SDK: `mammoth.api.apps.AppsAPI.revoke_embed_key`
 - Agent example: `mammoth app embed-keys revoke 123 k_1a2b3c --yes`
 
+### `mammoth app embed-session create`
+
+- Mutation class: `benign_mutation`
+- Confirmation: `none`
+- Backing SDK: `mammoth.api.apps.AppsAPI.create_embed_session`
+- Agent example: `mammoth app embed-session create --input session.json --reveal`
+
 ### `mammoth app env list`
 
 **Arguments**
@@ -2447,12 +2454,12 @@ Total commands: 1412.
 
 **Arguments**
 
-- `TEMPLATE_ID` (int, required) — ID of the template.
+- `TEMPLATE_ID` (str, required) — ID of the template.
 
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.apps.AppsAPI.use_template`
-- Agent example: `mammoth app templates use 4 --project 7 --input '{"name": "Sales board", "mapping": {"orders": 12}}'`
+- Agent example: `mammoth app templates use builtin:invoice-portal --project 7 --input '{"name": "Sales board", "mapping": {"invoices": 12}}'`
 
 ### `mammoth app unpublish`
 

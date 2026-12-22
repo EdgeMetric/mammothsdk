@@ -62,6 +62,16 @@ Result: `AppEmbedKeysRevokeResult`; mutation `destructive`, confirmation `prompt
 
 Status on release: untried; no live run recorded.
 
+### `app.embed-session.create`
+
+Run: `mammoth app embed-session create`. Exact input fields: `mammoth schema get app.embed-session.create`.
+
+Example: `mammoth app embed-session create --input session.json --reveal`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Result: `AppEmbedSessionCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+
+Status on release: untried; no live run recorded.
+
 ### `app.env.list`
 
 Run: `mammoth app env list`. Exact input fields: `mammoth schema get app.env.list`.
@@ -256,7 +266,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth app templates use`. Exact input fields: `mammoth schema get app.templates.use`.
 
-Example: `mammoth app templates use 4 --project 7 --input '{"name": "Sales board", "mapping": {"orders": 12}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth app templates use builtin:invoice-portal --project 7 --input '{"name": "Sales board", "mapping": {"invoices": 12}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AppTemplatesUseResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

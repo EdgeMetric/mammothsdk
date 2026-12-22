@@ -44,6 +44,18 @@
       "commands": []
     },
     {
+      "method": "POST",
+      "path": "/app-runtime/embed-session",
+      "state": "pending_server_release",
+      "pending_in": "mvc-service PRD-4183..4191 (Apps)",
+      "sdk_symbols": [
+        "mammoth.api.apps.AppsAPI.create_embed_session"
+      ],
+      "commands": [
+        "app.embed-session.create"
+      ]
+    },
+    {
       "method": "GET",
       "path": "/app-templates",
       "state": "pending_server_release",

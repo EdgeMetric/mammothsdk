@@ -129,6 +129,7 @@ _PENDING_ROUTE_ALLOWLIST: dict[str, str] = {
             "app.delete",
             "app.embed-keys.create",
             "app.embed-keys.revoke",
+            "app.embed-session.create",
             "app.env.set",
             "app.env.unset",
             "app.members.add",

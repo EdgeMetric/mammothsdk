@@ -9874,6 +9874,46 @@ commands:
   known_restrictions: Revokes an embed key, so tokens signed with it stop opening the app. Take the key_id
     from app embed-keys list.
   reviewed_by: primary
+- command_id: app.embed-session.create
+  command_path: app embed-session create
+  disposition: command
+  alias_of: null
+  operation_ids: []
+  positionals: []
+  options: []
+  sdk_symbol: mammoth.api.apps.AppsAPI.create_embed_session
+  sdk_conversion: Call mammoth.api.apps.AppsAPI.create_embed_session with validated request fields.
+  request_model: AppEmbedSessionCreateRequest
+  result_model: AppEmbedSessionCreateResult
+  mutation_class: benign_mutation
+  edits_target: false
+  undo:
+    strategy: irreversible
+    reason: Creates a new app embed session, and no delete command exists for it; remove it in the web
+      app.
+  data_out: false
+  confirmation: none
+  wait_policy: not_async
+  pagination_policy: none
+  acceptance_evidence: live_disposable_project
+  live_test: LT-APP-EMBED-SESSION-CREATE
+  live_exemption_reason: null
+  contract_fixture: null
+  required_fixture_guard: null
+  secret_fields: []
+  human_example: mammoth app embed-session create --help
+  agent_example: mammoth app embed-session create --output json --no-input
+  unit_tests:
+  - UT-APP-EMBED-SESSION-CREATE
+  contract_tests:
+  - CT-APP-EMBED-SESSION-CREATE-HUMAN
+  - CT-APP-EMBED-SESSION-CREATE-JSON
+  - CT-APP-EMBED-SESSION-CREATE-ERROR
+  draft_test: null
+  undo_test: null
+  known_restrictions: Swaps a host-signed embed token (input token, from a file or stdin) for an app session.
+    The session is a credential, so the command needs --reveal; save it at once.
+  reviewed_by: primary
 - command_id: app.env.list
   command_path: app env list
   disposition: command
@@ -10743,7 +10783,7 @@ commands:
   operation_ids: []
   positionals:
   - name: template_id
-    type: int
+    type: str
     required: true
     metavar: TEMPLATE_ID
     falls_back_to_field: null
@@ -10770,8 +10810,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth app templates use TEMPLATE_ID --help
-  agent_example: 'mammoth app templates use 123 --input ''{"name": "Revenue report", "mapping": {"name":
-    "Status"}}'''
+  agent_example: 'mammoth app templates use resource-123 --input ''{"name": "Revenue report", "mapping":
+    {"name": "Status"}}'''
   unit_tests:
   - UT-APP-TEMPLATES-USE
   contract_tests:

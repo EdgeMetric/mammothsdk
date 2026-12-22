@@ -51,6 +51,13 @@
       ],
       "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
     },
+    "app.embed-session.create": {
+      "server_status": "pending",
+      "routes": [
+        "POST /app-runtime/embed-session"
+      ],
+      "waits_on": "mvc-service PRD-4183..PRD-4191 (the Apps API builder routes)"
+    },
     "app.env.list": {
       "server_status": "pending",
       "routes": [
