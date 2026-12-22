@@ -7,7 +7,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added (next mammoth-cli)
-- `view data get`, `view data aggregate`, `view data profile` and the other reads that name their source in `meta` now say how fresh it is (#573): `meta.dataset.updated_at`, `meta.view.updated_at` and `meta.view.data_updated_at`, each ISO-8601 UTC or `null`, with no extra API call. The dataset's `updated_at` also moves on a settings or column change, not only on new data; `meta.view.data_updated_at` moves only when the view's data does.
+- `view data get`, `view data aggregate`, `view data profile` and the other reads that name their source in `meta` now say how fresh it is (#573): `meta.dataset.updated_at`, `meta.view.updated_at` and `meta.view.data_updated_at`, each ISO-8601 UTC or `null`, with no extra API call. The dataset's `updated_at` also moves on a settings or column change, not only on new data; `meta.view.data_updated_at` is when the view's rows were last computed, so creating the view, a pipeline change or a reset also moves it.
 
 ## mammoth-io 0.8.70, mammoth-cli 2.5.11 (2026-12-15)
 

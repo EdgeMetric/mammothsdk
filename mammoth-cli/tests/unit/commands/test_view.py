@@ -3785,7 +3785,13 @@ def test_data_reads_say_when_the_dataset_and_view_were_updated(
     assert meta["view"]["updated_at"] == "2026-12-20T10:00:00.250000Z"
     assert meta["view"]["data_updated_at"] == "2026-12-21T10:00:00Z"
     asked = [c[1] for c in fake_service.call_log if c[0] == _DATASET_GET]
-    assert [c["fields"] for c in asked] == [DATASET_META_FIELDS]
+    # Literal, not the constants: a timestamp dropped from either must fail here.
+    assert [c["fields"] for c in asked] == ["id,name,stats,updated_at"]
+    view_fields = [c[1].get("fields") for c in fake_service.call_log if c[0] == _DATAVIEW_GET]
+    if command == "get":
+        assert view_fields == [None]
+    else:
+        assert "id,name,row_count,updated_at,data_updated_at" in view_fields
 
 
 def test_view_list_without_dataset_id_reads_datasets_in_waves(

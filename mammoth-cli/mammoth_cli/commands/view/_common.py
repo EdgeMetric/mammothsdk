@@ -425,7 +425,8 @@ def _finish_meta(
     """Fill ``meta`` with the dataset and view facts the two reads returned.
 
     A timestamp is the server's field of the same name in UTC, None when it sent none. A
-    view's ``updated_at`` moves on an edit to the view; ``data_updated_at`` on new data.
+    view's ``updated_at`` moves on an edit to the view; ``data_updated_at`` is
+    when its rows were last computed, which a pipeline change or a reset also does.
     """
     dataset = dataset.get("dataset", dataset) if isinstance(dataset, dict) else {}
     view = view if isinstance(view, dict) else {}
