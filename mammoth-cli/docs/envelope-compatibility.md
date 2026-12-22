@@ -13,6 +13,14 @@ may change in which release, so a consumer knows what it can rely on.
 - `schema get` (`{requested, schemas, errors}`) records, including `output_schema` where a command declares one.
 - `mammoth run` line keys and its JSON Lines output.
 
+## Added in mammoth-cli 2.6.0 (version 1, no break)
+
+- `meta.dataset.updated_at`, `meta.view.updated_at` and `meta.view.data_updated_at` on the
+  view reads that carry `meta.dataset` and `meta.view`: ISO-8601 UTC, or `null` when the
+  server sent none. The dataset's `updated_at` also moves on a settings or column change;
+  the view's `updated_at` moves on an edit to the view. `data_updated_at` is when the view's
+  rows were last computed: creating the view, a pipeline change or a reset also moves it.
+
 Message text (`error.message`, `hint`, human output) is not part of the contract: branch on
 codes, never on wording.
 

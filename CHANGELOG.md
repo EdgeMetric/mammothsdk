@@ -17,6 +17,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `mammoth app create|list|get|rename|delete|push|pull|open|publish|unpublish|build`, `app members list|add|remove`, `app templates list|save|use`, `app versions files`, `app stop|resume`, `app row-rules get|set` (the rules as `--input rules.json`), `app embed-keys list|create|revoke` (`create` prints its secret only with `--reveal`), `app embed-session create` (the host-signed token from a file or stdin; needs `--reveal`, which prints the session) and `app env list|set|unset`. `push` and `pull` take the app id and a folder. `app env set APP_ID NAME VALUE` makes a secret; `--plain` makes a plain variable, and `-` as the value reads it from stdin, out of shell history.
 - MCP tools `create_app`, `list_apps`, `get_app`, `push_app`, `publish_app` (ask the user first), `build_app` and `get_app_build`. `client.trash` and `mammoth trash list|add|restore` take the type `app`. `use_template` and `app templates use` take a string template id, so built-in ones (`builtin:invoice-portal`) work.
 
+## mammoth-cli 2.6.0 (2026-12-22)
+
+### Added (mammoth-cli 2.6.0)
+- `view data get`, `view data aggregate`, `view data profile` and the other reads that name their source in `meta` now say how fresh it is (#573): `meta.dataset.updated_at`, `meta.view.updated_at` and `meta.view.data_updated_at`, each ISO-8601 UTC or `null`, with no extra API call. The dataset's `updated_at` also moves on a settings or column change, not only on new data; `meta.view.data_updated_at` is when the view's rows were last computed, so creating the view, a pipeline change or a reset also moves it.
+
 ## mammoth-io 0.8.70, mammoth-cli 2.5.11 (2026-12-15)
 
 ### Added (mammoth-cli 2.5.11)
