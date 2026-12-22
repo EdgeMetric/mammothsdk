@@ -6,7 +6,7 @@ Every command returns the standard JSON envelope. On nonzero exit, read the erro
 
 Run: `mammoth app build`. Exact input fields: `mammoth schema get app.build`.
 
-Example: `mammoth app build 12 'Add a revenue chart' --yes`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth app build 123 'Add a revenue chart'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AppBuildResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -16,7 +16,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth app create`. Exact input fields: `mammoth schema get app.create`.
 
-Example: `mammoth app create 'Sales board' --project 7`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth app create 'Sales board'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AppCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -36,7 +36,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth app embed-keys create`. Exact input fields: `mammoth schema get app.embed-keys.create`.
 
-Example: `mammoth app embed-keys create 12 --reveal`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth app embed-keys create 123 --reveal`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AppEmbedKeysCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -66,7 +66,9 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth app embed-session create`. Exact input fields: `mammoth schema get app.embed-session.create`.
 
-Example: `mammoth app embed-session create --input session.json --reveal`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth app embed-session create --input /private/path/request.json --reveal`. Placeholders are illustrative; resolve IDs and input from observed reads.
+
+Secret fields: pass the body as `--input FILE` (mode 0600); never inline.
 
 Result: `AppEmbedSessionCreateResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -86,7 +88,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth app env set`. Exact input fields: `mammoth schema get app.env.set`.
 
-Example: `printf %s "$KEY" | mammoth app env set 12 OPENAI_API_KEY -`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth app env set 123 OPENAI_API_KEY -`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AppEnvSetResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -126,7 +128,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth app members add`. Exact input fields: `mammoth schema get app.members.add`.
 
-Example: `mammoth app members add 12 ana@example.com`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth app members add 123 ana@example.com`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AppMembersAddResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -166,7 +168,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth app publish`. Exact input fields: `mammoth schema get app.publish`.
 
-Example: `mammoth app publish 12 --input '{"number": 3}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth app publish 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `AppPublishResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
@@ -186,7 +188,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth app push`. Exact input fields: `mammoth schema get app.push`.
 
-Example: `mammoth app push 12 ./my-app`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth app push 123 ./my-app`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AppPushResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -226,7 +228,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth app row-rules set`. Exact input fields: `mammoth schema get app.row-rules.set`.
 
-Example: `mammoth app row-rules set 12 --input rules.json --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth app row-rules set 123 --input '{"rules": [{"source": "invoices", "column": "vendor", "values_by": "viewer_email"}]}' --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `AppRowRulesSetResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
@@ -236,7 +238,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth app stop`. Exact input fields: `mammoth schema get app.stop`.
 
-Example: `mammoth app stop 12 --input '{"reason": "Wrong numbers"}' --yes`. Illustrative only: append `--yes` after observing an owned target.
+Example: `mammoth app stop 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
 Result: `AppStopResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
@@ -256,7 +258,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth app templates save`. Exact input fields: `mammoth schema get app.templates.save`.
 
-Example: `mammoth app templates save 12 'Sales board' --input '{"number": 3}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth app templates save 123 'Sales board'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AppTemplatesSaveResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 
@@ -266,7 +268,7 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth app templates use`. Exact input fields: `mammoth schema get app.templates.use`.
 
-Example: `mammoth app templates use builtin:invoice-portal --project 7 --input '{"name": "Sales board", "mapping": {"invoices": 12}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth app templates use builtin:invoice-portal --input '{"name": "Sales board", "mapping": {"invoices": 12}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
 
 Result: `AppTemplatesUseResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
 

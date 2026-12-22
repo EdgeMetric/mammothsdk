@@ -36,6 +36,14 @@ _PROTECTED_INPUT_PATH = "/private/path/request.json"
 # Commands whose useful example the SDK signature cannot express: a distinct
 # second id, an optional-but-central input field, or two views to compare.
 _FIXED_EXAMPLES: dict[str, tuple[tuple[str, ...], dict[str, Any]]] = {
+    "app.row-rules.set": (
+        ("123",),
+        {"rules": [{"source": "invoices", "column": "vendor", "values_by": "viewer_email"}]},
+    ),
+    "app.templates.use": (
+        ("builtin:invoice-portal",),
+        {"name": "Sales board", "mapping": {"invoices": 12}},
+    ),
     "view.optimize": (("123",), {}),
     "workflow.schedule.set": (("123",), {"frequency": "weekly", "by_week_day": ["mo"]}),
     "view.transform.batch": (

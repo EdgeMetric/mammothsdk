@@ -3,7 +3,6 @@ commands:
 - command_id: app.build
   output_schema:
     ref: WriteResult
-  agent_example: mammoth app build 12 'Add a revenue chart' --yes
   live_test: null
   live_exemption_reason: Needs a server with the Apps API; contract coverage only.
   acceptance_evidence: contract_only_no_disposable_fixture
@@ -19,7 +18,6 @@ commands:
 - command_id: app.create
   output_schema:
     ref: WriteResult
-  agent_example: mammoth app create 'Sales board' --project 7
   live_test: null
   live_exemption_reason: Needs a server with the Apps API; contract coverage only.
   acceptance_evidence: contract_only_no_disposable_fixture
@@ -45,7 +43,6 @@ commands:
 - command_id: app.embed-keys.create
   output_schema:
     ref: WriteResult
-  agent_example: mammoth app embed-keys create 12 --reveal
   live_test: null
   live_exemption_reason: Needs a server with the Apps API; contract coverage only.
   acceptance_evidence: contract_only_no_disposable_fixture
@@ -69,10 +66,8 @@ commands:
       app_id: positional.0
     kind: object
 - command_id: app.embed-session.create
-  secret_fields: [token]
   output_schema:
     ref: WriteResult
-  agent_example: mammoth app embed-session create --input session.json --reveal
   live_test: null
   live_exemption_reason: Needs a server with the Apps API; contract coverage only.
   acceptance_evidence: contract_only_no_disposable_fixture
@@ -87,7 +82,6 @@ commands:
 - command_id: app.env.set
   output_schema:
     ref: WriteResult
-  agent_example: printf %s "$KEY" | mammoth app env set 12 OPENAI_API_KEY -
   live_test: null
   live_exemption_reason: Needs a server with the Apps API; contract coverage only.
   acceptance_evidence: contract_only_no_disposable_fixture
@@ -120,7 +114,6 @@ commands:
 - command_id: app.members.add
   output_schema:
     ref: WriteResult
-  agent_example: mammoth app members add 12 ana@example.com
   live_test: null
   live_exemption_reason: Needs a server with the Apps API; contract coverage only.
   acceptance_evidence: contract_only_no_disposable_fixture
@@ -153,7 +146,6 @@ commands:
 - command_id: app.publish
   output_schema:
     ref: WriteResult
-  agent_example: 'mammoth app publish 12 --input ''{"number": 3}'' --yes'
   live_test: null
   live_exemption_reason: Needs a server with the Apps API; contract coverage only.
   acceptance_evidence: contract_only_no_disposable_fixture
@@ -169,7 +161,6 @@ commands:
 - command_id: app.push
   output_schema:
     ref: WriteResult
-  agent_example: mammoth app push 12 ./my-app
   live_test: null
   live_exemption_reason: Needs a server with the Apps API; contract coverage only.
   acceptance_evidence: contract_only_no_disposable_fixture
@@ -209,7 +200,6 @@ commands:
 - command_id: app.row-rules.set
   output_schema:
     ref: WriteResult
-  agent_example: mammoth app row-rules set 12 --input rules.json --yes
   live_test: null
   live_exemption_reason: Needs a server with the Apps API; contract coverage only.
   acceptance_evidence: contract_only_no_disposable_fixture
@@ -225,7 +215,6 @@ commands:
 - command_id: app.stop
   output_schema:
     ref: WriteResult
-  agent_example: 'mammoth app stop 12 --input ''{"reason": "Wrong numbers"}'' --yes'
   live_test: null
   live_exemption_reason: Needs a server with the Apps API; contract coverage only.
   acceptance_evidence: contract_only_no_disposable_fixture
@@ -244,7 +233,6 @@ commands:
 - command_id: app.templates.save
   output_schema:
     ref: WriteResult
-  agent_example: 'mammoth app templates save 12 ''Sales board'' --input ''{"number": 3}'''
   live_test: null
   live_exemption_reason: Needs a server with the Apps API; contract coverage only.
   acceptance_evidence: contract_only_no_disposable_fixture
@@ -256,8 +244,6 @@ commands:
 - command_id: app.templates.use
   output_schema:
     ref: WriteResult
-  agent_example: 'mammoth app templates use builtin:invoice-portal --project 7 --input ''{"name": "Sales board", "mapping":
-    {"invoices": 12}}'''
   live_test: null
   live_exemption_reason: Needs a server with the Apps API; contract coverage only.
   acceptance_evidence: contract_only_no_disposable_fixture

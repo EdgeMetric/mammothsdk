@@ -2071,7 +2071,8 @@ methods:
   mutation_class: benign_mutation
   wait_policy: not_async
   pagination_policy: none
-  secret_fields: []
+  secret_fields:
+  - token
   reviewed_by: primary
 - sdk_symbol: mammoth.api.apps.AppsAPI.delete
   implementation_origin: mammoth.api.apps.AppsAPI.delete

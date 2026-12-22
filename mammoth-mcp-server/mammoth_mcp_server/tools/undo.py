@@ -35,7 +35,7 @@ from ..server import mcp_server
 from ..tool_kinds import DESTRUCTIVE_OUTSIDE, READS
 from .pipeline import get_pipeline
 
-type TrashKind = Literal["dataview", "dataset", "dashboard", "automation"]
+type TrashKind = Literal["dataview", "dataset", "dashboard", "automation", "app"]
 type UndoWhat = Literal["trash", "pipeline", "batch"]
 
 
@@ -96,8 +96,8 @@ async def list_trash(
     Args:
         workspace_id: Which workspace the project is in.
         project_id: Which project.
-        kind: Only "dataview", "dataset", "dashboard" or "automation". Omit for
-            all of them.
+        kind: Only "dataview", "dataset", "dashboard", "automation" or "app". Omit for
+            all but apps, which are listed only with "app".
         offset: How many items to skip, for the next page: `next_offset`.
 
     Returns:

@@ -2175,7 +2175,7 @@ Total commands: 1413.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.apps.AppsAPI.build`
-- Agent example: `mammoth app build 12 'Add a revenue chart' --yes`
+- Agent example: `mammoth app build 123 'Add a revenue chart'`
 
 ### `mammoth app create`
 
@@ -2186,7 +2186,7 @@ Total commands: 1413.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.apps.AppsAPI.create`
-- Agent example: `mammoth app create 'Sales board' --project 7`
+- Agent example: `mammoth app create 'Sales board'`
 
 ### `mammoth app delete`
 
@@ -2208,7 +2208,7 @@ Total commands: 1413.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.apps.AppsAPI.create_embed_key`
-- Agent example: `mammoth app embed-keys create 12 --reveal`
+- Agent example: `mammoth app embed-keys create 123 --reveal`
 
 ### `mammoth app embed-keys list`
 
@@ -2238,7 +2238,7 @@ Total commands: 1413.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.apps.AppsAPI.create_embed_session`
-- Agent example: `mammoth app embed-session create --input session.json --reveal`
+- Agent example: `mammoth app embed-session create --input /private/path/request.json --reveal`
 
 ### `mammoth app env list`
 
@@ -2262,7 +2262,7 @@ Total commands: 1413.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.apps.AppsAPI.env_set`
-- Agent example: `printf %s "$KEY" | mammoth app env set 12 OPENAI_API_KEY -`
+- Agent example: `mammoth app env set 123 OPENAI_API_KEY -`
 
 ### `mammoth app env unset`
 
@@ -2304,7 +2304,7 @@ Total commands: 1413.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.apps.AppsAPI.add_member`
-- Agent example: `mammoth app members add 12 ana@example.com`
+- Agent example: `mammoth app members add 123 ana@example.com`
 
 ### `mammoth app members list`
 
@@ -2349,7 +2349,7 @@ Total commands: 1413.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.apps.AppsAPI.publish`
-- Agent example: `mammoth app publish 12 --input '{"number": 3}' --yes`
+- Agent example: `mammoth app publish 123 --yes`
 
 ### `mammoth app pull`
 
@@ -2373,7 +2373,7 @@ Total commands: 1413.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.apps.AppsAPI.push_dir`
-- Agent example: `mammoth app push 12 ./my-app`
+- Agent example: `mammoth app push 123 ./my-app`
 
 ### `mammoth app rename`
 
@@ -2418,7 +2418,7 @@ Total commands: 1413.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.apps.AppsAPI.set_row_rules`
-- Agent example: `mammoth app row-rules set 12 --input rules.json --yes`
+- Agent example: `mammoth app row-rules set 123 --input '{"rules": [{"source": "invoices", "column": "vendor", "values_by": "viewer_email"}]}' --yes`
 
 ### `mammoth app stop`
 
@@ -2429,7 +2429,7 @@ Total commands: 1413.
 - Mutation class: `benign_mutation`
 - Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.apps.AppsAPI.stop`
-- Agent example: `mammoth app stop 12 --input '{"reason": "Wrong numbers"}' --yes`
+- Agent example: `mammoth app stop 123 --yes`
 
 ### `mammoth app templates list`
 
@@ -2448,7 +2448,7 @@ Total commands: 1413.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.apps.AppsAPI.save_template`
-- Agent example: `mammoth app templates save 12 'Sales board' --input '{"number": 3}'`
+- Agent example: `mammoth app templates save 123 'Sales board'`
 
 ### `mammoth app templates use`
 
@@ -2459,7 +2459,7 @@ Total commands: 1413.
 - Mutation class: `benign_mutation`
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.apps.AppsAPI.use_template`
-- Agent example: `mammoth app templates use builtin:invoice-portal --project 7 --input '{"name": "Sales board", "mapping": {"invoices": 12}}'`
+- Agent example: `mammoth app templates use builtin:invoice-portal --input '{"name": "Sales board", "mapping": {"invoices": 12}}'`
 
 ### `mammoth app unpublish`
 

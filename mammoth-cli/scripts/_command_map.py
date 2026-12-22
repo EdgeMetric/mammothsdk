@@ -179,6 +179,7 @@ PENDING_SERVER_RELEASE: dict[str, str] = {
     "GET /apps/{}/embed-keys": "mvc-service PRD-4183..4191 (Apps)",
     "POST /apps/{}/embed-keys": "mvc-service PRD-4183..4191 (Apps)",
     "DELETE /apps/{}/embed-keys/{}": "mvc-service PRD-4183..4191 (Apps)",
+    # Stays after the Apps API ships: the route is hidden from the schema, so no pin lists it.
     "POST /app-runtime/embed-session": "mvc-service PRD-4183..4191 (Apps)",
     # The SDK posts every run verb through one helper whose last path segment is a
     # variable; each concrete verb (extend, pause, resume, retry, stop) is on master.

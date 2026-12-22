@@ -9900,9 +9900,10 @@ commands:
   live_exemption_reason: null
   contract_fixture: null
   required_fixture_guard: null
-  secret_fields: []
+  secret_fields:
+  - token
   human_example: mammoth app embed-session create --help
-  agent_example: 'mammoth app embed-session create --input ''{"token": "replace-with-secret"}'' --reveal'
+  agent_example: mammoth app embed-session create --input /private/path/request.json --reveal
   unit_tests:
   - UT-APP-EMBED-SESSION-CREATE
   contract_tests:
@@ -10633,7 +10634,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth app row-rules set APP_ID --help
-  agent_example: 'mammoth app row-rules set 123 --input ''{"rules": [{"name": "Status"}]}'' --yes'
+  agent_example: 'mammoth app row-rules set 123 --input ''{"rules": [{"source": "invoices", "column":
+    "vendor", "values_by": "viewer_email"}]}'' --yes'
   unit_tests:
   - UT-APP-ROW-RULES-SET
   contract_tests:
@@ -10810,8 +10812,8 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth app templates use TEMPLATE_ID --help
-  agent_example: 'mammoth app templates use resource-123 --input ''{"name": "Revenue report", "mapping":
-    {"name": "Status"}}'''
+  agent_example: 'mammoth app templates use builtin:invoice-portal --input ''{"name": "Sales board", "mapping":
+    {"invoices": 12}}'''
   unit_tests:
   - UT-APP-TEMPLATES-USE
   contract_tests:

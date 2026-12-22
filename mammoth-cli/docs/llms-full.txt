@@ -479,23 +479,23 @@ Sensitive structured input must come from a private file or pipe; never put secr
 ## app
 
 - `mammoth app build` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.build
-  example: mammoth app build 12 'Add a revenue chart' --yes
+  example: mammoth app build 123 'Add a revenue chart'
 - `mammoth app create` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.create
-  example: mammoth app create 'Sales board' --project 7
+  example: mammoth app create 'Sales board'
 - `mammoth app delete` [destructive/prompt_or_yes] -> mammoth.api.apps.AppsAPI.delete
   example: mammoth app delete 123 --yes
 - `mammoth app embed-keys create` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.create_embed_key
-  example: mammoth app embed-keys create 12 --reveal
+  example: mammoth app embed-keys create 123 --reveal
 - `mammoth app embed-keys list` [read/none] -> mammoth.api.apps.AppsAPI.list_embed_keys
   example: mammoth app embed-keys list 123
 - `mammoth app embed-keys revoke` [destructive/prompt_or_yes] -> mammoth.api.apps.AppsAPI.revoke_embed_key
   example: mammoth app embed-keys revoke 123 k_1a2b3c --yes
 - `mammoth app embed-session create` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.create_embed_session
-  example: mammoth app embed-session create --input session.json --reveal
+  example: mammoth app embed-session create --input /private/path/request.json --reveal
 - `mammoth app env list` [read/none] -> mammoth.api.apps.AppsAPI.env_list
   example: mammoth app env list 123
 - `mammoth app env set` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.env_set
-  example: printf %s "$KEY" | mammoth app env set 12 OPENAI_API_KEY -
+  example: mammoth app env set 123 OPENAI_API_KEY -
 - `mammoth app env unset` [destructive/prompt_or_yes] -> mammoth.api.apps.AppsAPI.env_unset
   example: mammoth app env unset 123 OPENAI_API_KEY --yes
 - `mammoth app get` [read/none] -> mammoth.api.apps.AppsAPI.get
@@ -503,7 +503,7 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth app list` [read/none] -> mammoth.api.apps.AppsAPI.list
   example: mammoth app list
 - `mammoth app members add` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.add_member
-  example: mammoth app members add 12 ana@example.com
+  example: mammoth app members add 123 ana@example.com
 - `mammoth app members list` [read/none] -> mammoth.api.apps.AppsAPI.list_members
   example: mammoth app members list 123
 - `mammoth app members remove` [destructive/prompt_or_yes] -> mammoth.api.apps.AppsAPI.remove_member
@@ -511,11 +511,11 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth app open` [read/none] -> mammoth.api.apps.AppsAPI.link
   example: mammoth app open 123
 - `mammoth app publish` [benign_mutation/prompt_or_yes] -> mammoth.api.apps.AppsAPI.publish
-  example: mammoth app publish 12 --input '{"number": 3}' --yes
+  example: mammoth app publish 123 --yes
 - `mammoth app pull` [read/none] -> mammoth.api.apps.AppsAPI.pull
   example: mammoth app pull 123 ./my-app
 - `mammoth app push` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.push_dir
-  example: mammoth app push 12 ./my-app
+  example: mammoth app push 123 ./my-app
 - `mammoth app rename` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.rename
   example: mammoth app rename 123 'Sales board 2'
 - `mammoth app resume` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.resume
@@ -523,15 +523,15 @@ Sensitive structured input must come from a private file or pipe; never put secr
 - `mammoth app row-rules get` [read/none] -> mammoth.api.apps.AppsAPI.get_row_rules
   example: mammoth app row-rules get 123
 - `mammoth app row-rules set` [benign_mutation/prompt_or_yes] -> mammoth.api.apps.AppsAPI.set_row_rules
-  example: mammoth app row-rules set 12 --input rules.json --yes
+  example: mammoth app row-rules set 123 --input '{"rules": [{"source": "invoices", "column": "vendor", "values_by": "viewer_email"}]}' --yes
 - `mammoth app stop` [benign_mutation/prompt_or_yes] -> mammoth.api.apps.AppsAPI.stop
-  example: mammoth app stop 12 --input '{"reason": "Wrong numbers"}' --yes
+  example: mammoth app stop 123 --yes
 - `mammoth app templates list` [read/none] -> mammoth.api.apps.AppsAPI.list_templates
   example: mammoth app templates list
 - `mammoth app templates save` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.save_template
-  example: mammoth app templates save 12 'Sales board' --input '{"number": 3}'
+  example: mammoth app templates save 123 'Sales board'
 - `mammoth app templates use` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.use_template
-  example: mammoth app templates use builtin:invoice-portal --project 7 --input '{"name": "Sales board", "mapping": {"invoices": 12}}'
+  example: mammoth app templates use builtin:invoice-portal --input '{"name": "Sales board", "mapping": {"invoices": 12}}'
 - `mammoth app unpublish` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.unpublish
   example: mammoth app unpublish 123
 - `mammoth app versions files` [read/none] -> mammoth.api.apps.AppsAPI.list_files

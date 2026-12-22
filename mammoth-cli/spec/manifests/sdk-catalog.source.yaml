@@ -1035,6 +1035,7 @@ sdk_methods:
   notes: name is 1 to 120 characters.
 - sdk_symbol: mammoth.api.apps.AppsAPI.create_embed_session
   canonical_command: app.embed-session.create
+  secret_fields: [token]
   alias_of: null
   mutation_class: benign_mutation
   wait_policy: not_async

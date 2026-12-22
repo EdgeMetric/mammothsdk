@@ -163,6 +163,7 @@ FIELD_ENUMS: dict[str, dict[str, tuple[str, ...]]] = {
         f"skill.{verb}": {"scope": ("user", "project")}
         for verb in ("install", "path", "uninstall", "update")
     },
+    "app.members.add": {"role": ("viewer",)},
     "trash.list": {
         "type": ("dataview", "dataset", "dashboard", "automation", "app"),
         "order": ("asc", "desc"),
