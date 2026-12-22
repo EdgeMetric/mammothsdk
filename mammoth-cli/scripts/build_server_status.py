@@ -119,6 +119,7 @@ PENDING_SERVER_CHANGE: dict[str, ServerChange] = {
     "app.embed-keys.create": _APPS,
     "app.embed-keys.revoke": _APPS,
     "app.templates.save": _APPS,
+    "app.embed-session.create": _APPS,
     "app.versions.files": _APPS,
 }
 

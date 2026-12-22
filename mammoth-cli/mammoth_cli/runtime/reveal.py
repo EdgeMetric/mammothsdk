@@ -37,6 +37,8 @@ REVEAL_COMMANDS = frozenset(
         "support.notification.tools-key.create",
         # The embed key's secret, shown only in the answer that makes the key.
         "app.embed-keys.create",
+        # A viewer's app session: a credential the name rule does not mask.
+        "app.embed-session.create",
     }
 )
 
@@ -47,12 +49,14 @@ ONCE_ONLY_SECRETS: dict[str, str | None] = {
     "workflow.start": "callback_url",
     "support.notification.tools-key.create": None,
     "app.embed-keys.create": None,
+    "app.embed-session.create": None,
 }
 
 #: Output fields the name rule leaves alone but that are this command's credential.
 SECRET_OUTPUT_FIELDS: dict[str, tuple[str, ...]] = {
     "view.export.live-link.key": ("key", "url_with_key"),
     "support.notification.tools-key.create": ("key",),
+    "app.embed-session.create": ("session",),
 }
 
 #: Commands whose credential the in-app agent may not reveal: ``--reveal`` is refused when

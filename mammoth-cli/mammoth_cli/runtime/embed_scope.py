@@ -62,6 +62,8 @@ EMBEDDED_UNAVAILABLE = frozenset(
         "support.notification.tools-key.create",
         # The same for an embed key's secret.
         "app.embed-keys.create",
+        # And for an app session.
+        "app.embed-session.create",
     }
 )
 

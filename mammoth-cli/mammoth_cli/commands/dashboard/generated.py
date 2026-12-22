@@ -200,7 +200,7 @@ _HANDLE_KEPT = frozenset(
 
 
 #: Commands whose input carries a secret: a file or stdin only.
-_SECRET_INPUT = frozenset({"workflow.link.fire"})
+_SECRET_INPUT = frozenset({"app.embed-session.create", "workflow.link.fire"})
 
 
 def _check_sdk_rules(command_id: str, kwargs: dict[str, Any]) -> None:

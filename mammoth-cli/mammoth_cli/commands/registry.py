@@ -1671,6 +1671,7 @@ _TARGETS: dict[str, str] = {
     "app.embed-keys.list": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "app.embed-keys.create": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "app.embed-keys.revoke": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
+    "app.embed-session.create": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "app.templates.save": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "app.versions.files": "mammoth_cli.commands.dashboard.generated:generated_dashboard",
     "topic.list": "mammoth_cli.commands.dashboard.generated:generated_dashboard",

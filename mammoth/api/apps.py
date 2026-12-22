@@ -712,6 +712,20 @@ class AppsAPI:
         )
         return {"app_id": app_id, "key_id": key_id, "revoked": True}
 
+    async def create_embed_session(self, token: str) -> dict[str, Any]:
+        """Swap a host-signed embed token for an app session, as a host page does.
+
+        Args:
+            token: ``{board, viewer, exp}`` signed HS256 with one of the app's embed keys;
+                ``board`` is the app's link token and ``viewer`` is ``{email, name?}``.
+
+        Returns:
+            ``{"session", "expires_at", "viewer", "app"}``. The session is a credential.
+        """
+        return await self._client._request_json(
+            "POST", "/app-runtime/embed-session", json={"token": _text("token", token)}
+        )
+
     # ------------------------------------------------------------------
     # Builds
     # ------------------------------------------------------------------
@@ -869,7 +883,7 @@ class AppsAPI:
 
     async def use_template(
         self,
-        template_id: int,
+        template_id: str,
         name: str,
         mapping: dict[str, Any],
         project_id: int | None = None,
@@ -877,7 +891,8 @@ class AppsAPI:
         """Make a new app from a template, pointing its sources at your views.
 
         Args:
-            template_id: ID of the template.
+            template_id: ID of the template, as ``list_templates`` shows it: a number for a
+                workspace template, ``builtin:<name>`` for a built-in one.
             name: Name of the new app.
             mapping: For each source label of the template, either a view id (the view's
                 columns are named as the template names them) or
@@ -889,24 +904,25 @@ class AppsAPI:
         """
         if not isinstance(mapping, dict):
             raise MammothValidationError(ERR_MAPPING)
+        template = _text("template_id", str(template_id))
         body = {
             "project_id": self._proj(project_id),
             "name": _app_name(name),
-            "mapping": await self._full_mapping(template_id, mapping),
+            "mapping": await self._full_mapping(template, mapping),
         }
         return await self._client._request_json(
-            "POST", f"/app-templates/{positive_id('template_id', template_id)}/use", json=body
+            "POST", f"/app-templates/{quote(template, safe=':')}/use", json=body
         )
 
     async def _full_mapping(
-        self, template_id: int, mapping: dict[str, Any]
+        self, template_id: str, mapping: dict[str, Any]
     ) -> dict[str, dict[str, Any]]:
         """The mapping with each short ``label: view_id`` made ``{view_id, columns}``."""
         if not any(isinstance(choice, int) for choice in mapping.values()):
             return mapping
         shelf = (await self.list_templates())["templates"]
         labels = next(
-            (t["labels"] for t in shelf if t["id"] == positive_id("template_id", template_id)),
+            (t["labels"] for t in shelf if str(t["id"]) == template_id),
             None,
         )
         if labels is None:

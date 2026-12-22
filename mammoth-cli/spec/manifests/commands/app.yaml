@@ -39,9 +39,9 @@ commands:
     ids: {}
     kind: object
   undo:
-    strategy: irreversible
-    reason: Moves the app to the trash, which the CLI cannot restore from; restore it in the web app's
-      trash.
+    strategy: manual
+    command: trash.restore
+    note: 'Run it with input items [{"id": the app id, "type": "app"}].'
 - command_id: app.embed-keys.create
   output_schema:
     ref: WriteResult
@@ -68,6 +68,18 @@ commands:
     ids:
       app_id: positional.0
     kind: object
+- command_id: app.embed-session.create
+  output_schema:
+    ref: WriteResult
+  agent_example: mammoth app embed-session create --input session.json --reveal
+  live_test: null
+  live_exemption_reason: Needs a server with the Apps API; contract coverage only.
+  acceptance_evidence: contract_only_no_disposable_fixture
+  no_readback: returns the session, shown once
+  undo:
+    strategy: irreversible
+    reason: Opens a session that lasts until it expires; revoke the embed key to stop its tokens opening
+      new ones.
 - command_id: app.env.list
   output_schema:
     ref: OpenObjectList
@@ -243,8 +255,8 @@ commands:
 - command_id: app.templates.use
   output_schema:
     ref: WriteResult
-  agent_example: 'mammoth app templates use 4 --project 7 --input ''{"name": "Sales board", "mapping":
-    {"orders": 12}}'''
+  agent_example: 'mammoth app templates use builtin:invoice-portal --project 7 --input ''{"name": "Sales board", "mapping":
+    {"invoices": 12}}'''
   live_test: null
   live_exemption_reason: Needs a server with the Apps API; contract coverage only.
   acceptance_evidence: contract_only_no_disposable_fixture

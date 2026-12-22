@@ -164,7 +164,7 @@ FIELD_ENUMS: dict[str, dict[str, tuple[str, ...]]] = {
         for verb in ("install", "path", "uninstall", "update")
     },
     "trash.list": {
-        "type": ("dataview", "dataset", "dashboard", "automation"),
+        "type": ("dataview", "dataset", "dashboard", "automation", "app"),
         "order": ("asc", "desc"),
     },
     "support.billing.cancel-subscription": {"when": ("now", "period_end")},

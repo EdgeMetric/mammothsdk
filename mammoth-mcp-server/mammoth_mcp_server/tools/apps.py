@@ -14,7 +14,7 @@ from ..tool_kinds import CHANGES, DESTRUCTIVE_OUTSIDE, READS
 NO_SUCH_APP = "No app with app_id {0} in this workspace. list_apps names them."
 BUILD_STILL_RUNNING = (
     "The build is still running. When job_id is set, ask again with get_job and that job_id;"
-    " once it is done, the build's version is the app's latest: publish_app with no number"
+    " when it is null, ask get_app_build with build_id. Once it is done, the build's version is the app's latest: publish_app with no number"
     " publishes it. build_id names the build, and job_id is null when it has no job to follow."
 )
 
@@ -135,6 +135,23 @@ async def publish_app(
     return {**_shown(published), "link": link}
 
 
+@mcp_server.tool(title="Get app build", annotations=READS)
+async def get_app_build(workspace_id: int, app_id: int, build_id: int) -> dict[str, JsonValue]:
+    """Read one AI build of an app: how it stands and the version it made.
+
+    Args:
+        workspace_id: Which workspace the app is in.
+        app_id: Which app, as `list_apps` lists it.
+        build_id: Which build, as `build_app` reports it while it is still running.
+
+    Returns:
+        The build: `id`, `status`, `result_version` and `error`.
+    """
+    async with build_client(workspace_id) as client:
+        build = await read_sdk_errors(client.apps.get_build(app_id, build_id))
+    return _shown(build)
+
+
 @mcp_server.tool(title="Build app with AI", annotations=CHANGES)
 async def build_app(
     workspace_id: int,
@@ -155,7 +172,8 @@ async def build_app(
     Returns:
         The finished build: `id`, `status`, `result_version` (the version it made) and
         `error`. When the build is still running, `build_id`, `job_id` (null when the build has
-        no job) and `next_step`: check a `job_id` with `get_job`.
+        no job) and `next_step`: check a `job_id` with `get_job`, or the build with
+        `get_app_build`.
     """
     async with build_client(workspace_id) as client:
         started = await read_sdk_errors(

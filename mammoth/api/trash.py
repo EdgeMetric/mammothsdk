@@ -17,7 +17,7 @@ ERR_ITEM_MISSING_KEYS = '`items` entries must have "id" and "type" keys, got {0!
 ERR_ITEM_ID_POSITIVE = "`items` entry `id` must be a positive integer, got {0}."
 ERR_ITEM_TYPE_INVALID = "`items` entry `type` must be one of {valid}, got {value!r}."
 
-VALID_TRASH_ITEM_TYPES = frozenset({"dataview", "dataset", "dashboard", "automation"})
+VALID_TRASH_ITEM_TYPES = frozenset({"dataview", "dataset", "dashboard", "automation", "app"})
 
 
 def _validate_items(items: list[dict[str, Any]]) -> None:
@@ -139,7 +139,7 @@ class TrashAPI:
         Args:
             items: Non-empty list of ``{"id": int, "type": str}`` dicts, where
                 ``type`` is one of ``"dataview"``, ``"dataset"``,
-                ``"dashboard"``, or ``"automation"``.
+                ``"dashboard"``, ``"automation"``, or ``"app"``.
             project_id: Project ID (uses client default if not provided).
 
         Returns:
@@ -166,7 +166,7 @@ class TrashAPI:
         Args:
             items: Non-empty list of ``{"id": int, "type": str}`` dicts, where
                 ``type`` is one of ``"dataview"``, ``"dataset"``,
-                ``"dashboard"``, or ``"automation"``.
+                ``"dashboard"``, ``"automation"``, or ``"app"``.
             project_id: Project ID (uses client default if not provided).
 
         Returns:

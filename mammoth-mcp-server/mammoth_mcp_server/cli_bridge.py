@@ -157,6 +157,7 @@ TOOL_COMMANDS: dict[str, tuple[str, ...]] = {
     "push_app": (),
     "publish_app": (),
     "build_app": (),
+    "get_app_build": (),
     #
     # exports, automations
     "add_export": (

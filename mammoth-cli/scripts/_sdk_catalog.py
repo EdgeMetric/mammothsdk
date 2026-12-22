@@ -341,6 +341,7 @@ EXTRA_OP_HINTS: dict[str, dict[str, Any]] = {
     "app.embed-keys.list": {"operation_ids": [], "method": "GET"},
     "app.embed-keys.create": {"operation_ids": [], "method": "POST"},
     "app.embed-keys.revoke": {"operation_ids": [], "method": "DELETE"},
+    "app.embed-session.create": {"operation_ids": [], "method": "POST"},
     "app.templates.save": {"operation_ids": [], "method": "POST"},
     "app.versions.files": {"operation_ids": [], "method": "GET"},
     # Room topics (A1184) and house rules (#514): on mvc-service master, in no pin yet.
