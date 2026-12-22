@@ -13,7 +13,7 @@ may change in which release, so a consumer knows what it can rely on.
 - `schema get` (`{requested, schemas, errors}`) records, including `output_schema` where a command declares one.
 - `mammoth run` line keys and its JSON Lines output.
 
-## Added after mammoth-cli 2.5.11 (version 1, no break)
+## Added in mammoth-cli 2.6.0 (version 1, no break)
 
 - `meta.dataset.updated_at`, `meta.view.updated_at` and `meta.view.data_updated_at` on the
   view reads that carry `meta.dataset` and `meta.view`: ISO-8601 UTC, or `null` when the
