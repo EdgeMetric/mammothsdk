@@ -275,6 +275,11 @@ def _link_fire_body(arguments: dict[str, Any]) -> dict[str, Any]:
     return {"workflow_id": workflow_id, "link": "<hidden>"}
 
 
+def _env_set_body(arguments: dict[str, Any]) -> dict[str, Any]:
+    """The value may be a key: a report names the variable, never its value."""
+    return {**arguments, "value": "<hidden>"}
+
+
 #: SDK symbol -> its dry-run preview. Register a symbol here to have its SDK-side
 #: validation run, and its real request body shown, on a dry run; one entry covers
 #: every command backed by that symbol.
@@ -286,6 +291,7 @@ SDK_PREVIEWS: dict[str, SdkPreview] = {
     "mammoth.api.workflow_triggers.WorkflowTriggersAPI.link_fire": SdkPreview(
         _check_link_fire, _link_fire_body
     ),
+    "mammoth.api.apps.AppsAPI.env_set": SdkPreview(lambda _arguments: None, _env_set_body),
 }
 
 

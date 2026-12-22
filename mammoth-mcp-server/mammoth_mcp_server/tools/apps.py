@@ -4,6 +4,7 @@ from typing import Any
 
 from mammoth.api.apps import app_link
 from mammoth.exceptions import MammothJobTimeoutError
+from mcp.server.mcpserver.exceptions import ToolError
 
 from ..consts import BUILD_WAIT_SECONDS, JobFields
 from ..deadline import seconds_left
@@ -13,7 +14,8 @@ from ..tool_kinds import CHANGES, DESTRUCTIVE_OUTSIDE, READS
 
 NO_SUCH_APP = "No app with app_id {0} in this workspace. list_apps names them."
 BUILD_STILL_RUNNING = (
-    "The build is still running. When job_id is set, ask again with get_job and that job_id;"
+    "The build is still running: do not call build_app again, which starts another paid build."
+    " When job_id is set, ask again with get_job and that job_id;"
     " when it is null, ask get_app_build with build_id. Once it is done, the build's version is the app's latest: publish_app with no number"
     " publishes it. build_id names the build, and job_id is null when it has no job to follow."
 )
@@ -98,7 +100,8 @@ async def push_app(
             `js/app.js`) and `content`. `index.html` is required. Add `encoding`
             "base64" for a binary file such as an image; the default is "utf-8".
             `content_type` is guessed from the path when left out. At most 10 MiB.
-        manifest: What the app reads, writes and runs. Leave out for none.
+        manifest: What the app reads, writes and runs, as `mammoth-app.json` holds it.
+            Needed in effect: a manifest that declares nothing is refused.
 
     Returns:
         The new version: `app_id`, `number`, `manifest`, `created_by` and `created_at`.
@@ -186,7 +189,10 @@ async def build_app(
                     app_id, started, timeout=max(1.0, min(BUILD_WAIT_SECONDS, seconds_left()))
                 )
             )
-        except MammothJobTimeoutError:
+        except ToolError as refused:
+            # ``read_sdk_errors`` has already made the timeout a ToolError: its cause tells.
+            if not isinstance(refused.__cause__, MammothJobTimeoutError):
+                raise
             return {
                 JobFields.JOB_ID: started["job_id"],
                 "build_id": started["build_id"],

@@ -1549,6 +1549,9 @@ class MammothClient:
                 }
                 if content_type.split(";", 1)[0].strip() in _TEXT_ARTIFACT_TYPES:
                     payload["text"] = response.text
+                    if payload["text"].encode("utf-8") != content:
+                        # Not UTF-8: the text lost bytes, so the bytes go along.
+                        payload["content_base64"] = base64.b64encode(content).decode("ascii")
                 else:
                     payload["content_base64"] = base64.b64encode(content).decode("ascii")
                 return payload
@@ -1681,7 +1684,8 @@ class MammothClient:
         """Make an authenticated request for a non-JSON artifact.
 
         Returns ``{"content_type", "size_bytes", "sha256"}`` plus ``"text"``
-        for HTML/plain-text bodies or ``"content_base64"`` for binary ones.
+        for HTML/plain-text bodies or ``"content_base64"`` for binary ones. A text body
+        that is not UTF-8 has both.
         """
         result = await self._request(
             method, endpoint, params=params, expected_response_shape="binary", **kwargs

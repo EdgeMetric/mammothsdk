@@ -532,8 +532,8 @@ Sensitive structured input must come from a private file or pipe; never put secr
   example: mammoth app templates save 123 'Sales board'
 - `mammoth app templates use` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.use_template
   example: mammoth app templates use builtin:invoice-portal --input '{"name": "Sales board", "mapping": {"invoices": 12}}'
-- `mammoth app unpublish` [benign_mutation/none] -> mammoth.api.apps.AppsAPI.unpublish
-  example: mammoth app unpublish 123
+- `mammoth app unpublish` [benign_mutation/prompt_or_yes] -> mammoth.api.apps.AppsAPI.unpublish
+  example: mammoth app unpublish 123 --yes
 - `mammoth app versions files` [read/none] -> mammoth.api.apps.AppsAPI.list_files
   example: mammoth app versions files 123 456
 

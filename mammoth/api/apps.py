@@ -13,6 +13,7 @@ import base64
 import binascii
 import json
 import mimetypes
+import os
 import re
 import time
 from collections.abc import Iterable, Mapping
@@ -20,7 +21,7 @@ from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
-from mammoth.api._args import given, positive_id
+from mammoth.api._args import given, path_id, positive_id
 from mammoth.exceptions import (
     MammothJobFailedError,
     MammothJobTimeoutError,
@@ -59,6 +60,15 @@ ERR_FILE_BASE64 = "File {0!r} is not valid base64."
 ERR_TOO_BIG = "The app's files weigh {0} bytes; at most {1} are allowed."
 ERR_NO_ENTRY_FILE = "`files` must include `index.html`."
 ERR_MANIFEST = "`manifest` must be an object."
+ERR_MANIFEST_EMPTY = (
+    "The manifest declares nothing, which the server refuses. Say in mammoth-app.json (the "
+    "`manifest`) what the app uses: its `version` (1 or 2) and at least one of reads, writes, "
+    "sources, workflows, pipelines, uploads, llm or ai."
+)
+ERR_LINK_OUTSIDE = "{0!r} links outside the app folder; copy the file into the folder instead."
+ERR_PULL_PATH = (
+    "Refusing to write {0!r}: a part of it starts with '.' or contains ':'. Nothing was written."
+)
 ERR_MANIFEST_FILE = "`mammoth-app.json` is not a JSON object: {0}"
 ERR_NO_VERSION = "App {0} has no version {1}."
 ERR_RULES = "`rules` must be a list of row rules (objects)."
@@ -213,6 +223,7 @@ def read_app_dir(directory: str | Path) -> tuple[_list[dict[str, str]], dict[str
         raise MammothValidationError(ERR_NOT_A_DIR.format(str(directory)))
     if not (root / ENTRY_FILE).is_file():
         raise MammothValidationError(ERR_NO_ENTRY.format(str(directory)))
+    _refuse_links_outside(root)
     files = [
         encode_app_file(relative.as_posix(), path.read_bytes())
         for path, relative in sorted(
@@ -224,6 +235,17 @@ def read_app_dir(directory: str | Path) -> tuple[_list[dict[str, str]], dict[str
         and relative.as_posix() != MANIFEST_FILE
     ]
     return files, _read_manifest_file(root / MANIFEST_FILE)
+
+
+def _refuse_links_outside(root: Path) -> None:
+    """Refuse a folder whose files or folders link to somewhere outside it."""
+    home = Path(os.path.realpath(root))
+    for path in root.rglob("*"):
+        relative = path.relative_to(root)
+        if any(part.startswith(".") for part in relative.parts):
+            continue
+        if not Path(os.path.realpath(path)).is_relative_to(home):
+            raise MammothValidationError(ERR_LINK_OUTSIDE.format(relative.as_posix()))
 
 
 def _read_manifest_file(path: Path) -> dict[str, Any]:
@@ -253,12 +275,17 @@ def write_app_files(
         The paths written, files first.
 
     Raises:
-        MammothValidationError: If a path is not a tidy relative path.
+        MammothValidationError: If a path is not a tidy relative path, or has a part that
+            starts with ``.`` or contains ``:``; nothing is written then.
     """
     root = Path(directory)
     written: _list[str] = []
+    files = _list(files)
+    for path, _ in files:
+        if any(part.startswith(".") or ":" in part for part in check_app_path(path).split("/")):
+            raise MammothValidationError(ERR_PULL_PATH.format(path))
     for path, data in files:
-        target = root.joinpath(*check_app_path(path).split("/"))
+        target = root.joinpath(*path.split("/"))
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
         written.append(path)
@@ -412,7 +439,8 @@ class AppsAPI:
             files: Each ``{path, content}``, and optionally ``encoding`` (``"utf-8"``, the
                 default, or ``"base64"``) and ``content_type`` (guessed from the path when
                 left out). ``index.html`` is required; at most 10 MiB.
-            manifest: What the app reads, writes and runs (a manifest v2 object).
+            manifest: What the app reads, writes and runs (a manifest object). It must
+                declare something: the server refuses an empty one.
 
         Returns:
             The new version: ``app_id``, ``number``, ``manifest``, ``created_by``, ``created_at``.
@@ -423,6 +451,8 @@ class AppsAPI:
         """
         if not isinstance(manifest, dict):
             raise MammothValidationError(ERR_MANIFEST)
+        if not any(value for name, value in manifest.items() if name != "version"):
+            raise MammothValidationError(ERR_MANIFEST_EMPTY)
         return await self._client._request_json(
             "POST",
             f"/apps/{positive_id('app_id', app_id)}/versions",
@@ -527,9 +557,9 @@ class AppsAPI:
     async def _file_bytes(self, app_id: int, number: int, path: str) -> bytes:
         """The bytes of one stored file."""
         read = await self.read_file(app_id, number, path)
-        if "text" in read:
-            return str(read["text"]).encode("utf-8")
-        return base64.b64decode(read["content_base64"])
+        if "content_base64" in read:
+            return base64.b64decode(read["content_base64"])
+        return str(read["text"]).encode("utf-8")
 
     # ------------------------------------------------------------------
     # Publishing, sharing, stopping
@@ -706,7 +736,7 @@ class AppsAPI:
         Returns:
             ``{"app_id": ..., "key_id": ..., "revoked": True}``.
         """
-        key = quote(_text("key_id", key_id), safe="")
+        key = path_id("key_id", key_id)
         await self._client._request_json(
             "DELETE", f"/apps/{positive_id('app_id', app_id)}/embed-keys/{key}"
         )
@@ -987,4 +1017,4 @@ class AppsAPI:
 
     @staticmethod
     def _env_route(app_id: int, name: str) -> str:
-        return f"/apps/{positive_id('app_id', app_id)}/env/{quote(_text('name', name), safe='')}"
+        return f"/apps/{positive_id('app_id', app_id)}/env/{path_id('name', name)}"

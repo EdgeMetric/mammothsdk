@@ -1128,6 +1128,7 @@ sdk_methods:
   wait_policy: not_async
   pagination_policy: none
   openapi_operation_ids: []
+  confirmation: prompt_or_yes
   notes: Takes the published version down; viewers lose the app until it is published again.
 - sdk_symbol: mammoth.api.apps.AppsAPI.stop
   canonical_command: app.stop

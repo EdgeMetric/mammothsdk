@@ -42,6 +42,7 @@ import platformdirs
 
 from mammoth_cli import __version__ as _cli_version
 from mammoth_cli.output.normalize import normalize
+from mammoth_cli.services.app_env import APP_ENV_SET
 
 LOG_DIR_ENV = "MAMMOTH_LOG_DIR"
 RETENTION_DAYS = 7
@@ -57,6 +58,7 @@ _ATTACHED = 0
 _SAVED_LEVELS: dict[str, int] = {}
 _INPUT_OPTION = "--input"
 _REDACTED_INPUT = "<redacted --input>"
+_REDACTED_VALUE = "<redacted value>"
 
 
 def log_dir() -> Path:
@@ -69,6 +71,18 @@ def log_dir() -> Path:
 
 def log_file_for(day: _dt.date) -> Path:
     return log_dir() / f"{day.isoformat()}.jsonl"
+
+
+def redact_env_value(argv: list[str]) -> list[str]:
+    """Return an ``app env set`` command line with nothing after ``set``.
+
+    The value is a positional, and options may stand between positionals, so no
+    later word is known to be safe.
+    """
+    start = argv.index("env") if "env" in argv else 0
+    if "set" not in argv[start:]:
+        return [_REDACTED_VALUE]
+    return [*argv[: argv.index("set", start) + 1], _REDACTED_VALUE]
 
 
 def redact_argv(argv: list[str]) -> list[str]:
@@ -164,10 +178,13 @@ class RunLog:
             from mammoth import __version__ as sdk_version
         except Exception:  # pragma: no cover - SDK import failure is reported elsewhere
             sdk_version = None  # type: ignore[assignment]
+        words = list(sys.argv[1:] if argv is None else argv)
+        if command_id == APP_ENV_SET:
+            words = redact_env_value(words)
         run.write(
             {
                 "event": "command.start",
-                "argv": redact_argv(list(sys.argv[1:] if argv is None else argv)),
+                "argv": redact_argv(words),
                 "profile": profile,
                 "project_id": project_id,
                 "cli_version": _cli_version,

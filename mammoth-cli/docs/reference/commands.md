@@ -2468,9 +2468,9 @@ Total commands: 1413.
 - `APP_ID` (int, required) — ID of the app.
 
 - Mutation class: `benign_mutation`
-- Confirmation: `none`
+- Confirmation: `prompt_or_yes`
 - Backing SDK: `mammoth.api.apps.AppsAPI.unpublish`
-- Agent example: `mammoth app unpublish 123`
+- Agent example: `mammoth app unpublish 123 --yes`
 
 ### `mammoth app versions files`
 

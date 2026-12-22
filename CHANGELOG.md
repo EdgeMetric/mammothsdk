@@ -6,6 +6,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed (next mammoth-io, mammoth-cli, mammoth-mcp-server)
+
+- Apps: an empty manifest is refused before upload with what `mammoth-app.json` must say; `push_dir` refuses a link that leaves the app folder; `pull` writes no path with a part that starts with `.` or contains `:`, and returns a text file that is not UTF-8 byte for byte.
+- CLI: the value of `app env set` no longer reaches the run log or `--dry-run`; `app unpublish` asks to confirm, like `app stop`.
+- MCP: `build_app` returns the `build_id` when the build outlasts the wait, instead of an error.
+
 ### Added (next mammoth-io, mammoth-cli, mammoth-mcp-server)
 - `client.apps` (`AppsAPI`): embed sessions (`create_embed_session`); create, list, get, rename and delete apps; push a version's files (`push_version`, or a folder with `push_dir`: text as utf-8, anything else as base64, `index.html` required, `mammoth-app.json` as the manifest); read a version's files and `pull` them back to a folder; `publish`, `unpublish`, `stop` and `resume`; members; row rules; AI `build` (`start_build` and `follow_build`); templates; environment variables (`env_list`, `env_set` with `is_secret`, `env_unset`). Needs a server with the Apps API (PRD-4183..PRD-4191).
 - `mammoth app create|list|get|rename|delete|push|pull|open|publish|unpublish|build`, `app members list|add|remove`, `app templates list|save|use`, `app versions files`, `app stop|resume`, `app row-rules get|set` (the rules as `--input rules.json`), `app embed-keys list|create|revoke` (`create` prints its secret only with `--reveal`), `app embed-session create` (the host-signed token from a file or stdin; needs `--reveal`, which prints the session) and `app env list|set|unset`. `push` and `pull` take the app id and a folder. `app env set APP_ID NAME VALUE` makes a secret; `--plain` makes a plain variable, and `-` as the value reads it from stdin, out of shell history.

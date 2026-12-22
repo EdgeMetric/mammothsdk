@@ -278,9 +278,9 @@ Status on release: untried; no live run recorded.
 
 Run: `mammoth app unpublish`. Exact input fields: `mammoth schema get app.unpublish`.
 
-Example: `mammoth app unpublish 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
+Example: `mammoth app unpublish 123 --yes`. Illustrative only: append `--yes` after observing an owned target.
 
-Result: `AppUnpublishResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
+Result: `AppUnpublishResult`; mutation `benign_mutation`, confirmation `prompt_or_yes`, wait policy `not_async`.
 
 Status on release: untried; no live run recorded.
 
