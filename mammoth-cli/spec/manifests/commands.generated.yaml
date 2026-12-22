@@ -9902,7 +9902,7 @@ commands:
   required_fixture_guard: null
   secret_fields: []
   human_example: mammoth app embed-session create --help
-  agent_example: mammoth app embed-session create --output json --no-input
+  agent_example: 'mammoth app embed-session create --input ''{"token": "replace-with-secret"}'' --reveal'
   unit_tests:
   - UT-APP-EMBED-SESSION-CREATE
   contract_tests:

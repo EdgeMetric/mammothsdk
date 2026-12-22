@@ -69,6 +69,7 @@ commands:
       app_id: positional.0
     kind: object
 - command_id: app.embed-session.create
+  secret_fields: [token]
   output_schema:
     ref: WriteResult
   agent_example: mammoth app embed-session create --input session.json --reveal

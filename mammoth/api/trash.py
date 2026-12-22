@@ -82,7 +82,8 @@ class TrashAPI:
         Args:
             project_id: Project ID (uses client default if not provided).
             type: Filter by resource type (``"dataview"``, ``"dataset"``,
-                ``"dashboard"``, or ``"automation"``).
+                ``"dashboard"``, ``"automation"``, or ``"app"``; apps are
+                listed only when asked for).
             sort: Sort specification.
             order: Sort order (e.g. ``"asc"`` or ``"desc"``).
             limit: Maximum number of results.
