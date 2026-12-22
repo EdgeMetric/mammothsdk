@@ -3765,7 +3765,7 @@ def test_data_reads_say_when_the_dataset_and_view_were_updated(
     fake_service.responses[_DATASET_GET] = {
         "dataset": {"id": 9, "name": "D", "updated_at": "2026-12-22T15:30:00+05:30"}
     }
-    payload: dict[str, object] = {"dataset_id": 9}
+    payload: dict[str, object] = {}
     if command == "aggregate":
         payload["aggregations"] = [{"function": "COUNT"}]
     handler = {
@@ -3777,7 +3777,7 @@ def test_data_reads_say_when_the_dataset_and_view_were_updated(
         _inv(
             f"view.data.{command}",
             project=180,
-            extra_args=["7"],
+            extra_args=["7", "9"],
             input_file=_doc(tmp_path, payload),
         )
     )
