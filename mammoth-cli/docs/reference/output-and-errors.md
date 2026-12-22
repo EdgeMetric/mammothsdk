@@ -84,6 +84,8 @@ failed or was partial. In an embedded call (`mammoth_cli.embed.invoke`), `meta.s
 holds up to 500 characters a library wrote to stderr during the call, when there were any.
 An embedded call also carries `meta.elapsed_ms` (or `error.elapsed_ms` on a failure): the
 call's wall time in milliseconds; in `invoke_many` a `skipped` command has 0.
+`meta.dataset` and `meta.view` name what a `view data` read used (`id`, `name`, `row_count`)
+and when it last changed: `updated_at` on both and `data_updated_at` on the view, in UTC.
 `meta.pagination` appears on paged reads. `meta.update_available` appears as
 `{"current", "latest", "command"}` when the daily PyPI check has seen a newer
 CLI; run its `command` when it suits you (see [upgrade](../upgrade.md)).

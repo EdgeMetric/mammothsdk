@@ -11,6 +11,8 @@ value: `exit` is the exit status (0, or 1 or 3 for a write whose read-back faile
 or was partial); `run_id` names this invocation (the same id as `log_ref.run_id`, for
 `mammoth log tail` and `mammoth history show`); `stderr` (embedded calls only) holds up to 500 characters a library
 wrote to stderr during the call, and `elapsed_ms` (embedded calls only) its wall time;
+`dataset` and `view` name what a `view data` read used, with `updated_at` (and the view's
+`data_updated_at`) in UTC to say how fresh it is;
 `pagination` appears on paged reads, `update_available`
 (`{"current", "latest", "command"}`) when a newer CLI is on PyPI (checked once
 a day, after a command, never blocking). Run its `command` before starting a

@@ -11,6 +11,8 @@ import pytest
 
 from mammoth_cli.commands import view as view_cmd
 from mammoth_cli.commands.view import aggregate as view_aggregate
+from mammoth_cli.commands.view._common import DATASET_META_FIELDS, VIEW_META_FIELDS
+from mammoth_cli.commands.view_profile import view_data_profile
 from mammoth_cli.context.resolver import ExplicitLogin
 from mammoth_cli.errors.envelope import CliError
 from mammoth_cli.runtime import embedded
@@ -112,7 +114,7 @@ def _env_auth(isolated_cli_config: Path) -> None:
 
 
 #: `fields` values the read-meta lookup sends to name the dataset and view a read used.
-_META_LOOKUP_FIELDS = ("id,name,row_count", "id,name,stats")
+_META_LOOKUP_FIELDS = (VIEW_META_FIELDS, DATASET_META_FIELDS)
 
 
 #: The read a download makes after writing, for the date formats it wrote (#15).
@@ -3739,7 +3741,51 @@ def test_data_get_reads_the_dataview_once_and_the_two_metadata_reads_together(
     assert fake_service.calls.count(_DATAVIEW_GET) == 1
     assert batches == [[_DATAVIEW_GET, _DATASET_GET]]
     assert data["data"] == [{"store": "A"}]
-    assert meta["view"] == {"id": 7, "name": "V", "row_count": 1}
+    assert meta["view"] == {
+        "id": 7,
+        "name": "V",
+        "row_count": 1,
+        "updated_at": None,
+        "data_updated_at": None,
+    }
+
+
+@pytest.mark.parametrize("command", ["get", "aggregate", "profile"])
+def test_data_reads_say_when_the_dataset_and_view_were_updated(
+    fake_service: FakeMammothService, tmp_path: Path, command: str
+) -> None:
+    """``meta`` carries the server's timestamps in UTC, with or without an offset (#573)."""
+    fake_service.responses[_DATAVIEW_GET] = {
+        "name": "V",
+        "row_count": 1,
+        "metadata": [{"internal_name": "column_1", "display_name": "store", "type": "TEXT"}],
+        "updated_at": "2026-12-20T10:00:00.250000",
+        "data_updated_at": "2026-12-21T10:00:00Z",
+    }
+    fake_service.responses[_DATASET_GET] = {
+        "dataset": {"id": 9, "name": "D", "updated_at": "2026-12-22T15:30:00+05:30"}
+    }
+    payload: dict[str, object] = {"dataset_id": 9}
+    if command == "aggregate":
+        payload["aggregations"] = [{"function": "COUNT"}]
+    handler = {
+        "get": view_cmd.view_data_get,
+        "aggregate": view_cmd.view_data_aggregate,
+        "profile": view_data_profile,
+    }[command]
+    _, meta = handler(
+        _inv(
+            f"view.data.{command}",
+            project=180,
+            extra_args=["7"],
+            input_file=_doc(tmp_path, payload),
+        )
+    )
+    assert meta["dataset"]["updated_at"] == "2026-12-22T10:00:00Z"
+    assert meta["view"]["updated_at"] == "2026-12-20T10:00:00.250000Z"
+    assert meta["view"]["data_updated_at"] == "2026-12-21T10:00:00Z"
+    asked = [c[1] for c in fake_service.call_log if c[0] == _DATASET_GET]
+    assert [c["fields"] for c in asked] == [DATASET_META_FIELDS]
 
 
 def test_view_list_without_dataset_id_reads_datasets_in_waves(
