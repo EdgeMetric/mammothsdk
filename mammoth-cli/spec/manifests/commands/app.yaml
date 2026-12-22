@@ -152,9 +152,9 @@ commands:
   no_readback: returns the publication
   undo:
     strategy: manual
-    command: app.publish
-    note: Run it with the number of the version that was published before (app get shows it as
-      published_number, so read it before you publish), not the one just published.
+    command: app.unpublish
+    note: Takes the app offline. To go back to an earlier version instead, run app publish with
+      that version's number (app get shows it as published_number, so read it before you publish).
 - command_id: app.pull
   output_schema:
     ref: OpenObject

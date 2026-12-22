@@ -135,6 +135,17 @@ _AGENT_SCOPE = '{"scope": {"type": "workspace", "workspace_id": 4}}'
 
 #: Replacement examples for commands whose own example cannot run against a sampled response.
 _EXAMPLES: dict[str, str] = {
+    # The Apps routes are not in the pinned spec yet, so nothing is sampled for the version
+    # list or the template shelf: name the version, and give the whole mapping.
+    "app.publish": "mammoth app publish 123 --input '{\"number\": 2}' --yes",
+    "app.templates.save": (
+        "mammoth app templates save 123 'Sales board' --input '{\"number\": 2}'"
+    ),
+    "app.templates.use": (
+        "mammoth app templates use builtin:invoice-portal --input"
+        ' \'{"name": "Sales board", "mapping": {"invoices": {"view_id": 12, "columns": {}}}}\''
+    ),
+    "app.env.set": "mammoth app env set 123 OPENAI_API_KEY sk-example",
     "room.update": 'mammoth room update 123 --input \'{"name": "Revenue report"}\'',
     "agent.access.grant.update": (
         'mammoth agent access grant update 123 --input \'{"level": "ask"}\''
@@ -302,6 +313,7 @@ _DATABASE_EXPORT = (
     ' "username": "agent", "password": "secret", "replace_table": true}'
 )
 _REQUEST_DOCUMENTS: dict[str, str] = {
+    "app.embed-session.create": '{"token": "embed-token"}',
     "view.export.azure-blob": (
         '{"storage_account_name": "acct", "tenant_id": "t", "client_id": "c",'
         ' "client_secret": "s", "container_name": "box"}'
@@ -394,6 +406,11 @@ _FINISHED_JOB = {
     "path": "/jobs/11",
     "operation": "export",
 }
+
+
+#: A finished build. The Apps routes are not in the pinned spec yet, and ``app build`` stops
+#: without a build id, so its start and read routes answer with this.
+_APP_BUILD = {"build_id": 1, "status": "passed"}
 
 
 def _resource_with_dataset(sample: dict[str, Any]) -> dict[str, Any]:
@@ -636,6 +653,10 @@ def _prepare_files(argv: list[str], command_id: str, workdir: Path) -> list[str]
         if token == "./sales":
             (workdir / "sales").mkdir(exist_ok=True)
             (workdir / "sales" / "a.csv").write_bytes(b"a,b\n1,2\n")
+        if token == "./my-app":
+            (workdir / "my-app").mkdir(exist_ok=True)
+            (workdir / "my-app" / "index.html").write_bytes(b"<p>Sales</p>")
+            (workdir / "my-app" / "mammoth-app.json").write_bytes(b'{"sources": [{"label": "a"}]}')
         if _FILE_ARGUMENT.match(token):
             (workdir / token).parent.mkdir(parents=True, exist_ok=True)
             (workdir / token).write_bytes(b"a,b\n1,2\n")
@@ -813,6 +834,8 @@ def sampled_server(monkeypatch: pytest.MonkeyPatch, workdir: Path) -> None:
         if kwargs.get("expected_response_shape") == "binary":
             return _BINARY_BODY
         path = "/" + endpoint.lstrip("/").split("?")[0]
+        if path.startswith("/apps/") and "/builds" in path:
+            return _APP_BUILD
         if method.upper() == "DELETE":
             _DELETED.update(_deleted_paths(path, kwargs))
         elif path in _DELETED:

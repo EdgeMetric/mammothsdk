@@ -108,6 +108,13 @@ _AGENT_SUBGROUP_DESCRIPTIONS = {
 # One line per nested group below the top level, so ``mammoth view --help`` tells its
 # subgroups apart instead of repeating the top-level description. ``agent`` groups are above.
 _SUBGROUP_DESCRIPTIONS = {
+    "app embed-keys": "Create, list and revoke the keys a host site signs embed tokens with.",
+    "app embed-session": "Swap a host-signed embed token for an app session.",
+    "app env": "List, set and unset an app's environment variables.",
+    "app members": "Add, list and remove the people who can open an app.",
+    "app row-rules": "Read or replace the rules on which rows each viewer sees.",
+    "app templates": "List app templates, save an app as one, or make an app from one.",
+    "app versions": "List the files of an app version.",
     "automation receipts": (
         "List and summarize a receipts workflow's receipts, and manage the email address it "
         "takes them at."
