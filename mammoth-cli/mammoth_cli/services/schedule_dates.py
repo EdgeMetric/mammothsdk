@@ -5,16 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-
-def _as_utc(value: Any) -> datetime | None:
-    """``value`` (an ISO string, naive meaning UTC) as an aware datetime, or None."""
-    if not isinstance(value, str):
-        return None
-    try:
-        parsed = datetime.fromisoformat(value)
-    except ValueError:
-        return None
-    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+from mammoth_cli.services.local_time import as_utc
 
 
 def until_has_passed(schedule: dict[str, Any], now: datetime | None = None) -> bool:
@@ -31,11 +22,11 @@ def until_has_passed(schedule: dict[str, Any], now: datetime | None = None) -> b
     Returns:
         True when ``until`` is set and is not after the later of now and a pending start.
     """
-    until = _as_utc(schedule.get("until"))
+    until = as_utc(schedule.get("until"))
     if until is None:
         return False
     floor = now or datetime.now(UTC)
-    start = _as_utc(schedule.get("start_at"))
+    start = as_utc(schedule.get("start_at"))
     if schedule.get("start_now", True) is False and start is not None:
         floor = max(floor, start)
     return until <= floor

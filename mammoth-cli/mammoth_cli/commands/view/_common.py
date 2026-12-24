@@ -17,6 +17,7 @@ from mammoth_cli.errors.envelope import (
 from mammoth_cli.manifest.loader import command_by_id
 from mammoth_cli.runtime import parents
 from mammoth_cli.runtime.invocation import Invocation
+from mammoth_cli.services.local_time import utc_time
 
 # Wire-shape keys returned by the dataview data/preview/metadata endpoints,
 # named so the column-relabel logic and any future reader share one source of
@@ -37,6 +38,9 @@ _FIND_DATASET_SYMBOL = "mammoth.api.pipeline.PipelineAPI.find_dataset_for_datavi
 _EXPLORE_PANEL_GET_SYMBOL = "mammoth.api.dataviews.DataviewsAPI.explore_panel"
 _WAIT_FOR_PIPELINE_SYMBOL = "mammoth.api.pipeline.PipelineAPI.wait_for_pipeline"
 _DATASET_ID_FIELD = "dataset_id"
+#: ``fields`` the envelope's ``meta.view`` and ``meta.dataset`` are filled from.
+VIEW_META_FIELDS = "id,name,row_count,updated_at,data_updated_at"
+DATASET_META_FIELDS = "id,name,stats,updated_at"
 _DRAFT_OPERATIONS = frozenset({"enter", "exit", "submit", "discard"})
 
 # Preview input keys and their sensible defaults, so `mammoth view preview DS V`
@@ -347,6 +351,7 @@ def _read_meta(
     silently used the wrong one of two look-alike datasets never says so. Both
     carry their row count: a view's steps can filter rows, so a total read from
     it is not the dataset's total, and the two counts are how an agent sees that.
+    The timestamps say how fresh the data is, read with the same two calls.
     """
     meta = _meta(invocation, workspace_id, project_id)
     view = service.call(
@@ -354,7 +359,7 @@ def _read_meta(
         dataset_id=dataset_id,
         dataview_id=view_id,
         project_id=project_id,
-        fields="id,name,row_count",
+        fields=VIEW_META_FIELDS,
     )
     # The read just proved this dataset holds the view; keep the pair so the
     # next command on it (a transform) needs no ``dataset_id`` of its own.
@@ -363,7 +368,7 @@ def _read_meta(
         _DATASET_GET_SYMBOL,
         dataset_id=dataset_id,
         project_id=project_id,
-        fields="id,name,stats",
+        fields=DATASET_META_FIELDS,
     )
     return _finish_meta(invocation, meta, view, dataset, dataset_id, view_id)
 
@@ -391,7 +396,11 @@ def _read_meta_and_info(
             ),
             (
                 _DATASET_GET_SYMBOL,
-                {"dataset_id": dataset_id, "project_id": project_id, "fields": "id,name,stats"},
+                {
+                    "dataset_id": dataset_id,
+                    "project_id": project_id,
+                    "fields": DATASET_META_FIELDS,
+                },
             ),
         ]
     )
@@ -413,7 +422,12 @@ def _finish_meta(
     dataset_id: int,
     view_id: int,
 ) -> dict[str, Any]:
-    """Fill ``meta`` with the dataset and view facts the two reads returned."""
+    """Fill ``meta`` with the dataset and view facts the two reads returned.
+
+    A timestamp is the server's field of the same name in UTC, None when it sent none. A
+    view's ``updated_at`` moves on an edit to the view; ``data_updated_at`` is
+    when its rows were last computed, which a pipeline change or a reset also does.
+    """
     dataset = dataset.get("dataset", dataset) if isinstance(dataset, dict) else {}
     view = view if isinstance(view, dict) else {}
     stats = dataset.get("stats")
@@ -421,8 +435,15 @@ def _finish_meta(
         "id": dataset_id,
         "name": dataset.get("name"),
         "row_count": stats.get("row_count") if isinstance(stats, dict) else None,
+        "updated_at": utc_time(dataset.get("updated_at")),
     }
-    meta["view"] = {"id": view_id, "name": view.get("name"), "row_count": view.get("row_count")}
+    meta["view"] = {
+        "id": view_id,
+        "name": view.get("name"),
+        "row_count": view.get("row_count"),
+        "updated_at": utc_time(view.get("updated_at")),
+        "data_updated_at": utc_time(view.get("data_updated_at")),
+    }
     # A read that goes async raises before it returns; the executor reads this.
     object.__setattr__(invocation, "read_meta", meta)
     return meta
