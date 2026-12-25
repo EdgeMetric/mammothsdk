@@ -1,7 +1,7 @@
 # What is proven on release
 
 Generated from `docs/release-capability-matrix.json`; do not edit by hand.
-The CLI publishes 1384 commands. 1212 of them bind one of the 1298 API operations in the matrix; the remainder are local commands (`schema`, `auth`, `doctor`, `log`, ...) or typed variants that share an operation (`view transform *` commands submit through `view.task.add`, except `rename-columns` and `sort`, which set view display properties through `view.update`). 259 bound commands ran once successfully on release, 1 are not supported there, and the rest are untried. Untried is not broken: discover the contract with `mammoth schema get COMMAND_ID`, run it, and treat the structured error envelope as the answer. Use an untried command normally: confirm a write with the user first, check its result with a read afterwards, and never refuse a command only because it is untried.
+The CLI publishes 1378 commands. 1206 of them bind one of the 1298 API operations in the matrix; the remainder are local commands (`schema`, `auth`, `doctor`, `log`, ...) or typed variants that share an operation (`view transform *` commands submit through `view.task.add`, except `rename-columns` and `sort`, which set view display properties through `view.update`). 258 bound commands ran once successfully on release, 1 are not supported there, and the rest are untried. Untried is not broken: discover the contract with `mammoth schema get COMMAND_ID`, run it, and treat the structured error envelope as the answer. Use an untried command normally: confirm a write with the user first, check its result with a read afterwards, and never refuse a command only because it is untried.
 
 Status meanings:
 
@@ -25,7 +25,7 @@ The typed `view transform *` commands all submit through `view.task.add` (`renam
 | `workflow` | 132 | 9 | 0 | 123 |
 | `view` | 94 | 58 | 0 | 36 |
 | `room` | 69 | 0 | 0 | 69 |
-| `connector` | 57 | 3 | 0 | 54 |
+| `connector` | 51 | 2 | 0 | 49 |
 | `workspace` | 50 | 5 | 0 | 45 |
 | `dataset` | 39 | 12 | 0 | 27 |
 | `billing` | 26 | 4 | 0 | 22 |

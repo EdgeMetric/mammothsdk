@@ -6,6 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Removed (next mammoth-io, mammoth-cli)
+- `ConnectorAIAPI` (`client.connector_ai`: `chat`, `history`, `session_list`, `session_messages`, `submit_column_selection`, `submit_credentials`) and the six CLI commands behind it (`connector ai chat`, `connector ai history`, `connector ai session list`, `connector ai session messages`, `connector ai submit-column-selection`, `connector ai submit-credentials`). The backend's `/ai/connector-chat` feature is retired (mvc-service PRD-4041, PR #8807); `connector draft create` and its agent chat are the current way to build a connector. A CLI already on 2.6.0 or earlier gets a 404 from these commands once that backend PR deploys.
+
 ## mammoth-cli 2.6.0 (2026-12-22)
 
 ### Added (mammoth-cli 2.6.0)

@@ -27,8 +27,8 @@
   },
   "mapping_counts": {
     "alias": 2,
-    "cli_and_sdk_mapped": 1212,
-    "internal_only": 46,
+    "cli_and_sdk_mapped": 1206,
+    "internal_only": 52,
     "protocol_only": 23,
     "removed_on_server": 15
   },
@@ -4440,14 +4440,12 @@
       "operation_id": "GetChatHistory",
       "method": "GET",
       "path": "/workspaces/{workspace_id}/projects/{project_id}/ai/connector-chat/history",
-      "canonical_command": "connector.ai.history",
-      "schema_id": "connector.ai.history",
-      "sdk_symbol": "mammoth.api.connector_ai.ConnectorAIAPI.history",
-      "bound_commands": [
-        "connector.ai.history"
-      ],
-      "mapping_state": "cli_and_sdk_mapped",
-      "mapping_gap_reason": null,
+      "canonical_command": null,
+      "schema_id": null,
+      "sdk_symbol": null,
+      "bound_commands": [],
+      "mapping_state": "internal_only",
+      "mapping_gap_reason": "Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).",
       "evidence": {
         "artifact": "docs/capability-evidence/read-sweep-20260918/results.jsonl",
         "report": "docs/capability-evidence/read-sweep-20260918/SUMMARY.md",
@@ -4485,14 +4483,12 @@
       "operation_id": "ListSessions",
       "method": "GET",
       "path": "/workspaces/{workspace_id}/projects/{project_id}/ai/connector-chat/sessions",
-      "canonical_command": "connector.ai.session.list",
-      "schema_id": "connector.ai.session.list",
-      "sdk_symbol": "mammoth.api.connector_ai.ConnectorAIAPI.session_list",
-      "bound_commands": [
-        "connector.ai.session.list"
-      ],
-      "mapping_state": "cli_and_sdk_mapped",
-      "mapping_gap_reason": null,
+      "canonical_command": null,
+      "schema_id": null,
+      "sdk_symbol": null,
+      "bound_commands": [],
+      "mapping_state": "internal_only",
+      "mapping_gap_reason": "Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).",
       "evidence": {
         "artifact": "docs/capability-evidence/fixture-sweep-20260919/results.jsonl",
         "report": "docs/capability-evidence/fixture-sweep-20260919/SUMMARY.md",
@@ -4512,14 +4508,12 @@
       "operation_id": "GetSessionMessages",
       "method": "GET",
       "path": "/workspaces/{workspace_id}/projects/{project_id}/ai/connector-chat/sessions/{session_id}/messages",
-      "canonical_command": "connector.ai.session.messages",
-      "schema_id": "connector.ai.session.messages",
-      "sdk_symbol": "mammoth.api.connector_ai.ConnectorAIAPI.session_messages",
-      "bound_commands": [
-        "connector.ai.session.messages"
-      ],
-      "mapping_state": "cli_and_sdk_mapped",
-      "mapping_gap_reason": null,
+      "canonical_command": null,
+      "schema_id": null,
+      "sdk_symbol": null,
+      "bound_commands": [],
+      "mapping_state": "internal_only",
+      "mapping_gap_reason": "Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).",
       "evidence": {
         "artifact": "docs/capability-evidence/read-sweep-20260918/results.jsonl",
         "report": "docs/capability-evidence/read-sweep-20260918/SUMMARY.md",
@@ -10864,14 +10858,12 @@
       "operation_id": "Chat",
       "method": "POST",
       "path": "/workspaces/{workspace_id}/projects/{project_id}/ai/connector-chat",
-      "canonical_command": "connector.ai.chat",
-      "schema_id": "connector.ai.chat",
-      "sdk_symbol": "mammoth.api.connector_ai.ConnectorAIAPI.chat",
-      "bound_commands": [
-        "connector.ai.chat"
-      ],
-      "mapping_state": "cli_and_sdk_mapped",
-      "mapping_gap_reason": null,
+      "canonical_command": null,
+      "schema_id": null,
+      "sdk_symbol": null,
+      "bound_commands": [],
+      "mapping_state": "internal_only",
+      "mapping_gap_reason": "Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).",
       "evidence": null,
       "evidence_version": null
     },
@@ -10884,14 +10876,12 @@
       "operation_id": "SubmitColumnSelection",
       "method": "POST",
       "path": "/workspaces/{workspace_id}/projects/{project_id}/ai/connector-chat/column-selection",
-      "canonical_command": "connector.ai.submit-column-selection",
-      "schema_id": "connector.ai.submit-column-selection",
-      "sdk_symbol": "mammoth.api.connector_ai.ConnectorAIAPI.submit_column_selection",
-      "bound_commands": [
-        "connector.ai.submit-column-selection"
-      ],
-      "mapping_state": "cli_and_sdk_mapped",
-      "mapping_gap_reason": null,
+      "canonical_command": null,
+      "schema_id": null,
+      "sdk_symbol": null,
+      "bound_commands": [],
+      "mapping_state": "internal_only",
+      "mapping_gap_reason": "Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).",
       "evidence": null,
       "evidence_version": null
     },
@@ -10904,14 +10894,12 @@
       "operation_id": "SubmitCredentials",
       "method": "POST",
       "path": "/workspaces/{workspace_id}/projects/{project_id}/ai/connector-chat/credentials",
-      "canonical_command": "connector.ai.submit-credentials",
-      "schema_id": "connector.ai.submit-credentials",
-      "sdk_symbol": "mammoth.api.connector_ai.ConnectorAIAPI.submit_credentials",
-      "bound_commands": [
-        "connector.ai.submit-credentials"
-      ],
-      "mapping_state": "cli_and_sdk_mapped",
-      "mapping_gap_reason": null,
+      "canonical_command": null,
+      "schema_id": null,
+      "sdk_symbol": null,
+      "bound_commands": [],
+      "mapping_state": "internal_only",
+      "mapping_gap_reason": "Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).",
       "evidence": null,
       "evidence_version": null
     },

@@ -4,7 +4,7 @@ Generated from the reviewed command manifests for mammoth-cli 2.6.0.
 Do not edit by hand; run `python scripts/gen_docs.py`.
 Sensitive structured input must come from a private file or pipe; never put secrets in literal argv.
 
-Total commands: 1384.
+Total commands: 1378.
 
 ## activity
 
@@ -3262,56 +3262,6 @@ Total commands: 1384.
 - Confirmation: `none`
 - Backing SDK: `mammoth.api.connectors.ConnectorsAPI.active_connectors`
 - Agent example: `mammoth connector active`
-
-### `mammoth connector ai chat`
-
-- Mutation class: `benign_mutation`
-- Confirmation: `none`
-- Backing SDK: `mammoth.api.connector_ai.ConnectorAIAPI.chat`
-- Agent example: `mammoth connector ai chat --input '{"body": {"messages": [{"content": "Quarterly revenue summary", "role": "user"}]}}'`
-
-### `mammoth connector ai history`
-
-**Arguments**
-
-- `CONNECTION_KEY` (str, required) — Key identifying the connection.
-
-- Mutation class: `read`
-- Confirmation: `none`
-- Backing SDK: `mammoth.api.connector_ai.ConnectorAIAPI.history`
-- Agent example: `mammoth connector ai history prod-warehouse`
-
-### `mammoth connector ai session list`
-
-- Mutation class: `read`
-- Confirmation: `none`
-- Backing SDK: `mammoth.api.connector_ai.ConnectorAIAPI.session_list`
-- Agent example: `mammoth connector ai session list`
-
-### `mammoth connector ai session messages`
-
-**Arguments**
-
-- `SESSION_ID` (int, required) — ID of the session.
-
-- Mutation class: `read`
-- Confirmation: `none`
-- Backing SDK: `mammoth.api.connector_ai.ConnectorAIAPI.session_messages`
-- Agent example: `mammoth connector ai session messages 123`
-
-### `mammoth connector ai submit-column-selection`
-
-- Mutation class: `benign_mutation`
-- Confirmation: `none`
-- Backing SDK: `mammoth.api.connector_ai.ConnectorAIAPI.submit_column_selection`
-- Agent example: `mammoth connector ai submit-column-selection --input '{"body": {"selected_columns": ["Status"], "session_id": "resource-123"}}'`
-
-### `mammoth connector ai submit-credentials`
-
-- Mutation class: `benign_mutation`
-- Confirmation: `none`
-- Backing SDK: `mammoth.api.connector_ai.ConnectorAIAPI.submit_credentials`
-- Agent example: `mammoth connector ai submit-credentials --input '{"body": {"credentials": {}, "session_id": "resource-123"}}'`
 
 ### `mammoth connector connection create`
 

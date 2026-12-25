@@ -57,7 +57,6 @@
 {"name":"OpenResult","kind":"schema","schema":{"description":"An object or a list; the shape depends on the options passed.","type":["object","array"]}},
 {"name":"NeverReturns","kind":"schema","schema":{"description":"The command always fails with `not_available`, so it returns no data.","not":{}}},
 {"name":"BinaryArtifactResult","kind":"schema","schema":{"$ref":"#/$defs/BinaryArtifact"}},
-{"name":"ConnectorAiSessionList","kind":"schema","schema":{"type":"object","required":["sessions"],"properties":{"sessions":{"type":"array","items":{"type":"object"}}}}},
 {"name":"DashboardCanvas","kind":"schema","schema":{"type":"object","required":["canvas","meta"],"properties":{"canvas":{"type":"object"},"dashboard_id":{"type":["integer","null"]},"meta":{"type":"object"}}}},
 {"name":"DashboardGet","kind":"schema","schema":{"type":"object","required":["id"],"properties":{"id":{"type":"integer"},"project_id":{"type":["integer","null"]},"html":{"type":"string"},"dashboard_link":{"type":"string"},"role":{"type":"string"},"sources":{"type":"array","items":{"type":"integer"}},"source_views":{"type":"array","items":{"type":"object"}},"messages":{"type":"array","items":{"type":"object"}}}}},
 {"name":"DashboardFilterList","kind":"schema","schema":{"type":"object","required":["dashboard_id","filters"],"properties":{"dashboard_id":{"type":"integer"},"filters":{"type":"array"}}}},

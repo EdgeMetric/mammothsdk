@@ -18165,11 +18165,11 @@ operations:
   request_schema: ConnectorChatRequest
   response_schemas: []
   deprecated: false
-  disposition: command
-  disposition_reason: User-initiated production operation.
-  canonical_command: connector.ai.chat
+  disposition: internal_only
+  disposition_reason: Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).
+  canonical_command: null
   alias_of: null
-  sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.chat
+  sdk_symbol: null
   reviewed_by: primary
 - identity: POST /workspaces/{workspace_id}/projects/{project_id}/ai/connector-chat/column-selection
   method: POST
@@ -18188,11 +18188,11 @@ operations:
   response_schemas:
   - AckResponse
   deprecated: false
-  disposition: command
-  disposition_reason: User-initiated production operation.
-  canonical_command: connector.ai.submit-column-selection
+  disposition: internal_only
+  disposition_reason: Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).
+  canonical_command: null
   alias_of: null
-  sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.submit_column_selection
+  sdk_symbol: null
   reviewed_by: primary
 - identity: POST /workspaces/{workspace_id}/projects/{project_id}/ai/connector-chat/credentials
   method: POST
@@ -18211,11 +18211,11 @@ operations:
   response_schemas:
   - AckResponse
   deprecated: false
-  disposition: command
-  disposition_reason: User-initiated production operation.
-  canonical_command: connector.ai.submit-credentials
+  disposition: internal_only
+  disposition_reason: Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).
+  canonical_command: null
   alias_of: null
-  sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.submit_credentials
+  sdk_symbol: null
   reviewed_by: primary
 - identity: GET /workspaces/{workspace_id}/projects/{project_id}/ai/connector-chat/history
   method: GET
@@ -18234,11 +18234,11 @@ operations:
   response_schemas:
   - ai_connector_chat_schema_ChatHistoryResponse
   deprecated: false
-  disposition: command
-  disposition_reason: User-initiated production operation.
-  canonical_command: connector.ai.history
+  disposition: internal_only
+  disposition_reason: Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).
+  canonical_command: null
   alias_of: null
-  sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.history
+  sdk_symbol: null
   reviewed_by: primary
 - identity: GET /workspaces/{workspace_id}/projects/{project_id}/ai/connector-chat/oauth-callback
   method: GET
@@ -18279,11 +18279,11 @@ operations:
   response_schemas:
   - SessionSummary
   deprecated: false
-  disposition: command
-  disposition_reason: User-initiated production operation.
-  canonical_command: connector.ai.session.list
+  disposition: internal_only
+  disposition_reason: Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).
+  canonical_command: null
   alias_of: null
-  sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.session_list
+  sdk_symbol: null
   reviewed_by: primary
 - identity: GET /workspaces/{workspace_id}/projects/{project_id}/ai/connector-chat/sessions/{session_id}/messages
   method: GET
@@ -18302,11 +18302,11 @@ operations:
   response_schemas:
   - SessionMessagesResponse
   deprecated: false
-  disposition: command
-  disposition_reason: User-initiated production operation.
-  canonical_command: connector.ai.session.messages
+  disposition: internal_only
+  disposition_reason: Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).
+  canonical_command: null
   alias_of: null
-  sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.session_messages
+  sdk_symbol: null
   reviewed_by: primary
 - identity: GET /workspaces/{workspace_id}/projects/{project_id}/annotations
   method: GET

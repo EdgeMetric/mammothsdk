@@ -195,14 +195,6 @@ SPECIFIC_REASONS = {
     "agent.turn.rate": (
         "Records a rating on the turn; the earlier rating is overwritten and not" " kept."
     ),
-    "connector.ai.submit-credentials": (
-        "Hands credentials to the connector assistant's draft; the"
-        " draft keeps them and the earlier ones are not recorded."
-    ),
-    "connector.ai.submit-column-selection": (
-        "Records the column choice on the connector assistant's"
-        " draft; the earlier choice is not kept."
-    ),
     "connector.draft.fill": "Fills the draft's fields in place; the earlier values are not kept.",
     "connector.draft.open": "Opens the draft for editing; closing it is not a recorded step.",
     "context.project.clear": (

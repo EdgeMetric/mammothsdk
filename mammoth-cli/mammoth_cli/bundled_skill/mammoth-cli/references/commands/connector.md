@@ -12,66 +12,6 @@ Result: `ConnectorActiveResult`; mutation `read`, confirmation `none`, wait poli
 
 Status on release: ran once on CLI 2.0.11 — Read-only sweep 2026-09-18: exit 0 on release with CLI 2.0.11; result keys: l, i, s, t, [, 0, ]. Single read only; no fixture variants, error envelopes, or write paths assessed.
 
-### `connector.ai.chat`
-
-Run: `mammoth connector ai chat`. Exact input fields: `mammoth schema get connector.ai.chat`.
-
-Example: `mammoth connector ai chat --input '{"body": {"messages": [{"content": "Quarterly revenue summary", "role": "user"}]}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `ConnectorAiChatResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `connector.ai.history`
-
-Run: `mammoth connector ai history`. Exact input fields: `mammoth schema get connector.ai.history`.
-
-Example: `mammoth connector ai history prod-warehouse`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `ConnectorAiHistoryResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `connector.ai.session.list`
-
-Run: `mammoth connector ai session list`. Exact input fields: `mammoth schema get connector.ai.session.list`.
-
-Example: `mammoth connector ai session list`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `ConnectorAiSessionListResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: ran once on CLI 2.0.18 — fixture-lifecycle sweep 2026-09-19: exit 0 on release with CLI 2.0.18. Empty result on this fixture. No AI chat sessions for connectors. Single invocation only.
-
-### `connector.ai.session.messages`
-
-Run: `mammoth connector ai session messages`. Exact input fields: `mammoth schema get connector.ai.session.messages`.
-
-Example: `mammoth connector ai session messages 123`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `ConnectorAiSessionMessagesResult`; mutation `read`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `connector.ai.submit-column-selection`
-
-Run: `mammoth connector ai submit-column-selection`. Exact input fields: `mammoth schema get connector.ai.submit-column-selection`.
-
-Example: `mammoth connector ai submit-column-selection --input '{"body": {"selected_columns": ["Status"], "session_id": "resource-123"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `ConnectorAiSubmitColumnSelectionResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
-### `connector.ai.submit-credentials`
-
-Run: `mammoth connector ai submit-credentials`. Exact input fields: `mammoth schema get connector.ai.submit-credentials`.
-
-Example: `mammoth connector ai submit-credentials --input '{"body": {"credentials": {}, "session_id": "resource-123"}}'`. Placeholders are illustrative; resolve IDs and input from observed reads.
-
-Result: `ConnectorAiSubmitCredentialsResult`; mutation `benign_mutation`, confirmation `none`, wait policy `not_async`.
-
-Status on release: untried; no live run recorded.
-
 ### `connector.connection.create`
 
 Run: `mammoth connector connection create`. Exact input fields: `mammoth schema get connector.connection.create`.

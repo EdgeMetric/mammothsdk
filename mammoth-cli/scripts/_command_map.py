@@ -141,6 +141,17 @@ INTERNAL_ONLY: dict[str, str] = {
         "visitor with none and returns a one-time browser sign-in URL; CLI users are "
         "already signed in and use 'dataset tool-claim redeem'."
     ),
+    # Reviewed 2026-12-25 (PRD-4074): the retired AI connector chat (mvc-service
+    # PRD-4041, PR #8807). Still served in the pinned prod spec at review time
+    # (the backend PR removes it on its own, later release), but the SDK/CLI
+    # support is dropped here first: a released SDK/CLI user has no command left
+    # to call these with, so there is no terminal user of them from this repo on.
+    "Chat": "Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).",
+    "SubmitColumnSelection": "Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).",
+    "SubmitCredentials": "Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).",
+    "GetChatHistory": "Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).",
+    "ListSessions": "Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).",
+    "GetSessionMessages": "Retired with the AI connector chat (mvc-service PRD-4041/PRD-4074).",
 }
 
 # --- Routes the SDK calls that the server on master does not serve yet ------
@@ -433,13 +444,6 @@ OVERRIDES: dict[str, str] = {
     "GetProjectCheckpoints": "project.checkpoint.list",
     "GetProjectDataChecks": "project.data-check.list",
     "GetPublishCredentials": "project.publish-credentials",
-    # AI connector chat.
-    "Chat": "connector.ai.chat",
-    "SubmitColumnSelection": "connector.ai.submit-column-selection",
-    "SubmitCredentials": "connector.ai.submit-credentials",
-    "GetChatHistory": "connector.ai.history",
-    "ListSessions": "connector.ai.session.list",
-    "GetSessionMessages": "connector.ai.session.messages",
     # Annotations.
     "ListAnnotations": "annotation.list",
     "CreateAnnotation": "annotation.create",
@@ -1570,7 +1574,6 @@ _PLANNED_PREFIX: list[tuple[str, str, str]] = [
     ("view.data", "dataviews", "DataviewsAPI"),
     ("view.active-user", "dataviews", "DataviewsAPI"),
     ("view", "dataviews", "DataviewsAPI"),
-    ("connector.ai", "connector_ai", "ConnectorAIAPI"),
     ("connector.query", "ai", "AIAPI"),
     ("connector", "connectors", "ConnectorsAPI"),
     ("project", "projects", "ProjectsAPI"),

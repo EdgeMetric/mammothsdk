@@ -387,7 +387,6 @@ Every public method of the sub-clients not described above, by name. All are cor
 - `client.annotations` (AnnotationsAPI): `list`, `create`, `delete`, `update`, `comment_add`, `comment_edit`, `comment_delete`, `access`
 - `client.billing` (BillingAPI): `chargebee_plan`, `hosted_page`, `stripe_checkout_url`, `stripe_portal_url`, `stripe_get`, `stripe_create`, `stripe_cancel`, `stripe_end_trial`, `stripe_retry_payment`, `stripe_sync`, `stripe_status`, `stripe_history`, `stripe_usage`, `stripe_preview_invoice`, `stripe_upcoming_invoice`, `stripe_resume`, `stripe_recheck_limits`, `stripe_storage_update`, `stripe_payment_method_list`, `stripe_payment_method_set_default`, `stripe_payment_method_delete`, `invoice_list`, `invoice_charge`, `subscription_get`, `subscription_update`
 - `client.checkpoints` (CheckpointsAPI): `list`, `get`, `create`, `update`, `delete`
-- `client.connector_ai` (ConnectorAIAPI): `chat`, `history`, `session_list`, `session_messages`, `submit_column_selection`, `submit_credentials`
 - `client.data_checks` (DataChecksAPI): `list`, `get`, `create`, `update`, `delete`
 - `client.derivatives` (DerivativesAPI): `list`, `create`, `data`, `update`, `delete`
 - `client.notifications` (NotificationsAPI): `list`, `delete`, `delete_batch`, `update`, `update_batch`

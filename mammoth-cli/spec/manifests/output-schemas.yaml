@@ -617,11 +617,6 @@ schemas:
     not: {}
   BinaryArtifactResult:
     $ref: '#/$defs/BinaryArtifact'
-  ConnectorAiSessionList:
-    type: object
-    required: [sessions]
-    properties:
-      sessions: {type: array, items: {type: object}}
   DashboardCanvas:
     type: object
     required: [canvas, meta]

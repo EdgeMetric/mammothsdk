@@ -38,7 +38,6 @@ mammoth/
 │   ├── browse.py            # BrowseAPI
 │   ├── checkpoints.py       # CheckpointsAPI
 │   ├── clientapps.py        # ClientAppsAPI
-│   ├── connector_ai.py      # ConnectorAIAPI
 │   ├── connectors.py        # ConnectorsAPI
 │   ├── dashboard_generated.py
 │   ├── dashboards.py        # DashboardsAPI

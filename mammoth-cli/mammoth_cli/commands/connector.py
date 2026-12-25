@@ -104,26 +104,6 @@ def _require_string_positional_at(invocation: Invocation, index: int, name: str)
     return value
 
 
-def _require_int_positional_at(invocation: Invocation, index: int, name: str) -> int:
-    """Return the required positional argument at ``index`` parsed as an int."""
-    raw = _string_positional_at(invocation, index, name)
-    if raw is None:
-        raise CliError(
-            code=CODE_MISSING_ARGUMENT,
-            message=f"This command requires a {name} argument.",
-            exit_status=EXIT_USAGE,
-            hint=f"Pass the {name} as a positional argument.",
-        )
-    try:
-        return int(raw)
-    except ValueError as exc:
-        raise CliError(
-            code=CODE_INVALID_ARGUMENT,
-            message=f"The {name} argument '{raw}' is not an integer.",
-            exit_status=EXIT_USAGE,
-        ) from exc
-
-
 def _require_field(document: dict[str, Any] | None, field: str) -> Any:
     """Return a required field from the ``--input`` document, or raise usage."""
     if document is None or field not in document:
@@ -210,72 +190,6 @@ def connector_list(invocation: Invocation) -> HandlerResult:
         _with_plan_availability(data),
         _meta(invocation, auth.workspace_id, resolved_project(invocation)),
     )
-
-
-def connector_ai_chat(invocation: Invocation) -> HandlerResult:
-    """Send a message to the older connector chat, not the AI connector builder.
-
-    ``body`` is required input. This chat cannot save an AI connector version; build one
-    with ``connector draft create`` and follow its agent chat.
-    """
-    project_id = require_project(invocation)
-    document = invocation.load_input()
-    body = _require_field(document, "body")
-    with open_service(invocation) as (service, auth):
-        data = service.call(_symbol(invocation), body=body, project_id=project_id)
-    return data, _meta(invocation, auth.workspace_id, project_id)
-
-
-def connector_ai_history(invocation: Invocation) -> HandlerResult:
-    """Get chat history for a connection. The connection key is positional."""
-    project_id = require_project(invocation)
-    connection_key = _require_string_positional_at(invocation, 0, "connection key")
-    with open_service(invocation) as (service, auth):
-        data = service.call(
-            _symbol(invocation), connection_key=connection_key, project_id=project_id
-        )
-    return data, _meta(invocation, auth.workspace_id, project_id)
-
-
-def connector_ai_session_list(invocation: Invocation) -> HandlerResult:
-    """List connector chat sessions in the active project."""
-    project_id = require_project(invocation)
-    with open_service(invocation) as (service, auth):
-        data = service.call(_symbol(invocation), project_id=project_id)
-    return data, _meta(invocation, auth.workspace_id, project_id)
-
-
-def connector_ai_session_messages(invocation: Invocation) -> HandlerResult:
-    """Get messages for a connector chat session. The session id is positional."""
-    project_id = require_project(invocation)
-    session_id = _require_int_positional_at(invocation, 0, "session id")
-    with open_service(invocation) as (service, auth):
-        data = service.call(_symbol(invocation), session_id=session_id, project_id=project_id)
-    return data, _meta(invocation, auth.workspace_id, project_id)
-
-
-def connector_ai_submit_column_selection(invocation: Invocation) -> HandlerResult:
-    """Submit a column selection to the connector chat flow. ``body`` is required input."""
-    project_id = require_project(invocation)
-    document = invocation.load_input()
-    body = _require_field(document, "body")
-    with open_service(invocation) as (service, auth):
-        data = service.call(_symbol(invocation), body=body, project_id=project_id)
-    return data, _meta(invocation, auth.workspace_id, project_id)
-
-
-def connector_ai_submit_credentials(invocation: Invocation) -> HandlerResult:
-    """Submit connector credentials to the connector chat flow.
-
-    ``body`` (the credentials payload) is a required ``--input`` field; it is
-    never accepted as a positional argument.
-    """
-    project_id = require_project(invocation)
-    document = invocation.load_input()
-    body = _require_field(document, "body")
-    with open_service(invocation) as (service, auth):
-        data = service.call(_symbol(invocation), body=body, project_id=project_id)
-    return data, _meta(invocation, auth.workspace_id, project_id)
 
 
 def connector_connection_create(invocation: Invocation) -> HandlerResult:

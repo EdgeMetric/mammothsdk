@@ -1,5 +1,5 @@
 manifest_schema_version: 1
-method_count: 1427
+method_count: 1421
 generator_version: '1'
 methods:
 - sdk_symbol: mammoth._mixins._advanced_ops.AdvancedOpsMixin.add_sql
@@ -5984,82 +5984,6 @@ methods:
   mutation_class: benign_mutation
   wait_policy: not_async
   pagination_policy: none
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.chat
-  implementation_origin: mammoth.api.connector_ai.ConnectorAIAPI.chat
-  signature: 'chat(self, body: ''dict[str, Any]'', project_id: ''int | None'' = None) -> ''dict[str, Any]'''
-  openapi_operation_ids: []
-  canonical_command: connector.ai.chat
-  alias_of: null
-  no_command_reason: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.history
-  implementation_origin: mammoth.api.connector_ai.ConnectorAIAPI.history
-  signature: 'history(self, connection_key: ''str'', project_id: ''int | None'' = None) -> ''dict[str,
-    Any]'''
-  openapi_operation_ids: []
-  canonical_command: connector.ai.history
-  alias_of: null
-  no_command_reason: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.session_list
-  implementation_origin: mammoth.api.connector_ai.ConnectorAIAPI.session_list
-  signature: 'session_list(self, project_id: ''int | None'' = None) -> ''dict[str, Any]'''
-  openapi_operation_ids: []
-  canonical_command: connector.ai.session.list
-  alias_of: null
-  no_command_reason: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.session_messages
-  implementation_origin: mammoth.api.connector_ai.ConnectorAIAPI.session_messages
-  signature: 'session_messages(self, session_id: ''int'', project_id: ''int | None'' = None) -> ''dict[str,
-    Any]'''
-  openapi_operation_ids: []
-  canonical_command: connector.ai.session.messages
-  alias_of: null
-  no_command_reason: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.submit_column_selection
-  implementation_origin: mammoth.api.connector_ai.ConnectorAIAPI.submit_column_selection
-  signature: 'submit_column_selection(self, body: ''dict[str, Any]'', project_id: ''int | None'' = None)
-    -> ''dict[str, Any]'''
-  openapi_operation_ids: []
-  canonical_command: connector.ai.submit-column-selection
-  alias_of: null
-  no_command_reason: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
-  secret_fields: []
-  reviewed_by: primary
-- sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.submit_credentials
-  implementation_origin: mammoth.api.connector_ai.ConnectorAIAPI.submit_credentials
-  signature: 'submit_credentials(self, body: ''dict[str, Any]'', project_id: ''int | None'' = None) ->
-    ''dict[str, Any]'''
-  openapi_operation_ids: []
-  canonical_command: connector.ai.submit-credentials
-  alias_of: null
-  no_command_reason: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
   secret_fields: []
   reviewed_by: primary
 - sdk_symbol: mammoth.api.connector_drafts.ConnectorDraftsAPI.browse

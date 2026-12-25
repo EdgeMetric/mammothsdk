@@ -1656,48 +1656,6 @@ sdk_methods:
   wait_policy: not_async
   pagination_policy: none
   openapi_operation_ids: []
-- sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.chat
-  canonical_command: connector.ai.chat
-  alias_of: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
-  openapi_operation_ids: []
-- sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.history
-  canonical_command: connector.ai.history
-  alias_of: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
-  openapi_operation_ids: []
-- sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.session_list
-  canonical_command: connector.ai.session.list
-  alias_of: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
-  openapi_operation_ids: []
-- sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.session_messages
-  canonical_command: connector.ai.session.messages
-  alias_of: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
-  openapi_operation_ids: []
-- sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.submit_column_selection
-  canonical_command: connector.ai.submit-column-selection
-  alias_of: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
-  openapi_operation_ids: []
-- sdk_symbol: mammoth.api.connector_ai.ConnectorAIAPI.submit_credentials
-  canonical_command: connector.ai.submit-credentials
-  alias_of: null
-  mutation_class: null
-  wait_policy: null
-  pagination_policy: null
-  openapi_operation_ids: []
 - sdk_symbol: mammoth.api.connectors.ConnectorsAPI.active_connectors
   canonical_command: connector.active
   alias_of: null

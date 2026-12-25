@@ -128,6 +128,7 @@
 - [Files](#files)
   - [`FilesAPI`](#filesapi)
     - [`__init__(self, client: 'MammothClient') -> 'None'`](#__init__self-client-mammothclient---none)
+    - [`apply_formula_drafts(self, file_id: 'int') -> 'dict[str, Any]'`](#apply_formula_draftsself-file_id-int---dictstr-any)
     - [`bulk_delete(self, file_ids: '_list[int]') -> 'None'`](#bulk_deleteself-file_ids-_listint---none)
     - [`create_datasets_from_multi_sheet(self, file_id: 'int', tables: '_list[dict[str, Any]]', delete_file_after_extract: 'bool' = True) -> 'dict[str, Any]'`](#create_datasets_from_multi_sheetself-file_id-int-tables-_listdictstr-any-delete_file_after_extract-bool-true---dictstr-any)
     - [`delete(self, file_id: 'int') -> 'None'`](#deleteself-file_id-int---none)
@@ -135,15 +136,18 @@
     - [`get(self, file_id: 'int', fields: 'str | None' = None) -> 'FileSchema'`](#getself-file_id-int-fields-str-none-none---fileschema)
     - [`list(self, fields: 'str | None' = None, file_ids: '_list[int] | None' = None, names: '_list[str] | None' = None, statuses: '_list[str] | None' = None, created_at: 'str | None' = None, updated_at: 'str | None' = None, limit: 'int' = 50, offset: 'int' = 0, sort: 'str | None' = None) -> 'FilesList'`](#listself-fields-str-none-none-file_ids-_listint-none-none-names-_liststr-none-none-statuses-_liststr-none-none-created_at-str-none-none-updated_at-str-none-none-limit-int-50-offset-int-0-sort-str-none-none---fileslist)
     - [`preview_multi_sheet(self, file_id: 'int', sheet_name: 'str', block_id: 'str | None' = None, user_instruction: 'str | None' = None, structure_map: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'`](#preview_multi_sheetself-file_id-int-sheet_name-str-block_id-str-none-none-user_instruction-str-none-none-structure_map-dictstr-any-none-none---dictstr-any)
+    - [`read_same_way_start(self, file_ids: '_list[int]', destination_dataset_ids: '_list[int]') -> 'dict[str, Any]'`](#read_same_way_startself-file_ids-_listint-destination_dataset_ids-_listint---dictstr-any)
+    - [`read_same_way_stop(self, file_id: 'int') -> 'dict[str, Any]'`](#read_same_way_stopself-file_id-int---dictstr-any)
     - [`set_password(self, file_id: 'int', password: 'str') -> 'ObjectJobSchema'`](#set_passwordself-file_id-int-password-str---objectjobschema)
     - [`update(self, file_id: 'int', patch_request: 'FilePatchRequest') -> 'ObjectJobSchema'`](#updateself-file_id-int-patch_request-filepatchrequest---objectjobschema)
-    - [`upload(self, files: '_list[str | Path | BinaryIO] | str | Path | BinaryIO | None' = None, folder_resource_id: 'str | int | None' = None, append_to_ds_id: 'int | None' = None, override_target_schema: 'bool | None' = None, wait_for_completion: 'bool' = True, timeout: 'int' = 300) -> '_list[int] | int | None'`](#uploadself-files-_liststr-path-binaryio-str-path-binaryio-none-none-folder_resource_id-str-int-none-none-append_to_ds_id-int-none-none-override_target_schema-bool-none-none-wait_for_completion-bool-true-timeout-int-300---_listint-int-none)
+    - [`upload(self, files: '_list[str | Path | BinaryIO] | str | Path | BinaryIO | None' = None, folder_resource_id: 'str | int | None' = None, append_to_ds_id: 'int | None' = None, override_target_schema: 'bool | None' = None, wait_for_completion: 'bool' = True, timeout: 'int' = 300, add_once: 'bool | None' = None, replace: 'bool | None' = None) -> '_list[int] | int | None'`](#uploadself-files-_liststr-path-binaryio-str-path-binaryio-none-none-folder_resource_id-str-int-none-none-append_to_ds_id-int-none-none-override_target_schema-bool-none-none-wait_for_completion-bool-true-timeout-int-300-add_once-bool-none-none-replace-bool-none-none---_listint-int-none)
     - [`upload_folder(self, folder_path: 'str | Path', folder_resource_id: 'str | None' = None, wait_for_completion: 'bool' = True, timeout: 'int' = 300) -> '_list[int] | int | None'`](#upload_folderself-folder_path-str-path-folder_resource_id-str-none-none-wait_for_completion-bool-true-timeout-int-300---_listint-int-none)
-    - [`upload_result(self, files: '_list[str | Path | BinaryIO] | str | Path | BinaryIO | None' = None, folder_resource_id: 'str | int | None' = None, append_to_ds_id: 'int | None' = None, override_target_schema: 'bool | None' = None, wait_for_completion: 'bool' = True, timeout: 'int' = 300) -> 'dict[str, Any]'`](#upload_resultself-files-_liststr-path-binaryio-str-path-binaryio-none-none-folder_resource_id-str-int-none-none-append_to_ds_id-int-none-none-override_target_schema-bool-none-none-wait_for_completion-bool-true-timeout-int-300---dictstr-any)
+    - [`upload_result(self, files: '_list[str | Path | BinaryIO] | str | Path | BinaryIO | None' = None, folder_resource_id: 'str | int | None' = None, append_to_ds_id: 'int | None' = None, override_target_schema: 'bool | None' = None, wait_for_completion: 'bool' = True, timeout: 'int' = 300, add_once: 'bool | None' = None, replace: 'bool | None' = None) -> 'dict[str, Any]'`](#upload_resultself-files-_liststr-path-binaryio-str-path-binaryio-none-none-folder_resource_id-str-int-none-none-append_to_ds_id-int-none-none-override_target_schema-bool-none-none-wait_for_completion-bool-true-timeout-int-300-add_once-bool-none-none-replace-bool-none-none---dictstr-any)
 - [Connectors](#connectors)
   - [`ConnectorsAPI`](#connectorsapi)
     - [`__init__(self, client: 'MammothClient') -> 'None'`](#__init__self-client-mammothclient---none)
     - [`active_connectors(self) -> '_list[dict[str, Any]]'`](#active_connectorsself---_listdictstr-any)
+    - [`augment_ds_config(self, connector_key: 'str', connection_key: 'str', spec: 'dict[str, Any]', project_id: 'int | None' = None) -> 'dict[str, Any]'`](#augment_ds_configself-connector_key-str-connection_key-str-spec-dictstr-any-project_id-int-none-none---dictstr-any)
     - [`create_connection(self, connector_key: 'str', config: 'dict[str, Any]', project_id: 'int | None' = None) -> 'dict[str, Any]'`](#create_connectionself-connector_key-str-config-dictstr-any-project_id-int-none-none---dictstr-any)
     - [`create_ds_config(self, connector_key: 'str', connection_key: 'str', *, query: 'str | None' = None, file_source: 'str | None' = None, table: 'str | None' = None, profile: 'str | None' = None, validate: 'bool' = True, data_sample: 'bool' = False, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#create_ds_configself-connector_key-str-connection_key-str-query-str-none-none-file_source-str-none-none-table-str-none-none-profile-str-none-none-validate-bool-true-data_sample-bool-false-project_id-int-none-none---dictstr-any)
     - [`delete_connection(self, connector_key: 'str', connection_key: 'str', project_id: 'int | None' = None) -> 'dict[str, Any]'`](#delete_connectionself-connector_key-str-connection_key-str-project_id-int-none-none---dictstr-any)
@@ -158,7 +162,7 @@
     - [`list_ds_configs(self, connector_key: 'str', connection_key: 'str', project_id: 'int | None' = None) -> '_list[dict[str, Any]]'`](#list_ds_configsself-connector_key-str-connection_key-str-project_id-int-none-none---_listdictstr-any)
     - [`query_connection(self, connector_key: 'str', connection_key: 'str', query: 'str', *, table: 'str | None' = None, profile: 'str | None' = None, project_id: 'int | None' = None, timeout: 'float' = 60.0) -> 'dict[str, Any]'`](#query_connectionself-connector_key-str-connection_key-str-query-str-table-str-none-none-profile-str-none-none-project_id-int-none-none-timeout-float-600---dictstr-any)
     - [`test_connection(self, connection_key: 'str', project_id: 'int | None' = None) -> 'dict[str, Any]'`](#test_connectionself-connection_key-str-project_id-int-none-none---dictstr-any)
-    - [`update_connection(self, connector_key: 'str', connection_key: 'str', credentials: 'dict[str, Any]', project_id: 'int | None' = None) -> 'dict[str, Any]'`](#update_connectionself-connector_key-str-connection_key-str-credentials-dictstr-any-project_id-int-none-none---dictstr-any)
+    - [`update_connection(self, connector_key: 'str', connection_key: 'str', credentials: 'dict[str, Any]', project_id: 'int | None' = None, name: 'str | None' = None) -> 'dict[str, Any]'`](#update_connectionself-connector_key-str-connection_key-str-credentials-dictstr-any-project_id-int-none-none-name-str-none-none---dictstr-any)
     - [`update_ds_config(self, connector_key: 'str', connection_key: 'str', ds_config_key: 'str', patch: '_list[DsConfigPatchOp]', project_id: 'int | None' = None) -> 'dict[str, Any]'`](#update_ds_configself-connector_key-str-connection_key-str-ds_config_key-str-patch-_listdsconfigpatchop-project_id-int-none-none---dictstr-any)
 - [Transformation Reference](#transformation-reference)
   - [Setup](#setup)
@@ -253,9 +257,18 @@
 - [Datasets](#datasets)
   - [`DatasetsAPI`](#datasetsapi)
     - [`__init__(self, client: 'MammothClient') -> 'None'`](#__init__self-client-mammothclient---none)
+    - [`accounts_get(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#accounts_getself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`accounts_set(self, dataset_id: 'int', mode: 'str', connection_keys: '_list[str] | None' = None, pull_now: 'bool | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#accounts_setself-dataset_id-int-mode-str-connection_keys-_liststr-none-none-pull_now-bool-none-none-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`add_definition(self, dataset_id: 'int', term: 'str', definition: 'str', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#add_definitionself-dataset_id-int-term-str-definition-str-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`bulk_delete(self, dataset_ids: '_list[int] | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'None'`](#bulk_deleteself-dataset_ids-_listint-none-none-workspace_id-int-none-none-project_id-int-none-none---none)
     - [`bulk_update(self, patch_data: 'dict[str, Any]', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#bulk_updateself-patch_data-dictstr-any-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`check_answer(self, dataset_id: 'int', action: 'str', fingerprint: 'str | None' = None, columns: '_list[str] | None' = None, workflows: 'bool | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#check_answerself-dataset_id-int-action-str-fingerprint-str-none-none-columns-_liststr-none-none-workflows-bool-none-none-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`check_get(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#check_getself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`check_rows(self, dataset_id: 'int', fingerprint: 'str', offset: 'int | None' = None, limit: 'int | None' = None, blanked: 'bool | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#check_rowsself-dataset_id-int-fingerprint-str-offset-int-none-none-limit-int-none-none-blanked-bool-none-none-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`check_run(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#check_runself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`check_switch(self, dataset_id: 'int', on: 'bool', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#check_switchself-dataset_id-int-on-bool-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`checks_get(self, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#checks_getself-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`checks_switch(self, dataset_ids: '_list[int]', on: 'bool', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#checks_switchself-dataset_ids-_listint-on-bool-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`column_stats(self, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#column_statsself-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`confirm_interpretation(self, dataset_id: 'int', instruction: 'str', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#confirm_interpretationself-dataset_id-int-instruction-str-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`create(self, dataset_spec: 'dict[str, Any]', ds_creation_type: 'str', folder_resource_id: 'str | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#createself-dataset_spec-dictstr-any-ds_creation_type-str-folder_resource_id-str-none-none-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
@@ -263,26 +276,31 @@
     - [`delete(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#deleteself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`delete_and_verify(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None, *, timeout: 'int | None' = None, poll_interval: 'float' = 2.0, dependencies: 'Sequence[str] | None' = None) -> 'dict[str, Any]'`](#delete_and_verifyself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none-timeout-int-none-none-poll_interval-float-20-dependencies-sequencestr-none-none---dictstr-any)
     - [`file_settings_undo(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#file_settings_undoself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
-    - [`file_settings_update(self, dataset_id: 'int', delimiter: 'str', has_header: 'bool', initial_skip_count: 'int', quotechar: 'str', date_format: 'str | None' = None, preview_mode: 'bool' = False, skip_auto_process_check: 'bool' = True, date_formats: 'dict[str, str] | None' = None, set_project_level_date_format: 'bool' = False, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#file_settings_updateself-dataset_id-int-delimiter-str-has_header-bool-initial_skip_count-int-quotechar-str-date_format-str-none-none-preview_mode-bool-false-skip_auto_process_check-bool-true-date_formats-dictstr-str-none-none-set_project_level_date_format-bool-false-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`file_settings_update(self, dataset_id: 'int', delimiter: 'str | None' = None, has_header: 'bool | None' = None, initial_skip_count: 'int | None' = None, quotechar: 'str | None' = None, date_format: 'str | None' = None, preview_mode: 'bool' = False, skip_auto_process_check: 'bool' = True, date_formats: 'dict[str, str] | None' = None, set_project_level_date_format: 'bool' = False, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#file_settings_updateself-dataset_id-int-delimiter-str-none-none-has_header-bool-none-none-initial_skip_count-int-none-none-quotechar-str-none-none-date_format-str-none-none-preview_mode-bool-false-skip_auto_process_check-bool-true-date_formats-dictstr-str-none-none-set_project_level_date_format-bool-false-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`follow_link(self, dataset_id: 'int', follow: 'bool' = True, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#follow_linkself-dataset_id-int-follow-bool-true-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`get(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None, fields: 'str | None' = None) -> 'dict[str, Any]'`](#getself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none-fields-str-none-none---dictstr-any)
     - [`get_batch(self, dataset_id: 'int', batch_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#get_batchself-dataset_id-int-batch_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`get_batch_data(self, dataset_id: 'int', batch_id: 'int', columns: 'str | _list[str] | None' = None, limit: 'int' = 50, offset: 'int' = 0, workspace_id: 'int | None' = None, project_id: 'int | None' = None, timeout: 'int | None' = None, poll_interval: 'float | None' = None) -> 'dict[str, Any]'`](#get_batch_dataself-dataset_id-int-batch_id-int-columns-str-_liststr-none-none-limit-int-50-offset-int-0-workspace_id-int-none-none-project_id-int-none-none-timeout-int-none-none-poll_interval-float-none-none---dictstr-any)
     - [`get_data(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None, timeout: 'int' = 300, poll_interval: 'float | None' = None) -> 'dict[str, Any]'`](#get_dataself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none-timeout-int-300-poll_interval-float-none-none---dictstr-any)
     - [`get_file_settings(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#get_file_settingsself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`get_unstructured_rows(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#get_unstructured_rowsself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`get_update_method(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#get_update_methodself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`interpretation_confirm(self, dataset_id: 'int', user_instruction: 'str | None' = None, structure_map: 'dict[str, Any] | None' = None, destination_dataset_id: 'int | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None, mode: 'str | None' = None) -> 'dict[str, Any]'`](#interpretation_confirmself-dataset_id-int-user_instruction-str-none-none-structure_map-dictstr-any-none-none-destination_dataset_id-int-none-none-workspace_id-int-none-none-project_id-int-none-none-mode-str-none-none---dictstr-any)
     - [`interpretation_preview(self, dataset_id: 'int', user_instruction: 'str | None' = None, structure_map: 'dict[str, Any] | None' = None, destination_dataset_id: 'int | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#interpretation_previewself-dataset_id-int-user_instruction-str-none-none-structure_map-dictstr-any-none-none-destination_dataset_id-int-none-none-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
-    - [`list(self, workspace_id: 'int | None' = None, project_id: 'int | None' = None, limit: 'int' = 100, offset: 'int' = 0, sort: 'str' = '(created_at:desc)', fields: 'str' = 'id,name') -> 'dict[str, Any]'`](#listself-workspace_id-int-none-none-project_id-int-none-none-limit-int-100-offset-int-0-sort-str-created_atdesc-fields-str-idname---dictstr-any)
-    - [`list_all(self, workspace_id: 'int | None' = None, project_id: 'int | None' = None, limit: 'int' = 100, sort: 'str' = '(created_at:desc)', max_pages: 'int' = 1000, fields: 'str' = 'id,name') -> 'dict[str, Any]'`](#list_allself-workspace_id-int-none-none-project_id-int-none-none-limit-int-100-sort-str-created_atdesc-max_pages-int-1000-fields-str-idname---dictstr-any)
+    - [`links(self, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#linksself-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`list(self, workspace_id: 'int | None' = None, project_id: 'int | None' = None, limit: 'int' = 100, offset: 'int' = 0, sort: 'str' = '(created_at:desc)', fields: 'str' = 'id,name', ids: '_list[int] | None' = None) -> 'dict[str, Any]'`](#listself-workspace_id-int-none-none-project_id-int-none-none-limit-int-100-offset-int-0-sort-str-created_atdesc-fields-str-idname-ids-_listint-none-none---dictstr-any)
+    - [`list_all(self, workspace_id: 'int | None' = None, project_id: 'int | None' = None, limit: 'int' = 100, sort: 'str' = '(created_at:desc)', max_pages: 'int' = 1000, fields: 'str' = 'id,name', ids: '_list[int] | None' = None) -> 'dict[str, Any]'`](#list_allself-workspace_id-int-none-none-project_id-int-none-none-limit-int-100-sort-str-created_atdesc-max_pages-int-1000-fields-str-idname-ids-_listint-none-none---dictstr-any)
     - [`list_batches(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> '_list[dict[str, Any]]'`](#list_batchesself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none---_listdictstr-any)
     - [`list_definitions(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#list_definitionsself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`preview_interpretation(self, dataset_id: 'int', instruction: 'str', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#preview_interpretationself-dataset_id-int-instruction-str-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`refresh_from_url(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#refresh_from_urlself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`refresh_source(self, dataset_id: 'int', source_type: 'str', source_id: 'int | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#refresh_sourceself-dataset_id-int-source_type-str-source_id-int-none-none-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`remove_definition(self, dataset_id: 'int', definition_id: 'str', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#remove_definitionself-dataset_id-int-definition_id-str-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`rename(self, dataset_id: 'int', name: 'str', workspace_id: 'int | None' = None, project_id: 'int | None' = None, unique: 'bool' = False) -> 'dict[str, Any]'`](#renameself-dataset_id-int-name-str-workspace_id-int-none-none-project_id-int-none-none-unique-bool-false---dictstr-any)
     - [`resolve_unstructured_rows(self, dataset_id: 'int', op: "Literal['add', 'remove']", batch_id: 'int', rows: 'list[dict[str, Any]]', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#resolve_unstructured_rowsself-dataset_id-int-op-literaladd-remove-batch_id-int-rows-listdictstr-any-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`restore(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#restoreself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`search(self, term: 'str', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#searchself-term-str-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`set_update_method(self, dataset_id: 'int', mode: 'str', schema_mapping: 'dict[str, _list[str]] | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#set_update_methodself-dataset_id-int-mode-str-schema_mapping-dictstr-_liststr-none-none-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`tool_claim_get(self, token: 'str') -> 'dict[str, Any]'`](#tool_claim_getself-token-str---dictstr-any)
     - [`tool_claim_redeem(self, token: 'str', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#tool_claim_redeemself-token-str-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`trash(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#trashself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
@@ -312,13 +330,18 @@
     - [`get_exportable_config(self, dataset_id: 'int', dataview_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#get_exportable_configself-dataset_id-int-dataview_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`list(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None, limit: 'int' = 100, sort: 'str' = '(created_at:desc)', offset: 'int' = 0) -> 'dict[str, Any]'`](#listself-dataset_id-int-workspace_id-int-none-none-project_id-int-none-none-limit-int-100-sort-str-created_atdesc-offset-int-0---dictstr-any)
     - [`mark_active(self, dataset_id: 'int', dataview_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#mark_activeself-dataset_id-int-dataview_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`my_display_update(self, dataset_id: 'int', dataview_id: 'int', display_properties: 'dict[str, Any]', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#my_display_updateself-dataset_id-int-dataview_id-int-display_properties-dictstr-any-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`optimize(self, dataset_id: 'int', dataview_id: 'int', apply_rules: '_list[str] | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#optimizeself-dataset_id-int-dataview_id-int-apply_rules-_liststr-none-none-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`parameter_context(self, dataset_id: 'int', dataview_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#parameter_contextself-dataset_id-int-dataview_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`preview(self, dataset_id: 'int', dataview_id: 'int', rows: 'int | None' = None, cols: 'int | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#previewself-dataset_id-int-dataview_id-int-rows-int-none-none-cols-int-none-none-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`query_data(self, dataset_id: 'int', dataview_id: 'int', sequence: 'int | None' = None, offset: 'int' = 1, limit: 'int' = 400, columns: '_list[str] | None' = None, condition: 'dict[str, Any] | None' = None, sort: 'str | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None, raw: 'bool' = False) -> 'dict[str, Any]'`](#query_dataself-dataset_id-int-dataview_id-int-sequence-int-none-none-offset-int-1-limit-int-400-columns-_liststr-none-none-condition-dictstr-any-none-none-sort-str-none-none-workspace_id-int-none-none-project_id-int-none-none-raw-bool-false---dictstr-any)
     - [`restore(self, dataset_id: 'int', dataview_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#restoreself-dataset_id-int-dataview_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`rooms_reached(self, dataset_id: 'int', dataview_id: 'int', reads: '_list[int]', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> '_list[dict[str, Any]]'`](#rooms_reachedself-dataset_id-int-dataview_id-int-reads-_listint-workspace_id-int-none-none-project_id-int-none-none---_listdictstr-any)
     - [`set_explore_panel(self, dataset_id: 'int', dataview_id: 'int', panel: 'dict[str, Any]', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#set_explore_panelself-dataset_id-int-dataview_id-int-panel-dictstr-any-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`step_left_out(self, dataset_id: 'int', dataview_id: 'int', sequence: 'int', columns: 'str', skip: 'int | None' = None, limit: 'int | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#step_left_outself-dataset_id-int-dataview_id-int-sequence-int-columns-str-skip-int-none-none-limit-int-none-none-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`step_row_counts(self, dataset_id: 'int', dataview_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#step_row_countsself-dataset_id-int-dataview_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`summary(self, dataset_id: 'int', dataview_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#summaryself-dataset_id-int-dataview_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
+    - [`tally_check(self, dataset_id: 'int', dataview_id: 'int', map: 'dict[str, Any]', sequence: 'int | None' = None, condition: 'dict[str, Any] | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#tally_checkself-dataset_id-int-dataview_id-int-map-dictstr-any-sequence-int-none-none-condition-dictstr-any-none-none-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`trash(self, dataset_id: 'int', dataview_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#trashself-dataset_id-int-dataview_id-int-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
     - [`update(self, dataset_id: 'int', dataview_id: 'int', patch_data: '_list[dict[str, Any]]', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#updateself-dataset_id-int-dataview_id-int-patch_data-_listdictstr-any-workspace_id-int-none-none-project_id-int-none-none---dictstr-any)
 - [Pipeline](#pipeline)
@@ -336,13 +359,19 @@
     - [`get_task(self, dataview_id: 'int', task_id: 'int', dataset_id: 'int | None' = None) -> 'dict[str, Any]'`](#get_taskself-dataview_id-int-task_id-int-dataset_id-int-none-none---dictstr-any)
     - [`items(self, dataview_id: 'int', dataset_id: 'int | None' = None, fields: 'str | None' = None, limit: 'int | None' = None, offset: 'int | None' = None, sort: 'str | None' = None, sequence: 'int | None' = None, status: 'str | None' = None) -> 'dict[str, Any]'`](#itemsself-dataview_id-int-dataset_id-int-none-none-fields-str-none-none-limit-int-none-none-offset-int-none-none-sort-str-none-none-sequence-int-none-none-status-str-none-none---dictstr-any)
     - [`items_all(self, dataview_id: 'int', dataset_id: 'int', fields: 'str | None' = None, limit: 'int' = 100, sort: 'str | None' = None, sequence: 'int | None' = None, status: 'str | None' = None, max_pages: 'int' = 1000) -> 'dict[str, Any]'`](#items_allself-dataview_id-int-dataset_id-int-fields-str-none-none-limit-int-100-sort-str-none-none-sequence-int-none-none-status-str-none-none-max_pages-int-1000---dictstr-any)
+    - [`join_keys_dismiss(self, dataview_id: 'int', task_id: 'int', dataset_id: 'int | None' = None) -> 'dict[str, Any]'`](#join_keys_dismissself-dataview_id-int-task_id-int-dataset_id-int-none-none---dictstr-any)
+    - [`join_keys_list(self, dataview_id: 'int', dataset_id: 'int | None' = None) -> 'dict[str, Any]'`](#join_keys_listself-dataview_id-int-dataset_id-int-none-none---dictstr-any)
     - [`latest_task_sequence(self, dataview_id: 'int', dataset_id: 'int | None' = None) -> 'int'`](#latest_task_sequenceself-dataview_id-int-dataset_id-int-none-none---int)
     - [`list_tasks(self, dataview_id: 'int', dataset_id: 'int | None' = None) -> 'dict[str, Any]'`](#list_tasksself-dataview_id-int-dataset_id-int-none-none---dictstr-any)
     - [`preview_cancel(self, dataview_id: 'int', job_id: 'int', dataset_id: 'int | None' = None) -> 'dict[str, Any]'`](#preview_cancelself-dataview_id-int-job_id-int-dataset_id-int-none-none---dictstr-any)
     - [`preview_task(self, dataview_id: 'int', task_spec: 'dict[str, Any]', dataset_id: 'int | None' = None, sample_size: 'int | None' = None) -> 'dict[str, Any]'`](#preview_taskself-dataview_id-int-task_spec-dictstr-any-dataset_id-int-none-none-sample_size-int-none-none---dictstr-any)
     - [`reconcile_draft_submission(self, dataview_id: 'int', dataset_id: 'int | None' = None) -> 'dict[str, Any]'`](#reconcile_draft_submissionself-dataview_id-int-dataset_id-int-none-none---dictstr-any)
     - [`rerun(self, dataview_id: 'int', from_sequence: 'int | None' = None, dataset_id: 'int | None' = None) -> 'dict[str, Any]'`](#rerunself-dataview_id-int-from_sequence-int-none-none-dataset_id-int-none-none---dictstr-any)
+    - [`split_column_values(self, dataview_id: 'int', internal_name: 'str', sequence: 'int | None' = None, condition: 'str | dict[str, Any] | None' = None, dataset_id: 'int | None' = None) -> 'dict[str, Any]'`](#split_column_valuesself-dataview_id-int-internal_name-str-sequence-int-none-none-condition-str-dictstr-any-none-none-dataset_id-int-none-none---dictstr-any)
+    - [`split_columns(self, dataview_id: 'int', sequence: 'int | None' = None, condition: 'str | dict[str, Any] | None' = None, dataset_id: 'int | None' = None) -> 'dict[str, Any]'`](#split_columnsself-dataview_id-int-sequence-int-none-none-condition-str-dictstr-any-none-none-dataset_id-int-none-none---dictstr-any)
     - [`stored_dataview_resolutions(self) -> 'frozenset[int]'`](#stored_dataview_resolutionsself---frozensetint)
+    - [`trigger_split(self, dataview_id: 'int', trigger_id: 'int', dataset_id: 'int | None' = None) -> 'dict[str, Any]'`](#trigger_splitself-dataview_id-int-trigger_id-int-dataset_id-int-none-none---dictstr-any)
+    - [`triggers_list(self, dataview_id: 'int', include_dashboards: 'bool | None' = None, include_pipeline_gates: 'bool | None' = None, dataset_id: 'int | None' = None) -> 'dict[str, Any]'`](#triggers_listself-dataview_id-int-include_dashboards-bool-none-none-include_pipeline_gates-bool-none-none-dataset_id-int-none-none---dictstr-any)
     - [`update_task(self, dataview_id: 'int', task_id: 'int', task_spec: 'dict[str, Any] | None' = None, dataset_id: 'int | None' = None, patches: 'list[dict[str, Any]] | None' = None, skip_validation: 'bool | None' = None) -> 'dict[str, Any]'`](#update_taskself-dataview_id-int-task_id-int-task_spec-dictstr-any-none-none-dataset_id-int-none-none-patches-listdictstr-any-none-none-skip_validation-bool-none-none---dictstr-any)
     - [`wait_for_pipeline(self, dataview_id: 'int', dataset_id: 'int | None' = None, timeout: 'float | None' = None, poll_interval: 'float' = 0.5) -> 'dict[str, Any]'`](#wait_for_pipelineself-dataview_id-int-dataset_id-int-none-none-timeout-float-none-none-poll_interval-float-05---dictstr-any)
 - [Jobs](#jobs)
@@ -355,7 +384,7 @@
 - [Dashboards](#dashboards)
   - [`DashboardsAPI`](#dashboardsapi)
     - [`__init__(self, client: 'MammothClient') -> 'None'`](#__init__self-client-mammothclient---none)
-    - [`action(self, dashboard_id: 'int', action: 'DashboardActionType', params_enabled: 'bool | None' = None, params_view_id: 'int | None' = None, params_sequence: 'int | None' = None, params_filter_column: 'str | None' = None) -> 'dict[str, Any]'`](#actionself-dashboard_id-int-action-dashboardactiontype-params_enabled-bool-none-none-params_view_id-int-none-none-params_sequence-int-none-none-params_filter_column-str-none-none---dictstr-any)
+    - [`action(self, dashboard_id: 'int', action: 'DashboardActionType', params_enabled: 'bool | None' = None, params_view_id: 'int | None' = None, params_sequence: 'int | None' = None, params_filter_column: 'str | None' = None, params_rooms: 'DashboardPublishRooms | None' = None) -> 'dict[str, Any]'`](#actionself-dashboard_id-int-action-dashboardactiontype-params_enabled-bool-none-none-params_view_id-int-none-none-params_sequence-int-none-none-params_filter_column-str-none-none-params_rooms-dashboardpublishrooms-none-none---dictstr-any)
     - [`add_pages(self, dashboard_id: 'int', body: 'AddPagesSpec') -> 'AddPagesResponse'`](#add_pagesself-dashboard_id-int-body-addpagesspec---addpagesresponse)
     - [`analytics(self: 'Any', dashboard_id: 'int') -> 'DashboardAnalyticsResponse'`](#analyticsself-any-dashboard_id-int---dashboardanalyticsresponse)
     - [`append_figure(self, dashboard_id: 'int', dataview_id: 'int', figure: 'dict[str, Any]', banded: 'dict[str, Any] | None' = None, page_id: 'str | None' = None, page_new_title: 'str | None' = None) -> 'dict[str, Any]'`](#append_figureself-dashboard_id-int-dataview_id-int-figure-dictstr-any-banded-dictstr-any-none-none-page_id-str-none-none-page_new_title-str-none-none---dictstr-any)
@@ -382,7 +411,7 @@
     - [`chat_edit(self: 'Any', dashboard_id: 'int', body: 'ChatEditSpec') -> 'ObjectJobSchema | JobResponse'`](#chat_editself-any-dashboard_id-int-body-chateditspec---objectjobschema-jobresponse)
     - [`chat_history(self: 'Any', dashboard_id: 'int', sequence: 'int | None' = None) -> 'mmai_dashboards_v3_schema_ChatHistoryResponse'`](#chat_historyself-any-dashboard_id-int-sequence-int-none-none---mmai_dashboards_v3_schema_chathistoryresponse)
     - [`column_roster(self, dashboard_id: 'int') -> 'dict[str, Any]'`](#column_rosterself-dashboard_id-int---dictstr-any)
-    - [`columns(self: 'Any', dashboard_id: 'int') -> 'ColumnRoster'`](#columnsself-any-dashboard_id-int---columnroster)
+    - [`columns(self: 'Any', dashboard_id: 'int', page_id: 'str | None' = None) -> 'ColumnRoster'`](#columnsself-any-dashboard_id-int-page_id-str-none-none---columnroster)
     - [`context_apply(self, dashboard_id: 'int', review_id: 'str', keep: '_list[str] | None' = None, base_sequence: 'int | None' = None) -> 'ObjectJobSchema'`](#context_applyself-dashboard_id-int-review_id-str-keep-_liststr-none-none-base_sequence-int-none-none---objectjobschema)
     - [`context_create(self: 'Any', body: 'ContextSpec') -> 'ContextResponse'`](#context_createself-any-body-contextspec---contextresponse)
     - [`context_delete(self: 'Any', context_id: 'str') -> 'OkResponse'`](#context_deleteself-any-context_id-str---okresponse)
@@ -396,7 +425,7 @@
     - [`delete(self, dashboard_id: 'int') -> 'dict[str, Any]'`](#deleteself-dashboard_id-int---dictstr-any)
     - [`delete_tag(self, tag_id: 'int') -> 'dict[str, Any] | None'`](#delete_tagself-tag_id-int---dictstr-any-none)
     - [`descriptor_data(self: 'Any', dashboard_id: 'int', body: 'DescriptorDataSpec') -> 'ObjectJobSchema | JobResponse'`](#descriptor_dataself-any-dashboard_id-int-body-descriptordataspec---objectjobschema-jobresponse)
-    - [`duplicate(self, dashboard_id: 'int', project_id: 'int | None' = None, target_dataview_id: 'int | None' = None) -> 'DuplicateDashboardResponse'`](#duplicateself-dashboard_id-int-project_id-int-none-none-target_dataview_id-int-none-none---duplicatedashboardresponse)
+    - [`duplicate(self, dashboard_id: 'int', project_id: 'int | None' = None, target_dataview_id: 'int | None' = None, title: 'str | None' = None, keep_tags: 'bool' = False) -> 'DuplicateDashboardResponse'`](#duplicateself-dashboard_id-int-project_id-int-none-none-target_dataview_id-int-none-none-title-str-none-none-keep_tags-bool-false---duplicatedashboardresponse)
     - [`email_updates_get(self: 'Any', dashboard_id: 'int') -> 'EmailUpdatesOut'`](#email_updates_getself-any-dashboard_id-int---emailupdatesout)
     - [`email_updates_list(self: 'Any') -> 'EmailUpdateSummaryList'`](#email_updates_listself-any---emailupdatesummarylist)
     - [`email_updates_me_get(self: 'Any', dashboard_id: 'int') -> 'EmailUpdateSubscriptionOut'`](#email_updates_me_getself-any-dashboard_id-int---emailupdatesubscriptionout)
@@ -445,6 +474,11 @@
     - [`live_chart_get(self: 'Any', dashboard_id: 'int') -> 'LiveChartResponse'`](#live_chart_getself-any-dashboard_id-int---livechartresponse)
     - [`live_chart_list(self: 'Any', session_id: 'str') -> 'LiveChartListResponse'`](#live_chart_listself-any-session_id-str---livechartlistresponse)
     - [`live_chart_placement(self: 'Any', dashboard_id: 'int', body: 'RecordPlacementSpec') -> 'dict[str, Any]'`](#live_chart_placementself-any-dashboard_id-int-body-recordplacementspec---dictstr-any)
+    - [`live_chart_saved_list(self) -> 'dict[str, Any]'`](#live_chart_saved_listself---dictstr-any)
+    - [`live_chart_start_screen_add(self, dashboard_id: 'int') -> 'dict[str, Any]'`](#live_chart_start_screen_addself-dashboard_id-int---dictstr-any)
+    - [`live_chart_start_screen_arrange(self, dashboard_ids: '_list[int]') -> 'dict[str, Any]'`](#live_chart_start_screen_arrangeself-dashboard_ids-_listint---dictstr-any)
+    - [`live_chart_start_screen_get(self) -> 'dict[str, Any]'`](#live_chart_start_screen_getself---dictstr-any)
+    - [`live_chart_start_screen_remove(self, dashboard_id: 'int') -> 'dict[str, Any]'`](#live_chart_start_screen_removeself-dashboard_id-int---dictstr-any)
     - [`live_chart_usage(self: 'Any', dashboard_id: 'int') -> 'LiveChartUsageResponse'`](#live_chart_usageself-any-dashboard_id-int---livechartusageresponse)
     - [`merge_tag(self, tag_id: 'int', target_id: 'int') -> 'dict[str, Any]'`](#merge_tagself-tag_id-int-target_id-int---dictstr-any)
     - [`oembed(self: 'Any', url: 'str | None' = None, maxwidth: 'str | None' = None, maxheight: 'str | None' = None, format: 'str | None' = None) -> 'dict[str, Any]'`](#oembedself-any-url-str-none-none-maxwidth-str-none-none-maxheight-str-none-none-format-str-none-none---dictstr-any)
@@ -452,6 +486,7 @@
     - [`own_data_accept(self, dashboard_id: 'int', choice: 'str' = 'proposal', exclude: '_list[str] | None' = None) -> 'ObjectJobSchema'`](#own_data_acceptself-dashboard_id-int-choice-str-proposal-exclude-_liststr-none-none---objectjobschema)
     - [`own_data_dismiss(self, dashboard_id: 'int') -> 'dict[str, Any]'`](#own_data_dismissself-dashboard_id-int---dictstr-any)
     - [`own_data_preview(self, dashboard_id: 'int') -> 'dict[str, Any]'`](#own_data_previewself-dashboard_id-int---dictstr-any)
+    - [`own_data_sheet_choose(self, dashboard_id: 'int', sheet: 'str') -> 'dict[str, Any]'`](#own_data_sheet_chooseself-dashboard_id-int-sheet-str---dictstr-any)
     - [`own_data_start(self, dashboard_id: 'int', ingest_job_id: 'int | None' = None, dataset_id: 'int | None' = None, dataview_id: 'int | None' = None, file_name: 'str | None' = None) -> 'dict[str, Any]'`](#own_data_startself-dashboard_id-int-ingest_job_id-int-none-none-dataset_id-int-none-none-dataview_id-int-none-none-file_name-str-none-none---dictstr-any)
     - [`own_data_status(self, dashboard_id: 'int') -> 'dict[str, Any]'`](#own_data_statusself-dashboard_id-int---dictstr-any)
     - [`page_plan(self: 'Any', dashboard_id: 'int', body: 'PlanPageSpec') -> 'PlanPageResponse'`](#page_planself-any-dashboard_id-int-body-planpagespec---planpageresponse)
@@ -462,18 +497,27 @@
     - [`pdf_export(self: 'Any', dashboard_id: 'int', body: 'PdfExportSpec') -> 'ObjectJobSchema | JobResponse'`](#pdf_exportself-any-dashboard_id-int-body-pdfexportspec---objectjobschema-jobresponse)
     - [`powerbi_export_artifact(self, dashboard_id: 'int') -> 'dict[str, Any]'`](#powerbi_export_artifactself-dashboard_id-int---dictstr-any)
     - [`powerbi_preflight(self, dashboard_id: 'int') -> 'PowerBiPreflightResponse'`](#powerbi_preflightself-dashboard_id-int---powerbipreflightresponse)
-    - [`published_canvas(self: 'Any', url: 'str') -> 'CanvasResponse'`](#published_canvasself-any-url-str---canvasresponse)
+    - [`published_canvas(self: 'Any', url: 'str', preview_as: 'str | None' = None) -> 'CanvasResponse'`](#published_canvasself-any-url-str-preview_as-str-none-none---canvasresponse)
     - [`published_data(self: 'Any', url: 'str', body: 'DescriptorDataSpec') -> 'ObjectJobSchema | JobResponse'`](#published_dataself-any-url-str-body-descriptordataspec---objectjobschema-jobresponse)
     - [`published_data_by_url(self, url: 'str', body: 'dict[str, Any]') -> 'dict[str, Any]'`](#published_data_by_urlself-url-str-body-dictstr-any---dictstr-any)
     - [`published_drill(self, url: 'str', body: 'dict[str, Any]') -> 'dict[str, Any]'`](#published_drillself-url-str-body-dictstr-any---dictstr-any)
+    - [`published_explore_cards(self, url: 'str', key: 'str') -> 'dict[str, Any]'`](#published_explore_cardsself-url-str-key-str---dictstr-any)
+    - [`published_explore_data(self, url: 'str', key: 'str', offset: 'int | None' = None, limit: 'int | None' = None, columns: '_list[str] | None' = None, condition: 'dict[str, Any] | None' = None, sort: 'str | _list[str] | None' = None, raw: 'bool | None' = None, sequence: 'int | None' = None) -> 'dict[str, Any]'`](#published_explore_dataself-url-str-key-str-offset-int-none-none-limit-int-none-none-columns-_liststr-none-none-condition-dictstr-any-none-none-sort-str-_liststr-none-none-raw-bool-none-none-sequence-int-none-none---dictstr-any)
+    - [`published_explore_download(self, url: 'str', key: 'str', format: 'str | None' = None, condition: 'dict[str, Any] | None' = None, sort: 'str | None' = None) -> 'dict[str, Any]'`](#published_explore_downloadself-url-str-key-str-format-str-none-none-condition-dictstr-any-none-none-sort-str-none-none---dictstr-any)
+    - [`published_explore_get(self, url: 'str') -> 'dict[str, Any]'`](#published_explore_getself-url-str---dictstr-any)
+    - [`published_explore_highlights(self, url: 'str', key: 'str', breakdown: 'str', groups: '_list[dict[str, Any]]', number: 'str', months: '_list[dict[str, Any]] | None' = None) -> 'dict[str, Any]'`](#published_explore_highlightsself-url-str-key-str-breakdown-str-groups-_listdictstr-any-number-str-months-_listdictstr-any-none-none---dictstr-any)
+    - [`published_explore_metric(self, url: 'str', key: 'str', metric_id: 'int', condition: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'`](#published_explore_metricself-url-str-key-str-metric_id-int-condition-dictstr-any-none-none---dictstr-any)
+    - [`published_explore_metrics(self, url: 'str', key: 'str') -> 'dict[str, Any]'`](#published_explore_metricsself-url-str-key-str---dictstr-any)
+    - [`published_explore_panel_set(self, url: 'str', key: 'str', cards: '_list[dict[str, Any]]', height: 'int | None' = None, start: '_list[dict[str, Any]] | None' = None) -> 'dict[str, Any]'`](#published_explore_panel_setself-url-str-key-str-cards-_listdictstr-any-height-int-none-none-start-_listdictstr-any-none-none---dictstr-any)
+    - [`published_explore_query(self, url: 'str', key: 'str', param: 'dict[str, Any]', display_properties: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'`](#published_explore_queryself-url-str-key-str-param-dictstr-any-display_properties-dictstr-any-none-none---dictstr-any)
     - [`published_og_card(self: 'Any', url: 'str') -> 'dict[str, Any]'`](#published_og_cardself-any-url-str---dictstr-any)
     - [`published_pdf_artifact(self: 'Any', url: 'str', job_id: 'int') -> 'dict[str, Any]'`](#published_pdf_artifactself-any-url-str-job_id-int---dictstr-any)
     - [`published_pdf_export(self: 'Any', url: 'str', body: 'PdfExportSpec') -> 'ObjectJobSchema | JobResponse'`](#published_pdf_exportself-any-url-str-body-pdfexportspec---objectjobschema-jobresponse)
     - [`published_rows(self, url: 'str', body: 'dict[str, Any]') -> 'dict[str, Any]'`](#published_rowsself-url-str-body-dictstr-any---dictstr-any)
     - [`published_share_page(self: 'Any', url: 'str') -> 'dict[str, Any]'`](#published_share_pageself-any-url-str---dictstr-any)
     - [`published_video_artifact(self: 'Any', url: 'str') -> 'dict[str, Any]'`](#published_video_artifactself-any-url-str---dictstr-any)
-    - [`published_video_export(self: 'Any', url: 'str', aspect: "Literal['landscape', 'square', 'portrait', None] | None" = None) -> 'ObjectJobSchema | JobResponse'`](#published_video_exportself-any-url-str-aspect-literallandscape-square-portrait-none-none-none---objectjobschema-jobresponse)
-    - [`qa_ask(self: 'Any', dashboard_id: 'int', session_id: 'int', body: 'AskSpec') -> 'ObjectJobSchema | JobResponse'`](#qa_askself-any-dashboard_id-int-session_id-int-body-askspec---objectjobschema-jobresponse)
+    - [`published_video_export(self: 'Any', url: 'str', aspect: "Literal['landscape', 'square', 'feed', 'portrait', None] | None" = None) -> 'ObjectJobSchema | JobResponse'`](#published_video_exportself-any-url-str-aspect-literallandscape-square-feed-portrait-none-none-none---objectjobschema-jobresponse)
+    - [`qa_ask(self: 'Any', dashboard_id: 'int', session_id: 'int', body: 'apiv2_mmai_dashboards_v3_schema_AskSpec') -> 'ObjectJobSchema | JobResponse'`](#qa_askself-any-dashboard_id-int-session_id-int-body-apiv2_mmai_dashboards_v3_schema_askspec---objectjobschema-jobresponse)
     - [`qa_comment_create(self: 'Any', dashboard_id: 'int', session_id: 'int', body: 'CommentSpec') -> 'SessionResponse'`](#qa_comment_createself-any-dashboard_id-int-session_id-int-body-commentspec---sessionresponse)
     - [`qa_comment_delete(self: 'Any', dashboard_id: 'int', session_id: 'int', comment_id: 'int') -> 'SessionResponse'`](#qa_comment_deleteself-any-dashboard_id-int-session_id-int-comment_id-int---sessionresponse)
     - [`qa_feedback(self: 'Any', dashboard_id: 'int', session_id: 'int', message_id: 'int', body: 'FeedbackSpec') -> 'SessionResponse'`](#qa_feedbackself-any-dashboard_id-int-session_id-int-message_id-int-body-feedbackspec---sessionresponse)
@@ -496,11 +540,16 @@
     - [`rls_column_list(self: 'Any', dashboard_id: 'int') -> 'RlsColumnsResponse'`](#rls_column_listself-any-dashboard_id-int---rlscolumnsresponse)
     - [`rls_value_list(self: 'Any', dashboard_id: 'int', column: 'str', search: 'str | None' = None) -> 'RlsDistinctValuesResponse'`](#rls_value_listself-any-dashboard_id-int-column-str-search-str-none-none---rlsdistinctvaluesresponse)
     - [`set_tags(self, dashboard_id: 'int', tags: 'builtins.list[str]') -> 'dict[str, Any]'`](#set_tagsself-dashboard_id-int-tags-builtinsliststr---dictstr-any)
-    - [`share(self, dashboard_id: 'int', type_of_auth: 'DashboardAuthType', users: '_list[DashboardShareUser] | None' = None) -> 'dict[str, Any]'`](#shareself-dashboard_id-int-type_of_auth-dashboardauthtype-users-_listdashboardshareuser-none-none---dictstr-any)
+    - [`share(self, dashboard_id: 'int', type_of_auth: 'DashboardAuthType', users: '_list[DashboardShareUser] | None' = None, password: 'str | None' = None) -> 'dict[str, Any]'`](#shareself-dashboard_id-int-type_of_auth-dashboardauthtype-users-_listdashboardshareuser-none-none-password-str-none-none---dictstr-any)
     - [`signature_create(self: 'Any', body: 'SignatureSpec') -> 'SignatureResponse'`](#signature_createself-any-body-signaturespec---signatureresponse)
     - [`signature_delete(self: 'Any', signature_id: 'str') -> 'OkResponse'`](#signature_deleteself-any-signature_id-str---okresponse)
     - [`signature_list(self: 'Any') -> 'SignatureListResponse'`](#signature_listself-any---signaturelistresponse)
     - [`signature_update(self: 'Any', signature_id: 'str', body: 'SignatureSpec') -> 'SignatureResponse'`](#signature_updateself-any-signature_id-str-body-signaturespec---signatureresponse)
+    - [`source_connect_choose(self, dashboard_id: 'int', choice_id: 'str') -> 'dict[str, Any]'`](#source_connect_chooseself-dashboard_id-int-choice_id-str---dictstr-any)
+    - [`source_connect_dismiss(self, dashboard_id: 'int') -> 'dict[str, Any]'`](#source_connect_dismissself-dashboard_id-int---dictstr-any)
+    - [`source_connect_get(self, dashboard_id: 'int') -> 'dict[str, Any]'`](#source_connect_getself-dashboard_id-int---dictstr-any)
+    - [`source_connect_retry(self, dashboard_id: 'int') -> 'dict[str, Any]'`](#source_connect_retryself-dashboard_id-int---dictstr-any)
+    - [`source_connect_sign_in(self, dashboard_id: 'int', values: '_list[str] | None' = None) -> 'dict[str, Any]'`](#source_connect_sign_inself-dashboard_id-int-values-_liststr-none-none---dictstr-any)
     - [`source_list(self: 'Any') -> 'DashboardSourcesType'`](#source_listself-any---dashboardsourcestype)
     - [`style_custom_create(self: 'Any', body: 'CustomStyleSpec') -> 'StyleResponse'`](#style_custom_createself-any-body-customstylespec---styleresponse)
     - [`style_custom_delete(self: 'Any', style_id: 'str') -> 'OkResponse'`](#style_custom_deleteself-any-style_id-str---okresponse)
@@ -512,7 +561,7 @@
     - [`style_extract_brand(self: 'Any', body: 'ExtractBrandSpec') -> 'ObjectJobSchema | JobResponse'`](#style_extract_brandself-any-body-extractbrandspec---objectjobschema-jobresponse)
     - [`style_preset_list(self: 'Any') -> 'StylePresetsResponse'`](#style_preset_listself-any---stylepresetsresponse)
     - [`style_token_list(self: 'Any', id: 'str') -> 'StyleTokensResponse'`](#style_token_listself-any-id-str---styletokensresponse)
-    - [`suggestion_list(self: 'Any', dataview_id: 'int', table_item_id: 'int | None' = None) -> 'ObjectJobSchema | JobResponse'`](#suggestion_listself-any-dataview_id-int-table_item_id-int-none-none---objectjobschema-jobresponse)
+    - [`suggestion_list(self: 'Any', dataview_id: 'int', table_item_id: 'int | None' = None, warm: 'bool | None' = None, angle: 'str | None' = None) -> 'ObjectJobSchema | JobResponse'`](#suggestion_listself-any-dataview_id-int-table_item_id-int-none-none-warm-bool-none-none-angle-str-none-none---objectjobschema-jobresponse)
     - [`swap_data(self, dashboard_id: 'int', body: 'SwapDataSpec') -> 'ObjectJobSchema'`](#swap_dataself-dashboard_id-int-body-swapdataspec---objectjobschema)
     - [`swap_fit(self, source_dashboard_id: 'int', target_dataview_ids: '_list[int]', include_over_budget: 'bool' = False, seconds_budget: 'float | None' = None) -> 'dict[str, Any]'`](#swap_fitself-source_dashboard_id-int-target_dataview_ids-_listint-include_over_budget-bool-false-seconds_budget-float-none-none---dictstr-any)
     - [`tableau_export_artifact(self, dashboard_id: 'int') -> 'dict[str, Any]'`](#tableau_export_artifactself-dashboard_id-int---dictstr-any)
@@ -537,26 +586,34 @@
     - [`template_thumbnail_set(self, template_id: 'str', file: 'str | Path') -> 'dict[str, Any]'`](#template_thumbnail_setself-template_id-str-file-str-path---dictstr-any)
     - [`templates_pending(self: 'Any') -> 'PendingTemplateResponse'`](#templates_pendingself-any---pendingtemplateresponse)
     - [`templates_use(self: 'Any', slug: 'str', body: 'UseTemplateSpec') -> 'ObjectJobSchema | JobResponse'`](#templates_useself-any-slug-str-body-usetemplatespec---objectjobschema-jobresponse)
+    - [`text_block_add(self, dashboard_id: 'int', tile: 'str', text: 'str', kind: 'str | None' = None) -> 'dict[str, Any]'`](#text_block_addself-dashboard_id-int-tile-str-text-str-kind-str-none-none---dictstr-any)
     - [`trash(self, dashboard_id: 'int') -> 'dict[str, Any]'`](#trashself-dashboard_id-int---dictstr-any)
     - [`unpublished(self: 'Any', dashboard_id: 'int') -> 'UnpublishedChangesResponse'`](#unpublishedself-any-dashboard_id-int---unpublishedchangesresponse)
     - [`update(self, dashboard_id: 'int', patch: '_list[DashboardPatchItem]') -> 'dict[str, Any]'`](#updateself-dashboard_id-int-patch-_listdashboardpatchitem---dictstr-any)
     - [`use_template(self, slug: 'str', body: 'UseTemplateSpec') -> 'ObjectJobSchema | JobResponse'`](#use_templateself-slug-str-body-usetemplatespec---objectjobschema-jobresponse)
     - [`v3_generate(self: 'Any', body: 'GenerateDashboardV3Spec', project_id: 'int | None' = None) -> 'ObjectJobSchema | JobResponse'`](#v3_generateself-any-body-generatedashboardv3spec-project_id-int-none-none---objectjobschema-jobresponse)
-    - [`video_export(self: 'Any', dashboard_id: 'int', aspect: "Literal['landscape', 'square', 'portrait', None] | None" = None) -> 'ObjectJobSchema | JobResponse'`](#video_exportself-any-dashboard_id-int-aspect-literallandscape-square-portrait-none-none-none---objectjobschema-jobresponse)
-    - [`video_state(self: 'Any', dashboard_id: 'int', aspect: "Literal['landscape', 'square', 'portrait', None] | None" = None) -> 'VideoStateResponse'`](#video_stateself-any-dashboard_id-int-aspect-literallandscape-square-portrait-none-none-none---videostateresponse)
+    - [`video_export(self: 'Any', dashboard_id: 'int', aspect: "Literal['landscape', 'square', 'feed', 'portrait', None] | None" = None) -> 'ObjectJobSchema | JobResponse'`](#video_exportself-any-dashboard_id-int-aspect-literallandscape-square-feed-portrait-none-none-none---objectjobschema-jobresponse)
+    - [`video_state(self: 'Any', dashboard_id: 'int', aspect: "Literal['landscape', 'square', 'feed', 'portrait', None] | None" = None) -> 'VideoStateResponse'`](#video_stateself-any-dashboard_id-int-aspect-literallandscape-square-feed-portrait-none-none-none---videostateresponse)
+    - [`view_as_people(self, dashboard_id: 'int') -> 'dict[str, Any]'`](#view_as_peopleself-dashboard_id-int---dictstr-any)
+    - [`view_link_create(self, view_id: 'int', title: 'str' = '', columns: 'builtins.list[str] | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`](#view_link_createself-view_id-int-title-str-columns-builtinsliststr-none-none-project_id-int-none-none---dictstr-any)
+    - [`view_link_get(self, view_id: 'int') -> 'dict[str, Any]'`](#view_link_getself-view_id-int---dictstr-any)
+    - [`view_link_settings_set(self, view_id: 'int', columns: 'builtins.list[str] | None' = None, all_columns: 'bool' = False, downloads: 'bool | None' = None, up_to_date: 'bool | None' = None) -> 'dict[str, Any]'`](#view_link_settings_setself-view_id-int-columns-builtinsliststr-none-none-all_columns-bool-false-downloads-bool-none-none-up_to_date-bool-none-none---dictstr-any)
     - [`wait_for_job_by_url(self, url: 'str', job_id: 'int', timeout: 'float | None' = None, poll_interval: 'float | None' = None) -> 'dict[str, Any]'`](#wait_for_job_by_urlself-url-str-job_id-int-timeout-float-none-none-poll_interval-float-none-none---dictstr-any)
     - [`widget_data(self, dashboard_id: 'int', body: 'dict[str, Any]') -> 'dict[str, Any]'`](#widget_dataself-dashboard_id-int-body-dictstr-any---dictstr-any)
     - [`widget_data_by_url(self, url: 'str', body: 'dict[str, Any]') -> 'dict[str, Any]'`](#widget_data_by_urlself-url-str-body-dictstr-any---dictstr-any)
+    - [`writing_start(self, dashboard_id: 'int') -> 'dict[str, Any]'`](#writing_startself-dashboard_id-int---dictstr-any)
 - [Webhooks](#webhooks)
   - [`WebhooksAPI`](#webhooksapi)
     - [`__init__(self, client: 'MammothClient') -> 'None'`](#__init__self-client-mammothclient---none)
-    - [`create(self, name: 'str' = 'Generic Webhook', mode: 'str | WebhookMode' = 'replace', folder_resource_id: 'str | None' = None, origins: 'str' = '*', is_secure: 'bool' = False) -> 'dict[str, Any]'`](#createself-name-str-generic-webhook-mode-str-webhookmode-replace-folder_resource_id-str-none-none-origins-str-is_secure-bool-false---dictstr-any)
+    - [`create(self, name: 'str' = 'Generic Webhook', mode: 'str | WebhookMode' = 'replace', folder_resource_id: 'str | None' = None, origins: 'str' = '*', is_secure: 'bool' = False, add_every: 'str | WebhookAddEvery | None' = None) -> 'dict[str, Any]'`](#createself-name-str-generic-webhook-mode-str-webhookmode-replace-folder_resource_id-str-none-none-origins-str-is_secure-bool-false-add_every-str-webhookaddevery-none-none---dictstr-any)
     - [`delete(self, webhook_id: 'int') -> 'dict[str, Any]'`](#deleteself-webhook_id-int---dictstr-any)
+    - [`deliveries(self, webhook_id: 'int') -> 'dict[str, Any]'`](#deliveriesself-webhook_id-int---dictstr-any)
     - [`get(self, webhook_id: 'int') -> 'dict[str, Any]'`](#getself-webhook_id-int---dictstr-any)
     - [`list(self, limit: 'int' = 50, offset: 'int' = 0) -> '_list[dict[str, Any]]'`](#listself-limit-int-50-offset-int-0---_listdictstr-any)
     - [`send_data(self, webhook_uri: 'str', data: 'dict[str, Any]') -> 'dict[str, Any]'`](#send_dataself-webhook_uri-str-data-dictstr-any---dictstr-any)
     - [`send_data_get(self, webhook_uri: 'str', params: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'`](#send_data_getself-webhook_uri-str-params-dictstr-any-none-none---dictstr-any)
-    - [`update(self, webhook_id: 'int', mode: 'str | WebhookMode | None' = None, origins: 'str | None' = None, is_secure: 'bool | None' = None) -> 'dict[str, Any]'`](#updateself-webhook_id-int-mode-str-webhookmode-none-none-origins-str-none-none-is_secure-bool-none-none---dictstr-any)
+    - [`test_row(self, webhook_id: 'int') -> 'dict[str, Any]'`](#test_rowself-webhook_id-int---dictstr-any)
+    - [`update(self, webhook_id: 'int', mode: 'str | WebhookMode | None' = None, origins: 'str | None' = None, is_secure: 'bool | None' = None, add_every: 'str | WebhookAddEvery | None' = None, json_columns: 'bool | None' = None) -> 'dict[str, Any]'`](#updateself-webhook_id-int-mode-str-webhookmode-none-none-origins-str-none-none-is_secure-bool-none-none-add_every-str-webhookaddevery-none-none-json_columns-bool-none-none---dictstr-any)
 - [Automations & Schedules](#automations-schedules)
   - [AutomationsAPI](#automationsapi)
     - [`AutomationsAPI`](#automationsapi)
@@ -785,6 +842,7 @@ The SDK is async: await every call that reaches the API. The snippet uses top-le
 | [Connectors](#connectors-api-reference) | `ConnectorsAPI` -- database and cloud connectors |
 | **Transform** | |
 | [Transformations](#transformation-examples) | Practical transformation workflow examples |
+| [SDK examples](sdk-examples.md) | Recipes for imports, transforms, exports, and resource APIs |
 | **Export** | |
 | [Exports](#exports-reference) | `ViewExport` and `ExportsAPI` -- CSV, S3, databases |
 | **Manage** | |
@@ -1326,7 +1384,7 @@ Example::
     await view.filter_rows(Condition("Sales", Operator.GTE, 1000))
     await view.export.to_csv("output.csv")
 
-#### `__init__(self, api_key: 'str | None' = None, api_secret: 'str | None' = None, workspace_id: 'int | None' = None, base_url: 'str' = 'https://app.mammoth.io/api/v2', timeout: 'float' = 30, job_timeout: 'float' = 60, job_poll_seconds: 'float' = 0.5, pipeline_timeout: 'float' = 3600, allow_insecure_loopback_http: 'bool' = False, *, api_token: 'str | None' = None, api_root: 'str | None' = '/api/v2', retry_gateway_errors: 'bool' = True, token_provider: 'Callable[[], str] | None' = None, user_agent: 'str | None' = None, http_client: 'httpx.AsyncClient | None' = None) -> 'None'`
+#### `__init__(self, api_key: 'str | None' = None, api_secret: 'str | None' = None, workspace_id: 'int | None' = None, base_url: 'str' = 'https://app.mammoth.io/api/v2', timeout: 'float' = 30, job_timeout: 'float' = 60, job_poll_seconds: 'float' = 0.5, pipeline_timeout: 'float' = 3600, allow_insecure_loopback_http: 'bool' = False, *, api_token: 'str | None' = None, api_root: 'str | None' = '/api/v2', retry_gateway_errors: 'bool' = True, token_provider: 'Callable[[], str] | None' = None, user_agent: 'str | None' = None, http_client: 'httpx.AsyncClient | None' = None, default_headers: 'Mapping[str, str] | None' = None) -> 'None'`
 
 Initialize the Mammoth client.
 
@@ -1378,6 +1436,11 @@ Args:
         first one's. The caller owns its lifetime and its timeouts, and
         its cookie jar: a pool shared between users should keep no
         cookies (``http.cookiejar.DefaultCookiePolicy(allowed_domains=[])``).
+    default_headers: Extra headers sent on every request this client makes,
+        after the credential headers so they override them (a forwarded
+        ``Cookie``, a tracing id). They belong to this client alone: with a
+        shared ``http_client`` they go on each request, never into its
+        ``headers``. Add more later with :meth:`add_default_headers`.
 
 #### `set_project_id(self, project_id: 'int') -> 'None'`
 
@@ -1975,7 +2038,9 @@ Apply arithmetic operations (MATH task).
 
 Args:
     expression: A string expression (e.g. ``"Price * Quantity"``)
-        that will be parsed automatically.
+        that will be parsed automatically. ``{name}`` uses the
+        workspace or project parameter of that name; the step re-runs
+        when the parameter's value changes.
     new_column: Name for result column (creates new).
     column_type: Type for new column (default ColumnType.NUMERIC).
     existing_column: Existing column to overwrite.
@@ -1988,6 +2053,7 @@ Examples::
 
     await view.math("Price * Quantity", new_column="Total")
     await view.math("(Price + Tax) * 1.1", new_column="Grand Total")
+    await view.math("Price * {tax_rate}", new_column="Gross")
 
 #### `join(self, foreign_view: 'int | View', join_type: 'JoinType', on: 'list[JoinKeySpec]', select: 'list[str | JoinSelectSpec]', column_prefix: 'str | None' = None, foreign_dataset_id: 'int | None' = None) -> 'dict[str, Any]'`
 
@@ -2294,7 +2360,9 @@ Args:
     find: Text to find.
     replace: Replacement text.
     match_case: Case-sensitive matching (default False).
-    match_words: Match whole words only (default False).
+    match_words: Match the whole cell only (default False): the cell must equal *find*, so
+        "Oak" does not change "Oak House". False replaces *find* wherever it occurs
+        inside a cell.
     condition: Only replace in rows matching this condition.
 
 Returns:
@@ -2321,7 +2389,9 @@ Args:
             [BulkReplaceMapping(search=["val1", "val2"], replace="replacement")]
 
     match_case: Case-sensitive matching (default True).
-    match_words: Whole-word matching (default False).
+    match_words: Match the whole cell only (default False): a cell changes only when
+        it equals a search value, so mapping "Oak" to "Oak House" leaves "Oak House"
+        as it is. False replaces each search value wherever it occurs inside a cell.
     condition: Condition to apply.
 
 Returns:
@@ -2733,7 +2803,7 @@ Example::
     print(sql)  # "SELECT region, SUM(sales) FROM ... GROUP BY region"
     await view.add_sql(sql)  # apply it (replaces the view's columns)
 
-#### `add_sql(self, query: 'str') -> 'dict[str, Any]'`
+#### `add_sql(self, query: 'str', intent: 'str | None' = None) -> 'dict[str, Any]'`
 
 Add a raw SQL query as a pipeline task (SQL task).
 
@@ -2750,6 +2820,8 @@ with the query's result, so select everything you still need.
 
 Args:
     query: A single SELECT statement.
+    intent: What the step is for, in plain words ("revenue by region"). The pipeline
+        card shows it beside the query, as for a step written in the app. Optional.
 
 Returns:
     API response dict.
@@ -4229,6 +4301,10 @@ Pipeline task types.
 
 Pipeline task types.
 
+#### `REPEAT`
+
+Pipeline task types.
+
 #### `REPLACE`
 
 Pipeline task types.
@@ -4482,7 +4558,8 @@ If x is not a number or if base is given, then x must be a string,
 bytes, or bytearray instance representing an integer literal in the
 given base.  The literal can be preceded by '+' or '-' and be surrounded
 by whitespace.  The base defaults to 10.  Valid bases are 0 and 2-36.
-Base 0 means to interpret the base from the string as an integer literal.
+Base 0 means to interpret the base from the string as an integer
+iteral.
 >>> int('0b100', base=0)
 4
 
@@ -4499,7 +4576,8 @@ If x is not a number or if base is given, then x must be a string,
 bytes, or bytearray instance representing an integer literal in the
 given base.  The literal can be preceded by '+' or '-' and be surrounded
 by whitespace.  The base defaults to 10.  Valid bases are 0 and 2-36.
-Base 0 means to interpret the base from the string as an integer literal.
+Base 0 means to interpret the base from the string as an integer
+iteral.
 >>> int('0b100', base=0)
 4
 
@@ -4516,7 +4594,8 @@ If x is not a number or if base is given, then x must be a string,
 bytes, or bytearray instance representing an integer literal in the
 given base.  The literal can be preceded by '+' or '-' and be surrounded
 by whitespace.  The base defaults to 10.  Valid bases are 0 and 2-36.
-Base 0 means to interpret the base from the string as an integer literal.
+Base 0 means to interpret the base from the string as an integer
+iteral.
 >>> int('0b100', base=0)
 4
 
@@ -4533,7 +4612,8 @@ If x is not a number or if base is given, then x must be a string,
 bytes, or bytearray instance representing an integer literal in the
 given base.  The literal can be preceded by '+' or '-' and be surrounded
 by whitespace.  The base defaults to 10.  Valid bases are 0 and 2-36.
-Base 0 means to interpret the base from the string as an integer literal.
+Base 0 means to interpret the base from the string as an integer
+iteral.
 >>> int('0b100', base=0)
 4
 
@@ -4550,7 +4630,8 @@ If x is not a number or if base is given, then x must be a string,
 bytes, or bytearray instance representing an integer literal in the
 given base.  The literal can be preceded by '+' or '-' and be surrounded
 by whitespace.  The base defaults to 10.  Valid bases are 0 and 2-36.
-Base 0 means to interpret the base from the string as an integer literal.
+Base 0 means to interpret the base from the string as an integer
+iteral.
 >>> int('0b100', base=0)
 4
 
@@ -4571,7 +4652,8 @@ If x is not a number or if base is given, then x must be a string,
 bytes, or bytearray instance representing an integer literal in the
 given base.  The literal can be preceded by '+' or '-' and be surrounded
 by whitespace.  The base defaults to 10.  Valid bases are 0 and 2-36.
-Base 0 means to interpret the base from the string as an integer literal.
+Base 0 means to interpret the base from the string as an integer
+iteral.
 >>> int('0b100', base=0)
 4
 
@@ -4588,7 +4670,8 @@ If x is not a number or if base is given, then x must be a string,
 bytes, or bytearray instance representing an integer literal in the
 given base.  The literal can be preceded by '+' or '-' and be surrounded
 by whitespace.  The base defaults to 10.  Valid bases are 0 and 2-36.
-Base 0 means to interpret the base from the string as an integer literal.
+Base 0 means to interpret the base from the string as an integer
+iteral.
 >>> int('0b100', base=0)
 4
 
@@ -4642,9 +4725,15 @@ Example::
     await view.json_extract("data", extractions=[
         JsonExtractionSpec(key="name", as_name="Name", type="TEXT"),
         JsonExtractionSpec(key="age", as_name="Age", type="NUMERIC"),
+        JsonExtractionSpec(key=["company", "location", "country"], as_name="Country"),
+        JsonExtractionSpec(key=["orders", 0, "total"], as_name="First total"),
     ])
 
-#### `__init__(self, key: 'str', as_name: 'str | None' = None, type: 'ColumnType' = <ColumnType.TEXT: 'TEXT'>) -> None`
+*key* is one object key, or a path to a nested value: a non-empty list of
+object keys (str) and array indexes (int >= 0). A path without *as_name*
+names its column with the parts joined by ``.``.
+
+#### `__init__(self, key: 'str | list[str | int]', as_name: 'str | None' = None, type: 'ColumnType' = <ColumnType.TEXT: 'TEXT'>) -> None`
 
 Initialize self.  See help(type(self)) for accurate signature.
 
@@ -4872,6 +4961,23 @@ Access via client.files:
 
 Initialize self.  See help(type(self)) for accurate signature.
 
+### `apply_formula_drafts(self, file_id: 'int') -> 'dict[str, Any]'`
+
+Apply the draft of formula steps added to each sheet of a file's datasets.
+
+The draft is the one that Rebuild formulas as steps added. A sheet is applied
+after the sheets its formulas read.
+
+Args:
+    file_id: ID of the spreadsheet file.
+
+Returns:
+    Dict with ``dataview_ids``: the views whose draft is being applied (it runs in
+    the background; read each view to see it finish).
+
+Raises:
+    MammothValidationError: ``file_id`` is not positive.
+
 ### `bulk_delete(self, file_ids: '_list[int]') -> 'None'`
 
 Delete multiple files.
@@ -4957,7 +5063,48 @@ Args:
         LLM call.
 
 Returns:
-    Dict with the sheet's read preview.
+    Dict with the sheet's read preview: ``blocks``, ``resolved``, ``source_rows``,
+    ``source_formatting``, ``suggestions`` and ``error``. The server works it out
+    in a job; this waits for the job and returns its result.
+
+### `read_same_way_start(self, file_ids: '_list[int]', destination_dataset_ids: '_list[int]') -> 'dict[str, Any]'`
+
+Read many PDFs or photos the way an earlier one was read (Extract all).
+
+The files are read one after another, in name order. Each is read with the recipes
+of the destination datasets, and each table goes to the dataset its columns fit.
+A file still opening is left out. How each read ends is noted on the file
+(``read_same_way``).
+
+Args:
+    file_ids: PDFs or photos waiting for their tables (1 to 500).
+    destination_dataset_ids: The datasets the tables go into (at least one).
+
+Returns:
+    Dict with ``group_id`` (noted on each file read in this group; null when no
+    file could be read) and ``files`` in the order asked, each ``file_id``,
+    ``state`` (``reading``, ``queued`` or ``not_read``) and, for a file not read,
+    ``reason``.
+
+Raises:
+    MammothValidationError: ``file_ids`` is empty or has more than 500 entries, or
+        ``destination_dataset_ids`` is empty.
+
+### `read_same_way_stop(self, file_id: 'int') -> 'dict[str, Any]'`
+
+Stop an Extract all run.
+
+Files still waiting their turn go back to Data, unread. The file being read
+finishes, and files already read stay read.
+
+Args:
+    file_id: Any file of the run's group (its ``read_same_way.group_id``).
+
+Returns:
+    Dict with ``handed_back``: the ids of the files that were waiting their turn.
+
+Raises:
+    MammothValidationError: ``file_id`` is not positive.
 
 ### `set_password(self, file_id: 'int', password: 'str') -> 'ObjectJobSchema'`
 
@@ -4974,7 +5121,9 @@ Returns:
 
 Update file configuration (e.g., set password, extract sheets).
 
-Waits for the job to complete before returning.
+Waits for the job to complete before returning. An ``extract_pdf_tables`` patch
+that leaves out ``filename`` costs one ``files.get`` first, for the file's own name,
+which the server requires.
 
 Args:
     file_id: ID of the file to update.
@@ -4983,7 +5132,11 @@ Args:
 Returns:
     ObjectJobSchema with job information.
 
-### `upload(self, files: '_list[str | Path | BinaryIO] | str | Path | BinaryIO | None' = None, folder_resource_id: 'str | int | None' = None, append_to_ds_id: 'int | None' = None, override_target_schema: 'bool | None' = None, wait_for_completion: 'bool' = True, timeout: 'int' = 300) -> '_list[int] | int | None'`
+Raises:
+    MammothValidationError: An ``extract_pdf_tables`` patch has no ``filename`` and
+        the file has no name to fill in.
+
+### `upload(self, files: '_list[str | Path | BinaryIO] | str | Path | BinaryIO | None' = None, folder_resource_id: 'str | int | None' = None, append_to_ds_id: 'int | None' = None, override_target_schema: 'bool | None' = None, wait_for_completion: 'bool' = True, timeout: 'int' = 300, add_once: 'bool | None' = None, replace: 'bool | None' = None) -> '_list[int] | int | None'`
 
 Upload one or more files to create datasets.
 
@@ -4993,9 +5146,16 @@ Args:
     files: File(s) to upload — file paths, Path objects, or file-like objects.
     folder_resource_id: Resource ID of target folder.
     append_to_ds_id: Dataset ID to append to (if appending).
-    override_target_schema: Override target schema when appending.
+    override_target_schema: Make the file's columns the dataset's. The server applies it
+        only when the dataset's update method is "replace" (which deletes its rows);
+        otherwise it is ignored and a column mismatch holds the file back.
     wait_for_completion: Wait for upload processing to complete.
     timeout: Timeout in seconds when waiting for completion.
+    add_once: With ``append_to_ds_id``, add this file's rows this one time even
+        though the dataset replaces its rows on each new file. Ignored with
+        ``replace=True``.
+    replace: With ``append_to_ds_id``, replace the dataset's rows with this file
+        (True) or combine with them (False), for this upload only.
 
 Returns:
     If wait_for_completion=False: Initial job ID.
@@ -5018,13 +5178,30 @@ Args:
 Returns:
     List of dataset IDs (or single ID) if wait_for_completion=True.
 
-### `upload_result(self, files: '_list[str | Path | BinaryIO] | str | Path | BinaryIO | None' = None, folder_resource_id: 'str | int | None' = None, append_to_ds_id: 'int | None' = None, override_target_schema: 'bool | None' = None, wait_for_completion: 'bool' = True, timeout: 'int' = 300) -> 'dict[str, Any]'`
+### `upload_result(self, files: '_list[str | Path | BinaryIO] | str | Path | BinaryIO | None' = None, folder_resource_id: 'str | int | None' = None, append_to_ds_id: 'int | None' = None, override_target_schema: 'bool | None' = None, wait_for_completion: 'bool' = True, timeout: 'int' = 300, add_once: 'bool | None' = None, replace: 'bool | None' = None) -> 'dict[str, Any]'`
 
 Upload files and report the created datasets AND any server refusals.
 
-Like :meth:`upload`, but returns ``{"job_id", "dataset_ids", "errors", "nested_job_ids"}``.
+Like :meth:`upload`, but returns ``{"job_id", "dataset_ids", "errors", "nested_job_ids",
+"files"}`` (plus ``files_error`` when the project's file list could not be read).
 ``errors`` is the upload job's own ``errors`` map (for example
-``{"unsupported_files": ["X.pbix"]}``), empty when nothing was refused.
+``{"unsupported_files": ["X.pbix"]}``), empty when nothing was refused. ``files``
+lists each uploaded file that made no dataset and what it waits on:
+``{"file_id", "name", "status", "action_needed"}``, where ``action_needed`` is
+Mammoth's own ``user_action_required`` type (``sheet_selection_required`` with
+``sheets_info`` for a workbook, ``password_required``, ...) or ``None``.
+
+A file is matched to this upload by the ``file_object_id`` the upload job lists for
+each file in its ``job_ids`` (the file's ``object_id`` in the project's file list),
+so a same-named earlier or concurrent upload is never taken for it; the list is
+paged (up to 10 pages of 50) until every id is found. Only when the job lists no
+``file_object_id`` (an older server) does it fall back to the name among the newest
+50 files, made no earlier than the upload JOB's own server-side ``created_at`` (or,
+when the job carries none, 5 minutes before the upload was sent). That fallback
+cannot do better: the file list's ``created_by`` is a user name and carries no
+job, batch or folder id, so a same-named file made after the job started by the
+same user can still be taken for this one. When the listing could not be read,
+``files`` stays empty and ``files_error`` holds the message.
 
 Each file becomes a separate dataset. Folder structure is preserved.
 
@@ -5032,13 +5209,20 @@ Args:
     files: File(s) to upload — file paths, Path objects, or file-like objects.
     folder_resource_id: Resource ID of target folder.
     append_to_ds_id: Dataset ID to append to (if appending).
-    override_target_schema: Override target schema when appending.
+    override_target_schema: Make the file's columns the dataset's. The server applies it
+        only when the dataset's update method is "replace" (which deletes its rows);
+        otherwise it is ignored and a column mismatch holds the file back.
     wait_for_completion: Wait for upload processing to complete.
     timeout: Timeout in seconds when waiting for completion.
+    add_once: With ``append_to_ds_id``, add this file's rows this one time even
+        though the dataset replaces its rows on each new file. Ignored with
+        ``replace=True``.
+    replace: With ``append_to_ds_id``, replace the dataset's rows with this file
+        (True) or combine with them (False), for this upload only.
 
 Returns:
     ``job_id`` is the initial job; with wait_for_completion=False the
-    other two are empty.
+    other fields are empty.
 
 
 ---
@@ -5071,6 +5255,27 @@ List active connectors with established connections.
 
 Returns:
     List of active connector dicts.
+
+### `augment_ds_config(self, connector_key: 'str', connection_key: 'str', spec: 'dict[str, Any]', project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Fill a data source config's dynamic fields on the server, for a connection.
+
+Send the part of the config chosen so far (for example the selected object or
+resource). The server fills the dynamic field key and value pairs that follow from it.
+What each connector takes differs.
+
+Args:
+    connector_key: Key identifying the connector type.
+    connection_key: Key identifying the connection.
+    spec: The partial ds_config spec to augment.
+    project_id: Project ID (uses client default if not provided).
+
+Returns:
+    Dict with ``job_id`` (follow it with ``client.jobs``), ``status_code`` and
+    ``failure_reason``.
+
+Raises:
+    MammothValidationError: A key or ``spec`` is empty.
 
 ### `create_connection(self, connector_key: 'str', config: 'dict[str, Any]', project_id: 'int | None' = None) -> 'dict[str, Any]'`
 
@@ -5110,7 +5315,11 @@ Raises:
 
 ### `create_ds_config(self, connector_key: 'str', connection_key: 'str', *, query: 'str | None' = None, file_source: 'str | None' = None, table: 'str | None' = None, profile: 'str | None' = None, validate: 'bool' = True, data_sample: 'bool' = False, project_id: 'int | None' = None) -> 'dict[str, Any]'`
 
-Create a data source configuration.
+Check a data source configuration, or sample its rows. Saves nothing.
+
+The server validates the config or returns sample rows; it makes no data
+source configuration and no dataset. Create a dataset with
+``client.datasets.create`` (``ds_creation_type="cloud"``).
 
 Exactly one of ``query`` or ``file_source`` must be provided (mirrors the
 backend ``ValidateAndSampleDataSpec`` validator). ``validate`` and
@@ -5132,7 +5341,7 @@ Args:
     project_id: Project ID (uses client default if not provided).
 
 Returns:
-    Dict with created data source config.
+    Dict with the validation result, or ``data_sample`` when sampling.
 
 Raises:
     MammothValidationError: If neither ``query`` nor ``file_source`` is
@@ -5306,9 +5515,9 @@ Returns:
 Raises:
     MammothValidationError: If *connection_key* is empty.
 
-### `update_connection(self, connector_key: 'str', connection_key: 'str', credentials: 'dict[str, Any]', project_id: 'int | None' = None) -> 'dict[str, Any]'`
+### `update_connection(self, connector_key: 'str', connection_key: 'str', credentials: 'dict[str, Any]', project_id: 'int | None' = None, name: 'str | None' = None) -> 'dict[str, Any]'`
 
-Update a connection's credentials.
+Update a connection's credentials, optionally renaming it.
 
 The backend expects a JSON-patch envelope:
 ``{"patch": [{"op": "replace", "path": "connection", "value": <credentials>}]}``.
@@ -5320,6 +5529,10 @@ Args:
     credentials: Non-empty dict of updated connection credentials. Shape
         is the same as for ``create_connection`` (varies by connector_key).
     project_id: Project ID (uses client default if not provided).
+    name: New name, sent as ``name`` beside the credentials (mammothsdk#413). The
+        server validates the whole value against the connector's connection model, so
+        a name needs the full credentials too, and only connectors whose model has a
+        ``name`` field (custom REST/code connectors) keep it.
 
 Returns:
     Dict with updated connection info.
@@ -5351,8 +5564,10 @@ Returns:
 
 Raises:
     MammothValidationError: If ``patch`` is empty, any op is not
-        ``"replace"``, or any path is not a valid
-        :class:`~mammoth.models.connectors.DsConfigPatchPath` value.
+        ``"replace"``, any path is not a valid
+        :class:`~mammoth.models.connectors.DsConfigPatchPath` value, or a
+        value is not an object with ``query`` and ``ds_id`` (a bare query
+        string is refused by the server's validation).
 
 
 ---
@@ -6068,7 +6283,7 @@ Args:
 Returns:
     Export result dict.
 
-#### `to_dataset(self, dataset_name: 'str | None' = None, *, target_ds_id: 'int | None' = None, save_as_mode: 'SaveAsDatasetMode' = <SaveAsDatasetMode.REPLACE: 'REPLACE_IN_DS'>, column_mapping: 'dict[str, str] | None' = None, label_ids: 'list[int] | None' = None, condition: 'Condition | CompoundCondition | NotCondition | None' = None, timeout: 'int | None' = None, target_project_id: 'int | None' = None) -> 'int'`
+#### `to_dataset(self, dataset_name: 'str | None' = None, *, target_ds_id: 'int | None' = None, save_as_mode: 'SaveAsDatasetMode' = <SaveAsDatasetMode.REPLACE: 'REPLACE_IN_DS'>, column_mapping: 'dict[str, str] | None' = None, label_ids: 'list[int] | None' = None, condition: 'Condition | CompoundCondition | NotCondition | None' = None, timeout: 'int | None' = None, target_project_id: 'int | None' = None, trigger_type: 'TriggerType' = <TriggerType.PIPELINE: 'pipeline'>, run_immediately: 'bool' = True, columns: 'list[str] | None' = None, drop_columns: 'list[str] | None' = None) -> 'int'`
 
 Save this view's data as an internal Mammoth dataset (branch out).
 
@@ -6101,6 +6316,15 @@ Args:
         dataset in when it is not this view's project. The export stays
         a pipeline step of this view, so the copy is refreshed whenever
         the pipeline re-runs -- a "parallel send" into another project.
+    trigger_type: ``"pipeline"`` (default) keeps the export as a step that
+        re-writes the dataset on every pipeline run; ``"none"`` copies once
+        and adds no step.
+    run_immediately: Must stay True: an export that does not run writes no
+        dataset to return.
+    columns: Display names of the only view columns to send (in this order);
+        every run of the export sends just these. Not with ``drop_columns``.
+    drop_columns: Display names of view columns to leave out; every other
+        column is sent. Not with ``columns``.
 
 Returns:
     The id of the dataset written to (new when ``target_ds_id`` is None,
@@ -6110,6 +6334,7 @@ Example::
 
     new_id = await view.export.to_dataset("Sales snapshot")
     sent = await view.export.to_dataset("Sales feed", target_project_id=57)
+    once = await view.export.to_dataset("Copy", target_project_id=57, trigger_type="none")
 
 #### `to_ftp(self, domain: 'str', directory: 'str', file: 'str', username: 'str', password: 'str', port: 'int' = 21, **kwargs: 'Any') -> 'ExportResult'`
 
@@ -6337,6 +6562,77 @@ Access via client.exports:
 
 Initialize self.  See help(type(self)) for accurate signature.
 
+#### `branch_view_preview(self, dataview_id: 'int', target_dataview_id: 'int', *, selected_columns: '_list[str] | None' = None, sequence: 'int | None' = None, end_of_pipeline: 'bool' = True, dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+List the target view's steps that a branch out would leave without a column.
+
+Args:
+    dataview_id: The source view.
+    target_dataview_id: The view to branch into.
+    selected_columns: Internal names of the source columns to send; None sends
+        every column.
+    sequence: The step the action would follow when ``end_of_pipeline`` is False.
+    end_of_pipeline: Branch out after the last step (default True).
+    dataset_id: The source view's dataset (looked up when omitted).
+    project_id: Project ID (the client's when omitted).
+
+Returns:
+    Dict with ``target_dataview_id`` and ``steps_with_missing_columns`` (each
+    ``task_id``, ``sequence``, ``step_name``, ``missing_columns``); empty when
+    every step keeps its columns.
+
+Raises:
+    MammothValidationError: ``selected_columns`` is empty.
+
+#### `bulk_download(self, resource_ids: '_list[int]', name: 'str', output_path: 'str | Path | None' = None, file_type: "Literal['csv', 'xlsx']" = 'csv', stack: 'bool' = False, numbered: 'bool' = False, views: 'dict[int, int] | None' = None, timeout: 'int' = 300) -> 'Path'`
+
+Download several datasets, views and folders as one file.
+
+Same arguments as :meth:`bulk_download_url`, plus ``output_path``: where to write the
+file (``<name>.<extension>`` in the current directory if not given; the extension is
+the one the server's file has, ``.zip`` for several CSVs).
+
+Returns:
+    Path to the downloaded file.
+
+#### `bulk_download_plan(self, resource_ids: '_list[int]', views: 'dict[int, int] | None' = None) -> 'dict[str, Any]'`
+
+Say what downloading several datasets, views and folders would hold.
+
+Reads headers only; nothing is queued.
+
+Args:
+    resource_ids: The datasets, views and folders, in the order their files should come
+        (folders download everything inside them).
+    views: For a dataset id, the view to download; a dataset without one downloads
+        its first view.
+
+Returns:
+    Dict with ``datasets`` (how many), ``stacked_files`` (files when same-column
+    datasets are stacked) and ``skipped`` (selected things with no rows).
+
+#### `bulk_download_url(self, resource_ids: '_list[int]', name: 'str', file_type: "Literal['csv', 'xlsx']" = 'csv', stack: 'bool' = False, numbered: 'bool' = False, views: 'dict[int, int] | None' = None, timeout: 'int' = 300) -> 'dict[str, Any]'`
+
+Queue one file of several datasets, wait for it and return its signed URL, undownloaded.
+
+Args:
+    resource_ids: The datasets, views and folders, in the order their files should come.
+    name: The file's name, without the extension (1 to 200 characters).
+    file_type: ``"csv"`` (a zip of CSVs when there are several) or ``"xlsx"`` (one
+        workbook, a sheet per dataset).
+    stack: Put datasets with the same columns into one file, with a last column naming
+        the table each row came from.
+    numbered: Start each file's name with its position, so the files sort as given.
+    views: For a dataset id, the view to download.
+    timeout: Seconds to wait for the job (default 300).
+
+Returns:
+    Dict with ``url`` (the signed download URL) and ``job_id``.
+
+Raises:
+    MammothValidationError: ``resource_ids`` is empty, ``name`` is not 1 to 200
+        characters or ``file_type`` is not ``csv`` or ``xlsx``.
+
 #### `create(self, dataview_id: 'int', export_spec: 'AddExportSpec', dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'PipelineExportsModificationResp | JobResponse'`
 
 Add a new export to the dataview pipeline.
@@ -6415,6 +6711,116 @@ Args:
 Returns:
     PipelineExportsPaginated with paginated list of exports.
 
+#### `live_link_fetches(self, dataview_id: 'int', export_id: 'int', dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+List a live link's fetches of the last 30 days, newest first.
+
+Each fetch says when it happened, what fetched it, from which country when
+known, and whether it was sent or refused.
+
+Args:
+    dataview_id: ID of the dataview (must be > 0).
+    export_id: ID of the live-link export (must be > 0).
+    dataset_id: ID of the dataset (auto-detected if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with ``fetches``.
+
+Raises:
+    MammothValidationError: If *dataview_id* or *export_id* is not positive.
+
+#### `live_link_get(self, dataview_id: 'int', export_id: 'int', dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Get a live link's settings.
+
+The answer has its address, who can open it, its end date, whether it is on, the
+address it had before a rotate, and its recent fetches. An old public file link
+(made before Mammoth addresses) shows its public URL with ``served`` false.
+The key itself is not in it; see :meth:`live_link_key`.
+
+Args:
+    dataview_id: ID of the dataview (must be > 0).
+    export_id: ID of the live-link export (must be > 0).
+    dataset_id: ID of the dataset (auto-detected if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with the live link's settings.
+
+Raises:
+    MammothValidationError: If *dataview_id* or *export_id* is not positive.
+
+#### `live_link_key(self, dataview_id: 'int', export_id: 'int', dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Get a live link's full key and the address with the key in it.
+
+The key is a secret: anyone who holds it can read the exported data. Only people
+who can set up the view's exports may call this. The key is empty for an
+open link.
+
+Args:
+    dataview_id: ID of the dataview (must be > 0).
+    export_id: ID of the live-link export (must be > 0).
+    dataset_id: ID of the dataset (auto-detected if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with ``key`` and ``url_with_key``.
+
+Raises:
+    MammothValidationError: If *dataview_id* or *export_id* is not positive.
+
+#### `live_link_rotate(self, dataview_id: 'int', export_id: 'int', keep_old_for: 'str | None' = None, dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Give a live link a new address (and a new key, for a key link).
+
+The old address keeps working for *keep_old_for*, then stops, so every
+reader of the old address must be given the new one.
+
+Args:
+    dataview_id: ID of the dataview (must be > 0).
+    export_id: ID of the live-link export (must be > 0).
+    keep_old_for: How long the old address keeps working: ``"none"`` (the
+        server default), ``"day"`` or ``"week"``.
+    dataset_id: ID of the dataset (auto-detected if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with the live link's settings after the rotate.
+
+Raises:
+    MammothValidationError: If *dataview_id* or *export_id* is not positive, or
+        *keep_old_for* is not a value the server takes.
+
+#### `live_link_update(self, dataview_id: 'int', export_id: 'int', access: 'str | None' = None, enabled: 'bool | None' = None, expires_at: 'str | None' = None, clear_expiry: 'bool | None' = None, keep_old_for: 'str | None' = None, new_key: 'bool | None' = None, dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Change a live link's settings.
+
+Sets who can open it (anyone with the address, or only with its key), its end
+date, on or off, and a new key. Changing an old public file link first gives it
+a Mammoth address; its public file keeps working for *keep_old_for*.
+
+Args:
+    dataview_id: ID of the dataview (must be > 0).
+    export_id: ID of the live-link export (must be > 0).
+    access: ``"open"`` (anyone with the address) or ``"key"`` (only with its key).
+    enabled: True to turn the link on, False to turn it off.
+    expires_at: End date-time as an ISO 8601 string, e.g. ``"2027-01-31T00:00:00Z"``.
+    clear_expiry: True to remove the end date.
+    keep_old_for: How long the old address keeps working: ``"none"``, ``"day"``
+        or ``"week"``.
+    new_key: True to give a key link a new key.
+    dataset_id: ID of the dataset (auto-detected if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with the live link's settings after the change.
+
+Raises:
+    MammothValidationError: If *dataview_id* or *export_id* is not positive, or
+        *access* or *keep_old_for* is not a value the server takes.
+
 #### `publish_db(self, dataview_id: 'int', odbc_type: 'OdbcType', target_properties: 'dict[str, Any]', dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
 
 Create a publish-to-database subscription for a dataview.
@@ -6449,6 +6855,43 @@ Returns:
 
 Raises:
     MammothValidationError: If *dataview_id* ≤ 0.
+
+#### `published_table_drop(self, dataview_id: 'int', published_table: 'str', dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Drop a table published to the project's Mammoth-managed Postgres database.
+
+The table and its data are deleted for good. Anything that reads the table
+stops working.
+
+Args:
+    dataview_id: ID of the dataview (must be > 0).
+    published_table: Name of the published table (see :meth:`published_tables_list`).
+    dataset_id: ID of the dataset (auto-detected if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    An empty dict (the server answers 204 No Content).
+
+Raises:
+    MammothValidationError: If *dataview_id* is not positive or *published_table*
+        is empty.
+
+#### `published_tables_list(self, dataview_id: 'int', dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+List the tables published to the project's Mammoth-managed Postgres database.
+
+The project is the one the dataview belongs to.
+
+Args:
+    dataview_id: ID of the dataview (must be > 0).
+    dataset_id: ID of the dataset (auto-detected if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with ``tables``: the table names.
+
+Raises:
+    MammothValidationError: If *dataview_id* is not positive.
 
 #### `rest_fill(self, dataview_id: 'int', docs_url: 'str', notes: 'str' = '', wait: 'bool' = True, timeout: 'float | None' = None, dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
 
@@ -6513,6 +6956,25 @@ Returns:
 
 Raises:
     MammothValidationError: If *hosts* holds more than 100 entries or an empty one.
+
+#### `timing(self, dataview_id: 'int', dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Get what sets a view's exports off.
+
+The answer names the view's data source (a Dataset Refresh automation and its
+clock, or new data arriving). For each export step it lists the Scheduled export
+automations that send it, where a moved schedule went, and an email's send window.
+
+Args:
+    dataview_id: ID of the dataview (must be > 0).
+    dataset_id: ID of the dataset (auto-detected if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with the data source and an ``exports`` list.
+
+Raises:
+    MammothValidationError: If *dataview_id* is not positive.
 
 #### `to_csv(self, dataview_id: 'int', output_path: 'str | Path | None' = None, timeout: 'int' = 300, dataset_id: 'int | None' = None) -> 'Path'`
 
@@ -6612,6 +7074,59 @@ Args:
 Returns:
     Dict with URL and trigger_id if job completes.
 
+#### `to_view(self, dataview_id: 'int', *, target_dataview_id: 'int | None' = None, new_view_name: 'str | None' = None, selected_columns: '_list[str] | None' = None, sequence: 'int | None' = None, end_of_pipeline: 'bool' = True, condition: 'dict[str, Any] | None' = None, run_immediately: 'bool' = True, validate_only: 'bool' = False, dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'PipelineExportsModificationResp | JobResponse'`
+
+Branch a view out into another view (an ``internal_view`` action).
+
+The target view takes this view's rows (at ``sequence``, or at the end of the
+pipeline) as its data, and refreshes when they change. Preview the columns its
+steps would lose with :meth:`branch_view_preview` first.
+
+Args:
+    dataview_id: The source view.
+    target_dataview_id: An existing view to branch into; it must not branch out
+        from another view already, and the link may not close a loop.
+    new_view_name: Create a view by this name, on the source view's dataset, to
+        branch into.
+    selected_columns: Internal names of the source columns to send (as
+        ``view get`` lists them); None sends every column.
+    sequence: The step the action follows when ``end_of_pipeline`` is False.
+    end_of_pipeline: Run after the last step (default True).
+    condition: Rows to send, as an export condition; None sends every row.
+    run_immediately: Copy the rows now (default True).
+    validate_only: Only check the action.
+    dataset_id: The source view's dataset (looked up when omitted).
+    project_id: Project ID (the client's when omitted).
+
+Returns:
+    PipelineExportsModificationResp or JobResponse.
+
+Raises:
+    MammothValidationError: Neither or both targets are given, or
+        ``selected_columns`` is empty.
+
+#### `to_view_update(self, dataview_id: 'int', export_id: 'int', *, selected_columns: '_list[str] | None' = None, dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Change the columns a branch out to a view sends.
+
+The target view stays: to branch into another view, delete the action and add
+it again. The action's step, condition and trigger are kept as they are.
+
+Args:
+    dataview_id: The source view.
+    export_id: The ``internal_view`` action.
+    selected_columns: Internal names of the source columns to send; None sends
+        every column.
+    dataset_id: The source view's dataset (looked up when omitted).
+    project_id: Project ID (the client's when omitted).
+
+Returns:
+    The server's answer to the edit.
+
+Raises:
+    MammothValidationError: The export is not an ``internal_view`` action, or
+        ``selected_columns`` is empty.
+
 #### `update(self, dataview_id: 'int', export_id: 'int', patches: '_list[dict[str, Any]]', skip_validation: 'bool | None' = None, dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
 
 Edit a pipeline export via patch operations.
@@ -6631,6 +7146,35 @@ Returns:
 
 Raises:
     MammothValidationError: If *dataview_id* or *export_id* ≤ 0.
+
+#### `view_source(self, dataview_id: 'int', dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Read the view this view branches out from, if any.
+
+Args:
+    dataview_id: The target view.
+    dataset_id: Its dataset (looked up when omitted).
+    project_id: Project ID (the client's when omitted).
+
+Returns:
+    Dict with ``source``: None, or the source's ``dataview_id``,
+    ``dataview_name``, ``dataset_id``, ``dataset_name``, ``project_id``,
+    ``export_id`` (the action), ``sequence``, ``status`` (``active``,
+    ``source_removed`` or ``suspended``), ``last_copied_at`` and ``row_count``.
+
+#### `view_source_unlink(self, dataview_id: 'int', dataset_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Stop a view branching out from its source: deletes the source view's action.
+
+The view keeps the rows it has and no longer refreshes from the source.
+
+Args:
+    dataview_id: The target view.
+    dataset_id: Its dataset (looked up when omitted).
+    project_id: Project ID (the client's when omitted).
+
+Returns:
+    The server's answer (a job when the delete runs as one).
 
 ## See also
 
@@ -7148,6 +7692,50 @@ Access via client.datasets:
 
 Initialize self.  See help(type(self)) for accurate signature.
 
+### `accounts_get(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Get the accounts a connector dataset reads into its one table.
+
+Each account says how its last read went. The reply also lists the connector's
+other connections the dataset could read.
+
+Args:
+    dataset_id: ID of the dataset (must be > 0).
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with the dataset's accounts.
+
+Raises:
+    MammothValidationError: If *dataset_id* is not positive.
+
+### `accounts_set(self, dataset_id: 'int', mode: 'str', connection_keys: '_list[str] | None' = None, pull_now: 'bool | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Choose which accounts a connector dataset reads into its one table.
+
+``all`` reads every connection of the dataset's connector (new ones too),
+``picked`` reads the ones in *connection_keys*, and ``off`` reads the dataset's
+own only. A column then names each row's account. Unless *pull_now* is False,
+this starts a pull.
+
+Args:
+    dataset_id: ID of the dataset (must be > 0).
+    mode: ``"all"``, ``"picked"`` or ``"off"``.
+    connection_keys: With ``picked``: the accounts to read (see
+        :meth:`accounts_get` for the keys).
+    pull_now: Read the accounts now, not at the next refresh (the server
+        default is True).
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with the dataset's accounts after the change.
+
+Raises:
+    MammothValidationError: If *dataset_id* is not positive or *mode* is not
+        one of the three modes.
+
 ### `add_definition(self, dataset_id: 'int', term: 'str', definition: 'str', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
 
 Save what *term* means for a dataset; a definition of the same term is replaced.
@@ -7191,6 +7779,147 @@ Args:
 
 Returns:
     Dict with bulk update result.
+
+### `check_answer(self, dataset_id: 'int', action: 'str', fingerprint: 'str | None' = None, columns: '_list[str] | None' = None, workflows: 'bool | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Answer a dataset's data check: leave or reopen an item, or fix it.
+
+``leave`` and ``reopen`` act on one item (*fingerprint*); ``leave_all`` leaves the
+open ones; ``keep_checking`` answers the offer to turn checks off. ``fix`` adds the
+item's step to the view's pipeline, ``fix_all`` adds the step of every open item
+that has one, and ``undo_fix`` takes one away. On an offer of goes_with,
+``bring_in`` adds its join (*columns*: which columns to bring) and ``took`` marks
+a blend put together in the combine dialog. ``undo_tidy`` takes "Done while
+reading" back for the next files. A step change on a production workflow's table
+needs its owner or a project admin.
+
+Args:
+    dataset_id: ID of the dataset (must be > 0).
+    action: One of ``CHECK_ANSWER_ACTIONS``.
+    fingerprint: The item the action is about (needed by the one-item actions).
+    columns: For ``bring_in``: internal names of the other table's columns.
+    workflows: True to show a fix's step in the workflow that holds the dataset
+        (one is made if none does).
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with the data check after the answer.
+
+Raises:
+    MammothValidationError: If *dataset_id* is not positive or *action* is not
+        one the server takes.
+
+### `check_get(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Get a dataset's data check: what is off in its data, each item with its state.
+
+Reads the stored check and runs nothing. While ``checking`` is true a check is
+still running; read it again until it is false.
+
+Args:
+    dataset_id: ID of the dataset (must be > 0).
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with the stored data check.
+
+Raises:
+    MammothValidationError: If *dataset_id* is not positive.
+
+### `check_rows(self, dataset_id: 'int', fingerprint: 'str', offset: 'int | None' = None, limit: 'int | None' = None, blanked: 'bool | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Get a page of the rows behind one item of a dataset's data check ("See rows").
+
+The rows come from the item's view's latest data, with the item's column first.
+``total`` counts every such row, and ``condition`` gives the same rows as a grid
+filter.
+
+Args:
+    dataset_id: ID of the dataset (must be > 0).
+    fingerprint: The check item (up to 64 characters, from :meth:`check_get`).
+    offset: Rows to skip (0 to 100000).
+    limit: Rows to return (1 to 25; the server default is 5).
+    blanked: For numbers_as_text and mixed_dates items: return the cells the fix
+        would leave blank, not the cells it reads.
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with ``column``, ``columns``, ``rows``, ``total`` and ``condition``.
+
+Raises:
+    MammothValidationError: If *dataset_id* is not positive or *fingerprint*
+        is empty.
+
+### `check_run(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Check a dataset's data now ("Check this data").
+
+Queues the check of the dataset's first view on its stored stats. The reply has
+``checking`` true until the check lands; read it with :meth:`check_get`.
+Everything found is open, even on a dataset older than the check.
+
+Args:
+    dataset_id: ID of the dataset (must be > 0).
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with the data check as it stands.
+
+Raises:
+    MammothValidationError: If *dataset_id* is not positive.
+
+### `check_switch(self, dataset_id: 'int', on: 'bool', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Turn a dataset's "Check data quality" on or off.
+
+Off keeps the answers and any steps made from them, and stops the check on new
+data. On queues a check (``checking`` is true until it lands).
+
+Args:
+    dataset_id: ID of the dataset (must be > 0).
+    on: True to turn the check on, False to turn it off.
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with the data check after the switch.
+
+Raises:
+    MammothValidationError: If *dataset_id* is not positive.
+
+### `checks_get(self, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+List the datasets of a project whose data check waits for an answer.
+
+Args:
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with ``open`` (dataset id to the number of open items) and, when
+    any, ``off`` (ids of datasets with "Check data quality" switched off).
+
+### `checks_switch(self, dataset_ids: '_list[int]', on: 'bool', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Turn "Check data quality" on or off for several datasets at once.
+
+Args:
+    dataset_ids: IDs of the datasets to switch (1 to 200).
+    on: True to turn the check on, False to turn it off.
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with ``switched``: the datasets changed (those of this project that are
+    not in the trash).
+
+Raises:
+    MammothValidationError: If *dataset_ids* is empty, over 200 long or holds an
+        id that is not positive.
 
 ### `column_stats(self, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
 
@@ -7297,16 +8026,24 @@ Returns:
 Raises:
     MammothValidationError: If *dataset_id* ≤ 0.
 
-### `file_settings_update(self, dataset_id: 'int', delimiter: 'str', has_header: 'bool', initial_skip_count: 'int', quotechar: 'str', date_format: 'str | None' = None, preview_mode: 'bool' = False, skip_auto_process_check: 'bool' = True, date_formats: 'dict[str, str] | None' = None, set_project_level_date_format: 'bool' = False, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+### `file_settings_update(self, dataset_id: 'int', delimiter: 'str | None' = None, has_header: 'bool | None' = None, initial_skip_count: 'int | None' = None, quotechar: 'str | None' = None, date_format: 'str | None' = None, preview_mode: 'bool' = False, skip_auto_process_check: 'bool' = True, date_formats: 'dict[str, str] | None' = None, set_project_level_date_format: 'bool' = False, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
 
 Update file data settings for a dataset (delimiter, header, dates, ...).
 
+The route needs all four of ``delimiter``, ``has_header``, ``initial_skip_count``
+and ``quotechar``. Any of them left out is taken from :meth:`get_file_settings`,
+so one setting can be changed on its own.
+
 Args:
     dataset_id: ID of the dataset (must be > 0).
-    delimiter: Delimiter used in the file (one of ``,``, ``\t``, ``|``, ``;``).
-    has_header: Whether the file has a header row.
-    initial_skip_count: Number of initial rows to skip in the file.
-    quotechar: Quote character used in the file (one of ``'``, ``"``, ``""``).
+    delimiter: Delimiter used in the file (one of ``,``, ``\t``, ``|``, ``;``);
+        the current one if not provided.
+    has_header: Whether the file has a header row; the current setting if not
+        provided.
+    initial_skip_count: Number of initial rows to skip in the file; the current
+        count if not provided.
+    quotechar: Quote character used in the file (one of ``'``, ``"``, ``""``);
+        the current one if not provided.
     date_format: Default date format used in the source file, e.g. "US"
         or "UK" (optional).
     preview_mode: Whether to preview the changes before applying (default False).
@@ -7323,7 +8060,27 @@ Returns:
     Dict with updated file settings.
 
 Raises:
-    MammothValidationError: If *dataset_id* ≤ 0.
+    MammothValidationError: If *dataset_id* ≤ 0, or a setting left out cannot be
+        read from the dataset.
+
+### `follow_link(self, dataset_id: 'int', follow: 'bool' = True, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Make a dataset made from a link follow it again, or turn it into a copy.
+
+Sends ``PATCH /datasets/{dataset_id}`` with ``{"op": "replace", "path":
+"follow_link", "value": follow}``. A copy no longer refreshes from its link.
+
+Args:
+    dataset_id: ID of the dataset.
+    follow: ``True`` to follow the link (refresh from it), ``False`` for a copy.
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with ``follow_link``, the setting after the change.
+
+Raises:
+    MammothValidationError: If *dataset_id* <= 0 or *follow* is not a bool.
 
 ### `get(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None, fields: 'str | None' = None) -> 'dict[str, Any]'`
 
@@ -7403,6 +8160,27 @@ Returns:
     Dict with ``unstructured_rows`` (each with its line, line number and
     the reason it did not fit) and ``row_count``.
 
+### `get_update_method(self, dataset_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Read what new rows do to a dataset, and how they are matched to its columns.
+
+The settings live in the dataset's ``configurations.schema_properties``; the web
+app calls ``data_addition_mode`` the dataset's "Update Method".
+
+Args:
+    dataset_id: ID of the dataset (must be > 0).
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    The stored settings, keyed as the ``schema_settings`` patch takes them
+    (``data_addition_mode``, ``schema_mapping``, ``delete_after_append``, ...).
+    Empty when the dataset has none stored yet; the platform then treats it as
+    ``combine`` (new rows are added).
+
+Raises:
+    MammothValidationError: If *dataset_id* ≤ 0.
+
 ### `interpretation_confirm(self, dataset_id: 'int', user_instruction: 'str | None' = None, structure_map: 'dict[str, Any] | None' = None, destination_dataset_id: 'int | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None, mode: 'str | None' = None) -> 'dict[str, Any]'`
 
 Apply an interpretation to the whole file and finalise the dataset.
@@ -7453,7 +8231,23 @@ Returns:
 Raises:
     MammothValidationError: If *dataset_id* ≤ 0.
 
-### `list(self, workspace_id: 'int | None' = None, project_id: 'int | None' = None, limit: 'int' = 100, offset: 'int' = 0, sort: 'str' = '(created_at:desc)', fields: 'str' = 'id,name') -> 'dict[str, Any]'`
+### `links(self, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Show which of the project's datasets follow a link, with their last fetch.
+
+Copies (datasets that stopped following their link), JSON sketches and Mammoth's
+sample datasets are left out.
+
+Args:
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with ``datasets``, oldest first: ``{id, name, url, last_fetched_at,
+    failure, refresh_automation_ids}``. ``failure`` (``at``, ``status``, ``reason``,
+    ``unreachable``) is set while the last fetch failed.
+
+### `list(self, workspace_id: 'int | None' = None, project_id: 'int | None' = None, limit: 'int' = 100, offset: 'int' = 0, sort: 'str' = '(created_at:desc)', fields: 'str' = 'id,name', ids: '_list[int] | None' = None) -> 'dict[str, Any]'`
 
 Get list of datasets in a project.
 
@@ -7468,11 +8262,13 @@ Args:
         the row/column counts, ``data_schema`` the column names and types,
         ``sources`` how the dataset was made, plus ``created_at`` and
         ``updated_at``.
+    ids: Only these dataset ids (sent as the server's comma-separated ``id``
+        filter); omitted lists every dataset.
 
 Returns:
     Dict containing datasets list with the requested fields.
 
-### `list_all(self, workspace_id: 'int | None' = None, project_id: 'int | None' = None, limit: 'int' = 100, sort: 'str' = '(created_at:desc)', max_pages: 'int' = 1000, fields: 'str' = 'id,name') -> 'dict[str, Any]'`
+### `list_all(self, workspace_id: 'int | None' = None, project_id: 'int | None' = None, limit: 'int' = 100, sort: 'str' = '(created_at:desc)', max_pages: 'int' = 1000, fields: 'str' = 'id,name', ids: '_list[int] | None' = None) -> 'dict[str, Any]'`
 
 List all datasets with bounded, progress-checked pagination.
 
@@ -7545,6 +8341,28 @@ Returns:
 
 Raises:
     MammothValidationError: If *dataset_id* <= 0.
+
+### `refresh_source(self, dataset_id: 'int', source_type: 'str', source_id: 'int | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Pull a connector, cloud-file or webhook dataset's data in now.
+
+Sends the ``data_refresh`` command patch with ``refresh_source_type`` ``cloud``
+(a connector table), ``file`` (a cloud-storage file) or ``webhook`` (the rows a
+webhook staged). A URL dataset uses :meth:`refresh_from_url`.
+
+Args:
+    dataset_id: ID of the dataset.
+    source_type: ``"cloud"``, ``"file"`` or ``"webhook"``.
+    source_id: The webhook id; required for ``"webhook"``, ignored otherwise.
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    The job handle (``job_id``); wait on it before reading the dataset.
+
+Raises:
+    MammothValidationError: If *dataset_id* <= 0, *source_type* is not one of the
+        three, or a webhook refresh has no *source_id*.
 
 ### `remove_definition(self, dataset_id: 'int', definition_id: 'str', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
 
@@ -7636,6 +8454,38 @@ Returns:
     Dict with ``datasets``: ``{id, name, matches}``, each match naming where it was
     found (``found_in`` is ``name``, ``column`` or ``value``) with its ``column`` and
     ``value``.
+
+### `set_update_method(self, dataset_id: 'int', mode: 'str', schema_mapping: 'dict[str, _list[str]] | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Set whether a new file or pull replaces a dataset's rows or adds to them.
+
+The ``replace schema_settings`` patch stores the whole settings object, so a
+field it is not sent goes back to its default. This reads the stored settings
+first and sends them back with only ``mode`` (and ``schema_mapping``) changed;
+a field the dataset does not hold yet is sent as the platform stores it by
+default (see ``_STORED_DEFAULTS``).
+
+The read and the write are two requests and the backend has no partial update,
+so an edit to the dataset's settings made by someone else between them is
+overwritten.
+
+The mode stays on the dataset: every later upload into it and every folder
+automation feeding it follows it.
+
+Args:
+    dataset_id: ID of the dataset (must be > 0).
+    mode: ``replace`` or ``combine`` (add).
+    schema_mapping: Optional ``{"dataset column": ["file column", ...]}`` used to
+        match a new file's columns to the dataset's.
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    ``{"dataset_id", "data_addition_mode", "previous_data_addition_mode",
+    "schema_settings"}``, read back after the change.
+
+Raises:
+    MammothValidationError: If *dataset_id* ≤ 0 or *mode* is not a known mode.
 
 ### `tool_claim_get(self, token: 'str') -> 'dict[str, Any]'`
 
@@ -8159,6 +9009,27 @@ Args:
 Returns:
     Dict with updated active users.
 
+### `my_display_update(self, dataset_id: 'int', dataview_id: 'int', display_properties: 'dict[str, Any]', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Save the caller's own display properties on a view (Explore cards, whitespace marks).
+
+These are kept for the caller alone; nobody else sees them. Anyone who can read the
+view may call this. A key that is shared across users is refused with a 400.
+
+Args:
+    dataset_id: ID of the dataset.
+    dataview_id: ID of the dataview (must be > 0).
+    display_properties: ``EXPLORE_PANEL`` and the whitespace keys, nothing shared.
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with ``display_properties`` as saved.
+
+Raises:
+    MammothValidationError: If *dataview_id* is not positive or
+        *display_properties* is not a dict.
+
 ### `optimize(self, dataset_id: 'int', dataview_id: 'int', apply_rules: '_list[str] | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
 
 Apply the safe pipeline findings of :meth:`analysis` (a write; reruns the pipeline).
@@ -8251,6 +9122,30 @@ Returns:
 Raises:
     MammothValidationError: If *dataview_id* ≤ 0.
 
+### `rooms_reached(self, dataset_id: 'int', dataview_id: 'int', reads: '_list[int]', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> '_list[dict[str, Any]]'`
+
+List the Ask rooms a join or lookup on a dataview would hide boards in.
+
+Read-only. Give the dataviews the step would read (*reads*). Each room in the answer
+has boards that would stop opening, because the room does not use a table the step
+brings in. The answer says which boards, which tables, and whether the caller can
+add them. It is empty when nothing is hidden.
+
+Args:
+    dataset_id: ID of the dataset.
+    dataview_id: ID of the dataview (must be > 0).
+    reads: IDs of the dataviews the step reads (at least one).
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    List of rooms, each with ``name``, ``boards``, ``needs``, ``people``,
+    ``can_add`` and ``already_hidden``.
+
+Raises:
+    MammothValidationError: If *dataview_id* is not positive or *reads* is empty or
+        holds an id that is not positive.
+
 ### `set_explore_panel(self, dataset_id: 'int', dataview_id: 'int', panel: 'dict[str, Any]', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
 
 Replace the caller's saved Explore panel on a dataview.
@@ -8271,6 +9166,54 @@ Returns:
 Raises:
     ValueError: If ``panel`` is not a dict.
 
+### `step_left_out(self, dataset_id: 'int', dataview_id: 'int', sequence: 'int', columns: 'str', skip: 'int | None' = None, limit: 'int | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Get the rows a step of a dataview left out.
+
+These are rows of the table just before step *sequence* that the step dropped.
+On an inner join they are the rows with no match in the other table, as that
+table is now. Only works for a step that :meth:`step_row_counts` marks
+``lists_left_out``, and returns at most 50 rows in all.
+
+Args:
+    dataset_id: ID of the dataset.
+    dataview_id: ID of the dataview (must be > 0).
+    sequence: The pipeline step (must be > 0).
+    columns: Comma-separated internal column names to return.
+    skip: Rows to skip (0 to 49).
+    limit: Rows to return (1 to 50; the server default is 5).
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with ``rows``, ``total`` (how many the step left out) and
+    ``other_table`` (the table a join step found no match in, or null).
+
+Raises:
+    MammothValidationError: If *dataview_id* or *sequence* is not positive, or
+        *columns* is empty.
+
+### `step_row_counts(self, dataset_id: 'int', dataview_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Get how many rows each step of a dataview leaves, in one read.
+
+Sequence 0 is the source. A step that has not run yet has a ``row_count`` of null.
+A step with ``lists_left_out`` true can be asked for its left-out rows with
+:meth:`step_left_out`.
+
+Args:
+    dataset_id: ID of the dataset.
+    dataview_id: ID of the dataview (must be > 0).
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with ``complete`` and ``steps`` (``sequence``, ``row_count``,
+    ``lists_left_out``).
+
+Raises:
+    MammothValidationError: If *dataview_id* is not positive.
+
 ### `summary(self, dataset_id: 'int', dataview_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
 
 Summarise what a view has had done to it and where it goes.
@@ -8289,6 +9232,32 @@ Returns:
 
 Raises:
     MammothValidationError: If *dataview_id* <= 0.
+
+### `tally_check(self, dataset_id: 'int', dataview_id: 'int', map: 'dict[str, Any]', sequence: 'int | None' = None, condition: 'dict[str, Any] | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Check a Tally file before it is made.
+
+Reads the view's rows through the column map and says how many vouchers and
+ledger lines the file would hold, which rows stay out, and what stops it. It is
+synchronous and reads at most one Excel sheet of rows. Nothing is created.
+
+Args:
+    dataset_id: ID of the dataset.
+    dataview_id: ID of the dataview (must be > 0).
+    map: The Tally column map: ``date``, ``voucher_number``, ``voucher_type``,
+        ``voucher_type_fixed``, ``ledger``, ``amount``, ``dr_cr``, ``narration``
+        and ``other_side``, each a column name.
+    sequence: The pipeline step previewed (the end of the pipeline if left out).
+    condition: The grid's filter, as the download sends it.
+    workspace_id: ID of the workspace (uses client default if not provided).
+    project_id: ID of the project (uses client default if not provided).
+
+Returns:
+    Dict with ``lines``, ``unbalanced``, ``no_ledger``, ``cash_payments``,
+    ``too_many_rows``, and ``reason`` or ``map_reason`` when a file cannot be made.
+
+Raises:
+    MammothValidationError: If *dataview_id* is not positive or *map* is not a dict.
 
 ### `trash(self, dataset_id: 'int', dataview_id: 'int', workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
 
@@ -8518,6 +9487,41 @@ while the shared paginator rejects repeated pages, non-advancing
 offsets, empty pages with a continuation, and excessive page counts.
 No mutation or server-provided URL is followed directly.
 
+### `join_keys_dismiss(self, dataview_id: 'int', task_id: 'int', dataset_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Put away a join step's flag.
+
+Its keys stay known: they are not flagged again while they keep missing.
+
+Args:
+    dataview_id: ID of the dataview (must be > 0).
+    task_id: ID of the join step's task (must be > 0).
+    dataset_id: Dataset ID (auto-detected if not provided).
+
+Returns:
+    Dict with the join step's flag as it now stands.
+
+Raises:
+    MammothValidationError: If *dataview_id* or *task_id* is not positive.
+
+### `join_keys_list(self, dataview_id: 'int', dataset_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+List the join steps whose keys newly find no match in the other view.
+
+For each join step (by task id) it gives the keys of its input that found no
+match since the last refresh, most rows first. It is checked after each run, for a
+view that feeds a published dashboard or an Ask room.
+
+Args:
+    dataview_id: ID of the dataview (must be > 0).
+    dataset_id: Dataset ID (auto-detected if not provided).
+
+Returns:
+    Dict with ``steps``: the flagged joins by task id.
+
+Raises:
+    MammothValidationError: If *dataview_id* is not positive.
+
 ### `latest_task_sequence(self, dataview_id: 'int', dataset_id: 'int | None' = None) -> 'int'`
 
 Return the highest active task sequence in the pipeline.
@@ -8616,9 +9620,81 @@ Returns:
 Raises:
     MammothValidationError: If from_sequence is negative.
 
+### `split_column_values(self, dataview_id: 'int', internal_name: 'str', sequence: 'int | None' = None, condition: 'str | dict[str, Any] | None' = None, dataset_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+List the values of a "One per value" column and how many rows each has.
+
+Args:
+    dataview_id: ID of the dataview (must be > 0).
+    internal_name: Internal name of the column (see :meth:`split_columns`).
+    sequence: The pipeline step the export sits at (the latest data if left out).
+    condition: The step's condition: values are counted only over rows that meet
+        it. A dict is sent as JSON.
+    dataset_id: Dataset ID (auto-detected if not provided).
+
+Returns:
+    Dict with ``values`` (``value`` and ``rows``), most rows first.
+
+Raises:
+    MammothValidationError: If *dataview_id* is not positive or *internal_name*
+        is empty.
+
+### `split_columns(self, dataview_id: 'int', sequence: 'int | None' = None, condition: 'str | dict[str, Any] | None' = None, dataset_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+List the columns a "One per value" step could split a view's data by.
+
+Each column comes with how many distinct values it has and whether a Send to
+Dataset step can make one dataset per value of it.
+
+Args:
+    dataview_id: ID of the dataview (must be > 0).
+    sequence: The pipeline step the export sits at (the latest data if left out).
+    condition: The step's condition: values are counted only over rows that meet
+        it. A dict is sent as JSON.
+    dataset_id: Dataset ID (auto-detected if not provided).
+
+Returns:
+    Dict with ``columns`` (``internal_name``, ``display_name``, ``type``,
+    ``values``, ``fits``, ``reason``) and ``max``.
+
+Raises:
+    MammothValidationError: If *dataview_id* is not positive.
+
 ### `stored_dataview_resolutions(self) -> 'frozenset[int]'`
 
 Dataview ids whose dataset this client took from the store, not from the API.
+
+### `trigger_split(self, dataview_id: 'int', trigger_id: 'int', dataset_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Get what a "One per value" step wrote: its column, Location and each value's dataset.
+
+Args:
+    dataview_id: ID of the dataview (must be > 0).
+    trigger_id: ID of the trigger (the step; must be > 0).
+    dataset_id: Dataset ID (auto-detected if not provided).
+
+Returns:
+    Dict with ``column``, ``column_name``, ``location_folder_id`` and ``values``
+    (each value's ``ds_id`` and ``folder_id``).
+
+Raises:
+    MammothValidationError: If *dataview_id* or *trigger_id* is not positive.
+
+### `triggers_list(self, dataview_id: 'int', include_dashboards: 'bool | None' = None, include_pipeline_gates: 'bool | None' = None, dataset_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+List the action (export) triggers on a dataview's pipeline.
+
+Args:
+    dataview_id: ID of the dataview (must be > 0).
+    include_dashboards: Also return the dataview's dashboards.
+    include_pipeline_gates: Also return the pipeline gates with the triggers.
+    dataset_id: Dataset ID (auto-detected if not provided).
+
+Returns:
+    Dict with ``triggers`` and, when asked for, ``dashboards``.
+
+Raises:
+    MammothValidationError: If *dataview_id* is not positive.
 
 ### `update_task(self, dataview_id: 'int', task_id: 'int', task_spec: 'dict[str, Any] | None' = None, dataset_id: 'int | None' = None, patches: 'list[dict[str, Any]] | None' = None, skip_validation: 'bool | None' = None) -> 'dict[str, Any]'`
 
@@ -8792,7 +9868,7 @@ Access via ``client.dashboards``::
 
 Initialize self.  See help(type(self)) for accurate signature.
 
-### `action(self, dashboard_id: 'int', action: 'DashboardActionType', params_enabled: 'bool | None' = None, params_view_id: 'int | None' = None, params_sequence: 'int | None' = None, params_filter_column: 'str | None' = None) -> 'dict[str, Any]'`
+### `action(self, dashboard_id: 'int', action: 'DashboardActionType', params_enabled: 'bool | None' = None, params_view_id: 'int | None' = None, params_sequence: 'int | None' = None, params_filter_column: 'str | None' = None, params_rooms: 'DashboardPublishRooms | None' = None) -> 'dict[str, Any]'`
 
 Perform an action on a dashboard.
 
@@ -8806,14 +9882,20 @@ Args:
     params_sequence: The version to rewind to; required for ``restore``.
     params_filter_column: The column rows are filtered on; required
         when ``set-rls-config`` turns row-level security on.
+    params_rooms: ``publish-presentation`` only: what to do about the Ask rooms
+        the new version would hide the board in, after the server refused with
+        409 4DASH030. ``add`` adds the tables to each room; ``hide`` publishes
+        and leaves the board hidden there. Ask the person which one.
 
 Returns:
-    Dict with action result.
+    Dict with action result (with ``rooms`` when *params_rooms* was sent).
 
 Raises:
     MammothValidationError: If *dashboard_id* ≤ 0, ``auto-sync`` /
         ``auto-publish`` are called without *params_enabled*, or
-        ``delete-source`` is called without a positive *params_view_id*.
+        ``delete-source`` is called without a positive *params_view_id*,
+        or *params_rooms* is not ``add`` / ``hide`` or is sent with an
+        action other than ``publish-presentation``.
 
 ### `add_pages(self, dashboard_id: 'int', body: 'AddPagesSpec') -> 'AddPagesResponse'`
 
@@ -9092,7 +10174,7 @@ Returns:
 Raises:
     MammothValidationError: If *dashboard_id* ≤ 0.
 
-### `columns(self: 'Any', dashboard_id: 'int') -> 'ColumnRoster'`
+### `columns(self: 'Any', dashboard_id: 'int', page_id: 'str | None' = None) -> 'ColumnRoster'`
 
 Source columns (Data panel).
 
@@ -9191,23 +10273,28 @@ Delete a tag from the workspace vocabulary.
 
 Start an asynchronous fetch of a dashboard's descriptor data.
 
-### `duplicate(self, dashboard_id: 'int', project_id: 'int | None' = None, target_dataview_id: 'int | None' = None) -> 'DuplicateDashboardResponse'`
+### `duplicate(self, dashboard_id: 'int', project_id: 'int | None' = None, target_dataview_id: 'int | None' = None, title: 'str | None' = None, keep_tags: 'bool' = False) -> 'DuplicateDashboardResponse'`
 
 Duplicate a v3 dashboard, optionally onto another view.
 
 With *target_dataview_id* the copy is made in that view's project and a data-swap
 job is queued to re-point it; wait for ``swap_job_id`` with ``client.wait_if_job``.
+The server titles the copy "Copy of <title>" and gives it no tags; *title* and
+*keep_tags* set both on the copy in the same call.
 
 Args:
     dashboard_id: ID of the dashboard to copy (must be > 0).
     project_id: Project to copy into when no target view is given.
     target_dataview_id: View to re-point the copy at (must be > 0 when given).
+    title: Title for the copy, e.g. the source's own title (non-blank when given).
+    keep_tags: Give the copy the source dashboard's tags.
 
 Returns:
-    The new dashboard's ``id`` and ``swap_job_id`` (set only with a target view).
+    The new dashboard's ``id`` and ``swap_job_id`` (set only with a target view),
+    plus ``title`` and ``tags`` when they were set.
 
 Raises:
-    MammothValidationError: If an id is not a positive integer.
+    MammothValidationError: If an id is not a positive integer or *title* is blank.
 
 ### `email_updates_get(self: 'Any', dashboard_id: 'int') -> 'EmailUpdatesOut'`
 
@@ -9734,6 +10821,68 @@ The charts one chat made live.
 
 Record a dashboard the chart was added to.
 
+### `live_chart_saved_list(self) -> 'dict[str, Any]'`
+
+List every live chart the caller made in this workspace.
+
+The ones on Home come first, in Home's order, then the rest, newest first.
+
+Returns:
+    Dict with ``items`` (each with ``dashboard_id``, ``state`` (``pending``, ``live``
+    or ``broken``), ``on_home`` and the board's view ``token``).
+
+### `live_chart_start_screen_add(self, dashboard_id: 'int') -> 'dict[str, Any]'`
+
+Put a live chart at the end of the caller's Ask start screen.
+
+A chart already there stays where it is. Own charts only.
+
+Args:
+    dashboard_id: ID of the live chart (must be > 0).
+
+Returns:
+    Empty dict (the server answers 204).
+
+Raises:
+    MammothValidationError: If *dashboard_id* <= 0.
+
+### `live_chart_start_screen_arrange(self, dashboard_ids: '_list[int]') -> 'dict[str, Any]'`
+
+Reorder the caller's Ask start screen.
+
+Args:
+    dashboard_ids: Every chart on the start screen, once each, in the new order (up
+        to 200). 400 when the list does not match the screen.
+
+Returns:
+    Empty dict (the server answers 204).
+
+Raises:
+    MammothValidationError: If *dashboard_ids* holds an id that is not a positive
+        integer.
+
+### `live_chart_start_screen_get(self) -> 'dict[str, Any]'`
+
+List the live charts the caller put on their Ask start screen, first to last.
+
+Returns:
+    Dict with ``items`` (same shape as :meth:`live_chart_saved_list`).
+
+### `live_chart_start_screen_remove(self, dashboard_id: 'int') -> 'dict[str, Any]'`
+
+Take a live chart off the caller's Ask start screen.
+
+The chart itself, its link and its embeds stay as they are.
+
+Args:
+    dashboard_id: ID of the live chart (must be > 0).
+
+Returns:
+    Empty dict (the server answers 204).
+
+Raises:
+    MammothValidationError: If *dashboard_id* <= 0.
+
 ### `live_chart_usage(self: 'Any', dashboard_id: 'int') -> 'LiveChartUsageResponse'`
 
 Where a live chart is used.
@@ -9791,6 +10940,24 @@ Returns:
 
 Raises:
     MammothValidationError: If *dashboard_id* ≤ 0.
+
+### `own_data_sheet_choose(self, dashboard_id: 'int', sheet: 'str') -> 'dict[str, Any]'`
+
+Pick the sheet of a multi-sheet workbook a "use my data" run waits on.
+
+Reads the picked sheet and goes on to the fit. 409 when the run is not waiting for a
+sheet, the sheet is not in the workbook, or a newer upload replaced the run.
+
+Args:
+    dashboard_id: ID of the dashboard (must be > 0).
+    sheet: Name of the sheet (1 to 255 characters; the run lists them as ``sheets``).
+
+Returns:
+    Dict with the run, now preparing: ``status``, ``stage``, ``job_id`` (wait with
+    ``client.wait_if_job``), ``dataset_id`` and ``dataview_id``.
+
+Raises:
+    MammothValidationError: If *dashboard_id* <= 0 or *sheet* is empty.
 
 ### `own_data_start(self, dashboard_id: 'int', ingest_job_id: 'int | None' = None, dataset_id: 'int | None' = None, dataview_id: 'int | None' = None, file_name: 'str | None' = None) -> 'dict[str, Any]'`
 
@@ -9864,7 +11031,7 @@ the result to disk; that is the reviewed CLI command.
 
 What a Power BI export of this dashboard would carry (release route).
 
-### `published_canvas(self: 'Any', url: 'str') -> 'CanvasResponse'`
+### `published_canvas(self: 'Any', url: 'str', preview_as: 'str | None' = None) -> 'CanvasResponse'`
 
 Get a published dashboard's viewer canvas.
 
@@ -9892,6 +11059,186 @@ Drill one mark of a published board's figure one level down (any viewer).
 Same body and answer as :meth:`figure_drill`; follow the job with
 :meth:`wait_for_job_by_url`. Refused (403 ``drill_disabled``) until the
 figure's reader setting lets readers drill.
+
+### `published_explore_cards(self, url: 'str', key: 'str') -> 'dict[str, Any]'`
+
+Pick the Explore cards a table opens with, set up for this reader.
+
+Chooses up to four columns the reader may explore, from what they told their agent,
+plus two number columns to plot against each other when a pair is worth it. Returns
+no cards when the reader switched card set-up off.
+
+Args:
+    url: The board's published URL slug.
+    key: The table's key on the Explore page.
+
+Returns:
+    Dict with ``cards`` (each a ``column`` and a short ``why``) and ``compare``.
+
+Raises:
+    MammothValidationError: If *url* or *key* is empty.
+
+### `published_explore_data(self, url: 'str', key: 'str', offset: 'int | None' = None, limit: 'int | None' = None, columns: '_list[str] | None' = None, condition: 'dict[str, Any] | None' = None, sort: 'str | _list[str] | None' = None, raw: 'bool | None' = None, sequence: 'int | None' = None) -> 'dict[str, Any]'`
+
+Read a page of rows of one Explore table of a published board, as a job.
+
+Runs on the board's own copy of the table. A column the reader may not explore is
+refused (400). Follow the job with :meth:`wait_for_job_by_url`.
+
+Args:
+    url: The board's published URL slug.
+    key: The table's key on the Explore page.
+    offset: One-indexed position of the first row (the server default is 1).
+    limit: Number of rows to read (at least 1; the server default is 400).
+    columns: Names of the columns to read.
+    condition: Filter condition, in the shape the data editor uses.
+    sort: Sort, e.g. ``"(column_1:asc),(column_2:desc)"`` (at most three).
+    raw: When true, values come back unformatted (dates keep their time).
+    sequence: Pipeline step to read; ``-1`` is the latest.
+
+Returns:
+    Dict with ``job_id``.
+
+Raises:
+    MammothValidationError: If *url* or *key* is empty, or *offset* or *limit* is
+        below 1.
+
+### `published_explore_download(self, url: 'str', key: 'str', format: 'str | None' = None, condition: 'dict[str, Any] | None' = None, sort: 'str | None' = None) -> 'dict[str, Any]'`
+
+Download the rows a reader filtered on one Explore table, as CSV or Excel.
+
+Holds every column the reader may explore, at most 500,000 rows. Refused (403) when
+the editor switched downloads off.
+
+Args:
+    url: The board's published URL slug.
+    key: The table's key on the Explore page.
+    format: ``"csv"`` (the server default) or ``"xlsx"``.
+    condition: The explorer's filter condition.
+    sort: Sort, as the data editor's rows endpoint takes it.
+
+Returns:
+    The binary artifact: ``content_type``, ``size_bytes``, ``sha256`` and
+    ``text`` (CSV) or ``content_base64`` (Excel).
+
+Raises:
+    MammothValidationError: If *url* or *key* is empty or *format* is not
+        ``"csv"`` or ``"xlsx"``.
+
+### `published_explore_get(self, url: 'str') -> 'dict[str, Any]'`
+
+Read what the Explore page of a published board offers this reader.
+
+Needs a signed-in reader. Refused (403) on public links, for anonymous callers and
+while the board has row security on; 404 when the board has no Explore page.
+
+Args:
+    url: The board's published URL slug.
+
+Returns:
+    Dict with ``tables`` (the board's tables, each with only the columns the editor
+    allows), ``cards``, ``downloads``, ``max_download_rows``, ``page_id`` and the
+    reader's own ``panels``.
+
+Raises:
+    MammothValidationError: If *url* is empty.
+
+### `published_explore_highlights(self, url: 'str', key: 'str', breakdown: 'str', groups: '_list[dict[str, Any]]', number: 'str', months: '_list[dict[str, Any]] | None' = None) -> 'dict[str, Any]'`
+
+Get up to three facts that stand out in the totals of an Explore table.
+
+Only columns the board lets the reader see (400 otherwise).
+
+Args:
+    url: The board's published URL slug.
+    key: The table's key on the Explore page.
+    breakdown: Name of the column the totals are grouped by (1 to 200 characters).
+    groups: Up to 500 totals, each ``{"key": str, "total": number}``.
+    number: Name of the number column that was totalled (1 to 200 characters).
+    months: Optional monthly totals, same shape as *groups* (up to 500).
+
+Returns:
+    Dict with ``facts`` (each a label, a hero value and a caption) and ``quiet``.
+
+Raises:
+    MammothValidationError: If *url*, *key*, *breakdown* or *number* is empty.
+
+### `published_explore_metric(self, url: 'str', key: 'str', metric_id: 'int', condition: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'`
+
+Work out one saved metric on an Explore table, as a job.
+
+Runs on the board's own copy of the table, under the reader's filters unless the
+metric is locked. A metric the reader may not see is 404. Follow the job with
+:meth:`wait_for_job_by_url`.
+
+Args:
+    url: The board's published URL slug.
+    key: The table's key on the Explore page.
+    metric_id: ID of the metric (from :meth:`published_explore_metrics`).
+    condition: The reader's Explore filter condition.
+
+Returns:
+    Dict with ``job_id``.
+
+Raises:
+    MammothValidationError: If *url* or *key* is empty or *metric_id* is not a
+        positive integer.
+
+### `published_explore_metrics(self, url: 'str', key: 'str') -> 'dict[str, Any]'`
+
+List the saved metrics of an Explore table that read only columns the reader may see.
+
+Args:
+    url: The board's published URL slug.
+    key: The table's key on the Explore page.
+
+Returns:
+    Dict with ``metrics`` (each with ``id``, ``param`` and ``display_properties``).
+
+Raises:
+    MammothValidationError: If *url* or *key* is empty.
+
+### `published_explore_panel_set(self, url: 'str', key: 'str', cards: '_list[dict[str, Any]]', height: 'int | None' = None, start: '_list[dict[str, Any]] | None' = None) -> 'dict[str, Any]'`
+
+Keep this reader's own Explore panel on one table of a published board.
+
+The page then opens as the reader left it. The board and other readers are
+untouched. 404 for a table the board has no Explore for.
+
+Args:
+    url: The board's published URL slug.
+    key: The table's key on the Explore page.
+    cards: The open cards, filters and all (up to 40).
+    height: Panel height in pixels (up to 4000).
+    start: The cards the reader began with (up to 40).
+
+Returns:
+    Dict with the saved ``cards``, ``height`` and ``start``.
+
+Raises:
+    MammothValidationError: If *url* or *key* is empty.
+
+### `published_explore_query(self, url: 'str', key: 'str', param: 'dict[str, Any]', display_properties: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'`
+
+Run one Explore card query (a pivot or a count) on a published board, as a job.
+
+Runs on the board's own copy of the table. A column the reader may not explore, or
+any other kind of query, is refused (400). Follow the job with
+:meth:`wait_for_job_by_url`.
+
+Args:
+    url: The board's published URL slug.
+    key: The table's key on the Explore page.
+    param: The query, with one operation key (``PIVOT``, ``METRIC``,
+        ``WIDTH_BUCKETS``, ``SELECT`` or ``FUNNEL``), e.g.
+        ``{"PIVOT": {"GROUP_BY": [...], "SELECT": [...]}}``.
+    display_properties: How to display the result, e.g. ``{"LIMIT": 10000}``.
+
+Returns:
+    Dict with ``job_id``.
+
+Raises:
+    MammothValidationError: If *url* or *key* is empty or *param* is empty.
 
 ### `published_og_card(self: 'Any', url: 'str') -> 'dict[str, Any]'`
 
@@ -9921,11 +11268,11 @@ Published dashboard's link-unfurl share page (crawler-facing HTML).
 
 Stream a published motion-story video (Range-enabled).
 
-### `published_video_export(self: 'Any', url: 'str', aspect: "Literal['landscape', 'square', 'portrait', None] | None" = None) -> 'ObjectJobSchema | JobResponse'`
+### `published_video_export(self: 'Any', url: 'str', aspect: "Literal['landscape', 'square', 'feed', 'portrait', None] | None" = None) -> 'ObjectJobSchema | JobResponse'`
 
 Kick a motion-story video export (published view).
 
-### `qa_ask(self: 'Any', dashboard_id: 'int', session_id: 'int', body: 'AskSpec') -> 'ObjectJobSchema | JobResponse'`
+### `qa_ask(self: 'Any', dashboard_id: 'int', session_id: 'int', body: 'apiv2_mmai_dashboards_v3_schema_AskSpec') -> 'ObjectJobSchema | JobResponse'`
 
 Ask one question in a Q&A session; the answer arrives asynchronously.
 
@@ -10053,7 +11400,7 @@ Distinct values for an RLS filter column.
 
 Replace a dashboard's complete tag set using the release request shape.
 
-### `share(self, dashboard_id: 'int', type_of_auth: 'DashboardAuthType', users: '_list[DashboardShareUser] | None' = None) -> 'dict[str, Any]'`
+### `share(self, dashboard_id: 'int', type_of_auth: 'DashboardAuthType', users: '_list[DashboardShareUser] | None' = None, password: 'str | None' = None) -> 'dict[str, Any]'`
 
 Share a dashboard.
 
@@ -10065,13 +11412,18 @@ Args:
         :attr:`~mammoth.models.dashboards.DashboardAuthType.MAMMOTH`;
         ignored for ``public`` / ``password``.  Each user must have a
         non-empty ``email``.
+    password: The password viewers enter to open the link, 8 to 128
+        characters.  Only valid with *type_of_auth*
+        :attr:`~mammoth.models.dashboards.DashboardAuthType.PASSWORD`.
+        Omit it when re-sharing as ``password`` to keep the current one.
 
 Returns:
     Dict with sharing result.
 
 Raises:
-    MammothValidationError: If *dashboard_id* ≤ 0 or any user has an
-        empty ``email``.
+    MammothValidationError: If *dashboard_id* ≤ 0, any user has an
+        empty ``email``, *password* is not 8 to 128 characters, or
+        *password* is given with another *type_of_auth*.
 
 ### `signature_create(self: 'Any', body: 'SignatureSpec') -> 'SignatureResponse'`
 
@@ -10088,6 +11440,81 @@ List the workspace's signatures.
 ### `signature_update(self: 'Any', signature_id: 'str', body: 'SignatureSpec') -> 'SignatureResponse'`
 
 Update a signature.
+
+### `source_connect_choose(self, dashboard_id: 'int', choice_id: 'str') -> 'dict[str, Any]'`
+
+Pick the account the board reads, once the sign-in offered several.
+
+Args:
+    dashboard_id: ID of the dashboard (must be > 0).
+    choice_id: ``id`` of one of the ``choices`` :meth:`source_connect_get` lists.
+
+Returns:
+    The source-connect state, as :meth:`source_connect_get` returns it.
+
+Raises:
+    MammothValidationError: If *dashboard_id* <= 0 or *choice_id* is empty.
+
+### `source_connect_dismiss(self, dashboard_id: 'int') -> 'dict[str, Any]'`
+
+Hide the offer to connect the template's source.
+
+Args:
+    dashboard_id: ID of the dashboard (must be > 0).
+
+Returns:
+    The source-connect state, as :meth:`source_connect_get` returns it.
+
+Raises:
+    MammothValidationError: If *dashboard_id* <= 0.
+
+### `source_connect_get(self, dashboard_id: 'int') -> 'dict[str, Any]'`
+
+Read a template board's source and how far connecting it has got.
+
+Args:
+    dashboard_id: ID of the dashboard (must be > 0).
+
+Returns:
+    Dict with ``source`` (name, the table it delivers, whether its sign-in is set up
+    here) and ``stage`` (``offered``, ``signing_in``, ``choosing``, ``connecting``,
+    ``fitting``, ``review``, ``ready``, ``failed`` or ``dismissed``), plus ``account``,
+    ``choices``, ``dataset_id``, ``dataview_id`` and ``error``. ``{"source": None}``
+    for a board that did not come from a template with a connector.
+
+Raises:
+    MammothValidationError: If *dashboard_id* <= 0.
+
+### `source_connect_retry(self, dashboard_id: 'int') -> 'dict[str, Any]'`
+
+Try connecting the template's source again after a failure.
+
+Args:
+    dashboard_id: ID of the dashboard (must be > 0).
+
+Returns:
+    The source-connect state, as :meth:`source_connect_get` returns it.
+
+Raises:
+    MammothValidationError: If *dashboard_id* <= 0.
+
+### `source_connect_sign_in(self, dashboard_id: 'int', values: '_list[str] | None' = None) -> 'dict[str, Any]'`
+
+Start signing in to the board's template source.
+
+Returns the provider's sign-in address to open in a browser. 409 with the reason when
+the sign-in is not set up here. The browser's return to Mammoth finishes the
+connection; there is no SDK call for that step.
+
+Args:
+    dashboard_id: ID of the dashboard (must be > 0).
+    values: Extra values the provider asks for before sign-in (at most 4 strings).
+
+Returns:
+    Dict with ``oauth_url``.
+
+Raises:
+    MammothValidationError: If *dashboard_id* <= 0.
 
 ### `source_list(self: 'Any') -> 'DashboardSourcesType'`
 
@@ -10133,7 +11560,7 @@ Style presets (stock + custom).
 
 Get a full style bundle by id (stock or custom).
 
-### `suggestion_list(self: 'Any', dataview_id: 'int', table_item_id: 'int | None' = None) -> 'ObjectJobSchema | JobResponse'`
+### `suggestion_list(self: 'Any', dataview_id: 'int', table_item_id: 'int | None' = None, warm: 'bool | None' = None, angle: 'str | None' = None) -> 'ObjectJobSchema | JobResponse'`
 
 Data-grounded starting points for the create screen.
 
@@ -10291,6 +11718,30 @@ Take the template this workspace signed up for.
 
 Take a template on its own sample data.
 
+### `text_block_add(self, dashboard_id: 'int', tile: 'str', text: 'str', kind: 'str | None' = None) -> 'dict[str, Any]'`
+
+Attach a source or caveat text block to a tile of the board (editors).
+
+The tile is an added figure's id (the ``figure_id`` that adding a figure returned).
+The same block sent twice writes nothing the second time. A tile shows one caption,
+so a tile that already has one, or a page with 12 or more text blocks, is refused.
+Starts the async bake of the board.
+
+Args:
+    dashboard_id: ID of the dashboard (must be > 0).
+    tile: ID of the tile the block qualifies.
+    text: The words (markdown subset, up to 1000 characters).
+    kind: ``"source"`` (where the data came from; the server default) or
+        ``"caveat"`` (what the data does not cover).
+
+Returns:
+    Dict with ``block_id``, ``page_id``, ``created`` (false when the page already had
+    it), ``sequence`` and ``bake_job_id`` (``None`` when nothing was written).
+
+Raises:
+    MammothValidationError: If *dashboard_id* <= 0, *tile* or *text* is empty, *text*
+        is over 1000 characters or *kind* is not ``"source"`` or ``"caveat"``.
+
 ### `trash(self, dashboard_id: 'int') -> 'dict[str, Any]'`
 
 Move a dashboard to trash.
@@ -10344,13 +11795,85 @@ Instantiate a dashboard template on its sample data.
 
 Generate a v3 dashboard.
 
-### `video_export(self: 'Any', dashboard_id: 'int', aspect: "Literal['landscape', 'square', 'portrait', None] | None" = None) -> 'ObjectJobSchema | JobResponse'`
+### `video_export(self: 'Any', dashboard_id: 'int', aspect: "Literal['landscape', 'square', 'feed', 'portrait', None] | None" = None) -> 'ObjectJobSchema | JobResponse'`
 
 Kick a motion-story video export.
 
-### `video_state(self: 'Any', dashboard_id: 'int', aspect: "Literal['landscape', 'square', 'portrait', None] | None" = None) -> 'VideoStateResponse'`
+### `video_state(self: 'Any', dashboard_id: 'int', aspect: "Literal['landscape', 'square', 'feed', 'portrait', None] | None" = None) -> 'VideoStateResponse'`
 
 Motion-story video export state (never kicks a render).
+
+### `view_as_people(self, dashboard_id: 'int') -> 'dict[str, Any]'`
+
+List the people an editor can view the published board as. Editors only.
+
+Covers everyone who can open the board: editors, the project's viewers, the people
+it is shared with and anyone given rows by email.
+
+Args:
+    dashboard_id: ID of the dashboard (must be > 0).
+
+Returns:
+    Dict with ``people`` (each with ``email``, ``name``, ``via``, ``rows`` (``all``,
+    ``some`` or ``none``) and ``values``) and ``rls_column`` (``None`` when row
+    security is off).
+
+Raises:
+    MammothValidationError: If *dashboard_id* <= 0.
+
+### `view_link_create(self, view_id: 'int', title: 'str' = '', columns: 'builtins.list[str] | None' = None, project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Create the public link of a view, or put an existing one live.
+
+Idempotent: the first call makes a public one-page Explore board that follows the
+view's refreshes, and every call publishes it once it has baked. ``ready`` false in the
+answer means call again in a moment.
+
+Args:
+    view_id: ID of the view (dataview).
+    title: Name of the link's board (the server uses the view's name when empty).
+    columns: Display names of the columns readers may see; ``None`` shows every column.
+    project_id: Project to file the link's board in (optional).
+
+Returns:
+    The link as :meth:`view_link_get` returns it, plus ``ready``.
+
+Raises:
+    MammothAPIError: With a plain message when the view reads sample data or the
+        workspace already has 100 view links; other refusals pass through.
+
+### `view_link_get(self, view_id: 'int') -> 'dict[str, Any]'`
+
+Read the public link of a view, if it has one.
+
+Args:
+    view_id: ID of the view (dataview).
+
+Returns:
+    Dict with ``exists``, ``live``, ``sample_data``, ``dashboard_id``, ``url`` (the
+    viewer token), ``type_of_auth``, ``downloads``, ``columns`` (``None`` means every
+    column) and ``ask_columns``/``never_columns`` (columns that may hold personal
+    details). A view with no link answers ``{"exists": false, ...}``.
+
+### `view_link_settings_set(self, view_id: 'int', columns: 'builtins.list[str] | None' = None, all_columns: 'bool' = False, downloads: 'bool | None' = None, up_to_date: 'bool | None' = None) -> 'dict[str, Any]'`
+
+Change what the readers of a view's link get.
+
+A column or download change starts a re-bake that goes live by itself; call
+:meth:`view_link_create` to wait for it.
+
+Args:
+    view_id: ID of the view (dataview).
+    columns: Display names of the columns readers may see; ``None`` leaves them as set.
+    all_columns: Show every column again (wins over ``columns``).
+    downloads: Whether readers may download the data; ``None`` leaves it as set.
+    up_to_date: Whether the link follows the view's refreshes; ``None`` leaves it.
+
+Returns:
+    The link as :meth:`view_link_get` returns it.
+
+Raises:
+    MammothValidationError: If nothing is given to change.
 
 ### `wait_for_job_by_url(self, url: 'str', job_id: 'int', timeout: 'float | None' = None, poll_interval: 'float | None' = None) -> 'dict[str, Any]'`
 
@@ -10386,6 +11909,24 @@ Args:
 Returns:
     Dict with per-widget data results.
 
+### `writing_start(self, dashboard_id: 'int') -> 'dict[str, Any]'`
+
+Queue the writing pass for the board's Notes and Report words now.
+
+Works for a board with a chart page and no words yet, whatever its saved Writing
+level, so a preview can show them before anything is saved. Viewers see nothing new:
+at Glance the words stay hidden. The pass lands as a new draft version.
+
+Args:
+    dashboard_id: ID of the dashboard (must be > 0).
+
+Returns:
+    Dict with ``queued`` (false when the board already has its words or has no chart
+    page to write about).
+
+Raises:
+    MammothValidationError: If *dashboard_id* <= 0.
+
 
 ---
 
@@ -10413,7 +11954,7 @@ Access via client.webhooks:
 
 Initialize self.  See help(type(self)) for accurate signature.
 
-### `create(self, name: 'str' = 'Generic Webhook', mode: 'str | WebhookMode' = 'replace', folder_resource_id: 'str | None' = None, origins: 'str' = '*', is_secure: 'bool' = False) -> 'dict[str, Any]'`
+### `create(self, name: 'str' = 'Generic Webhook', mode: 'str | WebhookMode' = 'replace', folder_resource_id: 'str | None' = None, origins: 'str' = '*', is_secure: 'bool' = False, add_every: 'str | WebhookAddEvery | None' = None) -> 'dict[str, Any]'`
 
 Create a webhook dataset.
 
@@ -10423,6 +11964,8 @@ Args:
     folder_resource_id: Optional folder to place the webhook in.
     origins: Allowed CORS origins (default "*").
     is_secure: Whether to generate a secret for authentication.
+    add_every: How often the rows waiting are added: ``every_5_min``, ``hourly``,
+        ``daily`` or ``by_hand``. Left out, the server uses ``every_5_min``.
 
 Returns:
     Dict with created webhook info.
@@ -10436,6 +11979,22 @@ Args:
 
 Returns:
     Dict with deletion result.
+
+### `deliveries(self, webhook_id: 'int') -> 'dict[str, Any]'`
+
+Read what reached a webhook: the last pushes taken or turned away.
+
+Sends ``GET .../webhooks/{webhook_id}/deliveries``. The log is short (the last 50
+pushes, kept 30 days) and is the way to find out why a sender's pushes do not
+arrive.
+
+Args:
+    webhook_id: ID of the webhook.
+
+Returns:
+    Dict with ``last_received_at``, ``today`` (``accepted`` and ``rejected``
+    counts) and ``recent``: a list of ``{at, accepted, reason, preview, test}``.
+    ``reason`` is ``wrong_secret`` or ``origin_not_allowed`` for a push turned away.
 
 ### `get(self, webhook_id: 'int') -> 'dict[str, Any]'`
 
@@ -10480,7 +12039,25 @@ Args:
 Returns:
     Dict with the API response.
 
-### `update(self, webhook_id: 'int', mode: 'str | WebhookMode | None' = None, origins: 'str | None' = None, is_secure: 'bool | None' = None) -> 'dict[str, Any]'`
+### `test_row(self, webhook_id: 'int') -> 'dict[str, Any]'`
+
+Push a sample row to a webhook with its own secret, as a sender would.
+
+The row waits like any push. Refresh the dataset to add it now. It is counted in
+the webhook's recent deliveries, marked as a test.
+
+Args:
+    webhook_id: ID of the webhook.
+
+Returns:
+    Dict with ``last_received_at``, ``today`` (``accepted`` and ``rejected``
+    counts) and ``recent`` (each ``accepted``, ``at``, ``preview``, ``reason``
+    and ``test``).
+
+Raises:
+    MammothValidationError: ``webhook_id`` is not positive.
+
+### `update(self, webhook_id: 'int', mode: 'str | WebhookMode | None' = None, origins: 'str | None' = None, is_secure: 'bool | None' = None, add_every: 'str | WebhookAddEvery | None' = None, json_columns: 'bool | None' = None) -> 'dict[str, Any]'`
 
 Update a webhook using JSON Patch format.
 
@@ -10489,6 +12066,11 @@ Args:
     mode: New data ingestion mode.
     origins: New allowed CORS origins.
     is_secure: Whether the webhook requires a secret.
+    add_every: How often the rows waiting are added to the dataset: ``every_5_min``,
+        ``hourly``, ``daily`` or ``by_hand``. The server gives a new webhook
+        ``every_5_min``; a webhook made before that setting existed reads ``daily``.
+    json_columns: Whether the pushed JSON's keys become columns of the dataset's view.
+        The server turns it on for a new webhook; an older one has it off.
 
 Returns:
     Dict with updated webhook info.
@@ -10647,6 +12229,80 @@ Returns:
     Dict with the folder's rules (its own, then inherited) and where each
     named file would go.
 
+#### `receipts(self, automation_id: 'int', limit: 'int | None' = None, offset: 'int | None' = None, status: 'str | None' = None, q: 'str | None' = None) -> 'dict[str, Any]'`
+
+List a receipts workflow's receipts, newest first, a page at a time.
+
+Args:
+    automation_id: ID of the receipts workflow.
+    limit: Most receipts to return (0-100; the server's default is 50).
+    offset: Receipts to skip.
+    status: Only receipts with this status.
+    q: Only receipts whose name or what was read off them matches this text.
+
+Returns:
+    Dict with ``receipts``, ``counts`` (how many of each status, and all),
+    ``months`` and ``next_offset`` (null on the last page).
+
+#### `receipts_email(self, automation_id: 'int') -> 'dict[str, Any]'`
+
+Read the address a receipts workflow takes receipts at, and the emails waiting.
+
+This only reads: it makes no address.
+
+Args:
+    automation_id: ID of the receipts workflow.
+
+Returns:
+    Dict with ``address`` (null until made) and ``held``: the emails from senders
+    outside the workspace that wait for a person, oldest first, each with ``id``,
+    ``from_address``, ``subject`` and ``arrived_at``.
+
+#### `receipts_email_allow(self, automation_id: 'int', email_id: 'int') -> 'dict[str, Any]'`
+
+Take a waiting email's sender from now on, and read all their waiting emails.
+
+Args:
+    automation_id: ID of the receipts workflow.
+    email_id: ID of the waiting email (from :meth:`receipts_email`).
+
+Returns:
+    The same dict as :meth:`receipts_email`, without the sender's emails.
+
+#### `receipts_email_leave_out(self, automation_id: 'int', email_id: 'int') -> 'dict[str, Any]'`
+
+Leave a waiting email out: nothing of it is read, and it stops waiting.
+
+Args:
+    automation_id: ID of the receipts workflow.
+    email_id: ID of the waiting email (from :meth:`receipts_email`).
+
+Returns:
+    The same dict as :meth:`receipts_email`, without the email.
+
+#### `receipts_email_make(self, automation_id: 'int') -> 'dict[str, Any]'`
+
+Make the address a receipts workflow takes receipts at, if it has none.
+
+Args:
+    automation_id: ID of the receipts workflow.
+
+Returns:
+    The same dict as :meth:`receipts_email`.
+
+#### `receipts_summary(self, automation_id: 'int', since: 'datetime | str') -> 'dict[str, Any]'`
+
+Show a receipts workflow's receipts at a glance.
+
+Args:
+    automation_id: ID of the receipts workflow.
+    since: Start of the month's numbers, as a date-time (``2026-12-01T00:00:00Z``).
+
+Returns:
+    Dict with the month's numbers since ``since``, the receipts held for a person
+    (the oldest five), the ``latest`` five, the total, ``first_at`` and the
+    ``batch`` still being read.
+
 #### `restore(self, automation_id: 'int') -> 'dict[str, Any]'`
 
 Restore a trashed automation.
@@ -10656,6 +12312,44 @@ Args:
 
 Returns:
     Dict with the restored automation info.
+
+#### `run_file_add_checked(self, run_file_id: 'int', values: '_list[str] | None' = None) -> 'dict[str, Any]'`
+
+Append a held file to its table, with the values a person checked.
+
+Args:
+    run_file_id: ID of the held run file.
+    values: The checked values of the row, in column order (at most 60). Leave
+        it out to add the row as it was read.
+
+Returns:
+    Dict with ``run_file_id`` and ``rows`` (rows added, when known).
+
+Raises:
+    MammothValidationError: ``run_file_id`` is not positive, or ``values`` has
+        more than 60 entries.
+
+#### `run_file_check(self, run_file_id: 'int') -> 'dict[str, Any]'`
+
+Read what was taken off a file held because its figures do not add up.
+
+Args:
+    run_file_id: ID of the held run file (from :meth:`runs`).
+
+Returns:
+    Dict with ``run_file_id``, ``name``, ``destination_ds_id``, ``columns``, the
+    ``row`` that was read (column name to text), ``adds_up`` and ``why`` (what
+    does not add up) and ``document_url`` (the document to check it against).
+
+#### `run_file_leave_out(self, run_file_id: 'int') -> 'dict[str, Any]'`
+
+Keep a held file out of its table and stop it waiting for a person.
+
+Args:
+    run_file_id: ID of the held run file.
+
+Returns:
+    Dict with ``run_file_id`` and ``rows``.
 
 #### `runs(self, automation_id: 'int', limit: 'int | None' = None) -> 'dict[str, Any]'`
 
@@ -10667,6 +12361,39 @@ Args:
 
 Returns:
     Dict with ``runs``.
+
+#### `schedulable_export_set_destination(self, trigger_id: 'int', ds_name: 'str', folder_resource_id: 'int | None' = None, top_level: 'bool' = False) -> 'dict[str, Any]'`
+
+Name and place the dataset a Mammoth-dataset export step will make.
+
+This works before the step's first run. Once the dataset exists, it is renamed and
+moved itself.
+
+Args:
+    trigger_id: ID of the export step (from :meth:`schedulable_exports`).
+    ds_name: The dataset's name (1 to 300 characters).
+    folder_resource_id: The folder to make it in. Left out, the folder is not sent.
+    top_level: Put it at the project's top level (sends a null folder).
+
+Returns:
+    Dict with ``ds_id``, ``ds_name``, ``ds_resource_id``, ``folder_resource_id``,
+    ``follows_source_folder``, ``project_id`` and ``split``.
+
+Raises:
+    MammothValidationError: ``trigger_id`` is not positive, ``ds_name`` is empty, or
+        both ``folder_resource_id`` and ``top_level`` are given.
+
+#### `schedulable_exports(self) -> '_list[dict[str, Any]]'`
+
+List the project's live export steps that a Scheduled export can send.
+
+Branch-outs are not listed: they only follow their pipeline.
+
+Returns:
+    List of dicts, each with ``trigger_id``, ``name``, ``dataset_id``,
+    ``dataset_name``, ``dataview_id``, ``view_name``, ``handler_type``,
+    ``trigger_type``, ``status``, ``send_window`` and ``destination`` (the dataset a
+    Mammoth-dataset export makes, or null).
 
 #### `set_route_order(self, folder_resource_id: 'int', automation_ids: '_list[int]') -> 'dict[str, Any]'`
 
@@ -10904,12 +12631,14 @@ Args:
 Returns:
     Dict with deletion result.
 
-#### `get(self, workspace_id: 'int | None' = None) -> 'dict[str, Any]'`
+#### `get(self, workspace_id: 'int | None' = None, fields: 'str | None' = None) -> 'dict[str, Any]'`
 
 Get details of a specific workspace.
 
 Args:
     workspace_id: ID of the workspace (uses client default if not provided).
+    fields: Which fields to return, e.g. ``"__min"``; the route's default set when
+        None.
 
 Returns:
     Dict with workspace details.
@@ -10931,15 +12660,17 @@ Returns:
 Raises:
     MammothAPIError: 404 when the user is not in the workspace.
 
-#### `list(self, limit: 'int' = 100) -> 'dict[str, Any]'`
+#### `list(self, limit: 'int' = 100, fields: 'str' = 'id,name') -> 'dict[str, Any]'`
 
 List all accessible workspaces.
 
 Args:
     limit: Maximum number of results (default 100).
+    fields: Comma-separated fields to return (default ``"id,name"``), for
+        example ``"id,name,download_file_types"``.
 
 Returns:
-    Dict containing workspaces list with id and name.
+    Dict containing workspaces list with the requested fields.
 
 #### `list_users(self, workspace_id: 'int | None' = None, fields: 'str | None' = None, project_id: 'int | None' = None) -> '_list[dict[str, Any]]'`
 
@@ -11031,6 +12762,129 @@ Access via client.user_profile::
 
 Initialize self.  See help(type(self)) for accurate signature.
 
+#### `agent_email_address_add(self, address: 'str') -> 'dict[str, Any]'`
+
+Email a link code to another address of the caller's.
+
+The address is linked once the code is confirmed with :meth:`agent_email_link`.
+
+Args:
+    address: The email address to link.
+
+Returns:
+    Dict ``{sent}``.
+
+Raises:
+    MammothValidationError: If ``address`` is empty.
+
+#### `agent_email_ask_get(self) -> 'dict[str, Any]'`
+
+Read which workspace the caller's mail to ask@ is answered in.
+
+Returns:
+    Dict with ``address``, ``chosen``, ``workspace_id`` and the ``workspaces`` to
+    pick from (each with ``id``, ``name`` and ``rooms``).
+
+#### `agent_email_ask_set(self, workspace_id: 'int') -> 'dict[str, Any]'`
+
+Answer the caller's new mail to ask@ in another workspace.
+
+Args:
+    workspace_id: The workspace to answer in, from :meth:`agent_email_ask_get`.
+
+Returns:
+    The ask@ home, as :meth:`agent_email_ask_get` reads it.
+
+#### `agent_email_get(self) -> 'dict[str, Any]'`
+
+Read the caller's linked email addresses and where the agent answers them.
+
+Returns:
+    Dict with ``inbound_address`` (where to send mail), ``addresses`` (each with
+    ``address`` and ``linked_at``), ``pending`` addresses waiting for a link code,
+    and the ``workspace_id``/``workspace_name`` and ``project_id``/``project_name``
+    the agent answers in.
+
+#### `agent_email_link(self, code: 'str', workspace_id: 'int', project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Link the code's address, answering in the workspace and project picked.
+
+Args:
+    code: The link code from the email.
+    workspace_id: The workspace the agent answers this address in.
+    project_id: The project in it. Leave out to let the server pick.
+
+Returns:
+    The caller's agent-email profile, as :meth:`agent_email_get` reads it.
+
+Raises:
+    MammothValidationError: If ``code`` is empty.
+
+#### `agent_email_link_preview(self, code: 'str') -> 'dict[str, Any]'`
+
+Show what following a link code would do. Changes nothing.
+
+Args:
+    code: The link code from the email.
+
+Returns:
+    Dict ``{valid, address, held, reason}``; ``reason`` is ``expired``, ``used`` or
+    ``other_user`` when the code is not valid.
+
+Raises:
+    MammothValidationError: If ``code`` is empty.
+
+#### `agent_email_signer_confirm(self, code: 'str', yes: 'bool') -> 'dict[str, Any]'`
+
+Confirm (or deny) that held company-signed mail was the caller's.
+
+Args:
+    code: The code from the confirmation email.
+    yes: True confirms the mail was theirs; False denies it.
+
+Returns:
+    Dict ``{confirmed}``.
+
+Raises:
+    MammothValidationError: If ``code`` is empty.
+
+#### `agent_email_signer_preview(self, code: 'str') -> 'dict[str, Any]'`
+
+Show the held mail a company-signed email code would answer. Changes nothing.
+
+Args:
+    code: The code from the confirmation email.
+
+Returns:
+    Dict ``{valid, address, subject, received_at, reason}``.
+
+Raises:
+    MammothValidationError: If ``code`` is empty.
+
+#### `agent_email_unlink(self, address: 'str') -> 'dict[str, Any]'`
+
+Stop answering mail from one of the caller's addresses.
+
+Args:
+    address: A linked address, from :meth:`agent_email_get`.
+
+Returns:
+    The caller's agent-email profile after the change.
+
+Raises:
+    MammothValidationError: If ``address`` is empty.
+
+#### `agent_email_workspace_set(self, workspace_id: 'int', project_id: 'int | None' = None) -> 'dict[str, Any]'`
+
+Answer the caller's mail in another workspace and project.
+
+Args:
+    workspace_id: The workspace the agent answers in.
+    project_id: The project in it. Leave out to let the server pick.
+
+Returns:
+    The caller's agent-email profile, as :meth:`agent_email_get` reads it.
+
 #### `connected_apps(self) -> 'dict[str, Any]'`
 
 List the apps the signed-in user has authorised.
@@ -11053,6 +12907,26 @@ Get user preferences.
 
 Returns:
     Dict with user preferences.
+
+#### `join_request_create(self) -> 'dict[str, Any]'`
+
+Ask the workspace from :meth:`join_suggestion_get` to let the caller in.
+
+Safe to repeat: a pending request is returned as it is. Fails with 404 when there is
+nothing to offer.
+
+Returns:
+    Dict ``{id, status}``.
+
+#### `join_suggestion_get(self) -> 'dict[str, Any]'`
+
+Read the workspace at the caller's company they may ask to join.
+
+The server never names the workspace or its members.
+
+Returns:
+    Dict ``{domain, people, request}`` (``request`` is the pending ask, if any), or an
+    empty dict when there is nothing to offer (the server answers 204).
 
 #### `revoke_connected_app(self, oauth_grant_id: 'int') -> 'dict[str, Any]'`
 
@@ -11103,6 +12977,13 @@ Args:
 Returns:
     Dict with updated preferences.
 
+#### `verification_email_send(self) -> 'dict[str, Any]'`
+
+Send the email-confirmation link again, at most once a minute.
+
+Returns:
+    Dict ``{status}``: ``sent``, or ``already_confirmed`` when nothing was sent.
+
 
 ---
 
@@ -11146,13 +13027,15 @@ Args:
 Returns:
     None.
 
-#### `create(self, name: 'str', parent_resource_id: 'str | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'FolderSchema'`
+#### `create(self, name: 'str', *, parent_folder_id: 'int | None' = None, workspace_id: 'int | None' = None, project_id: 'int | None' = None) -> 'FolderSchema'`
 
 Create a new folder.
 
 Args:
     name: Name for the new folder.
-    parent_resource_id: Parent folder resource ID (optional).
+    parent_folder_id: The parent folder's label id (optional). The API reads
+        ``parent_folder_id``; the ``parent_resource_id`` this used to send was
+        dropped unread, so every folder landed at the root.
     workspace_id: ID of the workspace (uses client default if not provided).
     project_id: ID of the project (uses client default if not provided).
 
@@ -11324,7 +13207,7 @@ Args:
 Returns:
     Dict with deletion result.
 
-#### `create(self, dataset_id: 'int', source_id: 'int', mapping: 'dict[str, str] | _list[dict[str, Any]]', project_id: 'int | None' = None, new_ds_params: 'dict[str, Any] | None' = None, is_validation_required: 'bool | None' = None, change_map: 'dict[str, Any] | None' = None, delete_source_ds: 'bool' = False, expected_destination_c_type: 'str' = 'TEXT') -> 'dict[str, Any]'`
+#### `create(self, dataset_id: 'int', source_id: 'int', mapping: 'dict[str, str] | _list[dict[str, Any]]', project_id: 'int | None' = None, new_ds_params: 'dict[str, Any] | None' = None, is_validation_required: 'bool | None' = None, change_map: 'dict[str, Any] | None' = None, delete_source_ds: 'bool' = False, expected_destination_c_type: 'str' = 'TEXT', replace: 'bool | None' = None) -> 'dict[str, Any]'`
 
 Create a new batch for a dataset.
 
@@ -11348,6 +13231,10 @@ Args:
     expected_destination_c_type: Type stamped on every item of a
         ``{src: dst}`` mapping dict (default ``"TEXT"``); ignored for
         list mappings, which carry their own.
+    replace: ``True`` replaces the destination's older rows with the
+        appended ones; ``False`` combines them. ``None`` (the default)
+        sends nothing, so the dataset's saved data addition mode applies.
+        Servers before mvc-service PRD-3774 ignore it.
 
 Returns:
     Dict with created batch info.
@@ -11974,7 +13861,7 @@ Client for AI-powered features: profiling, generation, suggestions, SQL generati
 
 Access via client.ai:
     client.ai.generate_profile(dataview_id=1039)
-    client.ai.generate_sql(intent="total sales by region")
+    client.ai.generate_sql(intent="total sales by region", dataset_id=1, dataview_id=2)
     suggestions = client.ai.get_suggestions()
 
 #### `PROFILE_ACTIONS`
@@ -12078,18 +13965,23 @@ Returns:
 Raises:
     MammothValidationError: If ``action`` is not a supported value.
 
-#### `generate_sql(self, intent: 'str', sequence_number: 'int' = 0, dataset_id: 'int | None' = None, dataview_id: 'int | None' = None) -> 'dict[str, Any]'`
+#### `generate_sql(self, intent: 'str', sequence_number: 'int' = 0, *, dataset_id: 'int', dataview_id: 'int', current_query: 'str | None' = None) -> 'dict[str, Any]'`
 
 Generate SQL from natural language intent.
 
-Uses the project-level sql_generation endpoint, which requires the
-``dataset_id`` query parameter (``dataview_id`` optional).
+Uses the project-level sql_generation endpoint. Both ``dataset_id`` and ``dataview_id``
+are required keyword arguments: the server reads the table to write against from the
+view, and answers a request without ``dataview_id`` with its default view 4, which is
+not the caller's.
 
 Args:
     intent: Natural language description of the query.
     sequence_number: Sequence number for the SQL generation request.
-    dataset_id: Dataset the SQL is generated against (required).
-    dataview_id: Optional dataview within that dataset.
+    dataset_id: Dataset the SQL is generated against.
+    dataview_id: Dataview within that dataset whose table the SQL is written against.
+    current_query: The SQL the rule holds now. When given, the intent asks to change
+        this query rather than write a new one; its ``{param}`` and ``{{snippet}}``
+        tokens are kept.
 
 Returns:
     Dict with generated SQL and metadata.
