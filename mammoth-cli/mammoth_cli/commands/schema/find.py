@@ -477,9 +477,8 @@ def find_schemas(
         # A match on hidden curated purpose text (T1-I-07) is otherwise
         # invisible to the caller: only command_id/command_path/matched_terms
         # come back, and a terse docstring-derived example can read as
-        # something else entirely (connector.ai.chat's own example reads as
-        # "ask the AI a question", not "build a connector for an unsupported
-        # API"). Echo the purpose text that matched, capped so a long entry
+        # something else entirely than the curated purpose that actually
+        # matched. Echo the purpose text that matched, capped so a long entry
         # doesn't bloat every result.
         if command_purpose and any(term in _tokens(command_purpose) for term in matched_terms):
             purpose_text = COMMAND_DISCOVERY_PURPOSES[command_id]

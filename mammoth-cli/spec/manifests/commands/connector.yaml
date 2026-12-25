@@ -2,34 +2,6 @@ manifest_schema_version: 1
 commands:
 - command_id: connector.active
   output_schema: openapi
-- command_id: connector.ai.chat
-  output_schema:
-    ref: WriteResult
-  readback:
-    command: connector.ai.session.list
-    ids: {}
-    kind: object
-- command_id: connector.ai.history
-  output_schema: openapi
-- command_id: connector.ai.session.list
-  output_schema:
-    ref: ConnectorAiSessionList
-- command_id: connector.ai.session.messages
-  output_schema: openapi
-- command_id: connector.ai.submit-column-selection
-  output_schema:
-    ref: WriteResult
-  readback:
-    command: connector.ai.session.list
-    ids: {}
-    kind: object
-- command_id: connector.ai.submit-credentials
-  output_schema:
-    ref: WriteResult
-  readback:
-    command: connector.ai.session.list
-    ids: {}
-    kind: object
 - command_id: connector.connection.create
   output_schema: {ref: WriteResult}
   undo:

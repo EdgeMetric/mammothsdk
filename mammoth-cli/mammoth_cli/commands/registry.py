@@ -476,16 +476,6 @@ _TARGETS: dict[str, str] = {
     "annotation.comment.delete": "mammoth_cli.commands.annotation:annotation_comment_delete",
     "annotation.access": "mammoth_cli.commands.annotation:annotation_access",
     "connector.active": "mammoth_cli.commands.connector:connector_active",
-    "connector.ai.chat": "mammoth_cli.commands.connector:connector_ai_chat",
-    "connector.ai.history": "mammoth_cli.commands.connector:connector_ai_history",
-    "connector.ai.session.list": "mammoth_cli.commands.connector:connector_ai_session_list",
-    "connector.ai.session.messages": "mammoth_cli.commands.connector:connector_ai_session_messages",
-    "connector.ai.submit-column-selection": (
-        "mammoth_cli.commands.connector:connector_ai_submit_column_selection"
-    ),
-    "connector.ai.submit-credentials": (
-        "mammoth_cli.commands.connector:connector_ai_submit_credentials"
-    ),
     "connector.connection.create": "mammoth_cli.commands.connector:connector_connection_create",
     "connector.connection.delete": "mammoth_cli.commands.connector:connector_connection_delete",
     "connector.connection.get": "mammoth_cli.commands.connector:connector_connection_get",

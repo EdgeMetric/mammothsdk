@@ -743,18 +743,6 @@ Sensitive structured input must come from a private file or pipe; never put secr
 
 - `mammoth connector active` [read/none] -> mammoth.api.connectors.ConnectorsAPI.active_connectors
   example: mammoth connector active
-- `mammoth connector ai chat` [benign_mutation/none] -> mammoth.api.connector_ai.ConnectorAIAPI.chat
-  example: mammoth connector ai chat --input '{"body": {"messages": [{"content": "Quarterly revenue summary", "role": "user"}]}}'
-- `mammoth connector ai history` [read/none] -> mammoth.api.connector_ai.ConnectorAIAPI.history
-  example: mammoth connector ai history prod-warehouse
-- `mammoth connector ai session list` [read/none] -> mammoth.api.connector_ai.ConnectorAIAPI.session_list
-  example: mammoth connector ai session list
-- `mammoth connector ai session messages` [read/none] -> mammoth.api.connector_ai.ConnectorAIAPI.session_messages
-  example: mammoth connector ai session messages 123
-- `mammoth connector ai submit-column-selection` [benign_mutation/none] -> mammoth.api.connector_ai.ConnectorAIAPI.submit_column_selection
-  example: mammoth connector ai submit-column-selection --input '{"body": {"selected_columns": ["Status"], "session_id": "resource-123"}}'
-- `mammoth connector ai submit-credentials` [benign_mutation/none] -> mammoth.api.connector_ai.ConnectorAIAPI.submit_credentials
-  example: mammoth connector ai submit-credentials --input '{"body": {"credentials": {}, "session_id": "resource-123"}}'
 - `mammoth connector connection create` [external_effect/yes_always] -> mammoth.api.connectors.ConnectorsAPI.create_connection
   example: mammoth connector connection create postgres --input /private/path/request.json --yes
 - `mammoth connector connection delete` [destructive/prompt_or_yes] -> mammoth.api.connectors.ConnectorsAPI.delete_connection

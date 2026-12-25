@@ -15,10 +15,10 @@ Generated from the reviewed manifests. Do not edit by hand.
 
 | Disposition | Count |
 |---|---:|
-| command | 1212 |
+| command | 1206 |
 | alias | 2 |
 | protocol_only | 23 |
-| internal_only | 46 |
+| internal_only | 52 |
 | deprecated | 0 |
 | server_unavailable | 0 |
 | unmapped | 0 |
@@ -26,21 +26,21 @@ Generated from the reviewed manifests. Do not edit by hand.
 
 ## Public SDK method parity
 
-- Total public methods: `1427`
-- With canonical command: `1310`
+- Total public methods: `1421`
+- With canonical command: `1304`
 - Alias of another command: `40`
 - Reviewed SDK-only exemptions: `77`
 
 ## Command surface
 
-- Canonical + convenience commands: `1384`
+- Canonical + convenience commands: `1378`
 
 ### Mutation classes
 
 | Mutation class | Count |
 |---|---:|
-| read | 586 |
-| benign_mutation | 421 |
+| read | 583 |
+| benign_mutation | 418 |
 | reversible_pipeline | 43 |
 | destructive | 100 |
 | high_impact | 154 |
@@ -52,8 +52,8 @@ Generated from the reviewed manifests. Do not edit by hand.
 |---|---:|
 | contract_only_high_impact | 316 |
 | contract_only_no_disposable_fixture | 166 |
-| live_disposable_project | 393 |
-| live_read_only | 509 |
+| live_disposable_project | 390 |
+| live_read_only | 506 |
 
 ## Protocol-only operations
 

@@ -8,9 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from mammoth_cli.app.help_text import _group_description, live_command_summary
 from mammoth_cli.commands import connector as connector_cmd
-from mammoth_cli.commands.schema.find import find_schemas
 from mammoth_cli.errors.envelope import CliError
 from mammoth_cli.runtime import shell_text
 from mammoth_cli.runtime.invocation import Invocation
@@ -18,12 +16,6 @@ from mammoth_cli.services.testing import FakeMammothService
 from mammoth_cli.testing import login_default_profile
 
 _ACTIVE = "mammoth.api.connectors.ConnectorsAPI.active_connectors"
-_AI_CHAT = "mammoth.api.connector_ai.ConnectorAIAPI.chat"
-_AI_HISTORY = "mammoth.api.connector_ai.ConnectorAIAPI.history"
-_AI_SESSION_LIST = "mammoth.api.connector_ai.ConnectorAIAPI.session_list"
-_AI_SESSION_MESSAGES = "mammoth.api.connector_ai.ConnectorAIAPI.session_messages"
-_AI_SUBMIT_COLUMN_SELECTION = "mammoth.api.connector_ai.ConnectorAIAPI.submit_column_selection"
-_AI_SUBMIT_CREDENTIALS = "mammoth.api.connector_ai.ConnectorAIAPI.submit_credentials"
 _CONNECTION_CREATE = "mammoth.api.connectors.ConnectorsAPI.create_connection"
 _CONNECTION_DELETE = "mammoth.api.connectors.ConnectorsAPI.delete_connection"
 _CONNECTION_GET = "mammoth.api.connectors.ConnectorsAPI.get_connection"
@@ -119,136 +111,6 @@ def test_plan_availability_marks_a_single_connector_from_get() -> None:
 
 
 # --- ai chat ---------------------------------------------------------------------
-
-
-def test_ai_chat_requires_project(fake_service: FakeMammothService) -> None:
-    with pytest.raises(CliError) as excinfo:
-        connector_cmd.connector_ai_chat(_inv("connector.ai.chat"))
-    assert excinfo.value.code == "project_required"
-
-
-def test_ai_chat_requires_body(fake_service: FakeMammothService) -> None:
-    with pytest.raises(CliError) as excinfo:
-        connector_cmd.connector_ai_chat(_inv("connector.ai.chat", project=180))
-    assert excinfo.value.code == "missing_field"
-
-
-def test_ai_chat_dispatches(fake_service: FakeMammothService, tmp_path: Path) -> None:
-    body = {"messages": [{"role": "user", "content": "connect postgres"}]}
-    doc = _write(tmp_path, {"body": body})
-    connector_cmd.connector_ai_chat(_inv("connector.ai.chat", project=180, input_file=doc))
-    assert fake_service.call_log == [(_AI_CHAT, {"body": body, "project_id": 180})]
-
-
-# --- ai history --------------------------------------------------------------------
-
-
-def test_ai_history_requires_project(fake_service: FakeMammothService) -> None:
-    with pytest.raises(CliError) as excinfo:
-        connector_cmd.connector_ai_history(_inv("connector.ai.history", extra_args=["conn1"]))
-    assert excinfo.value.code == "project_required"
-
-
-def test_ai_history_requires_connection_key(fake_service: FakeMammothService) -> None:
-    with pytest.raises(CliError) as excinfo:
-        connector_cmd.connector_ai_history(_inv("connector.ai.history", project=180))
-    assert excinfo.value.code == "missing_argument"
-
-
-def test_ai_history_dispatches(fake_service: FakeMammothService) -> None:
-    connector_cmd.connector_ai_history(
-        _inv("connector.ai.history", project=180, extra_args=["conn1"])
-    )
-    assert fake_service.call_log == [(_AI_HISTORY, {"connection_key": "conn1", "project_id": 180})]
-
-
-# --- ai session list -----------------------------------------------------------------
-
-
-def test_ai_session_list_requires_project(fake_service: FakeMammothService) -> None:
-    with pytest.raises(CliError) as excinfo:
-        connector_cmd.connector_ai_session_list(_inv("connector.ai.session.list"))
-    assert excinfo.value.code == "project_required"
-
-
-def test_ai_session_list_dispatches(fake_service: FakeMammothService) -> None:
-    connector_cmd.connector_ai_session_list(_inv("connector.ai.session.list", project=180))
-    assert fake_service.call_log == [(_AI_SESSION_LIST, {"project_id": 180})]
-
-
-# --- ai session messages -------------------------------------------------------------
-
-
-def test_ai_session_messages_requires_session_id(fake_service: FakeMammothService) -> None:
-    with pytest.raises(CliError) as excinfo:
-        connector_cmd.connector_ai_session_messages(
-            _inv("connector.ai.session.messages", project=180)
-        )
-    assert excinfo.value.code == "missing_argument"
-
-
-def test_ai_session_messages_invalid_session_id(fake_service: FakeMammothService) -> None:
-    with pytest.raises(CliError) as excinfo:
-        connector_cmd.connector_ai_session_messages(
-            _inv("connector.ai.session.messages", project=180, extra_args=["nope"])
-        )
-    assert excinfo.value.code == "invalid_argument"
-
-
-def test_ai_session_messages_dispatches(fake_service: FakeMammothService) -> None:
-    connector_cmd.connector_ai_session_messages(
-        _inv("connector.ai.session.messages", project=180, extra_args=["9"])
-    )
-    assert fake_service.call_log == [(_AI_SESSION_MESSAGES, {"session_id": 9, "project_id": 180})]
-
-
-# --- ai submit-column-selection --------------------------------------------------------
-
-
-def test_ai_submit_column_selection_requires_body(fake_service: FakeMammothService) -> None:
-    with pytest.raises(CliError) as excinfo:
-        connector_cmd.connector_ai_submit_column_selection(
-            _inv("connector.ai.submit-column-selection", project=180)
-        )
-    assert excinfo.value.code == "missing_field"
-
-
-def test_ai_submit_column_selection_dispatches(
-    fake_service: FakeMammothService, tmp_path: Path
-) -> None:
-    body = {"selected_columns": ["a", "b"], "session_id": "s1"}
-    doc = _write(tmp_path, {"body": body})
-    connector_cmd.connector_ai_submit_column_selection(
-        _inv("connector.ai.submit-column-selection", project=180, input_file=doc)
-    )
-    assert fake_service.call_log == [
-        (_AI_SUBMIT_COLUMN_SELECTION, {"body": body, "project_id": 180})
-    ]
-
-
-# --- ai submit-credentials --------------------------------------------------------------
-
-
-def test_ai_submit_credentials_requires_body(fake_service: FakeMammothService) -> None:
-    with pytest.raises(CliError) as excinfo:
-        connector_cmd.connector_ai_submit_credentials(
-            _inv("connector.ai.submit-credentials", project=180)
-        )
-    assert excinfo.value.code == "missing_field"
-
-
-def test_ai_submit_credentials_dispatches(fake_service: FakeMammothService, tmp_path: Path) -> None:
-    body = {"credentials": {"username": "u", "password": "p"}, "session_id": "s1"}
-    doc = _write(tmp_path, {"body": body})
-    connector_cmd.connector_ai_submit_credentials(
-        _inv("connector.ai.submit-credentials", project=180, input_file=doc)
-    )
-    assert fake_service.call_log == [
-        (
-            _AI_SUBMIT_CREDENTIALS,
-            {"body": body, "project_id": 180},
-        )
-    ]
 
 
 # --- connection create -------------------------------------------------------------------
@@ -969,24 +831,6 @@ def test_query_status_dispatches(fake_service: FakeMammothService) -> None:
     assert fake_service.call_log == [
         (_QUERY_STATUS, {"connector_key": "postgres", "connection_key": "conn1", "project_id": 180})
     ]
-
-
-def test_the_older_connector_chat_says_it_is_not_the_ai_connector_builder() -> None:
-    summary = live_command_summary("connector.ai.chat") or ""
-
-    assert "older connector chat" in summary
-    assert "not the AI connector builder" in summary
-    assert "connector draft create" in _group_description(("connector", "ai"))
-
-
-@pytest.mark.parametrize(
-    "query", ["build an AI connector", "build a connector for our internal api"]
-)
-def test_building_an_ai_connector_finds_the_draft_builder_not_the_older_chat(query: str) -> None:
-    found = [m["command_id"] for m in find_schemas(query)["matches"]]
-
-    assert found[0] == "connector.draft.create"
-    assert "connector.ai.chat" not in found
 
 
 # --- connection get: project lookup and job wait (issue #355) -------------

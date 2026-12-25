@@ -69,7 +69,7 @@ Ran once: `browse.workspace`
 
 ## `connector`
 
-Ran once: `connector.active`, `connector.ai.session.list`, `connector.list`
+Ran once: `connector.active`, `connector.list`
 
 | Command | State | Note |
 |---|---|---|

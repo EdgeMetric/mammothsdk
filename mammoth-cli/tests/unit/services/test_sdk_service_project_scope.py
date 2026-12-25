@@ -57,7 +57,7 @@ def test_project_scoped_view_calls_require_project_before_transport(
         # raw ``ValueError("project_id must be set on the client using
         # client.set_project_id()")`` when ``project_id`` is unset (see
         # ``mammoth/api/*.py``, 23 call sites across ai/annotations/
-        # automations/batches/browse/checkpoints/connector_ai/connectors/
+        # automations/batches/browse/checkpoints/connectors/
         # data_checks/datasets/dataviews/derivatives/exports/files/folders/
         # pipeline/pipeline_versions/schedules/trash/webhooks). Before this
         # fix, only the three symbols above were special-cased, so every
@@ -97,7 +97,7 @@ def test_parent_discovery_miss_is_a_named_not_found_error(
     assert excinfo.value.code == "resource_not_found"
     assert excinfo.value.exit_status == 5
     assert excinfo.value.details["reason"].endswith("project 4301")
-    assert excinfo.value.recovery_commands[0] == ("mammoth dataset list --project 4301")
+    assert excinfo.value.recovery_commands[0] == "mammoth dataset list --project 4301"
 
 
 def test_parent_discovery_miss_on_the_generic_call_path_is_not_found_too(
